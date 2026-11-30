@@ -23,15 +23,13 @@ public interface IPaymentGateway
 }
 
 /// <param name="BookingCode">booking_code, used as the base of vnp_TxnRef.</param>
-/// <param name="AttemptNumber">1-based counter; makes vnp_TxnRef unique across retries.</param>
 /// <param name="AmountVnd">Amount in VND (gateway multiplies ×100 for VNPAY).</param>
 /// <param name="OrderInfo">ASCII-only, no diacritics, no special characters.</param>
-/// <param name="NowUtc">Current UTC time for vnp_CreateDate.</param>
+/// <param name="NowUtc">Current UTC time for vnp_CreateDate; also makes vnp_TxnRef unique per attempt.</param>
 /// <param name="HoldExpiresAtUtc">Tour hold deadline for vnp_ExpireDate.</param>
 /// <param name="ClientIpAddress">Customer IP for vnp_IpAddr.</param>
 public sealed record CreatePaymentUrlRequest(
     string BookingCode,
-    int AttemptNumber,
     long AmountVnd,
     string OrderInfo,
     DateTime NowUtc,
@@ -44,7 +42,7 @@ public sealed record GatewayInitResult(bool RequiresRedirect, string? RedirectUr
 
 /// <param name="IsSuccess">True only when both vnp_ResponseCode and vnp_TransactionStatus are "00".</param>
 /// <param name="TransactionNo">vnp_TransactionNo from VNPAY; stored as provider_transaction_id.</param>
-/// <param name="TxnRef">vnp_TxnRef = booking_code-attempt; use BookingCodeFromTxnRef to get booking code.</param>
+/// <param name="TxnRef">vnp_TxnRef = booking_code-unixMs; use BookingCodeFromTxnRef to get booking code.</param>
 /// <param name="AmountVnd">vnp_Amount ÷ 100; must be verified against booking.total by the caller.</param>
 /// <param name="ResponseCode">Raw vnp_ResponseCode; stored in gateway_meta for diagnosis.</param>
 /// <param name="FailureReason">Human-readable reason when IsSuccess is false.</param>

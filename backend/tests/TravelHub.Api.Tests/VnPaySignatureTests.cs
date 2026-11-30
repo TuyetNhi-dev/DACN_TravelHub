@@ -30,8 +30,8 @@ public sealed class VnPaySignatureTests
         }));
 
     private static CreatePaymentUrlRequest MakeRequest(
-        string code = "SH261120K7Q2MX", int attempt = 1, long amount = 1_990_000) =>
-        new(code, attempt, amount, "Thanh toan tour SH261120K7Q2MX", FixedNow, FixedExpire, "127.0.0.1");
+        string code = "SH261120K7Q2MX", long amount = 1_990_000, DateTime? now = null) =>
+        new(code, amount, "Thanh toan tour SH261120K7Q2MX", now ?? FixedNow, FixedExpire, "127.0.0.1");
 
     // --- CreatePaymentUrl ---
 
@@ -55,12 +55,28 @@ public sealed class VnPaySignatureTests
     }
 
     [Fact]
-    public void CreatePaymentUrl_TxnRefCombinesCodeAndAttempt()
+    public void CreatePaymentUrl_TxnRefCombinesCodeAndUnixMilliseconds()
     {
-        var result = CreateGateway().CreatePaymentUrl(MakeRequest(code: "SH001", attempt: 3));
+        // FixedNow = 2026-11-20T10:00:00Z = 1795168800000 ms since the Unix epoch.
+        var result = CreateGateway().CreatePaymentUrl(MakeRequest(code: "SH001"));
 
-        Assert.Contains("vnp_TxnRef=SH001-3", result.RedirectUrl);
+        Assert.Contains("vnp_TxnRef=SH001-1795168800000", result.RedirectUrl);
     }
+
+    [Fact]
+    public void CreatePaymentUrl_RetryGetsNewTxnRef_EvenWithoutRecordedPayment()
+    {
+        // An abandoned attempt leaves no payment row; the next one must still differ or VNPAY rejects it.
+        var gateway = CreateGateway();
+        var first = TxnRefOf(gateway.CreatePaymentUrl(MakeRequest()).RedirectUrl!);
+        var retry = TxnRefOf(gateway.CreatePaymentUrl(MakeRequest(now: FixedNow.AddMilliseconds(1))).RedirectUrl!);
+
+        Assert.NotEqual(first, retry);
+        Assert.Equal("SH261120K7Q2MX", VnPayPaymentGateway.BookingCodeFromTxnRef(retry));
+    }
+
+    private static string TxnRefOf(string url) =>
+        url.Split('&').Single(part => part.StartsWith("vnp_TxnRef=", StringComparison.Ordinal))["vnp_TxnRef=".Length..];
 
     [Fact]
     public void CreatePaymentUrl_ExpireDateConvertedToVietnamTimezone()

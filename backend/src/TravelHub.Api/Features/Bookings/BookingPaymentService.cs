@@ -89,15 +89,13 @@ public sealed partial class BookingPaymentService(
                 : "Đơn không ở trạng thái chờ thanh toán.");
 
         var bookingId = ResourceId.Parse(rawId, "id");
-        var attempt = await repository.CountPaymentAttemptsAsync(bookingId, ct) + 1;
         var orderInfo = $"Thanh toan tour {detail.Code}";
         var urlRequest = new CreatePaymentUrlRequest(
-            detail.Code, attempt, (long)detail.Total, orderInfo,
+            detail.Code, (long)detail.Total, orderInfo,
             now, detail.HoldExpiresAt!.Value, clientIpAddress);
 
         var result = vnPayGateway.CreatePaymentUrl(urlRequest);
-        logger.LogInformation("VNPAY payment URL created for booking {BookingId}, attempt {Attempt}",
-            bookingId, attempt);
+        logger.LogInformation("VNPAY payment URL created for booking {BookingId}", bookingId);
         return PayBookingResponse.Redirect(result.RedirectUrl!);
     }
 
@@ -132,8 +130,7 @@ public sealed partial class BookingPaymentService(
 
         await using (var session = await repository.BeginWriteAsync(ct))
         {
-            // The row also moves the next attempt to a new TxnRef (attempt = payment rows + 1);
-            // a duplicate callback hits the unique key and inserts nothing.
+            // A duplicate callback hits the unique key and inserts nothing.
             await session.TryInsertGatewayPaymentAsync(bookingId.Value, verified.AmountVnd, verified.TxnRef,
                 verified.TransactionNo, PaymentStatus.Failed, raw, clock.UtcNow, ct);
             await session.CommitAsync(ct);
