@@ -23,7 +23,8 @@ Quy ước chung:
 | GET | `/api/tours/{id}` | Chi tiết, lịch khởi hành, ảnh, bao gồm/không bao gồm |
 | GET | `/api/tours/departures/upcoming` | `days` (mặc định 14, 1–30), `limit` (mặc định 8, 1–20). Lịch còn đặt được (open, sau hôm nay, còn chỗ), sớm nhất trước; có `availableSeats`, `adultPrice`, `daysUntilDeparture` tính theo giờ Việt Nam |
 | GET | `/api/tour-collections`, `/api/tour-collections/{slug}` | Bộ sưu tập tour theo mùa/chủ đề |
-| GET | `/api/hotels`, `/api/hotels/{id}` | Giá hợp đồng, chờ xác nhận chỗ |
+| GET | `/api/hotels` | Giá hợp đồng, chờ xác nhận chỗ. Không tham số: mọi khách sạn đang hợp tác, giá tham khảo theo hôm nay (như trước). Lọc (tùy chọn, 9.2): `q` (tên, thành phố, địa chỉ; không dấu, đ = d; tối đa 100 ký tự), `checkIn` + `checkOut` (đi cùng nhau; từ hôm nay, 1–30 đêm), `rooms` (1–10, mặc định 1), `guests` (≥ số phòng, tối đa 40, mặc định 1 khách/phòng), `maxPrice`, `stars` (1–5), `sort` (`price_asc`, `price_desc`, `stars`; mặc định theo id). Có ngày ở: `referencePricePerNight` là giá rẻ nhất của báo giá phủ từ ngày nhận tới đêm cuối trên loại phòng chứa đủ khách (`max_guests × rooms ≥ guests`, cùng quy tắc khi đặt), khách sạn không có giá như vậy bị ẩn. Phân trang `page`, `pageSize` (1–100); `total` là số khách sạn khớp bộ lọc. Sai tham số: 400 |
+| GET | `/api/hotels/{id}` | Chi tiết, loại phòng với giá theo hôm nay |
 | GET | `/api/flights` | `from`, `to`, `date`, `cabin` |
 | GET | `/api/flights/price-calendar` | `from`, `to`, `month`, `cabin` |
 | GET | `/api/flights/flexible` | `from`, `to`, `date`, `returnDate` |

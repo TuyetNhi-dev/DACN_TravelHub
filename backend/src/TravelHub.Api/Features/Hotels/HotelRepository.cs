@@ -5,39 +5,44 @@ namespace TravelHub.Api.Features.Hotels;
 
 public sealed class HotelRepository(MySqlConnectionFactory connections)
 {
-    // Reference price = cheapest active VND offer whose validity window contains today (Vietnam date).
+    // Reference price = cheapest active VND offer covering the window (see HotelStayWindow) on a room type that
+    // holds the party; with no stay the window is today for one guest.
     private const string SummarySelect = """
         SELECT h.id, h.name, l.name AS city, h.address, h.star_rating, h.description,
             (SELECT MIN(o.nightly_price) FROM room_types r JOIN hotel_offers o ON o.room_type_id = r.id
              WHERE r.hotel_id = h.id AND o.status = 'active' AND o.currency = 'VND'
-               AND o.valid_from <= @today AND o.valid_to >= @today) AS reference_price
+               AND o.valid_from <= @from AND o.valid_to >= @lastNight
+               AND r.max_guests * @rooms >= @guests) AS reference_price
         FROM hotels h JOIN locations l ON l.id = h.location_id
         WHERE h.status = 'active'
         """;
 
-    public async Task<IReadOnlyList<HotelSummaryDto>> ListActiveAsync(DateOnly today, CancellationToken ct)
+    public async Task<IReadOnlyList<HotelSummaryDto>> ListAsync(HotelSearch search, CancellationToken ct) =>
+        await ReadSearchAsync(search, null, ct);
+
+    public async Task<(IReadOnlyList<HotelSummaryDto> Rows, int Total)> ListPagedAsync(
+        HotelSearch search, int offset, int limit, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
-        await using var command = new MySqlCommand(SummarySelect + " ORDER BY h.id", connection);
-        command.Parameters.AddWithValue("@today", today);
-        return await command.ReadAllAsync(ReadSummary, ct);
+        await using var count = new MySqlCommand { Connection = connection };
+        count.CommandText = "SELECT COUNT(*) FROM (" + HotelSearchSql.Filtered(count, search) + ") hits";
+        var total = Convert.ToInt32(await count.ExecuteScalarAsync(ct));
+        return (await ReadSearchAsync(search, (offset, limit), ct), total);
     }
 
-    public async Task<int> CountActiveAsync(CancellationToken ct)
+    private async Task<IReadOnlyList<HotelSummaryDto>> ReadSearchAsync(HotelSearch search,
+        (int Offset, int Limit)? page, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
-        await using var command = new MySqlCommand("SELECT COUNT(*) FROM hotels WHERE status = 'active'", connection);
-        return Convert.ToInt32(await command.ExecuteScalarAsync(ct));
-    }
-
-    public async Task<IReadOnlyList<HotelSummaryDto>> ListActivePagedAsync(
-        DateOnly today, int offset, int limit, CancellationToken ct)
-    {
-        await using var connection = await connections.OpenAsync(ct);
-        await using var command = new MySqlCommand(SummarySelect + " ORDER BY h.id LIMIT @limit OFFSET @offset", connection);
-        command.Parameters.AddWithValue("@today", today);
-        command.Parameters.AddWithValue("@limit", limit);
-        command.Parameters.AddWithValue("@offset", offset);
+        await using var command = new MySqlCommand { Connection = connection };
+        var sql = HotelSearchSql.Filtered(command, search) + HotelSearchSql.OrderBy(search.Sort);
+        if (page is { } p)
+        {
+            sql += " LIMIT @limit OFFSET @offset";
+            command.Parameters.AddWithValue("@limit", p.Limit);
+            command.Parameters.AddWithValue("@offset", p.Offset);
+        }
+        command.CommandText = sql;
         return await command.ReadAllAsync(ReadSummary, ct);
     }
 
@@ -45,9 +50,23 @@ public sealed class HotelRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand(SummarySelect + " AND h.id = @id", connection);
-        command.Parameters.AddWithValue("@today", today);
+        AddWindow(command, HotelStayWindow.Today(today));
         command.Parameters.AddWithValue("@id", id);
         return await command.ReadSingleAsync(ReadSummary, ct);
+    }
+
+    internal static string Summary(MySqlCommand command, HotelStayWindow window)
+    {
+        AddWindow(command, window);
+        return SummarySelect;
+    }
+
+    private static void AddWindow(MySqlCommand command, HotelStayWindow window)
+    {
+        command.Parameters.AddWithValue("@from", window.From);
+        command.Parameters.AddWithValue("@lastNight", window.LastNight);
+        command.Parameters.AddWithValue("@guests", window.Guests);
+        command.Parameters.AddWithValue("@rooms", window.Rooms);
     }
 
     public async Task<IReadOnlyList<RoomTypeDto>> ListRoomTypesAsync(ulong hotelId, DateOnly today, CancellationToken ct)

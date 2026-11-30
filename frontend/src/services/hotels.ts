@@ -62,10 +62,10 @@ export function decodeHotelDetail(row: Row): HotelDetail {
 }
 
 export async function getHotels(
-  params?: { page?: number; pageSize?: number },
+  params?: { page?: number; pageSize?: number; search?: URLSearchParams },
   signal?: AbortSignal,
 ): Promise<{ items: HotelSummary[]; total: number }> {
-  const query = new URLSearchParams();
+  const query = new URLSearchParams(params?.search);
   if (params?.page) query.set("page", String(params.page));
   if (params?.pageSize) query.set("pageSize", String(params.pageSize));
   const qs = query.size ? "?" + query : "";
