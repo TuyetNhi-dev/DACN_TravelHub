@@ -9,7 +9,7 @@ import { useBookingSubmit } from "@/hooks/useBookingSubmit";
 import { emptyPassengers, passengersIssue, trimPassengers } from "@/lib/booking-rules";
 import { flightTotal } from "@/lib/flight-search";
 import { formatCurrency } from "@/lib/format";
-import { contactIssue, contactRequest, EMPTY_CONTACT } from "@/lib/booking-contact";
+import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking-contact";
 import { createFlightBooking } from "@/services/bookings";
 import type { BookingDetail, PassengerInput } from "@/types/booking";
 import type { FlightOffer } from "@/types/flight";
@@ -30,14 +30,11 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
   const { submit, busy, error, setError } = useBookingSubmit();
   const hasPhone = useHasContactPhone();
   const [contact, setContact] = useState(EMPTY_CONTACT);
-  const deal = isDeal(offer);
   const shortage = seatShortage(offer, count);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const issue = passengers.some(passenger => passenger.passengerType === "adult")
-      ? passengersIssue(passengers) ?? contactIssue(contact)
-      : "Cần ít nhất một hành khách người lớn.";
+    const issue = flightRequestIssue(passengers, contact);
     if (issue) { setError(issue); return; }
     const trimmed = trimPassengers(passengers);
     const request = { offerId: offer.offerId, passengers: trimmed, contact: contactRequest(contact) };
@@ -59,21 +56,38 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
       </div>
       <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
         <h2>Tóm tắt</h2>
-        <PriceSummary
-          lines={[
-            { label: deal ? "Giá deal / khách" : "Giá hợp đồng / khách", value: formatCurrency(offer.referencePrice) },
-            { label: "Số hành khách", value: String(count) },
-          ]}
-          total={flightTotal(offer, count)}
-        />
-        {deal ? <DealNotice /> : <QuoteNotice service="flight" />}
+        <FlightFareSummary offer={offer} passengers={count} />
         {shortage && <p className="sh-error" role="alert">{shortage}</p>}
         {error && <p className="sh-error" role="alert">{error}</p>}
         {!hasPhone && <MissingPhoneHint />}
         <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone || shortage !== null}>
-          {busy ? "Đang gửi…" : submitLabel ?? (deal ? "Giữ ghế và thanh toán" : "Gửi yêu cầu đặt vé")}
+          {busy ? "Đang gửi…" : submitLabel ?? (isDeal(offer) ? "Giữ ghế và thanh toán" : "Gửi yêu cầu đặt vé")}
         </button>
       </aside>
     </form>
+  );
+}
+
+function flightRequestIssue(passengers: PassengerInput[], contact: ContactForm): string | null {
+  if (!passengers.some(passenger => passenger.passengerType === "adult")) {
+    return "Cần ít nhất một hành khách người lớn.";
+  }
+  return passengersIssue(passengers) ?? contactIssue(contact);
+}
+
+/** Fare, party size and total, with the deal or partner-quote notice that goes with the fare. */
+export function FlightFareSummary({ offer, passengers }: { offer: FlightOffer; passengers: number }) {
+  const deal = isDeal(offer);
+  return (
+    <>
+      <PriceSummary
+        lines={[
+          { label: deal ? "Giá deal / khách" : "Giá hợp đồng / khách", value: formatCurrency(offer.referencePrice) },
+          { label: "Số hành khách", value: String(passengers) },
+        ]}
+        total={flightTotal(offer, passengers)}
+      />
+      {deal ? <DealNotice /> : <QuoteNotice service="flight" />}
+    </>
   );
 }

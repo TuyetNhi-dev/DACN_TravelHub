@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/Badge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PASSENGER_LABELS, SERVICE_LABELS, itemStatusMeta } from "@/lib/booking-rules";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
-import type { BookingContact, BookingDetail } from "@/types/booking";
+import type { BookingContact, BookingCustomer, BookingDetail } from "@/types/booking";
 
 interface BookingDetailViewProps {
   booking: BookingDetail;
@@ -11,38 +11,11 @@ interface BookingDetailViewProps {
 }
 
 export function BookingDetailView({ booking, actions }: BookingDetailViewProps) {
-  const meta = itemStatusMeta(booking.itemStatus);
   return (
     <div className="sh-two-column">
       <div>
-        <section className="sh-panel">
-          <div className="sh-booking-meta">
-            <StatusBadge status={booking.itemStatus} />
-            <span>{SERVICE_LABELS[booking.serviceType]}</span>
-            <span>Mã đơn <b>{booking.code}</b></span>
-          </div>
-          <h2>{booking.title}</h2>
-          {booking.subtitle && <p>{booking.subtitle}</p>}
-          <p className="sh-hotel-caption">{meta.hint}</p>
-          <dl className="sh-facts">
-            <div><dt>Ngày sử dụng</dt><dd>{formatDate(booking.startDate)}</dd></div>
-            {booking.endDate && <div><dt>Ngày kết thúc</dt><dd>{formatDate(booking.endDate)}</dd></div>}
-            <div><dt>Ngày đặt</dt><dd>{formatDateTime(booking.createdAt)}</dd></div>
-            {booking.supplierConfirmationCode && (
-              <div><dt>Mã xác nhận</dt><dd>{booking.supplierConfirmationCode}</dd></div>
-            )}
-          </dl>
-        </section>
-        {booking.customer && (
-          <section className="sh-panel">
-            <h2>Khách hàng</h2>
-            <dl className="sh-facts">
-              <div><dt>Họ tên</dt><dd>{booking.customer.fullName}</dd></div>
-              <div><dt>Email</dt><dd>{booking.customer.email}</dd></div>
-              <div><dt>Điện thoại</dt><dd>{booking.customer.phone ?? "Chưa cập nhật"}</dd></div>
-            </dl>
-          </section>
-        )}
+        <BookingOverview booking={booking} />
+        {booking.customer && <CustomerPanel customer={booking.customer} />}
         {booking.contact && <ContactPanel contact={booking.contact} />}
         <section className="sh-panel">
           <h2>Danh sách khách ({booking.passengers.length})</h2>
@@ -60,22 +33,7 @@ export function BookingDetailView({ booking, actions }: BookingDetailViewProps) 
           <section className="sh-panel"><h2>Điều kiện</h2><p>{booking.terms}</p></section>
         )}
       </div>
-      <aside className="sh-panel sh-sticky" aria-label="Chi tiết giá">
-        <h2>Chi tiết giá</h2>
-        <dl className="sh-summary">
-          {booking.priceLines.map(line => (
-            <div key={line.label}>
-              <dt>{line.label} <small>({line.quantity} × {formatCurrency(line.unitPrice)})</small></dt>
-              <dd>{formatCurrency(line.amount)}</dd>
-            </div>
-          ))}
-          {booking.discountTotal > 0 && (
-            <div><dt>Giảm giá</dt><dd>-{formatCurrency(booking.discountTotal)}</dd></div>
-          )}
-          <div className="sh-total"><dt>Tổng cộng</dt><dd>{formatCurrency(booking.total)}</dd></div>
-        </dl>
-        {actions}
-      </aside>
+      <PriceBreakdown booking={booking}>{actions}</PriceBreakdown>
     </div>
   );
 }
@@ -91,5 +49,64 @@ function ContactPanel({ contact }: { contact: BookingContact }) {
         {contact.email && <div><dt>Email</dt><dd>{contact.email}</dd></div>}
       </dl>
     </section>
+  );
+}
+
+function BookingOverview({ booking }: { booking: BookingDetail }) {
+  const meta = itemStatusMeta(booking.itemStatus);
+  return (
+    <section className="sh-panel">
+      <div className="sh-booking-meta">
+        <StatusBadge status={booking.itemStatus} />
+        <span>{SERVICE_LABELS[booking.serviceType]}</span>
+        <span>Mã đơn <b>{booking.code}</b></span>
+      </div>
+      <h2>{booking.title}</h2>
+      {booking.subtitle && <p>{booking.subtitle}</p>}
+      <p className="sh-hotel-caption">{meta.hint}</p>
+      <dl className="sh-facts">
+        <div><dt>Ngày sử dụng</dt><dd>{formatDate(booking.startDate)}</dd></div>
+        {booking.endDate && <div><dt>Ngày kết thúc</dt><dd>{formatDate(booking.endDate)}</dd></div>}
+        <div><dt>Ngày đặt</dt><dd>{formatDateTime(booking.createdAt)}</dd></div>
+        {booking.supplierConfirmationCode && (
+          <div><dt>Mã xác nhận</dt><dd>{booking.supplierConfirmationCode}</dd></div>
+        )}
+      </dl>
+    </section>
+  );
+}
+
+function CustomerPanel({ customer }: { customer: BookingCustomer }) {
+  return (
+    <section className="sh-panel">
+      <h2>Khách hàng</h2>
+      <dl className="sh-facts">
+        <div><dt>Họ tên</dt><dd>{customer.fullName}</dd></div>
+        <div><dt>Email</dt><dd>{customer.email}</dd></div>
+        <div><dt>Điện thoại</dt><dd>{customer.phone ?? "Chưa cập nhật"}</dd></div>
+      </dl>
+    </section>
+  );
+}
+
+/** The price lines and total, with the page's actions (pay, cancel…) underneath. */
+function PriceBreakdown({ booking, children }: { booking: BookingDetail; children?: ReactNode }) {
+  return (
+    <aside className="sh-panel sh-sticky" aria-label="Chi tiết giá">
+      <h2>Chi tiết giá</h2>
+      <dl className="sh-summary">
+        {booking.priceLines.map(line => (
+          <div key={line.label}>
+            <dt>{line.label} <small>({line.quantity} × {formatCurrency(line.unitPrice)})</small></dt>
+            <dd>{formatCurrency(line.amount)}</dd>
+          </div>
+        ))}
+        {booking.discountTotal > 0 && (
+          <div><dt>Giảm giá</dt><dd>-{formatCurrency(booking.discountTotal)}</dd></div>
+        )}
+        <div className="sh-total"><dt>Tổng cộng</dt><dd>{formatCurrency(booking.total)}</dd></div>
+      </dl>
+      {children}
+    </aside>
   );
 }

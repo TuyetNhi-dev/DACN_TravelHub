@@ -10,7 +10,7 @@ const SIDEBAR_MIN_WIDTH = 800;
 
 interface HotelFiltersPanelProps {
   filters: HotelFilters;
-  resultCount: number;
+  resultCount: number | null;
   onChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void;
   onReset: () => void;
 }

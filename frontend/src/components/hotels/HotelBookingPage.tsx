@@ -13,10 +13,10 @@ import { useResource } from "@/hooks/useResource";
 import { nameIssue } from "@/lib/booking-rules";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { roomIssue, stayEstimate, stayNights, stayParams } from "@/lib/hotel-stay";
-import { contactIssue, contactRequest, EMPTY_CONTACT } from "@/lib/booking-contact";
+import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking-contact";
 import { createHotelBooking } from "@/services/bookings";
 import { getHotel } from "@/services/hotels";
-import type { HotelDetail, Stay } from "@/types/hotel";
+import type { HotelDetail, RoomType, Stay } from "@/types/hotel";
 import { StayFields } from "./StayFields";
 
 interface HotelBookingPageProps {
@@ -37,7 +37,10 @@ export function HotelBookingPage({ hotelId, roomTypeId, initialStay }: HotelBook
           <>
             <Breadcrumb items={[
               { label: "Khách sạn", href: "/hotels" },
-              { label: state.data.hotel.name, href: `/hotels/${encodeURIComponent(hotelId)}?${stayParams(initialStay)}` },
+              {
+                label: state.data.hotel.name,
+                href: `/hotels/${encodeURIComponent(hotelId)}?${stayParams(initialStay)}`,
+              },
               { label: "Gửi yêu cầu đặt phòng" },
             ]} />
             {loading && <p role="status">Đang kiểm tra phiên đăng nhập…</p>}
@@ -71,9 +74,7 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const issue = room
-      ? roomIssue(room, stay) ?? nameIssue(guestName) ?? contactIssue(contact)
-      : "Vui lòng chọn loại phòng.";
+    const issue = hotelRequestIssue(room, stay, guestName, contact);
     if (issue || !room) { setError(issue ?? ""); return; }
     void submit(() => createHotelBooking({
       roomTypeId: room.id, checkIn: stay.checkIn, checkOut: stay.checkOut,
@@ -85,41 +86,14 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
   return (
     <form className="sh-two-column" onSubmit={handleSubmit}>
       <div>
-        <section className="sh-panel">
-          <h2>Phòng và lịch lưu trú</h2>
-          <label className="sh-field">
-            Loại phòng
-            <select value={roomId} onChange={event => setRoomId(event.target.value)}>
-              {detail.roomTypes.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.name} · tối đa {item.maxGuests} khách · {formatCurrency(item.referencePricePerNight)}/đêm
-                </option>
-              ))}
-            </select>
-          </label>
-          <StayFields stay={stay} onChange={setStay} />
-        </section>
-        <section className="sh-panel">
-          <h2>Khách nhận phòng</h2>
-          <label className="sh-field">
-            Họ tên người nhận phòng
-            <input value={guestName} onChange={event => setGuestName(event.target.value)} required minLength={2}
-              maxLength={160} autoComplete="name" />
-            <small>Đối tác dùng tên này để đối chiếu khi nhận phòng.</small>
-          </label>
-        </section>
+        <RoomAndStay rooms={detail.roomTypes} roomId={roomId} onRoomChange={setRoomId} stay={stay}
+          onStayChange={setStay} />
+        <LeadGuestField value={guestName} onChange={setGuestName} />
         <ContactDetails contact={contact} onContactChange={setContact} />
       </div>
       <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
         <h2>{detail.hotel.name}</h2>
-        <PriceSummary
-          lines={[
-            { label: "Nhận – trả phòng", value: `${formatDate(stay.checkIn)} – ${formatDate(stay.checkOut)}` },
-            { label: "Số đêm × số phòng", value: `${stayNights(stay)} × ${stay.rooms}` },
-            { label: "Số khách", value: String(stay.guests) },
-          ]}
-          total={room ? stayEstimate(room, stay) : null}
-        />
+        <StaySummary stay={stay} room={room} />
         <QuoteNotice service="hotel" />
         {error && <p className="sh-error" role="alert">{error}</p>}
         {!hasPhone && <MissingPhoneHint />}
@@ -128,5 +102,65 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
         </button>
       </aside>
     </form>
+  );
+}
+
+interface RoomAndStayProps {
+  rooms: RoomType[];
+  roomId: string;
+  onRoomChange: (roomId: string) => void;
+  stay: Stay;
+  onStayChange: (stay: Stay) => void;
+}
+
+function RoomAndStay({ rooms, roomId, onRoomChange, stay, onStayChange }: RoomAndStayProps) {
+  return (
+    <section className="sh-panel">
+      <h2>Phòng và lịch lưu trú</h2>
+      <label className="sh-field">
+        Loại phòng
+        <select value={roomId} onChange={event => onRoomChange(event.target.value)}>
+          {rooms.map(item => (
+            <option key={item.id} value={item.id}>
+              {item.name} · tối đa {item.maxGuests} khách · {formatCurrency(item.referencePricePerNight)}/đêm
+            </option>
+          ))}
+        </select>
+      </label>
+      <StayFields stay={stay} onChange={onStayChange} />
+    </section>
+  );
+}
+
+function StaySummary({ stay, room }: { stay: Stay; room: RoomType | undefined }) {
+  return (
+    <PriceSummary
+      lines={[
+        { label: "Nhận – trả phòng", value: `${formatDate(stay.checkIn)} – ${formatDate(stay.checkOut)}` },
+        { label: "Số đêm × số phòng", value: `${stayNights(stay)} × ${stay.rooms}` },
+        { label: "Số khách", value: String(stay.guests) },
+      ]}
+      total={room ? stayEstimate(room, stay) : null}
+    />
+  );
+}
+
+function hotelRequestIssue(room: RoomType | undefined, stay: Stay, guestName: string,
+  contact: ContactForm): string | null {
+  if (!room) return "Vui lòng chọn loại phòng.";
+  return roomIssue(room, stay) ?? nameIssue(guestName) ?? contactIssue(contact);
+}
+
+function LeadGuestField({ value, onChange }: { value: string; onChange: (name: string) => void }) {
+  return (
+    <section className="sh-panel">
+      <h2>Khách nhận phòng</h2>
+      <label className="sh-field">
+        Họ tên người nhận phòng
+        <input value={value} onChange={event => onChange(event.target.value)} required minLength={2}
+          maxLength={160} autoComplete="name" />
+        <small>Đối tác dùng tên này để đối chiếu khi nhận phòng.</small>
+      </label>
+    </section>
   );
 }

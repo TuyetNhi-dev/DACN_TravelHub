@@ -64,7 +64,7 @@ function HotelResults({ stay, query }: { stay: Stay; query: string }) {
 
   return (
     <div className="sh-hotel-list-layout">
-      <HotelFiltersPanel filters={filters} resultCount={state.status === "ready" ? state.data.total : 0}
+      <HotelFiltersPanel filters={filters} resultCount={state.status === "ready" ? state.data.total : null}
         onChange={change} onReset={() => setFilters(EMPTY_HOTEL_FILTERS)} />
       <section aria-label="Kết quả khách sạn" className="sh-hotel-results">
         <div className="sh-hotel-results-head">
