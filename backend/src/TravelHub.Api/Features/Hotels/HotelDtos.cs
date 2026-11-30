@@ -16,7 +16,9 @@ public sealed record RoomTypeDto(
     int MaxGuests,
     string? Description,
     decimal? ReferencePricePerNight,
-    string? OfferTerms);
+    string? OfferTerms,
+    /// <summary>The shown rate is "giá ưu đãi, không hoàn hủy" (migration 019).</summary>
+    bool OfferNonRefundable = false);
 
 /// <summary>Category and Code are stable identifiers; Name is the Vietnamese label. IsPaid = extra charge.</summary>
 public sealed record HotelAmenityDto(string Code, string Name, string Category, bool IsHighlight, bool IsPaid);

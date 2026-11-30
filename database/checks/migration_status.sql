@@ -1,5 +1,5 @@
 -- migration_status.sql
--- READ-ONLY. Reports whether migrations 002–018 have been applied to the CURRENT database (USE <db> first).
+-- READ-ONLY. Reports whether migrations 002–019 have been applied to the CURRENT database (USE <db> first).
 -- Only SELECTs on information_schema: no table data is read, nothing is written.
 --
 -- Each migration is detected by the tables/columns/ENUM values it creates:
@@ -128,6 +128,12 @@ FROM (
         AND (TABLE_NAME, COLUMN_NAME) IN (('tour_departures', 'infant_price'),
                                           ('tour_booking_details', 'infant_count'),
                                           ('cart_items', 'infant_count'), ('cart_items', 'infant_price_seen')))
+
+  UNION ALL
+  SELECT '019_non_refundable_offers', 19, 2,
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME = 'is_non_refundable'
+        AND TABLE_NAME IN ('tour_departures', 'hotel_offers'))
 ) AS checks
 ORDER BY sort_order;
 

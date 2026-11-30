@@ -10,8 +10,12 @@ public sealed record BookingHistoryDto(DateTime At, string ActorName, string Act
 
 public sealed record BookingNoteDto(string Id, string AuthorName, string Text, DateTime CreatedAt);
 
+/// <summary>A refund owed after a cancellation; "pending" means staff still have to refund it on VNPAY.</summary>
+public sealed record BookingRefundDto(string Id, decimal Amount, string Status, string? Reason, DateTime CreatedAt);
+
 public sealed record BookingActivityDto(IReadOnlyList<BookingPaymentDto> Payments,
-    IReadOnlyList<BookingHistoryDto> History, IReadOnlyList<BookingNoteDto> Notes);
+    IReadOnlyList<BookingHistoryDto> History, IReadOnlyList<BookingNoteDto> Notes,
+    IReadOnlyList<BookingRefundDto> Refunds);
 
 public sealed record BookingNoteRequest(string? Text);
 

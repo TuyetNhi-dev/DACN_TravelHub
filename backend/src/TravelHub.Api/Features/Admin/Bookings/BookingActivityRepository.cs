@@ -43,8 +43,14 @@ public sealed class BookingActivityRepository(MySqlConnectionFactory connections
             WHERE n.booking_id = @id ORDER BY n.created_at DESC, n.id DESC
             """, bookingId, r => new BookingNoteDto(r.GetId("id"), r.GetString("full_name"), r.GetString("body"),
             r.GetUtcDateTime("created_at")), ct);
+        var refunds = await ListAsync(connection, """
+            SELECT r.id, r.amount, r.status, r.reason, r.created_at
+            FROM refunds r JOIN payments p ON p.id = r.payment_id
+            WHERE p.booking_id = @id ORDER BY r.created_at, r.id
+            """, bookingId, r => new BookingRefundDto(r.GetId("id"), r.GetDecimal("amount"), r.GetString("status"),
+            r.GetNullableString("reason"), r.GetUtcDateTime("created_at")), ct);
         return new BookingActivityDto(payments,
-            BookingNoteRules.History(owner.CreatedAt, owner.CustomerName, changes), notes);
+            BookingNoteRules.History(owner.CreatedAt, owner.CustomerName, changes), notes, refunds);
     }
 
     /// <summary>Adds the note and its audit row in one transaction (the audit summary never repeats the text).</summary>

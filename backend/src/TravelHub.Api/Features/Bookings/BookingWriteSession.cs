@@ -54,7 +54,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     {
         await using var command = Command("""
             SELECT t.title, t.code, d.operating_branch_id, l.name AS departure_from, d.departure_date,
-                d.return_date, d.adult_price, d.child_price, d.infant_price
+                d.return_date, d.adult_price, d.child_price, d.infant_price, d.is_non_refundable
             FROM tour_departures d
             JOIN tours t ON t.id = d.tour_id
             JOIN locations l ON l.id = d.departure_location_id
@@ -64,7 +64,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         return await command.ReadSingleAsync(r => new TourPricingRow(r.GetString("title"), r.GetString("code"),
                 r.GetUInt64("operating_branch_id"), r.GetString("departure_from"), r.GetDateOnly("departure_date"),
                 r.GetDateOnly("return_date"), r.GetDecimal("adult_price"), r.GetNullableDecimal("child_price"),
-                r.GetNullableDecimal("infant_price")), ct)
+                r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable")), ct)
             ?? throw new InvalidOperationException("Reserved departure disappeared inside the transaction.");
     }
 
@@ -74,7 +74,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     {
         await using var command = Command("""
             SELECT r.name AS room_name, h.name AS hotel_name, l.name AS city, r.max_guests,
-                o.id AS offer_id, o.nightly_price, o.terms
+                o.id AS offer_id, o.nightly_price, o.terms, o.is_non_refundable
             FROM room_types r
             JOIN hotels h ON h.id = r.hotel_id AND h.status = 'active'
             JOIN locations l ON l.id = h.location_id
@@ -91,7 +91,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         return await command.ReadSingleAsync(r => new HotelQuoteRow(r.GetString("room_name"),
             r.GetString("hotel_name"), r.GetString("city"), r.GetInt32("max_guests"),
             r.IsDBNull(r.GetOrdinal("offer_id")) ? null : r.GetUInt64("offer_id"),
-            r.GetNullableDecimal("nightly_price"), r.GetNullableString("terms")), ct);
+            r.GetNullableDecimal("nightly_price"), r.GetNullableString("terms"),
+            !r.IsDBNull(r.GetOrdinal("is_non_refundable")) && r.GetBoolean("is_non_refundable")), ct);
     }
 
     public async Task<FlightQuoteRow?> FindSellableFlightQuoteAsync(ulong offerId, DateTime nowUtc,
@@ -251,6 +252,32 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             command.Parameters.AddWithValue("@birthDate", passenger.BirthDate);
             await command.ExecuteNonQueryAsync(ct);
         }
+    }
+
+    /// <summary>
+    /// Records the refund against the order's successful payment, in the cancelling transaction. VNPAY refunds stay
+    /// pending until staff refund on the VNPAY portal; nothing is sent to VNPAY from here.
+    /// </summary>
+    public async Task InsertRefundAsync(ulong bookingId, ulong itemId, decimal amount, string reason,
+        CancellationToken ct)
+    {
+        await using var command = Command("""
+            INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status)
+            SELECT p.id, @item, @amount, @reason, IF(p.provider = @simulated, @succeeded, @pending)
+            FROM payments p WHERE p.booking_id = @booking AND p.status = @paid
+            ORDER BY p.id DESC LIMIT 1
+            """);
+        command.Parameters.AddWithValue("@item", itemId);
+        command.Parameters.AddWithValue("@amount", amount);
+        command.Parameters.AddWithValue("@reason", reason);
+        command.Parameters.AddWithValue("@simulated", PaymentProvider.Simulated);
+        command.Parameters.AddWithValue("@succeeded", RefundStatus.Succeeded);
+        command.Parameters.AddWithValue("@pending", RefundStatus.Pending);
+        command.Parameters.AddWithValue("@booking", bookingId);
+        command.Parameters.AddWithValue("@paid", PaymentStatus.Succeeded);
+        // A confirmed tour always has its payment; without one the cancellation must not commit.
+        if (await command.ExecuteNonQueryAsync(ct) != 1)
+            throw new InvalidOperationException($"Confirmed booking {bookingId} has no successful payment to refund.");
     }
 
     public async Task<LockedItem?> LockItemAsync(ulong bookingId, CancellationToken ct)
@@ -434,7 +461,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             r.IsDBNull(r.GetOrdinal("tour_departure_id")) ? null : r.GetUInt64("tour_departure_id"),
             r.GetInt32("quantity"), snapshot?.StartDate, snapshot?.EndDate,
             r.GetNullableUtcDateTime("hold_expires_at"), r.GetDecimal("total"),
-            r.IsDBNull(r.GetOrdinal("flight_offer_id")) ? null : r.GetUInt64("flight_offer_id"));
+            r.IsDBNull(r.GetOrdinal("flight_offer_id")) ? null : r.GetUInt64("flight_offer_id"),
+            snapshot?.NonRefundable ?? false);
     }
 }
 

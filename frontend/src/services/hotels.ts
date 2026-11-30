@@ -26,6 +26,7 @@ function decodeRoomType(row: Row): RoomType {
     description: optStr(row, "description", RESOURCE),
     referencePricePerNight: optNum(row, "referencePricePerNight", RESOURCE),
     offerTerms: optStr(row, "offerTerms", RESOURCE),
+    offerNonRefundable: bool(row, "offerNonRefundable", RESOURCE),
   };
 }
 

@@ -39,12 +39,16 @@ export function toSaveTourInput(form: TourForm): SaveTourInput {
 
 export type TermsForm = Record<keyof DepartureTerms, string>;
 
+/** Form value of a ticked checkbox (TermsForm holds strings, like the inputs it mirrors). */
+export const CHECKED = "true";
+
 export function toTerms(form: TermsForm): DepartureTerms {
   return {
     departureLocationId: form.departureLocationId, operatingBranchId: form.operatingBranchId,
     capacity: toNumber(form.capacity), minGuests: toNumber(form.minGuests), adultPrice: toNumber(form.adultPrice),
     childPrice: optionalPrice(form.childPrice),
     infantPrice: optionalPrice(form.infantPrice),
+    isNonRefundable: form.isNonRefundable === CHECKED,
   };
 }
 

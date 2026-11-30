@@ -16,6 +16,8 @@ export interface RoomType {
   description: string | null;
   referencePricePerNight: number | null;
   offerTerms: string | null;
+  /** The shown rate is "không hoàn hủy": cancelling refunds nothing. */
+  offerNonRefundable: boolean;
 }
 
 export interface HotelAmenity {

@@ -6,6 +6,7 @@ import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
 import { getAdminBooking } from "@/services/admin";
 import { AdminBookingActions } from "./AdminBookingActions";
+import { BookingRefunds } from "./BookingRefunds";
 
 export function AdminBookingPage({ bookingId }: { bookingId: string }) {
   return (
@@ -27,7 +28,10 @@ function AdminBookingDetail({ bookingId }: { bookingId: string }) {
     return <ErrorState error={state.error} onRetry={retry} backHref="/admin/bookings" backLabel="Danh sách đơn" />;
   }
   return (
-    <BookingDetailView booking={state.data}
-      actions={<AdminBookingActions booking={state.data} onChanged={replace} />} />
+    <>
+      <BookingDetailView booking={state.data}
+        actions={<AdminBookingActions booking={state.data} onChanged={replace} />} />
+      <BookingRefunds bookingId={bookingId} />
+    </>
   );
 }

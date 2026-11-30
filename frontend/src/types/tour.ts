@@ -76,6 +76,8 @@ export interface TourDeparture {
   childPrice: number | null;
   /** Null when the departure takes no infants. */
   infantPrice: number | null;
+  /** Promotional departure: cancelling refunds nothing. */
+  isNonRefundable: boolean;
   status: string;
   isBookable: boolean;
 }

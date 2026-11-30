@@ -51,6 +51,21 @@ export interface PriceLine {
   amount: number;
 }
 
+/** What cancelling a paid tour now would cost (mirrors CancellationQuoteDto); computed by the server. */
+export interface CancellationQuote {
+  daysBeforeDeparture: number;
+  feePercent: number;
+  fee: number;
+  refundAmount: number;
+  /** Promotional departure: cancelling is allowed but refunds nothing. */
+  nonRefundable: boolean;
+}
+
+export interface CancellationTier {
+  minDaysBefore: number;
+  feePercent: number;
+}
+
 export interface BookingDetail extends BookingSummary {
   endDate: string | null;
   subtotal: number;
@@ -62,6 +77,10 @@ export interface BookingDetail extends BookingSummary {
   paidAt: string | null;
   canCancel: boolean;
   canPay: boolean;
+  /** Set only when cancelling costs a fee (a paid tour); the cancel request must echo its refund. */
+  cancellationQuote: CancellationQuote | null;
+  /** Ordered at a "giá ưu đãi, không hoàn hủy" rate. */
+  nonRefundable: boolean;
 }
 
 export interface TourBookingRequest {

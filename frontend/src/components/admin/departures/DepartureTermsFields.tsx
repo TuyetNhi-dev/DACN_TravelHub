@@ -1,7 +1,7 @@
 "use client";
 
 import { FieldShell } from "@/components/services/ServiceFields";
-import type { TermsForm } from "@/lib/admin-forms";
+import { CHECKED, type TermsForm } from "@/lib/admin-forms";
 import { MAX_CAPACITY } from "@/lib/admin-departures";
 import { branchOptions } from "@/lib/admin-tours";
 import type { AdminLookups } from "@/types/admin";
@@ -59,6 +59,19 @@ export function DepartureTermsFields(props: DepartureTermsFieldsProps) {
       {number("capacity", "Số chỗ", true, `Từ 1 đến ${MAX_CAPACITY}`)}
       {number("minGuests", "Số khách tối thiểu", true, "Dưới số này, lịch được báo chưa đủ khách")}
       {PRICE_FIELDS.map(([key, label, required, hint]) => number(key, label, required, hint))}
+      <NonRefundableCheck id={id("isNonRefundable")} form={form} onChange={onChange} />
     </div>
+  );
+}
+
+function NonRefundableCheck({ id, form, onChange }: {
+  id: string; form: TermsForm; onChange: DepartureTermsFieldsProps["onChange"];
+}) {
+  return (
+    <label className="sh-check" htmlFor={id}>
+      <input id={id} type="checkbox" checked={form.isNonRefundable === CHECKED}
+        onChange={e => onChange("isNonRefundable", e.target.checked ? CHECKED : "")} />
+      Giá ưu đãi: khách hủy không được hoàn tiền
+    </label>
   );
 }

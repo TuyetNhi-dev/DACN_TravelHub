@@ -104,16 +104,25 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
     public Task<BookingDetailDto> GetForCustomerAsync(ulong customerId, string rawId, CancellationToken ct) =>
         GetForCustomerAsync(customerId, ResourceId.Parse(rawId, "id"), ct);
 
-    public async Task<BookingDetailDto> CancelForCustomerAsync(ulong customerId, string rawId, CancellationToken ct)
+    /// <summary>Problem "code" when the refund shown to the customer no longer matches (e.g. a day passed).</summary>
+    public const string CancellationQuoteChangedCode = "cancellation_quote_changed";
+
+    /// <summary>
+    /// Unpaid orders are withdrawn for free. A paid tour is cancelled against the fee table: seats go back and the
+    /// refund is recorded in the same transaction, but only if it still equals what the customer was shown.
+    /// </summary>
+    public async Task<BookingDetailDto> CancelForCustomerAsync(ulong customerId, string rawId,
+        CancelBookingRequest request, CancellationToken ct)
     {
         var bookingId = ResourceId.Parse(rawId, "id");
+        var today = clock.Today;
         await using (var session = await repository.BeginWriteAsync(ct))
         {
             var item = await session.LockItemAsync(bookingId, ct);
             // Someone else's order is reported as missing so order ids cannot be probed.
             if (item is null || item.CustomerId != customerId) throw NotFound();
-            if (!BookingLifecycle.CustomerCanCancel(item.Status, item.StartDate, clock.Today))
-                throw ApiException.Conflict("Đơn đã được xác nhận. Vui lòng liên hệ tổng đài để được hỗ trợ hủy.");
+            if (!BookingLifecycle.CustomerCanCancel(item.Status, item.StartDate, today))
+                await RefundPaidAsync(session, item, request, today, ct);
             await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
             await session.CommitAsync(ct);
         }
@@ -121,15 +130,42 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         return await GetForCustomerAsync(customerId, bookingId, ct);
     }
 
+    private async Task RefundPaidAsync(BookingWriteSession session, LockedItem item, CancelBookingRequest request,
+        DateOnly today, CancellationToken ct)
+    {
+        if (!BookingLifecycle.CustomerCanCancelPaid(item.ServiceType, item.Status, item.StartDate, today))
+            throw ApiException.Conflict(
+                "Đơn này không tự hủy được trên website. Vui lòng liên hệ tổng đài để được hỗ trợ.");
+        var quote = Quote(item.Total, item.StartDate!.Value, today, item.NonRefundable);
+        if (request.ExpectedRefund != quote.RefundAmount)
+            throw new ApiException(StatusCodes.Status409Conflict,
+                "Số tiền hoàn đã thay đổi. Vui lòng tải lại đơn để xem mức phí mới trước khi hủy.",
+                CancellationQuoteChangedCode);
+        if (quote.RefundAmount > 0)
+            await session.InsertRefundAsync(item.BookingId, item.ItemId, quote.RefundAmount,
+                CancellationPolicy.RefundReason(quote), ct);
+        logger.LogInformation("Paid booking {BookingId} cancelled {Days} days ahead, fee {Percent}%", item.BookingId,
+            quote.DaysBeforeDeparture, quote.FeePercent);
+    }
+
+    private CancellationQuoteDto Quote(decimal paid, DateOnly departure, DateOnly today, bool nonRefundable) =>
+        CancellationPolicy.Quote(paid, departure, today, nonRefundable, options.Value.EffectiveCancellationTiers);
+
     private async Task<BookingDetailDto> GetForCustomerAsync(ulong customerId, ulong bookingId, CancellationToken ct)
     {
         var row = await repository.FindDetailAsync(bookingId, ct);
         if (row is null || row.CustomerId != customerId) throw NotFound();
         var summary = row.Summary;
-        var canCancel = BookingLifecycle.CustomerCanCancel(summary.ItemStatus, summary.StartDate, clock.Today);
+        var today = clock.Today;
+        var paidCancel = BookingLifecycle.CustomerCanCancelPaid(summary.ServiceType, summary.ItemStatus,
+            summary.StartDate, today);
+        var canCancel = paidCancel || BookingLifecycle.CustomerCanCancel(summary.ItemStatus, summary.StartDate, today);
         var holdsSeats = BookingLifecycle.HoldsSeats(summary.ServiceType, summary.HoldExpiresAt);
         var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow);
-        return BookingMapper.ToDetail(row, canCancel, canPay, includeCustomer: false);
+        var quote = paidCancel
+            ? Quote(summary.Total, summary.StartDate!.Value, today, row.Snapshot?.NonRefundable ?? false)
+            : null;
+        return BookingMapper.ToDetail(row, canCancel, canPay, includeCustomer: false, quote);
     }
 
     /// <summary>Takes deal seats or explains, with the live count, why there are not enough left.</summary>

@@ -11,7 +11,7 @@ const departure = (changes = {}) => ({
   id: '11', tourId: '5', tourCode: 'SH-MB-003', tourTitle: 'Hạ Long', branchId: '1', branchName: 'Hà Nội',
   departureLocationId: '8', departureFrom: 'Hà Nội', departureDate: '2026-12-05', returnDate: '2026-12-06',
   capacity: 20, reservedSeats: 4, minGuests: 6, adultPrice: 4590000, childPrice: null, infantPrice: null,
-  status: 'open', canEdit: true,
+  isNonRefundable: false, status: 'open', canEdit: true,
   ...changes,
 });
 
@@ -42,8 +42,10 @@ test('edit form round-trips a departure and the update leaves out the departure 
   assert.equal(form.infantPrice, '');
   assert.deepEqual(plain(lib.toUpdateTerms({ ...form, capacity: '25', childPrice: '3.440.000' })), {
     operatingBranchId: '1', capacity: 25, minGuests: 6, adultPrice: 4590000, childPrice: 3440000,
-    infantPrice: null,
+    infantPrice: null, isNonRefundable: false,
   });
+  // The "giá ưu đãi" checkbox survives the round trip.
+  assert.equal(lib.toUpdateTerms(lib.termsFormFrom(departure({ isNonRefundable: true }))).isNonRefundable, true);
   // An empty infant price means "no infants", never 0; a typed 0 is a real free fare.
   assert.equal(lib.toUpdateTerms({ ...form, infantPrice: '0' }).infantPrice, 0);
 });

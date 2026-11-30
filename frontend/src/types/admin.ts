@@ -180,6 +180,8 @@ export interface AdminDeparture {
   childPrice: number | null;
   /** Null when the departure takes no infants. */
   infantPrice: number | null;
+  /** Promotional departure: customers may cancel but get no refund. */
+  isNonRefundable: boolean;
   status: DepartureStatus;
   canEdit: boolean;
   /** Orders still holding seats; shown before a cancellation. */
@@ -195,6 +197,7 @@ export interface DepartureTerms {
   adultPrice: number;
   childPrice: number | null;
   infantPrice: number | null;
+  isNonRefundable: boolean;
 }
 
 export interface BulkResult {

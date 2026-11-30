@@ -68,7 +68,7 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var errors = new ValidationErrors();
         var terms = DepartureRules.Terms(new DepartureTermsInput(current.DepartureLocationId,
             request.OperatingBranchId, request.Capacity, request.MinGuests, request.AdultPrice, request.ChildPrice,
-            request.InfantPrice), errors);
+            request.InfantPrice, request.IsNonRefundable), errors);
         errors.ThrowIfAny();
         DepartureRules.EnsureCapacityCoversReserved(terms.Capacity, current.ReservedSeats);
         if (Id(current.BranchId) != terms.OperatingBranchId)
@@ -146,13 +146,14 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
     {
         ["operatingBranchId"] = d.BranchId, ["capacity"] = d.Capacity, ["minGuests"] = d.MinGuests,
         ["adultPrice"] = d.AdultPrice, ["childPrice"] = d.ChildPrice, ["infantPrice"] = d.InfantPrice,
+        ["isNonRefundable"] = d.IsNonRefundable,
     };
 
     private static Dictionary<string, object?> Fields(ValidDepartureTerms t) => new()
     {
         ["operatingBranchId"] = ResourceId.Format(t.OperatingBranchId), ["capacity"] = t.Capacity,
         ["minGuests"] = t.MinGuests, ["adultPrice"] = t.AdultPrice, ["childPrice"] = t.ChildPrice,
-        ["infantPrice"] = t.InfantPrice,
+        ["infantPrice"] = t.InfantPrice, ["isNonRefundable"] = t.IsNonRefundable,
     };
 
     private static string Day(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);

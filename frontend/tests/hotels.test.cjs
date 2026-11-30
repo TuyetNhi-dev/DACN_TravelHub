@@ -15,7 +15,7 @@ const service = get => loadTs('src/services/hotels.ts', {
 const today = '2026-11-17';
 const stay = { checkIn: '2026-12-30', checkOut: '2027-01-02', guests: 3, rooms: 2 };
 const room = { id: 'R1', name: 'Deluxe', maxGuests: 2, description: null, referencePricePerNight: 1_000_000,
-  offerTerms: null };
+  offerTerms: null, offerNonRefundable: false };
 const hotel = (id, name, city, price, stars) => ({
   id, name, city, address: null, starRating: stars, description: null, referencePricePerNight: price,
 });

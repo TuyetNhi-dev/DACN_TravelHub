@@ -77,6 +77,13 @@ public static class PassengerType
     public const string Infant = "infant";
 }
 
+/// <summary>refunds.status (001). Simulated payments move no money, so their refunds succeed at once.</summary>
+public static class RefundStatus
+{
+    public const string Pending = "pending";
+    public const string Succeeded = "succeeded";
+}
+
 public static class BookingLimits
 {
     /// <summary>Adults + children (seat-taking travellers); infants are capped by the adult count instead.</summary>

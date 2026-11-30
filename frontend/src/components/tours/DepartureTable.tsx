@@ -51,6 +51,7 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
       <td data-label={DEPART}>
         {date}
         {holidays.length > 0 && <span className="departure-holiday">Dịp {holidays.join(", ")}</span>}
+        {departure.isNonRefundable && <span className="departure-holiday">Giá ưu đãi · hủy không hoàn tiền</span>}
       </td>
       <td data-label={RETURN}>{formatDate(departure.returnDate)}</td>
       <td data-label={PICKUP}>{departure.departureFrom}</td>

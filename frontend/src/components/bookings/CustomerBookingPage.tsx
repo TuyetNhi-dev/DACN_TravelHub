@@ -11,6 +11,7 @@ import { useResource } from "@/hooks/useResource";
 import { ApiError } from "@/lib/api-client";
 import { holdsSeats, tourCheckoutStep } from "@/lib/booking-rules";
 import { hasTicket, ticketHref } from "@/lib/check-in";
+import { cancellationQuoteText } from "@/lib/cancellation";
 import { cancelMyBooking, getMyBooking } from "@/services/bookings";
 import type { BookingDetail } from "@/types/booking";
 import { BookingDetailView } from "./BookingDetailView";
@@ -75,7 +76,7 @@ function CustomerActions({ booking, onChanged }: { booking: BookingDetail; onCha
     setBusy(true);
     setError("");
     try {
-      onChanged(await cancelMyBooking(booking.id));
+      onChanged(await cancelMyBooking(booking.id, booking.cancellationQuote?.refundAmount ?? null));
       setConfirming(false);
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : "Không thể hủy đơn. Vui lòng thử lại.");
@@ -93,11 +94,7 @@ function CustomerActions({ booking, onChanged }: { booking: BookingDetail; onCha
       {confirming && (
         <div className="sh-state" role="alertdialog" aria-labelledby="cancel-title">
           <h3 id="cancel-title">Xác nhận hủy đơn {booking.code}?</h3>
-          <p>
-            {holdsSeats(booking)
-              ? "Chỗ đã giữ sẽ được trả lại cho khách khác."
-              : "Yêu cầu gửi đối tác sẽ được rút lại."}
-          </p>
+          <CancelConsequence booking={booking} />
           <div className="sh-state-actions">
             <button className="btn btn-primary" onClick={() => void cancel()} disabled={busy}>
               {busy ? "Đang hủy…" : "Đồng ý hủy"}
@@ -108,5 +105,25 @@ function CustomerActions({ booking, onChanged }: { booking: BookingDetail; onCha
       )}
       <Link className="btn btn-ghost" href="/bookings">Về danh sách đơn</Link>
     </div>
+  );
+}
+
+/** What cancelling does: free for unpaid orders, the fee and refund for a paid tour (computed by the server). */
+function CancelConsequence({ booking }: { booking: BookingDetail }) {
+  const quote = booking.cancellationQuote;
+  if (!quote) {
+    const freed = holdsSeats(booking)
+      ? "Chỗ đã giữ sẽ được trả lại cho khách khác."
+      : "Yêu cầu gửi đối tác sẽ được rút lại.";
+    return <p>{freed}</p>;
+  }
+  return (
+    <>
+      <p><strong>{cancellationQuoteText(quote)}</strong></p>
+      <p className="sh-hotel-caption">
+        Chỗ được trả lại cho khách khác. Tiền hoàn được SàiHành xử lý thủ công; với thanh toán mô phỏng, không có tiền
+        thật được hoàn. <Link href="/huy-va-hoan-tien">Xem chính sách hủy</Link>
+      </p>
+    </>
   );
 }

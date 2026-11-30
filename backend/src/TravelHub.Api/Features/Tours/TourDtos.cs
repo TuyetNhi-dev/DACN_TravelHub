@@ -45,7 +45,9 @@ public sealed record TourDepartureDto(
     string Status,
     bool IsBookable,
     /// <summary>Null when this departure takes no infants.</summary>
-    decimal? InfantPrice);
+    decimal? InfantPrice,
+    /// <summary>Promotional departure: cancelling refunds nothing (migration 019).</summary>
+    bool IsNonRefundable);
 
 /// <summary>
 /// One bookable departure leaving soon (home "Sắp khởi hành"). Seats and price are this departure's own values
@@ -110,7 +112,8 @@ public sealed record TourDepartureRow(
     decimal AdultPrice,
     decimal? ChildPrice,
     string Status,
-    decimal? InfantPrice = null);
+    decimal? InfantPrice = null,
+    bool IsNonRefundable = false);
 
 public static class DepartureStatus
 {

@@ -195,20 +195,26 @@ export const cancellationPolicy: ContentDocument = {
         + "nhận, hoặc đã được đối tác xác nhận nhưng bạn chưa thanh toán (khách sạn, vé máy bay).",
       "Chưa đến ngày sử dụng dịch vụ (ngày khởi hành hoặc ngày nhận phòng).",
     ] },
-    { id: "da-thanh-toan", heading: "2. Đơn đã thanh toán", paragraphs: [
-      "Đơn đã thanh toán hoặc đã xác nhận không tự hủy được trên website. Vui lòng liên hệ tổng đài để được hỗ trợ.",
+    { id: "da-thanh-toan", heading: "2. Đơn đã thanh toán", items: [
+      "Tour đã thanh toán: bấm \"Hủy đơn\" trên trang đơn để tự hủy, đến hết ngày trước ngày khởi hành. Trước khi "
+        + "xác nhận, hệ thống hiện mức phí và số tiền hoàn lại; phí tính theo bảng ở mục 4.",
+      "Tour đặt theo lịch ghi \"Giá ưu đãi\": vẫn hủy được để trả chỗ, nhưng không được hoàn tiền.",
+      "Trong ngày khởi hành, và với khách sạn, vé máy bay đã thanh toán: vui lòng liên hệ tổng đài. Giá phòng ghi "
+        + "\"Không hoàn hủy\" không được hoàn tiền khi hủy.",
     ] },
     { id: "tu-dong-huy", heading: "3. Đơn tự hủy", items: [
       "Tour và vé deal: nếu không thanh toán trong 10 phút giữ chỗ, đơn tự hủy và chỗ được trả lại. Bạn không mất phí.",
       "Khách sạn và vé máy bay: nếu đối tác báo hết phòng hoặc hết chỗ, đơn chuyển sang trạng thái không thành công. "
         + "Bạn chưa thanh toán ở bước này nên không mất phí.",
     ] },
-    { id: "phi-huy", heading: "4. Phí hủy theo thời điểm (đang áp dụng thử nghiệm)", paragraphs: [
-      "Phí hủy tính theo số ngày trước ngày khởi hành hiện đang áp dụng thử nghiệm và chưa được hệ thống tự động tính. "
-        + "Khi tính năng này hoàn thiện, mức phí sẽ được công bố trên trang này trước khi áp dụng.",
+    { id: "phi-huy", heading: "4. Phí hủy tour đã thanh toán", paragraphs: [
+      "Phí tính trên tổng tiền đơn, theo số ngày từ hôm nay (giờ Việt Nam) đến ngày khởi hành; số tiền được làm tròn "
+        + "đến đồng. Bảng phí dưới đây lấy trực tiếp từ hệ thống, đúng mức được áp dụng khi bạn hủy.",
     ] },
     { id: "hoan-tien", heading: "5. Hoàn tiền", items: [
       "Thanh toán hiện là mô phỏng, không trừ tiền thật, nên không phát sinh hoàn tiền thật.",
+      "Thanh toán qua VNPAY (môi trường thử nghiệm): khoản hoàn sau khi hủy được ghi nhận ngay và nhân viên hoàn thủ "
+        + "công qua VNPAY.",
       "Khi dùng cổng VNPAY (môi trường thử nghiệm): nếu VNPAY báo đã trừ tiền nhưng thời gian giữ chỗ đã hết và đơn đã "
         + "tự hủy, giao dịch được ghi nhận là cần hoàn tiền và nhân viên xử lý hoàn tiền thủ công qua VNPAY. Việc hoàn "
         + "tiền này đang áp dụng thử nghiệm.",

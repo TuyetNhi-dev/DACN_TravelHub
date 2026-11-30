@@ -93,13 +93,7 @@ function DepartureRow({ departure, actions, busy, onEdit, onToggle }: RowProps) 
         {seats.text}
         {seats.belowMinimum && <small className="adm-warn">Chưa đủ {departure.minGuests} khách tối thiểu</small>}
       </td>
-      <td data-label={PRICE}>
-        {formatCurrency(departure.adultPrice)}
-        <small>Trẻ em: {formatCurrency(departure.childPrice ?? departure.adultPrice)}</small>
-        <small>
-          Em bé: {departure.infantPrice === null ? "không nhận" : formatCurrency(departure.infantPrice)}
-        </small>
-      </td>
+      <td data-label={PRICE}><DeparturePrices departure={departure} /></td>
       <td data-label={STATUS}><Badge tone={status.tone}>{status.label}</Badge></td>
       <td data-label={ACTIONS}>
         <div className="adm-actions">
@@ -114,5 +108,16 @@ function DepartureRow({ departure, actions, busy, onEdit, onToggle }: RowProps) 
         </div>
       </td>
     </tr>
+  );
+}
+
+function DeparturePrices({ departure }: { departure: AdminDeparture }) {
+  return (
+    <>
+      {formatCurrency(departure.adultPrice)}
+      <small>Trẻ em: {formatCurrency(departure.childPrice ?? departure.adultPrice)}</small>
+      <small>Em bé: {departure.infantPrice === null ? "không nhận" : formatCurrency(departure.infantPrice)}</small>
+      {departure.isNonRefundable && <small className="adm-warn">Giá ưu đãi · hủy không hoàn tiền</small>}
+    </>
   );
 }

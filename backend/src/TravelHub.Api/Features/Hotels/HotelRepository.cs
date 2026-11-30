@@ -54,7 +54,7 @@ public sealed class HotelRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand("""
-            SELECT r.id, r.name, r.max_guests, r.description, o.nightly_price, o.terms
+            SELECT r.id, r.name, r.max_guests, r.description, o.nightly_price, o.terms, o.is_non_refundable
             FROM room_types r
             LEFT JOIN hotel_offers o ON o.id = (
                 SELECT offer.id FROM hotel_offers offer
@@ -72,7 +72,8 @@ public sealed class HotelRepository(MySqlConnectionFactory connections)
             reader.GetInt32("max_guests"),
             reader.GetNullableString("description"),
             reader.GetNullableDecimal("nightly_price"),
-            reader.GetNullableString("terms")), ct);
+            reader.GetNullableString("terms"),
+            !reader.IsDBNull(reader.GetOrdinal("is_non_refundable")) && reader.GetBoolean("is_non_refundable")), ct);
     }
 
     public async Task<IReadOnlyList<HotelAmenityDto>> ListAmenitiesAsync(ulong hotelId, CancellationToken ct)

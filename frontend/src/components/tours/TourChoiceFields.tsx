@@ -46,6 +46,9 @@ export function TourChoiceFields(props: TourChoiceFieldsProps) {
           : `Em bé dưới 2 tuổi ngồi cùng người lớn, không chiếm chỗ; tối đa 1 bé mỗi người lớn, `
             + `giá ${formatCurrency(departure.infantPrice)}.`}
       </p>
+      {departure.isNonRefundable && (
+        <p className="sh-hint" role="note">Lịch giá ưu đãi: vẫn hủy được nhưng không được hoàn tiền.</p>
+      )}
     </>
   );
 }

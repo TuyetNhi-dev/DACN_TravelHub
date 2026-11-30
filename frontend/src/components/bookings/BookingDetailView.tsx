@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/Badge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PASSENGER_LABELS, SERVICE_LABELS, itemStatusMeta } from "@/lib/booking-rules";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
@@ -53,6 +54,7 @@ export function BookingDetailView({ booking, actions }: BookingDetailViewProps) 
             ))}
           </ol>
         </section>
+        {booking.nonRefundable && <Badge tone="warning">Giá ưu đãi · hủy không hoàn tiền</Badge>}
         {booking.terms && (
           <section className="sh-panel"><h2>Điều kiện</h2><p>{booking.terms}</p></section>
         )}

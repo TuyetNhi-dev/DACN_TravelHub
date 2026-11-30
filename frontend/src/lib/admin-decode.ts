@@ -120,7 +120,7 @@ export function decodeDeparture(r: Row): AdminDeparture {
     departureDate: isoDate(r, "departureDate", R), returnDate: isoDate(r, "returnDate", R),
     capacity: num(r, "capacity", R), reservedSeats: num(r, "reservedSeats", R), minGuests: num(r, "minGuests", R),
     adultPrice: num(r, "adultPrice", R), childPrice: optNum(r, "childPrice", R),
-    infantPrice: optNum(r, "infantPrice", R),
+    infantPrice: optNum(r, "infantPrice", R), isNonRefundable: bool(r, "isNonRefundable", R),
     status: str(r, "status", R) as DepartureStatus, canEdit: bool(r, "canEdit", R),
     activeBookings: typeof r.activeBookings === "number" ? r.activeBookings : 0,
     cancelReason: optStr(r, "cancelReason", R),

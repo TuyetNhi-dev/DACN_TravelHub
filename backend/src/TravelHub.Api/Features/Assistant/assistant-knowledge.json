@@ -391,7 +391,7 @@
       "title": "Chính sách hủy & hoàn tiền: 2. Đơn đã thanh toán",
       "section": "Chính sách hủy & hoàn tiền",
       "url": "/huy-va-hoan-tien#da-thanh-toan",
-      "text": "Đơn đã thanh toán hoặc đã xác nhận không tự hủy được trên website. Vui lòng liên hệ tổng đài để được hỗ trợ."
+      "text": "Tour đã thanh toán: bấm \"Hủy đơn\" trên trang đơn để tự hủy, đến hết ngày trước ngày khởi hành. Trước khi xác nhận, hệ thống hiện mức phí và số tiền hoàn lại; phí tính theo bảng ở mục 4.\nTour đặt theo lịch ghi \"Giá ưu đãi\": vẫn hủy được để trả chỗ, nhưng không được hoàn tiền.\nTrong ngày khởi hành, và với khách sạn, vé máy bay đã thanh toán: vui lòng liên hệ tổng đài. Giá phòng ghi \"Không hoàn hủy\" không được hoàn tiền khi hủy."
     },
     {
       "id": "policy:huy-va-hoan-tien#tu-dong-huy",
@@ -404,10 +404,10 @@
     {
       "id": "policy:huy-va-hoan-tien#phi-huy",
       "kind": "policy",
-      "title": "Chính sách hủy & hoàn tiền: 4. Phí hủy theo thời điểm (đang áp dụng thử nghiệm)",
+      "title": "Chính sách hủy & hoàn tiền: 4. Phí hủy tour đã thanh toán",
       "section": "Chính sách hủy & hoàn tiền",
       "url": "/huy-va-hoan-tien#phi-huy",
-      "text": "Phí hủy tính theo số ngày trước ngày khởi hành hiện đang áp dụng thử nghiệm và chưa được hệ thống tự động tính. Khi tính năng này hoàn thiện, mức phí sẽ được công bố trên trang này trước khi áp dụng."
+      "text": "Phí tính trên tổng tiền đơn, theo số ngày từ hôm nay (giờ Việt Nam) đến ngày khởi hành; số tiền được làm tròn đến đồng. Bảng phí dưới đây lấy trực tiếp từ hệ thống, đúng mức được áp dụng khi bạn hủy."
     },
     {
       "id": "policy:huy-va-hoan-tien#hoan-tien",
@@ -415,7 +415,7 @@
       "title": "Chính sách hủy & hoàn tiền: 5. Hoàn tiền",
       "section": "Chính sách hủy & hoàn tiền",
       "url": "/huy-va-hoan-tien#hoan-tien",
-      "text": "Thanh toán hiện là mô phỏng, không trừ tiền thật, nên không phát sinh hoàn tiền thật.\nKhi dùng cổng VNPAY (môi trường thử nghiệm): nếu VNPAY báo đã trừ tiền nhưng thời gian giữ chỗ đã hết và đơn đã tự hủy, giao dịch được ghi nhận là cần hoàn tiền và nhân viên xử lý hoàn tiền thủ công qua VNPAY. Việc hoàn tiền này đang áp dụng thử nghiệm."
+      "text": "Thanh toán hiện là mô phỏng, không trừ tiền thật, nên không phát sinh hoàn tiền thật.\nThanh toán qua VNPAY (môi trường thử nghiệm): khoản hoàn sau khi hủy được ghi nhận ngay và nhân viên hoàn thủ công qua VNPAY.\nKhi dùng cổng VNPAY (môi trường thử nghiệm): nếu VNPAY báo đã trừ tiền nhưng thời gian giữ chỗ đã hết và đơn đã tự hủy, giao dịch được ghi nhận là cần hoàn tiền và nhân viên xử lý hoàn tiền thủ công qua VNPAY. Việc hoàn tiền này đang áp dụng thử nghiệm."
     },
     {
       "id": "policy:huy-va-hoan-tien#lien-he",

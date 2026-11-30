@@ -4,10 +4,10 @@ public sealed record DepartureState(string Status, DateOnly DepartureDate, int C
 
 public sealed record TourPricingRow(string TourTitle, string TourCode, ulong OperatingBranchId,
     string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate, decimal AdultPrice, decimal? ChildPrice,
-    decimal? InfantPrice);
+    decimal? InfantPrice, bool NonRefundable);
 
 public sealed record HotelQuoteRow(string RoomTypeName, string HotelName, string City, int MaxGuests,
-    ulong? OfferId, decimal? NightlyPrice, string? Terms);
+    ulong? OfferId, decimal? NightlyPrice, string? Terms, bool NonRefundable);
 
 public sealed record FlightQuoteRow(ulong FlightId, ulong OfferId, string FlightNumber, string Airline,
     string OriginCode, string OriginCity, string DestinationCode, string DestinationCity,
@@ -28,7 +28,7 @@ public sealed record NewBooking(ulong CustomerId, ulong? SellingBranchId, string
 /// <summary>Item locked FOR UPDATE while its status changes, so two operators cannot act on it at once.</summary>
 public sealed record LockedItem(ulong BookingId, ulong ItemId, ulong CustomerId, ulong? SellingBranchId,
     string ServiceType, string Status, ulong? DepartureId, int Seats, DateOnly? StartDate, DateOnly? EndDate,
-    DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null)
+    DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null, bool NonRefundable = false)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
 }

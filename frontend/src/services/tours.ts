@@ -41,6 +41,7 @@ function decodeDeparture(row: Row): TourDeparture {
     adultPrice: num(row, "adultPrice", RESOURCE),
     childPrice: optNum(row, "childPrice", RESOURCE),
     infantPrice: optNum(row, "infantPrice", RESOURCE),
+    isNonRefundable: bool(row, "isNonRefundable", RESOURCE),
     status: str(row, "status", RESOURCE),
     isBookable: bool(row, "isBookable", RESOURCE),
   };

@@ -18,6 +18,10 @@ export function decodeBookingActivity(row: Row): BookingActivity {
       id: str(n, "id", R), authorName: str(n, "authorName", R), text: str(n, "text", R),
       createdAt: str(n, "createdAt", R),
     }), R),
+    refunds: list(row.refunds, r => ({
+      id: str(r, "id", R), amount: num(r, "amount", R), status: str(r, "status", R),
+      reason: optStr(r, "reason", R), createdAt: str(r, "createdAt", R),
+    }), R),
   };
 }
 

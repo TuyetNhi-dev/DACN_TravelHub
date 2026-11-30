@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Options;
 using TravelHub.Api.Common.Http;
+using TravelHub.Api.Configuration;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Tickets;
 
@@ -41,9 +43,15 @@ public static class BookingEndpoints
                 CancellationToken ct) => Results.Ok(new ItemResponse<PayBookingResponse>(
                 await service.InitiateVnPayAsync(http.GetRequiredUserId(), id, ClientIp(http), ct))))
             .RequireRateLimiting(CreateRateLimitPolicy);
-        group.MapPost("/{id}/cancel", async (string id, HttpContext http, BookingService service,
-            CancellationToken ct) => Results.Ok(new ItemResponse<BookingDetailDto>(
-                await service.CancelForCustomerAsync(http.GetRequiredUserId(), id, ct))));
+        group.MapPost("/{id}/cancel", async (string id, CancelBookingRequest request, HttpContext http,
+            BookingService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingDetailDto>(
+                await service.CancelForCustomerAsync(http.GetRequiredUserId(), id, request, ct))));
+
+        // Public: the tour page and the policy page show the same table the server charges.
+        app.MapGet("/api/policies/cancellation", (IOptions<BookingOptions> options) =>
+                Results.Ok(ListResponse<CancellationTierDto>.From(options.Value.EffectiveCancellationTiers
+                    .Select(tier => new CancellationTierDto(tier.MinDaysBefore, tier.FeePercent)).ToList())))
+            .WithTags("Bookings");
     }
 
     /// <summary>VNPAY expects a dotted IPv4 in vnp_IpAddr; Kestrel reports IPv4 clients as IPv6-mapped.</summary>

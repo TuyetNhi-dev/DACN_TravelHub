@@ -53,12 +53,19 @@ public sealed record BookingDetailDto(
     IReadOnlyList<PassengerDto> Passengers,
     BookingCustomerDto? Customer,
     bool CanCancel,
-    bool CanPay);
+    bool CanPay,
+    /// <summary>Set only when cancelling now costs a fee (a paid tour): what would be kept and refunded.</summary>
+    CancellationQuoteDto? CancellationQuote = null,
+    bool NonRefundable = false);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.
 /// Gateway selects the payment method: "vnpay" redirects to VNPAY; anything else uses the simulated flow.
 /// </summary>
+/// <param name="ExpectedRefund">The refund the customer saw (BookingDetailDto.CancellationQuote); required to
+/// cancel a paid tour so a fee that changed meanwhile is never charged silently. Ignored for unpaid orders.</param>
+public sealed record CancelBookingRequest(decimal? ExpectedRefund);
+
 public sealed record PayBookingRequest(string? IdempotencyKey, string? Gateway);
 
 /// <summary>
@@ -77,5 +84,7 @@ public sealed record PayBookingResponse(string Type, BookingDetailDto? Booking, 
 /// <summary>
 /// Frozen at order time in booking_items.price_snapshot so later catalogue edits never change an order.
 /// </summary>
+/// <param name="NonRefundable">Copied from the departure or room rate when ordering (migration 019); orders
+/// placed before it read as false.</param>
 public sealed record BookingSnapshot(string Title, string? Subtitle, DateOnly? StartDate, DateOnly? EndDate,
-    IReadOnlyList<PriceLineDto> PriceLines, string? Terms);
+    IReadOnlyList<PriceLineDto> PriceLines, string? Terms, bool NonRefundable = false);
