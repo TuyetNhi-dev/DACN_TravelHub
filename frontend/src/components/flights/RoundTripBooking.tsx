@@ -60,7 +60,10 @@ function ReturnLegStep({ outboundBooking, inbound, passengers }: ReturnLegStepPr
   const { submit, busy, error } = useBookingSubmit();
   const outboundHref = `/bookings/${encodeURIComponent(outboundBooking.id)}?created=1`;
   const shortage = seatShortage(inbound, passengers.length);
-  const send = () => void submit(() => createFlightBooking({ offerId: inbound.offerId, passengers }),
+  // The return leg is the same trip: same travellers and the same đặt hộ contact as the outbound order.
+  const send = () => void submit(() => createFlightBooking({
+    offerId: inbound.offerId, passengers, contact: outboundBooking.contact,
+  }),
     booking => router.push(`/bookings/${encodeURIComponent(booking.id)}?created=1`));
 
   return (

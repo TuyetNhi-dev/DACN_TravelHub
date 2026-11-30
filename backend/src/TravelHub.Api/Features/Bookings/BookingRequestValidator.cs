@@ -1,5 +1,6 @@
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
+using TravelHub.Api.Features.Auth;
 
 namespace TravelHub.Api.Features.Bookings;
 
@@ -115,6 +116,23 @@ public static class BookingRequestValidator
             if (name is not null && knownType) result.Add(new ValidPassenger(name, type!, passenger.BirthDate));
         }
         return result;
+    }
+
+    /// <summary>
+    /// Đặt hộ: name and Vietnamese phone are required, email is optional. Null input means "contact the account".
+    /// The phone is stored normalised ("0…" digits) and the email lower-cased, as on accounts.
+    /// </summary>
+    public static BookingContactDto? Contact(BookingContactInput? input)
+    {
+        if (input is null) return null;
+        var errors = new ValidationErrors();
+        var name = ValidName(input.FullName, "contact.fullName", errors);
+        var phone = PhoneNumber.NormalizeVietnamese(input.Phone);
+        errors.AddIf(phone is null, "contact.phone", PhoneNumber.InvalidMessage);
+        var hasEmail = !string.IsNullOrWhiteSpace(input.Email);
+        errors.AddIf(hasEmail && !AuthService.IsValidEmail(input.Email), "contact.email", "Email không hợp lệ.");
+        errors.ThrowIfAny();
+        return new BookingContactDto(name!, phone!, hasEmail ? AuthService.NormalizeEmail(input.Email!) : null);
     }
 
     private static string? ValidName(string? raw, string field, ValidationErrors errors)

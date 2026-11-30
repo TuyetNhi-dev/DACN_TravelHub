@@ -14,7 +14,10 @@ public sealed record ManifestBookingDto(string BookingId, string Code, string St
 public sealed record ManifestDto(AdminDepartureDto Departure, IReadOnlyList<ManifestBookingDto> Bookings,
     int TotalGuests);
 
-/// <summary>Group list of one departure: every order still holding seats, with its passengers.</summary>
+/// <summary>
+/// Group list of one departure: every order still holding seats, with its passengers. The contact is the person the
+/// order was booked for (đặt hộ), else the account holder; a contact without email falls back to the account email.
+/// </summary>
 public sealed class ManifestRepository(MySqlConnectionFactory connections)
 {
     public async Task<IReadOnlyList<ManifestBookingDto>> ListBookingsAsync(ulong departureId, CancellationToken ct)
@@ -22,8 +25,9 @@ public sealed class ManifestRepository(MySqlConnectionFactory connections)
         await using var connection = await connections.OpenAsync(ct);
         var passengers = await ListPassengersAsync(connection, departureId, ct);
         await using var command = new MySqlCommand("""
-            SELECT b.id, b.booking_code, i.id AS item_id, i.status, u.full_name, u.phone, u.email,
-                td.adult_count, td.child_count, td.infant_count
+            SELECT b.id, b.booking_code, i.id AS item_id, i.status,
+                COALESCE(b.contact_name, u.full_name) AS full_name, COALESCE(b.contact_phone, u.phone) AS phone,
+                COALESCE(b.contact_email, u.email) AS email, td.adult_count, td.child_count, td.infant_count
             FROM tour_booking_details td
             JOIN booking_items i ON i.id = td.booking_item_id
             JOIN bookings b ON b.id = i.booking_id

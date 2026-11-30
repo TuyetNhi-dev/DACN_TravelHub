@@ -11,6 +11,7 @@ import { useBookingSubmit } from "@/hooks/useBookingSubmit";
 import {
   MAX_TOUR_TRAVELERS, infantBirthIssue, passengersIssue, resizePassengers, trimPassengers,
 } from "@/lib/booking-rules";
+import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking-contact";
 import { vietnamToday } from "@/lib/format";
 import { bookableCounts } from "@/lib/tour-display";
 import { createTourBooking } from "@/services/bookings";
@@ -101,20 +102,20 @@ interface BookingFieldsProps {
 }
 
 function BookingFields(props: BookingFieldsProps) {
-  const { departure, counts, maxTravelers, passengers, onPassengersChange, cartButton } = props;
+  const { departure, counts, passengers, onPassengersChange, cartButton } = props;
   const { submit, busy, error, setError } = useBookingSubmit();
   const { removeDeparture } = useCart();
   const hasPhone = useHasContactPhone();
+  const [contact, setContact] = useState(EMPTY_CONTACT);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const issue = counts.adultCount + counts.childCount > maxTravelers
-      ? `Lịch này chỉ nhận tối đa ${maxTravelers} khách cho một đơn.`
-      : passengersIssue(passengers) ?? infantBirthIssue(passengers, departure.departureDate, vietnamToday());
+    const issue = bookingIssue(props, contact);
     if (issue) { setError(issue); return; }
     void submit(async () => {
       const booking = await createTourBooking({
         departureId: departure.id, ...counts, passengers: trimPassengers(passengers),
+        contact: contactRequest(contact),
       });
       // The departure is booked now, so its cart line (if any) is no longer needed.
       await removeDeparture(departure.id);
@@ -125,7 +126,7 @@ function BookingFields(props: BookingFieldsProps) {
   return (
     <form className="sh-form" onSubmit={handleSubmit} aria-describedby="tour-booking-note">
       <PassengerFields passengers={passengers} onChange={onPassengersChange} idPrefix="tour-passenger" />
-      <ContactDetails />
+      <ContactDetails contact={contact} onContactChange={setContact} />
       <TourEstimate departure={departure} counts={counts} />
       {error && <p className="sh-error" role="alert">{error}</p>}
       {!hasPhone && <MissingPhoneHint />}
@@ -141,4 +142,13 @@ function BookingFields(props: BookingFieldsProps) {
       </p>
     </form>
   );
+}
+
+/** First problem to show before sending; the server checks every rule again. */
+function bookingIssue({ departure, counts, maxTravelers, passengers }: BookingFieldsProps, contact: ContactForm) {
+  if (counts.adultCount + counts.childCount > maxTravelers) {
+    return `Lịch này chỉ nhận tối đa ${maxTravelers} khách cho một đơn.`;
+  }
+  return passengersIssue(passengers) ?? infantBirthIssue(passengers, departure.departureDate, vietnamToday())
+    ?? contactIssue(contact);
 }

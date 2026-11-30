@@ -13,6 +13,7 @@ import { useResource } from "@/hooks/useResource";
 import { nameIssue } from "@/lib/booking-rules";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { roomIssue, stayEstimate, stayNights, stayParams } from "@/lib/hotel-stay";
+import { contactIssue, contactRequest, EMPTY_CONTACT } from "@/lib/booking-contact";
 import { createHotelBooking } from "@/services/bookings";
 import { getHotel } from "@/services/hotels";
 import type { HotelDetail, Stay } from "@/types/hotel";
@@ -65,15 +66,19 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
   const [guestName, setGuestName] = useState(defaultGuestName);
   const { submit, busy, error, setError } = useBookingSubmit();
   const hasPhone = useHasContactPhone();
+  const [contact, setContact] = useState(EMPTY_CONTACT);
   const room = detail.roomTypes.find(item => item.id === roomId);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const issue = room ? roomIssue(room, stay) ?? nameIssue(guestName) : "Vui lòng chọn loại phòng.";
+    const issue = room
+      ? roomIssue(room, stay) ?? nameIssue(guestName) ?? contactIssue(contact)
+      : "Vui lòng chọn loại phòng.";
     if (issue || !room) { setError(issue ?? ""); return; }
     void submit(() => createHotelBooking({
       roomTypeId: room.id, checkIn: stay.checkIn, checkOut: stay.checkOut,
       roomCount: stay.rooms, guestCount: stay.guests, leadGuestName: guestName.trim(),
+      contact: contactRequest(contact),
     }));
   }
 
@@ -103,7 +108,7 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
             <small>Đối tác dùng tên này để đối chiếu khi nhận phòng.</small>
           </label>
         </section>
-        <ContactDetails />
+        <ContactDetails contact={contact} onContactChange={setContact} />
       </div>
       <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
         <h2>{detail.hotel.name}</h2>

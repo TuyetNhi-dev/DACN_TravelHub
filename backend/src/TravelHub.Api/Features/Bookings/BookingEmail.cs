@@ -32,7 +32,7 @@ public static class BookingEmail
             "Đơn đang giữ chỗ",
             $"SàiHành đã giữ chỗ cho đơn {booking.Code}. Vui lòng thanh toán trước {deadline} (giờ Việt Nam).",
             [.. Details(booking), ("Giữ chỗ đến", deadline)],
-            [new Link("Thanh toán đơn", BookingUrl(booking, frontendBaseUrl))],
+            OwnerLinks(booking, customer, [new Link("Thanh toán đơn", BookingUrl(booking, frontendBaseUrl))]),
             "Sau thời hạn trên, đơn tự động hủy và chỗ được trả lại. Nếu bạn không đặt đơn này, hãy bỏ qua email."));
     }
 
@@ -51,9 +51,28 @@ public static class BookingEmail
             "Thanh toán thành công",
             $"SàiHành đã nhận thanh toán cho đơn {booking.Code}. Đơn của bạn đã được xác nhận.",
             [.. Details(booking), ("Thời gian thanh toán", paidAt)],
-            links,
+            OwnerLinks(booking, customer, links),
             "Vui lòng mang vé điện tử hoặc mã đơn khi đến điểm hẹn. Cần hỗ trợ, hãy trả lời email này."));
     }
+
+    /// <summary>
+    /// The account holder always gets the email; on an order booked for someone else (đặt hộ) the contact gets it too,
+    /// unless they gave no email or the same address (compared case-insensitively, as emails are stored lower-cased).
+    /// </summary>
+    public static IReadOnlyList<BookingCustomerDto> Recipients(BookingCustomerDto owner, BookingContactDto? contact)
+    {
+        if (contact?.Email is not { } email || string.Equals(email, owner.Email, StringComparison.OrdinalIgnoreCase))
+            return [owner];
+        return [owner, new BookingCustomerDto(owner.Id, contact.FullName, email, contact.Phone)];
+    }
+
+    /// <summary>
+    /// Order pages open only for the account holder, so the đặt hộ contact gets the facts without links.
+    /// </summary>
+    private static IReadOnlyList<Link> OwnerLinks(BookingDetailDto booking, BookingCustomerDto recipient,
+        IReadOnlyList<Link> links) =>
+        booking.Customer is null || string.Equals(booking.Customer.Email, recipient.Email,
+            StringComparison.OrdinalIgnoreCase) ? links : [];
 
     private static IEnumerable<(string Label, string Value)> Details(BookingDetailDto booking)
     {

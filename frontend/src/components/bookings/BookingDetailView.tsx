@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/Badge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PASSENGER_LABELS, SERVICE_LABELS, itemStatusMeta } from "@/lib/booking-rules";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
-import type { BookingDetail } from "@/types/booking";
+import type { BookingContact, BookingDetail } from "@/types/booking";
 
 interface BookingDetailViewProps {
   booking: BookingDetail;
@@ -43,6 +43,7 @@ export function BookingDetailView({ booking, actions }: BookingDetailViewProps) 
             </dl>
           </section>
         )}
+        {booking.contact && <ContactPanel contact={booking.contact} />}
         <section className="sh-panel">
           <h2>Danh sách khách ({booking.passengers.length})</h2>
           <ol className="sh-passengers">
@@ -76,5 +77,19 @@ export function BookingDetailView({ booking, actions }: BookingDetailViewProps) 
         {actions}
       </aside>
     </div>
+  );
+}
+
+/** Đặt hộ: the person SàiHành calls about this order instead of the account holder. */
+function ContactPanel({ contact }: { contact: BookingContact }) {
+  return (
+    <section className="sh-panel">
+      <h2>Người liên hệ (đặt hộ)</h2>
+      <dl className="sh-facts">
+        <div><dt>Họ tên</dt><dd>{contact.fullName}</dd></div>
+        <div><dt>Điện thoại</dt><dd>{contact.phone}</dd></div>
+        {contact.email && <div><dt>Email</dt><dd>{contact.email}</dd></div>}
+      </dl>
+    </section>
   );
 }

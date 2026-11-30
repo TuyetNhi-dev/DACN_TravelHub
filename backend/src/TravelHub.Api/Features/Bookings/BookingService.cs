@@ -17,6 +17,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         CancellationToken ct)
     {
         var tour = BookingRequestValidator.Tour(request);
+        var contact = BookingRequestValidator.Contact(request.Contact);
         var today = clock.Today;
         ulong bookingId;
         await using (var session = await repository.BeginWriteAsync(ct))
@@ -30,7 +31,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             var quote = BookingPricing.ForTour(pricing.AdultPrice, pricing.ChildPrice, tour.Adults, tour.Children,
                 pricing.InfantPrice, tour.Infants);
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
-                BookingSnapshots.Tour(pricing, quote), clock.UtcNow + options.Value.TourHold);
+                BookingSnapshots.Tour(pricing, quote), clock.UtcNow + options.Value.TourHold, contact);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
             await session.InsertTourDetailAsync(itemId, tour, ct);
@@ -47,6 +48,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
     {
         var today = clock.Today;
         var hotel = BookingRequestValidator.Hotel(request, today);
+        var contact = BookingRequestValidator.Contact(request.Contact);
         ulong bookingId;
         await using (var session = await repository.BeginWriteAsync(ct))
         {
@@ -60,7 +62,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             var quote = BookingPricing.ForHotel(nightly, BookingPricing.Nights(hotel.CheckIn, hotel.CheckOut),
                 hotel.Rooms);
             var booking = new NewBooking(customerId, null, ServiceType.Hotel, quote,
-                BookingSnapshots.Hotel(quoteRow, hotel, quote));
+                BookingSnapshots.Hotel(quoteRow, hotel, quote), Contact: contact);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
             await session.InsertHotelDetailAsync(itemId, hotel, offerId, ct);
@@ -77,6 +79,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         CancellationToken ct)
     {
         var flight = BookingRequestValidator.Flight(request);
+        var contact = BookingRequestValidator.Contact(request.Contact);
         ulong bookingId;
         await using (var session = await repository.BeginWriteAsync(ct))
         {
@@ -87,7 +90,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             // Only a deal gets a hold deadline; that deadline is what marks the order as holding allotment seats.
             DateTime? holdUntil = quoteRow.IsDeal ? clock.UtcNow + options.Value.DealHold : null;
             var booking = new NewBooking(customerId, null, ServiceType.Flight, quote,
-                BookingSnapshots.Flight(quoteRow, quote), holdUntil);
+                BookingSnapshots.Flight(quoteRow, quote), holdUntil, contact);
             bookingId = await session.InsertBookingAsync(booking, clock.Today, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
             await session.InsertFlightDetailAsync(itemId, quoteRow, ct);

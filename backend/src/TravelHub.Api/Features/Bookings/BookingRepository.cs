@@ -7,7 +7,7 @@ namespace TravelHub.Api.Features.Bookings;
 
 public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtotal, decimal DiscountTotal,
     ulong CustomerId, ulong? SellingBranchId, string? ConfirmationCode, DateTime? PaidAt,
-    BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers);
+    BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 public sealed record StaffBookingFilter(string? ItemStatus, string? ServiceType, ScopeSet Scope,
@@ -23,7 +23,7 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             b.customer_id, b.selling_branch_id, b.hold_expires_at,
             (SELECT MAX(p.paid_at) FROM payments p WHERE p.booking_id = b.id AND p.status = 'succeeded') AS paid_at,
             i.id AS item_id, i.service_type, i.status AS item_status, i.supplier_confirmation_code, i.price_snapshot,
-            u.full_name, u.email, u.phone
+            u.full_name, u.email, u.phone, b.contact_name, b.contact_phone, b.contact_email
         FROM bookings b
         JOIN booking_items i ON i.id = (SELECT MIN(x.id) FROM booking_items x WHERE x.booking_id = b.id)
         JOIN users u ON u.id = b.customer_id
@@ -78,7 +78,8 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         if (filter.Query is not null)
         {
             sql.Append(" AND (b.booking_code = @code OR u.full_name LIKE @like OR u.email LIKE @like"
-                + " OR u.phone LIKE @like)");
+                + " OR u.phone LIKE @like OR b.contact_name LIKE @like OR b.contact_phone LIKE @like"
+                + " OR b.contact_email LIKE @like)");
             command.Parameters.AddWithValue("@code", filter.Query.ToUpperInvariant());
             command.Parameters.AddWithValue("@like", SqlText.Contains(filter.Query));
         }
@@ -159,5 +160,11 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         reader.GetNullableString("supplier_confirmation_code"),
         reader.GetNullableUtcDateTime("paid_at"),
         BookingSnapshotReader.Read(reader.GetNullableString("price_snapshot")),
-        []);
+        [],
+        ReadContact(reader));
+
+    private static BookingContactDto? ReadContact(MySqlDataReader reader) =>
+        reader.GetNullableString("contact_name") is { } name
+            ? new BookingContactDto(name, reader.GetString("contact_phone"), reader.GetNullableString("contact_email"))
+            : null;
 }

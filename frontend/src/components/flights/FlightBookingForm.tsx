@@ -9,6 +9,7 @@ import { useBookingSubmit } from "@/hooks/useBookingSubmit";
 import { emptyPassengers, passengersIssue, trimPassengers } from "@/lib/booking-rules";
 import { flightTotal } from "@/lib/flight-search";
 import { formatCurrency } from "@/lib/format";
+import { contactIssue, contactRequest, EMPTY_CONTACT } from "@/lib/booking-contact";
 import { createFlightBooking } from "@/services/bookings";
 import type { BookingDetail, PassengerInput } from "@/types/booking";
 import type { FlightOffer } from "@/types/flight";
@@ -28,17 +29,19 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
   const [passengers, setPassengers] = useState(() => emptyPassengers(count, 0));
   const { submit, busy, error, setError } = useBookingSubmit();
   const hasPhone = useHasContactPhone();
+  const [contact, setContact] = useState(EMPTY_CONTACT);
   const deal = isDeal(offer);
   const shortage = seatShortage(offer, count);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const issue = passengers.some(passenger => passenger.passengerType === "adult")
-      ? passengersIssue(passengers)
+      ? passengersIssue(passengers) ?? contactIssue(contact)
       : "Cần ít nhất một hành khách người lớn.";
     if (issue) { setError(issue); return; }
     const trimmed = trimPassengers(passengers);
-    void submit(() => createFlightBooking({ offerId: offer.offerId, passengers: trimmed }),
+    const request = { offerId: offer.offerId, passengers: trimmed, contact: contactRequest(contact) };
+    void submit(() => createFlightBooking(request),
       onCreated && (booking => onCreated(booking, trimmed)));
   }
 
@@ -52,7 +55,7 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
           <PassengerFields passengers={passengers} onChange={setPassengers} idPrefix="flight-passenger"
             typeEditable />
         </section>
-        <ContactDetails />
+        <ContactDetails contact={contact} onContactChange={setContact} />
       </div>
       <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
         <h2>Tóm tắt</h2>

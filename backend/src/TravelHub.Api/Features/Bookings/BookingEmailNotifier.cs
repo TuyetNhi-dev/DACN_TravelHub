@@ -29,11 +29,18 @@ public sealed class BookingEmailNotifier(
         {
             var row = await repository.FindDetailAsync(bookingId, ct);
             var booking = row is null ? null : BookingMapper.ToDetail(row, false, false, includeCustomer: true);
-            var message = booking?.Customer is { } customer
-                ? build(booking, customer, options.Value.FrontendBaseUrl)
-                : null;
-            if (message is null || !await sender.SendAsync(message, ct))
+            if (booking?.Customer is not { } owner)
+            {
                 logger.LogWarning("Booking {Kind} email for booking {BookingId} was not sent", kind, bookingId);
+                return;
+            }
+            foreach (var recipient in BookingEmail.Recipients(owner, booking.Contact))
+            {
+                var message = build(booking, recipient, options.Value.FrontendBaseUrl);
+                // One failed address must not stop the other one; neither address is logged.
+                if (message is null || !await sender.SendAsync(message, ct))
+                    logger.LogWarning("Booking {Kind} email for booking {BookingId} was not sent", kind, bookingId);
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

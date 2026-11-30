@@ -9,7 +9,7 @@ database. Chọn đúng database trước khi chạy (`USE <tên_db>;`), vì cá
 Chạy **tất cả migration theo số tăng dần, rồi tất cả seed theo số tăng dần**:
 
 ```
-migrations/001 → 002 → … → 019
+migrations/001 → 002 → … → 020
 seeds/001 → 002 → … → 010
 ```
 
@@ -55,6 +55,7 @@ còn thiếu, theo đúng thứ tự số.
 | 017_tour_tickets_and_check_in | Bảng `tour_tickets` (mã vé ngẫu nhiên, version của QR) và `passenger_check_ins` (mỗi hành khách tối đa một dòng) cho vé điện tử và check-in đoàn | 016 | Không |
 | 018_tour_infants | `tour_departures.infant_price` (trống = không nhận em bé); `infant_count` trong `tour_booking_details` và `cart_items`, `cart_items.infant_price_seen`. Em bé không chiếm chỗ, tối đa 1 em bé/người lớn | 017 | Không |
 | 019_non_refundable_offers | `is_non_refundable` trên `tour_departures` (lịch ưu đãi, hủy không hoàn tiền) và `hotel_offers` (giá phòng không hoàn hủy) | 018 | Không |
+| 020_booking_contact | `bookings.contact_name`, `contact_phone`, `contact_email` cho đơn đặt hộ (trống = liên hệ chủ tài khoản) | 019 | Không |
 
 Mỗi migration ghi "Run AFTER" migration liền trước, nên luôn chạy đúng thứ tự số.
 
@@ -128,7 +129,7 @@ Hoặc mở file trong Workbench, chọn database rồi chạy. Kết quả mỗ
 | `một phần (x/y)` | Migration dừng giữa chừng. Kiểm tra kỹ trước khi chạy lại |
 | `không xác định` | Riêng 007: chỉ đổi dữ liệu, xem truy vấn tùy chọn cuối file (`SELECT code FROM roles`) |
 
-Script kiểm tra 002–019 (001 là nền, có thì mới chạy được các migration sau). Dấu hiệu dùng cho từng migration:
+Script kiểm tra 002–020 (001 là nền, có thì mới chạy được các migration sau). Dấu hiệu dùng cho từng migration:
 
 | Migration | Đối tượng được kiểm tra |
 |---|---|
@@ -150,6 +151,7 @@ Script kiểm tra 002–019 (001 là nền, có thì mới chạy được các 
 | 017 | Bảng `tour_tickets`, `passenger_check_ins` |
 | 018 | Cột `tour_departures.infant_price`, `tour_booking_details.infant_count`, `cart_items.infant_count`, `cart_items.infant_price_seen` |
 | 019 | Cột `is_non_refundable` trên `tour_departures` và `hotel_offers` |
+| 020 | Cột `bookings.contact_name`, `contact_phone`, `contact_email` |
 
 Kiểm tra seed: `SELECT COUNT(*) FROM tours;` (seed 002 và 005 cho 70 tour) và
 `SELECT code FROM roles ORDER BY code;` (seed 001 cho `ADMIN`, `CUSTOMER`, `STAFF`).

@@ -429,13 +429,17 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     private async Task<ulong> InsertBookingRowAsync(NewBooking booking, string code, CancellationToken ct)
     {
         await using var command = Command("""
-            INSERT INTO bookings (booking_code, customer_id, selling_branch_id, status, currency, subtotal,
-                discount_total, total, hold_expires_at)
-            VALUES (@code, @customer, @branch, @status, 'VND', @total, 0, @total, @holdExpiresAt)
+            INSERT INTO bookings (booking_code, customer_id, selling_branch_id, contact_name, contact_phone,
+                contact_email, status, currency, subtotal, discount_total, total, hold_expires_at)
+            VALUES (@code, @customer, @branch, @contactName, @contactPhone, @contactEmail, @status, 'VND', @total, 0,
+                @total, @holdExpiresAt)
             """);
         command.Parameters.AddWithValue("@code", code);
         command.Parameters.AddWithValue("@customer", booking.CustomerId);
         command.Parameters.AddWithValue("@branch", booking.SellingBranchId);
+        command.Parameters.AddWithValue("@contactName", booking.Contact?.FullName);
+        command.Parameters.AddWithValue("@contactPhone", booking.Contact?.Phone);
+        command.Parameters.AddWithValue("@contactEmail", booking.Contact?.Email);
         command.Parameters.AddWithValue("@status", BookingStatus.Pending);
         command.Parameters.AddWithValue("@total", booking.Quote.Total);
         command.Parameters.AddWithValue("@holdExpiresAt", booking.HoldExpiresAt);

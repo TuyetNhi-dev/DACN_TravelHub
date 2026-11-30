@@ -16,7 +16,8 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand($"""
-            SELECT b.id AS booking_id, b.booking_code, u.full_name AS contact_name, u.phone, p.id AS passenger_id,
+            SELECT b.id AS booking_id, b.booking_code, COALESCE(b.contact_name, u.full_name) AS contact_name,
+                COALESCE(b.contact_phone, u.phone) AS phone, p.id AS passenger_id,
                 p.full_name, p.passenger_type, c.checked_in_at, actor.full_name AS checked_in_by
             FROM tour_booking_details td
             JOIN booking_items i ON i.id = td.booking_item_id

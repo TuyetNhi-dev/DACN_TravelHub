@@ -30,6 +30,7 @@ public static class BookingMapper
             canCancel,
             canPay,
             cancellationQuote,
-            row.Snapshot?.NonRefundable ?? false);
+            row.Snapshot?.NonRefundable ?? false,
+            row.Contact);
     }
 }

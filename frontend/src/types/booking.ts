@@ -81,7 +81,19 @@ export interface BookingDetail extends BookingSummary {
   cancellationQuote: CancellationQuote | null;
   /** Ordered at a "giá ưu đãi, không hoàn hủy" rate. */
   nonRefundable: boolean;
+  /** Set when the order was booked for someone else (đặt hộ). */
+  contact: BookingContact | null;
 }
+
+/** Đặt hộ: who SàiHành contacts about the order; null = the account holder. Email is optional. */
+export interface BookingContactInput {
+  fullName: string;
+  phone: string;
+  email: string | null;
+}
+
+/** The contact stored on an order booked for someone else (phone normalised by the server). */
+export type BookingContact = BookingContactInput;
 
 export interface TourBookingRequest {
   departureId: string;
@@ -90,6 +102,7 @@ export interface TourBookingRequest {
   /** Infants take no seat; each one needs a birth date in `passengers`. */
   infantCount: number;
   passengers: PassengerInput[];
+  contact: BookingContactInput | null;
 }
 
 export interface HotelBookingRequest {
@@ -99,9 +112,11 @@ export interface HotelBookingRequest {
   roomCount: number;
   guestCount: number;
   leadGuestName: string;
+  contact: BookingContactInput | null;
 }
 
 export interface FlightBookingRequest {
   offerId: string;
   passengers: PassengerInput[];
+  contact: BookingContactInput | null;
 }

@@ -3,7 +3,7 @@ import {
   bool, invalid, isRecord, itemEnvelope, list, listEnvelope, num, optIsoDate, optStr, str, type Row,
 } from "@/lib/decode";
 import type {
-  BookingCustomer, BookingDetail, BookingItemStatus, BookingStatus, BookingSummary, CancellationQuote,
+  BookingContact, BookingCustomer, BookingDetail, BookingItemStatus, BookingStatus, BookingSummary, CancellationQuote,
   CancellationTier, FlightBookingRequest, HotelBookingRequest, PassengerInput, PassengerType, PriceLine, ServiceType,
   TourBookingRequest,
 } from "@/types/booking";
@@ -76,6 +76,16 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     canPay: bool(row, "canPay", RESOURCE),
     cancellationQuote: decodeQuote(row.cancellationQuote),
     nonRefundable: bool(row, "nonRefundable", RESOURCE),
+    contact: decodeContact(row.contact),
+  };
+}
+
+function decodeContact(value: unknown): BookingContact | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) return invalid(RESOURCE);
+  return {
+    fullName: str(value, "fullName", RESOURCE), phone: str(value, "phone", RESOURCE),
+    email: optStr(value, "email", RESOURCE),
   };
 }
 
