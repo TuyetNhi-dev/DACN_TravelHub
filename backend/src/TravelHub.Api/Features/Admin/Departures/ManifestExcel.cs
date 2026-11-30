@@ -56,7 +56,7 @@ public static class ManifestExcel
     private static IEnumerable<(ManifestBookingDto Booking, string Name, string Type, DateOnly? Birth)> Lines(
         ManifestDto manifest) => manifest.Bookings.SelectMany(b => b.Passengers.Count > 0
         ? b.Passengers.Select(p => (b, p.FullName, PassengerTypes.GetValueOrDefault(p.Type, p.Type), p.BirthDate))
-        : [(b, $"(chưa có tên – {b.Adults} người lớn, {b.Children} trẻ em)", "", (DateOnly?)null)]);
+        : [(b, $"(chưa có tên – {b.Adults} người lớn, {b.Children} trẻ em, {b.Infants} em bé)", "", (DateOnly?)null)]);
 
     private static void WriteRow(IXLWorksheet sheet, int row, int number,
         (ManifestBookingDto Booking, string Name, string Type, DateOnly? Birth) line)

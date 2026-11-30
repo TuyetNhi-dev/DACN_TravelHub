@@ -74,8 +74,17 @@ export interface TourDeparture {
   availableSeats: number;
   adultPrice: number;
   childPrice: number | null;
+  /** Null when the departure takes no infants. */
+  infantPrice: number | null;
   status: string;
   isBookable: boolean;
+}
+
+/** Head count of one tour choice. Only adults and children take a seat. */
+export interface TravelerCounts {
+  adultCount: number;
+  childCount: number;
+  infantCount: number;
 }
 
 /** Mirrors TourImageDto; the first photo of a tour is its cover. */

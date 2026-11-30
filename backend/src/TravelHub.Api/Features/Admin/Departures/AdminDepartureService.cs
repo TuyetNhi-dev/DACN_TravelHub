@@ -67,8 +67,8 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var (access, current) = await ManagedAsync(account, rawId, ct);
         var errors = new ValidationErrors();
         var terms = DepartureRules.Terms(new DepartureTermsInput(current.DepartureLocationId,
-            request.OperatingBranchId, request.Capacity, request.MinGuests, request.AdultPrice, request.ChildPrice),
-            errors);
+            request.OperatingBranchId, request.Capacity, request.MinGuests, request.AdultPrice, request.ChildPrice,
+            request.InfantPrice), errors);
         errors.ThrowIfAny();
         DepartureRules.EnsureCapacityCoversReserved(terms.Capacity, current.ReservedSeats);
         if (Id(current.BranchId) != terms.OperatingBranchId)
@@ -145,13 +145,14 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
     private static Dictionary<string, object?> Fields(AdminDepartureDto d) => new()
     {
         ["operatingBranchId"] = d.BranchId, ["capacity"] = d.Capacity, ["minGuests"] = d.MinGuests,
-        ["adultPrice"] = d.AdultPrice, ["childPrice"] = d.ChildPrice,
+        ["adultPrice"] = d.AdultPrice, ["childPrice"] = d.ChildPrice, ["infantPrice"] = d.InfantPrice,
     };
 
     private static Dictionary<string, object?> Fields(ValidDepartureTerms t) => new()
     {
         ["operatingBranchId"] = ResourceId.Format(t.OperatingBranchId), ["capacity"] = t.Capacity,
         ["minGuests"] = t.MinGuests, ["adultPrice"] = t.AdultPrice, ["childPrice"] = t.ChildPrice,
+        ["infantPrice"] = t.InfantPrice,
     };
 
     private static string Day(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { passengerTypeLabel } from "@/lib/admin-departures";
+import { travelersLabel } from "@/lib/cart-rules";
 import { formatDate } from "@/lib/format";
 import type { ManifestBooking } from "@/types/admin";
 
@@ -29,7 +30,9 @@ export function ManifestBookings({ bookings }: { bookings: ManifestBooking[] }) 
                 <small>{booking.contactEmail}</small>
               </td>
               <td data-label={GUESTS}>
-                {booking.adults} người lớn{booking.children > 0 && `, ${booking.children} trẻ em`}
+                {travelersLabel({
+                  adultCount: booking.adults, childCount: booking.children, infantCount: booking.infants,
+                })}
               </td>
               <td data-label={STATUS}><StatusBadge status={booking.status} /></td>
               <td data-label={PASSENGERS}><PassengerList booking={booking} /></td>

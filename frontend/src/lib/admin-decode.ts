@@ -120,6 +120,7 @@ export function decodeDeparture(r: Row): AdminDeparture {
     departureDate: isoDate(r, "departureDate", R), returnDate: isoDate(r, "returnDate", R),
     capacity: num(r, "capacity", R), reservedSeats: num(r, "reservedSeats", R), minGuests: num(r, "minGuests", R),
     adultPrice: num(r, "adultPrice", R), childPrice: optNum(r, "childPrice", R),
+    infantPrice: optNum(r, "infantPrice", R),
     status: str(r, "status", R) as DepartureStatus, canEdit: bool(r, "canEdit", R),
     activeBookings: typeof r.activeBookings === "number" ? r.activeBookings : 0,
     cancelReason: optStr(r, "cancelReason", R),
@@ -130,6 +131,7 @@ const manifestBooking = (b: Row): ManifestBooking => ({
   bookingId: str(b, "bookingId", R), code: str(b, "code", R), status: str(b, "status", R),
   contactName: str(b, "contactName", R), contactPhone: optStr(b, "contactPhone", R),
   contactEmail: str(b, "contactEmail", R), adults: num(b, "adults", R), children: num(b, "children", R),
+  infants: num(b, "infants", R),
   passengers: list(b.passengers, p => ({
     fullName: str(p, "fullName", R), type: str(p, "type", R), birthDate: optIsoDate(p, "birthDate", R),
   }), R),

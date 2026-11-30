@@ -1,22 +1,23 @@
 "use client";
 
-import { formatDate } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
 import { seatLabel } from "@/lib/tour-display";
-import type { TourDeparture } from "@/types/tour";
+import type { TourDeparture, TravelerCounts } from "@/types/tour";
 
 interface TourChoiceFieldsProps {
   departures: TourDeparture[];
   departure: TourDeparture;
-  adultCount: number;
-  childCount: number;
+  counts: TravelerCounts;
+  /** Seat-taking travellers (adults + children) this departure can still take in one order. */
   maxTravelers: number;
   onDepartureChange: (departureId: string) => void;
-  onCountsChange: (adultCount: number, childCount: number) => void;
+  onCountsChange: (counts: TravelerCounts) => void;
 }
 
 /** Departure and head count: everything a cart line needs, shared by guests and signed-in customers. */
 export function TourChoiceFields(props: TourChoiceFieldsProps) {
-  const { departures, departure, adultCount, childCount, maxTravelers, onDepartureChange, onCountsChange } = props;
+  const { departures, departure, counts, maxTravelers, onDepartureChange, onCountsChange } = props;
+  const { adultCount, childCount, infantCount } = counts;
   return (
     <>
       <label className="sh-field">
@@ -31,10 +32,20 @@ export function TourChoiceFields(props: TourChoiceFieldsProps) {
       </label>
       <div className="sh-form-grid">
         <CountField label="Người lớn" min={1} max={maxTravelers - childCount} value={adultCount}
-          onChange={value => onCountsChange(value, childCount)} />
+          onChange={value => onCountsChange({ ...counts, adultCount: value })} />
         <CountField label="Trẻ em" min={0} max={maxTravelers - adultCount} value={childCount}
-          onChange={value => onCountsChange(adultCount, value)} />
+          onChange={value => onCountsChange({ ...counts, childCount: value })} />
+        {departure.infantPrice !== null && (
+          <CountField label="Em bé (dưới 2 tuổi)" min={0} max={adultCount} value={infantCount}
+            onChange={value => onCountsChange({ ...counts, infantCount: value })} />
+        )}
       </div>
+      <p className="sh-hint">
+        {departure.infantPrice === null
+          ? "Lịch này chưa nhận em bé."
+          : `Em bé dưới 2 tuổi ngồi cùng người lớn, không chiếm chỗ; tối đa 1 bé mỗi người lớn, `
+            + `giá ${formatCurrency(departure.infantPrice)}.`}
+      </p>
     </>
   );
 }

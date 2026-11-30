@@ -19,7 +19,7 @@ const item = (extra = {}) => ({
   imageUrl: null, imageAlt: null, departureFrom: 'TP. Hồ Chí Minh', departureDate: '2026-12-04',
   returnDate: '2026-12-07', adultCount: 2, childCount: 1, adultPrice: 4_590_000, childPrice: 3_290_000,
   adultPriceSeen: 4_590_000, childPriceSeen: 3_290_000, availableSeats: 12, status: 'ok', subtotal: 12_470_000,
-  updatedAt: '2026-11-21T03:00:00Z', ...extra,
+  updatedAt: '2026-11-21T03:00:00Z', infantCount: 0, infantPrice: null, infantPriceSeen: null, ...extra,
 });
 
 test('guest cart storage: corrupt JSON, wrong shapes and invalid lines read as nothing', () => {
@@ -65,9 +65,13 @@ test('warnings say exactly what changed', () => {
 
 test('"Đặt ngay" link pre-fills the tour page, and the tour page reads it back safely', () => {
   const href = rules.bookingHref(item());
-  assert.equal(href, '/tours/1?departure=100&adults=2&children=1#tour-booking');
+  assert.equal(href, '/tours/1?departure=100&adults=2&children=1&infants=0#tour-booking');
   const query = Object.fromEntries(new URLSearchParams(href.split('?')[1].split('#')[0]));
-  assert.deepEqual(plain(rules.parseBookingPrefill(query)), { departureId: '100', adultCount: 2, childCount: 1 });
+  assert.deepEqual(plain(rules.parseBookingPrefill(query)),
+    { departureId: '100', adultCount: 2, childCount: 1, infantCount: 0 });
+  // Infants are capped by adults and dropped without a valid adult count.
+  assert.equal(rules.parseBookingPrefill({ adults: '2', infants: '3' }).infantCount, undefined);
+  assert.equal(rules.parseBookingPrefill({ infants: '1' }).infantCount, undefined);
   assert.deepEqual(plain(rules.parseBookingPrefill({ departure: '1 OR 1=1', adults: '0', children: '-2' })), {});
   assert.deepEqual(plain(rules.parseBookingPrefill({ adults: '15', children: '9' })), { adultCount: 15 });
 });

@@ -12,7 +12,7 @@ const SERVICE_TYPES: ServiceType[] = ["tour", "hotel", "flight"];
 const BOOKING_STATUSES: BookingStatus[] = ["pending", "confirmed", "cancelled", "completed"];
 const ITEM_STATUSES: BookingItemStatus[] =
   ["pending", "awaiting_supplier", "awaiting_payment", "confirmed", "cancelled", "completed", "failed"];
-const PASSENGER_TYPES: PassengerType[] = ["adult", "child"];
+const PASSENGER_TYPES: PassengerType[] = ["adult", "child", "infant"];
 
 function oneOf<T extends string>(row: Row, key: string, allowed: readonly T[]): T {
   const value = str(row, key, RESOURCE);

@@ -73,11 +73,15 @@ public static class PassengerType
 {
     public const string Adult = "adult";
     public const string Child = "child";
+    /// <summary>Under <see cref="BookingLimits.InfantMaxAgeYears"/> on the departure date; travels on an adult's lap.</summary>
+    public const string Infant = "infant";
 }
 
 public static class BookingLimits
 {
+    /// <summary>Adults + children (seat-taking travellers); infants are capped by the adult count instead.</summary>
     public const int MaxTourTravelers = 20;
+    public const int InfantMaxAgeYears = 2;
     public const int MaxFlightPassengers = 9;
     public const int MaxNights = 30;
     public const int MaxRooms = 10;

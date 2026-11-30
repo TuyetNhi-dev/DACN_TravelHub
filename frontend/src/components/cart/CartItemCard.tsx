@@ -5,18 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ApiError } from "@/lib/api-client";
-import { bookingHref, canBook, cartWarning } from "@/lib/cart-rules";
+import { bookingHref, canBook, cartWarning, travelersLabel } from "@/lib/cart-rules";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getTourImages } from "@/lib/media";
 import type { CartItem } from "@/types/cart";
 import { useCart } from "./CartProvider";
 
 const CARD_IMAGE_SIZES = "(max-width: 767px) 100vw, 220px";
-
-function travelersLabel(item: CartItem): string {
-  const adults = `${item.adultCount} người lớn`;
-  return item.childCount > 0 ? `${adults}, ${item.childCount} trẻ em` : adults;
-}
 
 /** One cart line: live price and seats, a clear warning when either changed, "Đặt ngay" and "Xóa". */
 export function CartItemCard({ item }: { item: CartItem }) {

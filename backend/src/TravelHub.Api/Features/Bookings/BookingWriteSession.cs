@@ -54,7 +54,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     {
         await using var command = Command("""
             SELECT t.title, t.code, d.operating_branch_id, l.name AS departure_from, d.departure_date,
-                d.return_date, d.adult_price, d.child_price
+                d.return_date, d.adult_price, d.child_price, d.infant_price
             FROM tour_departures d
             JOIN tours t ON t.id = d.tour_id
             JOIN locations l ON l.id = d.departure_location_id
@@ -63,7 +63,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         command.Parameters.AddWithValue("@id", departureId);
         return await command.ReadSingleAsync(r => new TourPricingRow(r.GetString("title"), r.GetString("code"),
                 r.GetUInt64("operating_branch_id"), r.GetString("departure_from"), r.GetDateOnly("departure_date"),
-                r.GetDateOnly("return_date"), r.GetDecimal("adult_price"), r.GetNullableDecimal("child_price")), ct)
+                r.GetDateOnly("return_date"), r.GetDecimal("adult_price"), r.GetNullableDecimal("child_price"),
+                r.GetNullableDecimal("infant_price")), ct)
             ?? throw new InvalidOperationException("Reserved departure disappeared inside the transaction.");
     }
 
@@ -155,13 +156,15 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     public async Task InsertTourDetailAsync(ulong itemId, ValidTourRequest tour, CancellationToken ct)
     {
         await using var command = Command("""
-            INSERT INTO tour_booking_details (booking_item_id, tour_departure_id, adult_count, child_count)
-            VALUES (@item, @departure, @adults, @children)
+            INSERT INTO tour_booking_details (booking_item_id, tour_departure_id, adult_count, child_count,
+                infant_count)
+            VALUES (@item, @departure, @adults, @children, @infants)
             """);
         command.Parameters.AddWithValue("@item", itemId);
         command.Parameters.AddWithValue("@departure", tour.DepartureId);
         command.Parameters.AddWithValue("@adults", tour.Adults);
         command.Parameters.AddWithValue("@children", tour.Children);
+        command.Parameters.AddWithValue("@infants", tour.Infants);
         await command.ExecuteNonQueryAsync(ct);
     }
 

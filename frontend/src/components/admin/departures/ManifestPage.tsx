@@ -47,7 +47,7 @@ function ManifestView({ manifest }: { manifest: Manifest }) {
           {" "}về {formatDate(departure.returnDate)} · {departure.branchName}
         </p>
         <dl className="adm-stats">
-          <div><dt>Khách trong danh sách</dt><dd>{summary.guests}</dd></div>
+          <div><dt>Khách trong danh sách</dt><dd>{summary.guests}<InfantNote count={summary.infants} /></dd></div>
           <div><dt>Số đơn</dt><dd>{summary.bookings}</dd></div>
           <div><dt>Chỗ đã giữ</dt><dd>{departure.reservedSeats} / {departure.capacity}</dd></div>
           <div><dt>Tối thiểu để khởi hành</dt><dd>{departure.minGuests} khách</dd></div>
@@ -64,4 +64,9 @@ function ManifestView({ manifest }: { manifest: Manifest }) {
         : <ManifestBookings bookings={manifest.bookings} />}
     </>
   );
+}
+
+/** Infants ride on an adult's lap: listed apart so the guest count still matches the seats held. */
+function InfantNote({ count }: { count: number }) {
+  return count > 0 ? <small> + {count} em bé (không chiếm chỗ)</small> : null;
 }

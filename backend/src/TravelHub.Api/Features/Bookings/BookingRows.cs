@@ -3,7 +3,8 @@ namespace TravelHub.Api.Features.Bookings;
 public sealed record DepartureState(string Status, DateOnly DepartureDate, int Capacity, int ReservedSeats);
 
 public sealed record TourPricingRow(string TourTitle, string TourCode, ulong OperatingBranchId,
-    string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate, decimal AdultPrice, decimal? ChildPrice);
+    string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate, decimal AdultPrice, decimal? ChildPrice,
+    decimal? InfantPrice);
 
 public sealed record HotelQuoteRow(string RoomTypeName, string HotelName, string City, int MaxGuests,
     ulong? OfferId, decimal? NightlyPrice, string? Terms);

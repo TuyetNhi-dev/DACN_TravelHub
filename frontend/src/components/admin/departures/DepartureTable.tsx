@@ -96,6 +96,9 @@ function DepartureRow({ departure, actions, busy, onEdit, onToggle }: RowProps) 
       <td data-label={PRICE}>
         {formatCurrency(departure.adultPrice)}
         <small>Trẻ em: {formatCurrency(departure.childPrice ?? departure.adultPrice)}</small>
+        <small>
+          Em bé: {departure.infantPrice === null ? "không nhận" : formatCurrency(departure.infantPrice)}
+        </small>
       </td>
       <td data-label={STATUS}><Badge tone={status.tone}>{status.label}</Badge></td>
       <td data-label={ACTIONS}>

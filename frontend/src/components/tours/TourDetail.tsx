@@ -77,6 +77,7 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
               <li>Chỗ được giữ ngay khi đặt thành công; nhân viên liên hệ xác nhận trong giờ làm việc.</li>
               <li>Bạn có thể tự hủy đơn khi đơn chưa được xác nhận và trước ngày khởi hành.</li>
               <li>Giá trẻ em áp dụng theo từng lịch; nếu lịch chưa có giá trẻ em, áp dụng giá người lớn.</li>
+              <li>Em bé dưới 2 tuổi không chiếm chỗ, cần ngày sinh khi đặt; chỉ nhận ở lịch có giá em bé.</li>
             </ul>
           </section>
         </article>
@@ -84,7 +85,7 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
           <span className="kicker">ĐẶT TOUR</span>
           <h2>Chọn lịch &amp; số khách</h2>
           <TourBookingPanel departures={departures} departureId={departureId} onDepartureChange={setDepartureId}
-            initialCounts={{ adultCount: prefill.adultCount, childCount: prefill.childCount }} />
+            initialCounts={prefill} />
         </aside>
       </div>
       <TourMobileBookBar price={tour.basePrice} targetId={BOOKING_PANEL_ID} />

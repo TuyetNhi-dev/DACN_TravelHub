@@ -27,7 +27,10 @@ public static class DepartureRules
         AddPrice(input.AdultPrice, required: true, "adultPrice", errors);
         AddPrice(input.ChildPrice, required: false, "childPrice", errors);
         errors.AddIf(input.ChildPrice > input.AdultPrice, "childPrice", "Giá trẻ em không cao hơn giá người lớn.");
-        return new ValidDepartureTerms(location, branch, capacity, minGuests, input.AdultPrice ?? 0, input.ChildPrice);
+        AddPrice(input.InfantPrice, required: false, "infantPrice", errors);
+        errors.AddIf(input.InfantPrice > input.AdultPrice, "infantPrice", "Giá em bé không cao hơn giá người lớn.");
+        return new ValidDepartureTerms(location, branch, capacity, minGuests, input.AdultPrice ?? 0, input.ChildPrice,
+            input.InfantPrice);
     }
 
     /// <summary>Sales open only for a future day, as on the booking side (departure_date &gt; today).</summary>

@@ -1,6 +1,6 @@
 import { formatCurrency, formatDate, normalizeSearch } from "@/lib/format";
 import { holidaysBetween } from "@/lib/vn-holidays";
-import type { TourDeparture, TourSummary } from "@/types/tour";
+import type { TourDeparture, TourSummary, TravelerCounts } from "@/types/tour";
 
 /**
  * Named holidays the trip touches (departure to return day), e.g. "Tết Dương lịch", so a departure row can say
@@ -115,7 +115,17 @@ export function seatLabel(departure: TourDeparture): string {
 }
 
 /** Display estimate mirroring BookingPricing.ForTour; the server recalculates the real total. */
-export function tourEstimate(departure: TourDeparture, adults: number, children: number): number {
-  return departure.adultPrice * adults + (departure.childPrice ?? departure.adultPrice) * children;
+export function tourEstimate(departure: TourDeparture, adults: number, children: number, infants = 0): number {
+  return departure.adultPrice * adults + (departure.childPrice ?? departure.adultPrice) * children
+    + (departure.infantPrice ?? 0) * infants;
+}
+
+/**
+ * Counts that can actually be booked on this departure: no infants where it sells none, and at most one per
+ * adult (same rules as the API). Applied on every render, so switching departure never leaves stale infants.
+ */
+export function bookableCounts(departure: TourDeparture, counts: TravelerCounts): TravelerCounts {
+  const infantCount = departure.infantPrice === null ? 0 : Math.min(counts.infantCount, counts.adultCount);
+  return { ...counts, infantCount };
 }
 

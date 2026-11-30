@@ -19,7 +19,7 @@ export const departurePageCount = (total: number) => Math.max(1, Math.ceil(total
 export const manifestHref = (departureId: string) =>
   `${DEPARTURES_HREF}/${encodeURIComponent(departureId)}/manifest`;
 
-/** booking_passengers.passenger_type; "infant" exists in the schema even though booking forms do not offer it yet. */
+/** booking_passengers.passenger_type, as shown to staff on the group list. */
 const PASSENGER_TYPES: Record<string, string> = { adult: "Người lớn", child: "Trẻ em", infant: "Em bé" };
 export const passengerTypeLabel = (type: string) => PASSENGER_TYPES[type] ?? type;
 
@@ -36,6 +36,7 @@ export interface ManifestSummary {
   guests: number;
   adults: number;
   children: number;
+  infants: number;
   bookings: number;
   /** Orders already paid (confirmed or completed) against those still holding seats unpaid. */
   paidBookings: number;
@@ -50,6 +51,7 @@ export function manifestSummary(manifest: Manifest): ManifestSummary {
     guests: totalGuests,
     adults: bookings.reduce((sum, b) => sum + b.adults, 0),
     children: bookings.reduce((sum, b) => sum + b.children, 0),
+    infants: bookings.reduce((sum, b) => sum + b.infants, 0),
     bookings: bookings.length,
     paidBookings: bookings.filter(b => PAID_STATUSES.has(b.status)).length,
     belowMinimum: departure.reservedSeats < departure.minGuests,
@@ -61,7 +63,7 @@ export function manifestSummary(manifest: Manifest): ManifestSummary {
 export function newTermsForm(tour: AdminTourDetail): TermsForm {
   return {
     departureLocationId: "", operatingBranchId: tour.branchId, capacity: DEFAULT_CAPACITY,
-    minGuests: DEFAULT_MIN_GUESTS, adultPrice: String(tour.basePrice), childPrice: "",
+    minGuests: DEFAULT_MIN_GUESTS, adultPrice: String(tour.basePrice), childPrice: "", infantPrice: "",
   };
 }
 
@@ -71,6 +73,7 @@ export function termsFormFrom(departure: AdminDeparture): TermsForm {
     capacity: String(departure.capacity), minGuests: String(departure.minGuests),
     adultPrice: String(departure.adultPrice),
     childPrice: departure.childPrice === null ? "" : String(departure.childPrice),
+    infantPrice: departure.infantPrice === null ? "" : String(departure.infantPrice),
   };
 }
 
@@ -79,7 +82,7 @@ export function toUpdateTerms(form: TermsForm): Omit<DepartureTerms, "departureL
   const terms = toTerms(form);
   return {
     operatingBranchId: terms.operatingBranchId, capacity: terms.capacity, minGuests: terms.minGuests,
-    adultPrice: terms.adultPrice, childPrice: terms.childPrice,
+    adultPrice: terms.adultPrice, childPrice: terms.childPrice, infantPrice: terms.infantPrice,
   };
 }
 
@@ -135,6 +138,7 @@ export interface BulkPreviewRow {
   holidays: string[];
   adultPrice: number;
   childPrice: number | null;
+  infantPrice: number | null;
 }
 
 /** Adds a percentage and rounds to the nearest 10.000 đ, as prices are shown to customers. */
@@ -154,7 +158,8 @@ export function bulkPreview(dates: string[], durationDays: number, terms: Depart
     return {
       date, holidays,
       adultPrice: surcharged ? withSurcharge(terms.adultPrice, percent) : terms.adultPrice,
-      childPrice: surcharged && terms.childPrice !== null ? withSurcharge(terms.childPrice, percent) : terms.childPrice,
+      childPrice: surchargedOrNull(terms.childPrice, surcharged, percent),
+      infantPrice: surchargedOrNull(terms.infantPrice, surcharged, percent),
     };
   });
 }
@@ -164,7 +169,12 @@ export function bulkPreview(dates: string[], durationDays: number, terms: Depart
  * dates that already have a departure (server rule), so it only fills the ordinary dates at the base price.
  */
 export function surchargedDates(rows: BulkPreviewRow[], terms: DepartureTerms): BulkPreviewRow[] {
-  return rows.filter(row => row.adultPrice !== terms.adultPrice || row.childPrice !== terms.childPrice);
+  return rows.filter(row => row.adultPrice !== terms.adultPrice || row.childPrice !== terms.childPrice
+    || row.infantPrice !== terms.infantPrice);
+}
+
+function surchargedOrNull(price: number | null, surcharged: boolean, percent: number): number | null {
+  return surcharged && price !== null ? withSurcharge(price, percent) : price;
 }
 
 function addDaysIso(date: string, days: number): string {

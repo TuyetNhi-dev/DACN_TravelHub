@@ -2,8 +2,9 @@ namespace TravelHub.Api.Features.Bookings;
 
 public sealed record PassengerInput(string? FullName, string? PassengerType, DateOnly? BirthDate);
 
+/// <param name="InfantCount">Optional for older clients; infants need a birth date in Passengers.</param>
 public sealed record CreateTourBookingRequest(string? DepartureId, int AdultCount, int ChildCount,
-    IReadOnlyList<PassengerInput>? Passengers);
+    IReadOnlyList<PassengerInput>? Passengers, int InfantCount = 0);
 
 public sealed record CreateHotelBookingRequest(string? RoomTypeId, DateOnly? CheckIn, DateOnly? CheckOut,
     int RoomCount, int GuestCount, string? LeadGuestName);

@@ -1,5 +1,6 @@
 import { formatCurrency } from "@/lib/format";
 import type { CartChoice, CartItem, CartItemStatus, GuestCartLine } from "@/types/cart";
+import type { TravelerCounts } from "@/types/tour";
 
 /** Same limit as CartLimits.MaxItems on the server. */
 export const MAX_CART_ITEMS = 10;
@@ -22,16 +23,30 @@ export function parseGuestCart(raw: string | null): GuestCartLine[] {
     // Corrupt storage means an empty cart, not a broken page.
     return [];
   }
-  return Array.isArray(value) ? value.filter(isGuestLine).slice(0, MAX_CART_ITEMS) : [];
+  if (!Array.isArray(value)) return [];
+  return value.map(withInfantDefaults).filter(isGuestLine).slice(0, MAX_CART_ITEMS);
+}
+
+/** Lines saved before infants existed have no infant fields: they mean no infants. */
+function withInfantDefaults(value: unknown): unknown {
+  if (value === null || typeof value !== "object") return value;
+  return { infantCount: 0, infantPriceSeen: null, ...value };
 }
 
 function isGuestLine(value: unknown): value is GuestCartLine {
   if (value === null || typeof value !== "object") return false;
   const line = value as Record<string, unknown>;
   return typeof line.departureId === "string" && RESOURCE_ID.test(line.departureId)
-    && validCounts(line.adultCount, line.childCount)
+    && validCounts(line.adultCount, line.childCount) && validInfants(line.infantCount, line.adultCount)
     && isPriceOrNull(line.adultPriceSeen) && isPriceOrNull(line.childPriceSeen)
+    && isPriceOrNull(line.infantPriceSeen)
     && typeof line.updatedAt === "string" && !Number.isNaN(Date.parse(line.updatedAt));
+}
+
+/** Same rule as CartRules.InfantsAllowed: at most one infant per adult. */
+function validInfants(infants: unknown, adults: unknown): boolean {
+  return typeof infants === "number" && Number.isInteger(infants) && infants >= 0
+    && typeof adults === "number" && infants <= adults;
 }
 
 function validCounts(adults: unknown, children: unknown): boolean {
@@ -55,8 +70,12 @@ export function removeGuestLine(lines: GuestCartLine[], departureId: string): Gu
   return lines.filter(line => line.departureId !== departureId);
 }
 
-export function guestLine(choice: CartChoice, adultPrice: number, childPrice: number | null, now: Date): GuestCartLine {
-  return { ...choice, adultPriceSeen: adultPrice, childPriceSeen: childPrice, updatedAt: now.toISOString() };
+export function guestLine(choice: CartChoice,
+  prices: { adult: number; child: number | null; infant: number | null }, now: Date): GuestCartLine {
+  return {
+    ...choice, adultPriceSeen: prices.adult, childPriceSeen: prices.child, infantPriceSeen: prices.infant,
+    updatedAt: now.toISOString(),
+  };
 }
 
 export function canBook(status: CartItemStatus): boolean {
@@ -67,7 +86,10 @@ export function canBook(status: CartItemStatus): boolean {
 export function cartWarning(item: CartItem): string | null {
   const travelers = item.adultCount + item.childCount;
   switch (item.status) {
-    case "unavailable": return "Lịch khởi hành này không còn nhận khách. Vui lòng xóa hoặc chọn ngày khác.";
+    case "unavailable":
+      return item.infantCount > 0 && item.infantPrice === null
+        ? "Lịch khởi hành này không còn nhận em bé. Vui lòng chọn ngày khác."
+        : "Lịch khởi hành này không còn nhận khách. Vui lòng xóa hoặc chọn ngày khác.";
     case "sold_out": return "Lịch khởi hành này đã hết chỗ.";
     case "not_enough_seats":
       return `Chỉ còn ${item.availableSeats} chỗ, ít hơn ${travelers} khách bạn chọn.`;
@@ -77,29 +99,48 @@ export function cartWarning(item: CartItem): string | null {
 }
 
 function priceChangeText(item: CartItem): string {
-  if (item.adultPrice === item.adultPriceSeen) return "Giá trẻ em đã thay đổi kể từ lúc bạn thêm vào giỏ.";
+  if (item.adultPrice === item.adultPriceSeen) {
+    const infantChanged = item.infantCount > 0 && item.infantPrice !== item.infantPriceSeen;
+    return `Giá ${infantChanged ? "em bé" : "trẻ em"} đã thay đổi kể từ lúc bạn thêm vào giỏ.`;
+  }
   const rose = item.adultPrice > item.adultPriceSeen;
   return `Giá người lớn đã ${rose ? "tăng" : "giảm"} từ ${formatCurrency(item.adultPriceSeen)} `
     + `${rose ? "lên" : "xuống"} ${formatCurrency(item.adultPrice)}.`;
 }
 
 /** "Đặt ngay" opens the tour page with the departure and head count already filled in. */
-export function bookingHref(item: Pick<CartItem, "tourId" | "departureId" | "adultCount" | "childCount">): string {
+export function bookingHref(
+  item: Pick<CartItem, "tourId" | "departureId" | "adultCount" | "childCount" | "infantCount">,
+): string {
   const query = new URLSearchParams({
     departure: item.departureId, adults: String(item.adultCount), children: String(item.childCount),
+    infants: String(item.infantCount),
   });
   return `/tours/${encodeURIComponent(item.tourId)}?${query}#tour-booking`;
 }
 
-/** Reads ?departure=&adults=&children= back on the tour page; anything invalid is ignored. */
+/** Reads ?departure=&adults=&children=&infants= back on the tour page; anything invalid is ignored. */
 export function parseBookingPrefill(params: Record<string, string>): Partial<CartChoice> {
-  const adults = Number(params.adults);
-  const children = Number(params.children);
-  const validAdults = Number.isInteger(adults) && adults >= 1 && adults <= MAX_TRAVELERS;
-  const validChildren = Number.isInteger(children) && children >= 0 && children <= MAX_TRAVELERS;
+  const adults = countParam(params.adults, 1, MAX_TRAVELERS);
+  const children = countParam(params.children, 0, MAX_TRAVELERS - (adults ?? 0));
+  // Infants are only kept next to a valid adult count, since they are capped by it.
+  const infants = adults === null ? null : countParam(params.infants, 0, adults);
   return {
     ...(RESOURCE_ID.test(params.departure ?? "") ? { departureId: params.departure } : {}),
-    ...(validAdults ? { adultCount: adults } : {}),
-    ...(validChildren && (!validAdults || adults + children <= MAX_TRAVELERS) ? { childCount: children } : {}),
+    ...(adults !== null ? { adultCount: adults } : {}),
+    ...(children !== null ? { childCount: children } : {}),
+    ...(infants !== null ? { infantCount: infants } : {}),
   };
+}
+
+function countParam(raw: string | undefined, min: number, max: number): number | null {
+  const value = Number(raw);
+  return raw !== undefined && Number.isInteger(value) && value >= min && value <= max ? value : null;
+}
+
+export function travelersLabel(counts: TravelerCounts): string {
+  const parts = [`${counts.adultCount} người lớn`];
+  if (counts.childCount > 0) parts.push(`${counts.childCount} trẻ em`);
+  if (counts.infantCount > 0) parts.push(`${counts.infantCount} em bé`);
+  return parts.join(", ");
 }

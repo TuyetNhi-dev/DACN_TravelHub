@@ -43,8 +43,14 @@ export function toTerms(form: TermsForm): DepartureTerms {
   return {
     departureLocationId: form.departureLocationId, operatingBranchId: form.operatingBranchId,
     capacity: toNumber(form.capacity), minGuests: toNumber(form.minGuests), adultPrice: toNumber(form.adultPrice),
-    childPrice: form.childPrice.trim() === "" ? null : toNumber(form.childPrice),
+    childPrice: optionalPrice(form.childPrice),
+    infantPrice: optionalPrice(form.infantPrice),
   };
+}
+
+/** Empty means "no own price" (children: adult price; infants: not sold), never 0. */
+function optionalPrice(value: string): number | null {
+  return value.trim() === "" ? null : toNumber(value);
 }
 
 export function toNumber(value: string): number {

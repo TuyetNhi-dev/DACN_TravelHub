@@ -178,6 +178,8 @@ export interface AdminDeparture {
   minGuests: number;
   adultPrice: number;
   childPrice: number | null;
+  /** Null when the departure takes no infants. */
+  infantPrice: number | null;
   status: DepartureStatus;
   canEdit: boolean;
   /** Orders still holding seats; shown before a cancellation. */
@@ -192,6 +194,7 @@ export interface DepartureTerms {
   minGuests: number;
   adultPrice: number;
   childPrice: number | null;
+  infantPrice: number | null;
 }
 
 export interface BulkResult {
@@ -214,6 +217,8 @@ export interface ManifestBooking {
   contactEmail: string;
   adults: number;
   children: number;
+  /** No seat; not part of Manifest.totalGuests. */
+  infants: number;
   passengers: ManifestPassenger[];
 }
 

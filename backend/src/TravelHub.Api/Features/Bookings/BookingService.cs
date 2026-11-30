@@ -25,7 +25,10 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             if (!await session.TryReserveSeatsAsync(tour.DepartureId, seats, today, ct))
                 throw await ExplainReservationFailureAsync(session, tour.DepartureId, seats, today, ct);
             var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
-            var quote = BookingPricing.ForTour(pricing.AdultPrice, pricing.ChildPrice, tour.Adults, tour.Children);
+            // Throws 400 and rolls the seat reservation back with the transaction.
+            BookingRequestValidator.TourInfants(tour, pricing.InfantPrice, pricing.DepartureDate, today);
+            var quote = BookingPricing.ForTour(pricing.AdultPrice, pricing.ChildPrice, tour.Adults, tour.Children,
+                pricing.InfantPrice, tour.Infants);
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
                 BookingSnapshots.Tour(pricing, quote), clock.UtcNow + options.Value.TourHold);
             bookingId = await session.InsertBookingAsync(booking, today, ct);

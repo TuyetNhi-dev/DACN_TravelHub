@@ -18,6 +18,7 @@ const CONFLICT = 409;
 export interface SeenPrices {
   adult: number;
   child: number | null;
+  infant: number | null;
 }
 
 interface CartContextValue {
@@ -49,7 +50,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const add = useCallback(async (choice: CartChoice, prices: SeenPrices) => {
     if (userId) return replace({ cart: await saveCartItem(choice), notMoved: 0 });
-    const result = addGuestLine(guest.lines, guestLine(choice, prices.adult, prices.child, new Date()));
+    const result = addGuestLine(guest.lines, guestLine(choice, prices, new Date()));
     if ("error" in result) throw new ApiError(result.error, CONFLICT);
     if (!guest.save(result.lines)) throw new ApiError(STORAGE_BLOCKED);
   }, [userId, guest, replace]);

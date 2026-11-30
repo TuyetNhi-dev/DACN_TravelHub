@@ -12,7 +12,8 @@ export type BookingItemStatus =
   | "completed"
   | "failed";
 
-export type PassengerType = "adult" | "child";
+/** Infants (under 2 on the departure date) only exist on tours; flights take adults and children. */
+export type PassengerType = "adult" | "child" | "infant";
 
 export interface PassengerInput {
   fullName: string;
@@ -67,6 +68,8 @@ export interface TourBookingRequest {
   departureId: string;
   adultCount: number;
   childCount: number;
+  /** Infants take no seat; each one needs a birth date in `passengers`. */
+  infantCount: number;
   passengers: PassengerInput[];
 }
 

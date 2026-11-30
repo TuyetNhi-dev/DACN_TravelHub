@@ -7,8 +7,10 @@ public sealed record ManifestPassengerDto(string FullName, string Type, DateOnly
 
 public sealed record ManifestBookingDto(string BookingId, string Code, string Status, string ContactName,
     string? ContactPhone, string ContactEmail, int Adults, int Children,
-    IReadOnlyList<ManifestPassengerDto> Passengers);
+    IReadOnlyList<ManifestPassengerDto> Passengers, int Infants = 0);
 
+/// <param name="TotalGuests">Seat-taking guests (adults + children), comparable with reserved seats; infants are
+/// counted per booking only, since they take no seat.</param>
 public sealed record ManifestDto(AdminDepartureDto Departure, IReadOnlyList<ManifestBookingDto> Bookings,
     int TotalGuests);
 
@@ -21,7 +23,7 @@ public sealed class ManifestRepository(MySqlConnectionFactory connections)
         var passengers = await ListPassengersAsync(connection, departureId, ct);
         await using var command = new MySqlCommand("""
             SELECT b.id, b.booking_code, i.id AS item_id, i.status, u.full_name, u.phone, u.email,
-                td.adult_count, td.child_count
+                td.adult_count, td.child_count, td.infant_count
             FROM tour_booking_details td
             JOIN booking_items i ON i.id = td.booking_item_id
             JOIN bookings b ON b.id = i.booking_id
@@ -33,7 +35,7 @@ public sealed class ManifestRepository(MySqlConnectionFactory connections)
         return await command.ReadAllAsync(r => new ManifestBookingDto(r.GetId("id"), r.GetString("booking_code"),
             r.GetString("status"), r.GetString("full_name"), r.GetNullableString("phone"), r.GetString("email"),
             r.GetInt32("adult_count"), r.GetInt32("child_count"),
-            passengers.TryGetValue(r.GetUInt64("item_id"), out var list) ? list : []), ct);
+            passengers.TryGetValue(r.GetUInt64("item_id"), out var list) ? list : [], r.GetInt32("infant_count")), ct);
     }
 
     private static async Task<Dictionary<ulong, List<ManifestPassengerDto>>> ListPassengersAsync(
