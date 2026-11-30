@@ -7,7 +7,7 @@ const format = loadTs('src/lib/format.ts');
 const lunar = loadTs('src/lib/lunar-calendar.ts');
 const holidays = loadTs('src/lib/vn-holidays.ts', { '@/lib/lunar-calendar': lunar });
 const display = loadTs('src/lib/tour-display.ts', {
-  '@/lib/format': format, '@/lib/media': {}, '@/lib/vn-holidays': holidays,
+  '@/lib/format': format, '@/lib/media': {}, '@/lib/vn-holidays': holidays, '@/lib/lunar-calendar': lunar,
 });
 const search = loadTs('src/lib/tour-search.ts', { '@/lib/tour-display': display });
 

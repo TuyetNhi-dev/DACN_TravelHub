@@ -1,4 +1,5 @@
 import { formatCurrency, formatDate, normalizeSearch } from "@/lib/format";
+import { formatLunar, solarToLunar } from "@/lib/lunar-calendar";
 import { holidaysBetween } from "@/lib/vn-holidays";
 import type { TourDeparture, TourSummary, TravelerCounts } from "@/types/tour";
 
@@ -11,6 +12,12 @@ export function tripHolidayNames(departure: Pick<TourDeparture, "departureDate" 
     .filter(holiday => holiday.kind !== "lunar-day")
     .map(holiday => holiday.name);
   return [...new Set(names)];
+}
+
+/** "Âm lịch 1/1" for a "yyyy-mm-dd" day; empty outside the years the lunar table covers. */
+export function lunarDateLabel(iso: string): string {
+  const lunar = solarToLunar(iso);
+  return lunar ? `Âm lịch ${formatLunar(lunar)}` : "";
 }
 
 export const tourHref = (id: string) => "/tours/" + encodeURIComponent(id);

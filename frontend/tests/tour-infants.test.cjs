@@ -6,7 +6,9 @@ const { loadTs, plain } = require('./load-ts.cjs');
 const format = { formatCurrency: v => `${v} ₫`, formatDate: v => v, normalizeSearch: v => v };
 const rules = loadTs('src/lib/booking-rules.ts');
 const cart = loadTs('src/lib/cart-rules.ts', { '@/lib/format': format });
-const display = loadTs('src/lib/tour-display.ts', { '@/lib/format': format, '@/lib/vn-holidays': {} });
+const display = loadTs('src/lib/tour-display.ts', {
+  '@/lib/format': format, '@/lib/vn-holidays': {}, '@/lib/lunar-calendar': {},
+});
 
 const infant = birthDate => ({ fullName: 'Bé Na', passengerType: 'infant', birthDate });
 const adult = { fullName: 'Nguyễn An', passengerType: 'adult', birthDate: null };

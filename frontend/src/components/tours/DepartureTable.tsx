@@ -1,5 +1,5 @@
 import { formatCurrency, formatDate } from "@/lib/format";
-import { seatLabel, tripHolidayNames } from "@/lib/tour-display";
+import { lunarDateLabel, seatLabel, tripHolidayNames } from "@/lib/tour-display";
 import type { TourDeparture } from "@/types/tour";
 
 // Header cells and the phone card labels (td[data-label]) share these names.
@@ -50,10 +50,14 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
     <tr className={selected ? "is-selected" : undefined}>
       <td data-label={DEPART}>
         {date}
+        <LunarDate iso={departure.departureDate} />
         {holidays.length > 0 && <span className="departure-holiday">Dịp {holidays.join(", ")}</span>}
         {departure.isNonRefundable && <span className="departure-holiday">Giá ưu đãi · hủy không hoàn tiền</span>}
       </td>
-      <td data-label={RETURN}>{formatDate(departure.returnDate)}</td>
+      <td data-label={RETURN}>
+        {formatDate(departure.returnDate)}
+        <LunarDate iso={departure.returnDate} />
+      </td>
       <td data-label={PICKUP}>{departure.departureFrom}</td>
       <td data-label={ADULT}>{formatCurrency(departure.adultPrice)}</td>
       <td data-label={CHILD}>{formatCurrency(departure.childPrice ?? departure.adultPrice)}</td>
@@ -74,4 +78,9 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
       </td>
     </tr>
   );
+}
+
+function LunarDate({ iso }: { iso: string }) {
+  const label = lunarDateLabel(iso);
+  return label ? <span className="departure-lunar">{label}</span> : null;
 }
