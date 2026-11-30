@@ -91,7 +91,7 @@
 |---|---|---|
 | 10.1 | Chatbot AI: tìm tour bằng câu tự nhiên, tư vấn chính sách, lên lịch trình từ dữ liệu thật | Chờ duyệt phạm vi và chọn nhà cung cấp; gọi API nội bộ qua interface provider. Xem [kế hoạch tính năng tạo dấu ấn](architecture/signature-features.md) |
 | 10.2 | **Có thì tốt:** AI tóm tắt đánh giá tour (nếu có rating) | Chỉ làm sau chatbot bản đầu và khi có rating đủ tin cậy; xem [kế hoạch tính năng tạo dấu ấn](architecture/signature-features.md) |
-| 10.3 | docker-compose: MySQL 8 local thay cho Aiven | `docker-compose.yml`, `.env.example` |
+| 10.3 | docker-compose: MySQL 8 local thay cho Aiven | `docker-compose.yml`, `.env.example` — ✅ Đã code 01/12/2026: MySQL 8.4 trên `127.0.0.1:3307`, TLS bằng CA riêng của máy (`database/local/make-certs.sh`) để backend giữ `VerifyFull`; lần đầu tự chạy mọi migration + seed (`database/local/init-db.sh`). Hướng dẫn: `docs/setup/database.md` |
 | 10.4 | **Chuyển DB khỏi Aiven free tier trước 21/12** | Export → import MySQL local/cloud khác |
 | 10.5 | **Deploy: cấu hình lại `KnownProxies`** — backend chỉ tin `X-Forwarded-For` từ loopback (Next.js cùng máy). Nếu proxy/Next.js/load balancer nằm ở máy khác, thêm IP của nó vào `ForwardedHeadersOptions.KnownProxies`; nếu không, rate limit theo IP sẽ gộp mọi khách thành một IP | `SecurityRegistration.cs` (`ConfigureForwardedHeaders`) |
 

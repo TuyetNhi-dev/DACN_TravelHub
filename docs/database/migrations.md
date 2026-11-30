@@ -2,7 +2,8 @@
 
 Mọi thay đổi schema là file đánh số trong `database/migrations/`; dữ liệu mẫu nằm trong `database/seeds/`.
 **Người dùng tự chạy** các file này (MySQL Workbench hoặc `mysql` CLI); AI và script trong repo không ghi vào
-database. Chọn đúng database trước khi chạy (`USE <tên_db>;`), vì các file không gắn cứng tên database.
+database. Ngoại lệ duy nhất: MySQL trên máy bằng docker-compose tự chạy mọi migration và seed khi **bạn** khởi động
+nó lần đầu với volume rỗng (xem [cài đặt database](../setup/database.md)). Chọn đúng database trước khi chạy (`USE <tên_db>;`), vì các file không gắn cứng tên database.
 
 ## Database mới (rỗng)
 

@@ -25,3 +25,6 @@ obj/
 
 # Local database dumps (see docs/database/backup-restore.md)
 /backup/
+
+# Local docker-compose MySQL certificates (database/local/make-certs.sh)
+/.local/
