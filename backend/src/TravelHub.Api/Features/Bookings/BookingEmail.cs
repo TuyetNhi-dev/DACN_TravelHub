@@ -1,0 +1,107 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Encodings.Web;
+using TravelHub.Api.Common.Email;
+using TravelHub.Api.Common.Time;
+
+namespace TravelHub.Api.Features.Bookings;
+
+/// <summary>
+/// Vietnamese booking emails (seat hold created, payment received), as HTML and plain text. Pure: the caller
+/// supplies a booking loaded with its customer.
+/// </summary>
+public static class BookingEmail
+{
+    private const string DateFormat = "dd/MM/yyyy";
+    private const string DateTimeFormat = "HH:mm dd/MM/yyyy";
+    private const string TicketPathSuffix = "/ve";
+    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+
+    private sealed record Link(string Label, string Url);
+
+    private sealed record Content(string Subject, string Title, string Intro,
+        IReadOnlyList<(string Label, string Value)> Rows, IReadOnlyList<Link> Links, string Note);
+
+    /// <summary>Sent right after a tour order is created; the order cancels itself when the hold runs out.</summary>
+    public static EmailMessage BuildHoldCreated(BookingDetailDto booking, BookingCustomerDto customer,
+        DateTime holdExpiresAtUtc, string frontendBaseUrl)
+    {
+        var deadline = FormatTime(holdExpiresAtUtc);
+        return Compose(customer, new Content(
+            $"Đơn {booking.Code} đang được giữ chỗ, vui lòng thanh toán trước {deadline}",
+            "Đơn đang giữ chỗ",
+            $"SàiHành đã giữ chỗ cho đơn {booking.Code}. Vui lòng thanh toán trước {deadline} (giờ Việt Nam).",
+            [.. Details(booking), ("Giữ chỗ đến", deadline)],
+            [new Link("Thanh toán đơn", BookingUrl(booking, frontendBaseUrl))],
+            "Sau thời hạn trên, đơn tự động hủy và chỗ được trả lại. Nếu bạn không đặt đơn này, hãy bỏ qua email."));
+    }
+
+    /// <summary>Sent once, when the order moves to confirmed after payment (simulated or VNPAY).</summary>
+    public static EmailMessage BuildPaymentReceived(BookingDetailDto booking, BookingCustomerDto customer,
+        string frontendBaseUrl)
+    {
+        var bookingUrl = BookingUrl(booking, frontendBaseUrl);
+        // Only tours have an e-ticket page (Tickets feature).
+        Link[] links = booking.ServiceType == ServiceType.Tour
+            ? [new Link("Xem vé điện tử", bookingUrl + TicketPathSuffix), new Link("Xem đơn", bookingUrl)]
+            : [new Link("Xem đơn", bookingUrl)];
+        var paidAt = booking.PaidAt is { } paid ? FormatTime(paid) : "";
+        return Compose(customer, new Content(
+            $"Đã thanh toán đơn {booking.Code}",
+            "Thanh toán thành công",
+            $"SàiHành đã nhận thanh toán cho đơn {booking.Code}. Đơn của bạn đã được xác nhận.",
+            [.. Details(booking), ("Thời gian thanh toán", paidAt)],
+            links,
+            "Vui lòng mang vé điện tử hoặc mã đơn khi đến điểm hẹn. Cần hỗ trợ, hãy trả lời email này."));
+    }
+
+    private static IEnumerable<(string Label, string Value)> Details(BookingDetailDto booking)
+    {
+        yield return ("Mã đơn", booking.Code);
+        yield return ("Dịch vụ", booking.Title);
+        if (booking.StartDate is { } start) yield return ("Ngày khởi hành", start.ToString(DateFormat, Vietnamese));
+        if (booking.Passengers.Count > 0) yield return ("Số khách", booking.Passengers.Count.ToString(Vietnamese));
+        yield return ("Tổng tiền", booking.Total.ToString("N0", Vietnamese) + " ₫");
+    }
+
+    private static string BookingUrl(BookingDetailDto booking, string frontendBaseUrl) =>
+        $"{frontendBaseUrl.TrimEnd('/')}/bookings/{Uri.EscapeDataString(booking.Id)}";
+
+    private static string FormatTime(DateTime utc) =>
+        VietnamClock.ToVietnamTime(utc).ToString(DateTimeFormat, Vietnamese);
+
+    private static EmailMessage Compose(BookingCustomerDto customer, Content content)
+    {
+        var text = new StringBuilder($"Xin chào {customer.FullName},\n\n{content.Intro}\n\n");
+        foreach (var (label, value) in content.Rows) text.Append($"{label}: {value}\n");
+        text.Append('\n');
+        foreach (var link in content.Links) text.Append($"{link.Label}: {link.Url}\n");
+        text.Append($"\n{content.Note}\n\nSàiHành\n");
+        return new EmailMessage(customer.Email, customer.FullName, content.Subject, Html(customer, content),
+            text.ToString());
+    }
+
+    private static string Html(BookingCustomerDto customer, Content content)
+    {
+        static string E(string value) => HtmlEncoder.Default.Encode(value);
+        var rows = string.Concat(content.Rows.Select(row =>
+            $"<tr><td style=\"padding:6px 0;color:#586f7a\">{E(row.Label)}</td>"
+            + $"<td style=\"padding:6px 0;text-align:right;font-weight:700\">{E(row.Value)}</td></tr>"));
+        var links = string.Concat(content.Links.Select(link =>
+            $"<p style=\"margin:8px 0\"><a href=\"{E(link.Url)}\" style=\"color:#0079ad\">{E(link.Label)}</a></p>"));
+        return $"""
+            <!doctype html>
+            <html lang="vi"><body style="margin:0;padding:24px;background:#f5f9fa;
+              font-family:Arial,sans-serif;color:#142f3d">
+            <table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;
+              border-radius:16px;border:1px solid #dce8ec"><tr><td style="padding:32px">
+            <p style="margin:0 0 4px;font-size:22px;font-weight:800;color:#bd267e">SàiHành</p>
+            <h1 style="margin:16px 0 8px;font-size:20px">{E(content.Title)}</h1>
+            <p style="line-height:1.6">Xin chào {E(customer.FullName)}, {E(content.Intro)}</p>
+            <table role="presentation" width="100%" style="margin:16px 0;font-size:14px">{rows}</table>
+            {links}
+            <p style="font-size:13px;color:#586f7a;line-height:1.6">{E(content.Note)}</p>
+            </td></tr></table></body></html>
+            """;
+    }
+}

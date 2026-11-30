@@ -36,8 +36,8 @@
 | 6.3 | Frontend hiển thị ảnh thực + section bao gồm/không bao gồm | `TourDetail.tsx`, `TourInclusions.tsx`, `services/tours.ts`, `types/tour.ts` | ✅ Đã code (rà lại 24/11/2026) |
 | 6.4 | VNPAY Part C — endpoint IPN + verify-return + tests | `VnPayEndpoints.cs`, `ServiceRegistration.cs` | ✅ Đã code 30/11/2026 (kèm `POST /api/bookings/{id}/pay/vnpay`); chưa thử với sandbox thật |
 | 6.5 | VNPAY Part D — nút VNPAY trong PaymentPanel, trang `/payment/result` | `PaymentPanel.tsx`, `payment/result/page.tsx` | ✅ Đã code 30/11/2026; chưa thử với sandbox thật |
-| 6.6 | Email xác nhận sau khi tạo đơn tour (hold) | `BookingService.cs`, `BookingConfirmationEmail.cs` | ⬜ |
-| 6.7 | Email xác nhận sau khi thanh toán (confirmed) | `BookingPaymentService.cs`, `BookingReceiptEmail.cs` | ⬜ |
+| 6.6 | Email xác nhận sau khi tạo đơn tour (hold) | `BookingService.cs`, `BookingEmail.cs`, `BookingEmailNotifier.cs` | ✅ Đã code 30/11/2026; chưa gửi thử qua SMTP thật |
+| 6.7 | Email xác nhận sau khi thanh toán (confirmed) | `BookingPaymentService.cs`, `BookingEmail.cs` | ✅ Đã code 30/11/2026; chưa gửi thử qua SMTP thật |
 | 6.8 | Dịch vụ cộng thêm (vé tham quan, thuê xe, visa, tour đoàn): menu, trang `/dich-vu/<slug>`, form yêu cầu tư vấn không cần đăng nhập, quản trị `/admin/service-requests`. Migration 012 (viết file, chưa chạy) | `Features/ServiceRequests/`, `012_service_requests.sql`, `components/services/` | 🔄 A (backend) xong; B–D đang làm |
 
 ---

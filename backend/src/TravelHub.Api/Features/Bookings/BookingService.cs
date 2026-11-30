@@ -11,7 +11,7 @@ namespace TravelHub.Api.Features.Bookings;
 /// request a partner quote.
 /// </summary>
 public sealed class BookingService(BookingRepository repository, VietnamClock clock, IOptions<BookingOptions> options,
-    ILogger<BookingService> logger)
+    BookingEmailNotifier emails, ILogger<BookingService> logger)
 {
     public async Task<BookingDetailDto> CreateTourAsync(ulong customerId, CreateTourBookingRequest request,
         CancellationToken ct)
@@ -35,6 +35,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             await session.CommitAsync(ct);
         }
         logger.LogInformation("Tour booking {BookingId} created, departure {DepartureId}", bookingId, tour.DepartureId);
+        await emails.SendHoldCreatedAsync(bookingId, ct);
         return await GetForCustomerAsync(customerId, bookingId, ct);
     }
 

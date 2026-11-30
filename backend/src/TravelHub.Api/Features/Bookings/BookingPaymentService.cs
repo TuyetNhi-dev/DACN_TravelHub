@@ -16,7 +16,8 @@ public sealed partial class BookingPaymentService(
     BookingService bookings,
     VietnamClock clock,
     ILogger<BookingPaymentService> logger,
-    VnPayPaymentGateway vnPayGateway)
+    VnPayPaymentGateway vnPayGateway,
+    BookingEmailNotifier emails)
 {
     public const string HoldExpiredCode = "hold_expired";
 
@@ -50,6 +51,7 @@ public sealed partial class BookingPaymentService(
             await session.CommitAsync(ct);
         }
         logger.LogInformation("Booking {BookingId} paid (simulated)", bookingId);
+        await emails.SendPaymentReceivedAsync(bookingId, ct);
         return await bookings.GetForCustomerAsync(customerId, rawId, ct);
     }
 
@@ -185,6 +187,7 @@ public sealed partial class BookingPaymentService(
                 await BookingLifecycle.TransitionAsync(session, item, BookingItemStatus.Confirmed, null, ct);
                 await session.CommitAsync(ct);
                 logger.LogInformation("VNPAY booking {BookingId} confirmed, TxnRef {TxnRef}", bookingId, txnRef);
+                await emails.SendPaymentReceivedAsync(bookingId.Value, ct);
                 return new VnPayConfirmResult(outcome, await LoadBookingDetailAsync(bookingId.Value, ct),
                     bookingId.Value.ToString());
 
