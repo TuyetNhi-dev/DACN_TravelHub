@@ -7,11 +7,23 @@ VNPAY sandbox là cổng thứ hai, đang làm dở:
 |---|---|---|
 | A | `VnPayPaymentGateway`: tạo URL thanh toán, ký và kiểm chữ ký HMAC-SHA512 | Xong, có test |
 | B | `InitiateVnPayAsync`, `ConfirmVnPayAsync`, `VnPayConfirmDecision` | Xong, có test |
-| C | Endpoint IPN và verify-return | Chưa làm ([ROADMAP](../ROADMAP.md) 6.4) |
+| C | Endpoint khởi tạo, IPN và verify-return | Xong, có test (chưa chạy với sandbox thật) |
 | D | Nút VNPAY trong `PaymentPanel`, trang `/payment/result` | Chưa làm ([ROADMAP](../ROADMAP.md) 6.5) |
 
-Vì phần C và D chưa có, hiện **chưa thể thanh toán VNPAY từ giao diện**. Cấu hình dưới đây chuẩn bị sẵn cho khi
-hai phần đó xong.
+Phần D chưa có nên hiện **chưa thể thanh toán VNPAY từ giao diện**. Backend đã có các endpoint:
+
+| Endpoint | Ai gọi | Ghi chú |
+|---|---|---|
+| `POST /api/bookings/{id}/pay/vnpay` | Khách đã đăng nhập | Trả `{ data: { type: "redirect", redirectUrl } }` |
+| `GET /api/payments/vnpay/ipn` | Máy chủ VNPAY | Trả `{ RspCode, Message }` theo chuẩn VNPAY (00, 01, 02, 04, 97) |
+| `GET /api/payments/vnpay/return` | Trang `/payment/result`, chuyển nguyên query VNPAY | Trả `{ data: { status, bookingId, message } }`, `status` là `paid`, `failed` hoặc `refund_needed`; sai chữ ký trả 400 |
+
+IPN và return dùng chung một luồng xử lý, idempotent theo `vnp_TxnRef`: cái nào đến trước thì xác nhận đơn, cái đến
+sau đọc lại kết quả đã ghi. Ở sandbox, VNPAY không gọi được IPN vào `localhost`, nên trang return là đường xác nhận
+chính khi chạy local. Thanh toán thất bại (khách hủy, thẻ bị từ chối...) được ghi `payments.status = failed`; đơn vẫn
+thanh toán lại được cho tới khi hết hạn giữ chỗ.
+
+URL IPN khai báo trong trang quản trị merchant sandbox, dạng `https://<tên miền public>/api/payments/vnpay/ipn`.
 
 ## 1. Lấy thông tin sandbox
 

@@ -125,7 +125,9 @@ public sealed class VnPaySignatureTests
         var noHash = new Dictionary<string, string>(p);
         noHash.Remove("vnp_SecureHash");
 
-        Assert.False(gw.VerifyCallback(noHash).IsSuccess);
+        var result = gw.VerifyCallback(noHash);
+        Assert.False(result.IsSuccess);
+        Assert.False(result.SignatureValid);
     }
 
     [Fact]
@@ -137,6 +139,7 @@ public sealed class VnPaySignatureTests
         var result = gw.VerifyCallback(wrong);
 
         Assert.False(result.IsSuccess);
+        Assert.False(result.SignatureValid);
         Assert.Contains("Chữ ký", result.FailureReason);
     }
 
@@ -160,6 +163,8 @@ public sealed class VnPaySignatureTests
         var result = gw.VerifyCallback(signed);
 
         Assert.False(result.IsSuccess);
+        // Signed but unsuccessful: the callback is trusted and recorded as a failed attempt.
+        Assert.True(result.SignatureValid);
         Assert.Equal("24", result.ResponseCode);
         Assert.Contains("hủy giao dịch", result.FailureReason);
     }

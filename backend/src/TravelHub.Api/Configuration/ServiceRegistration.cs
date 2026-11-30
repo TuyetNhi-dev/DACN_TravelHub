@@ -120,6 +120,7 @@ public static class ServiceRegistration
         app.MapBranchEndpoints();
         app.MapAuthEndpoints();
         app.MapBookingEndpoints();
+        app.MapVnPayEndpoints();
         app.MapAdminEndpoints();
         app.MapAdminCatalogEndpoints();
         app.MapAdminSystemEndpoints();

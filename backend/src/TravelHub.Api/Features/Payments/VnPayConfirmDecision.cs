@@ -17,9 +17,18 @@ public enum VnPayConfirmOutcome
     RefundNeeded,
     /// <summary>Booking is in an unexpected status (confirmed, completed, failed, etc.).</summary>
     BookingNotPayable,
+    /// <summary>TxnRef points to no booking.</summary>
+    BookingNotFound,
+    /// <summary>Signature missing or wrong; the callback was ignored.</summary>
+    InvalidSignature,
+    /// <summary>Signed callback reporting an unsuccessful payment (cancelled, declined…); booking unchanged.</summary>
+    PaymentFailed,
 }
 
-public sealed record VnPayConfirmResult(VnPayConfirmOutcome Outcome, BookingDetailDto? Booking);
+/// <param name="BookingId">Set whenever the booking was identified, so the result page can link back to it.</param>
+/// <param name="FailureReason">VNPAY's reason when the payment itself failed.</param>
+public sealed record VnPayConfirmResult(
+    VnPayConfirmOutcome Outcome, BookingDetailDto? Booking, string? BookingId = null, string? FailureReason = null);
 
 /// <summary>
 /// Pure, side-effect-free decision logic for processing a VNPAY IPN or verify-return callback.

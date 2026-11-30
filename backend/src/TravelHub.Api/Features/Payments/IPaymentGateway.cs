@@ -48,10 +48,14 @@ public sealed record GatewayInitResult(bool RequiresRedirect, string? RedirectUr
 /// <param name="AmountVnd">vnp_Amount ÷ 100; must be verified against booking.total by the caller.</param>
 /// <param name="ResponseCode">Raw vnp_ResponseCode; stored in gateway_meta for diagnosis.</param>
 /// <param name="FailureReason">Human-readable reason when IsSuccess is false.</param>
+/// <param name="SignatureValid">
+/// False when the callback is unsigned, tampered with, or the gateway has no secret; nothing else in it can be trusted.
+/// </param>
 public sealed record GatewayVerifyResult(
     bool IsSuccess,
     string TransactionNo,
     string TxnRef,
     long AmountVnd,
     string ResponseCode,
-    string? FailureReason);
+    string? FailureReason,
+    bool SignatureValid = true);

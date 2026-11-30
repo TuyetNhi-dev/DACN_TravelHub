@@ -131,7 +131,7 @@ public sealed class VnPayPaymentGateway(IOptions<VnPayOptions> options) : IPayme
         => long.TryParse(GetParam(p, "vnp_Amount"), out var raw) ? raw / 100 : 0;
 
     private static GatewayVerifyResult Fail(string txnNo, string txnRef, long amount, string reason)
-        => new(false, txnNo, txnRef, amount, "", reason);
+        => new(false, txnNo, txnRef, amount, "", reason, SignatureValid: false);
 
     private static string DescribeResponseCode(string code) => code switch
     {

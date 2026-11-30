@@ -335,15 +335,15 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     }
 
     /// <summary>
-    /// Returns true when ANY payment row (any status) exists for this idempotency key.
+    /// Status of the payment row (any status) for this idempotency key, or null when none exists.
     /// Used for VNPAY idempotency: a failed or refund_needed row also stops re-processing.
     /// </summary>
-    public async Task<bool> HasPaymentByKeyAsync(string idempotencyKey, CancellationToken ct)
+    public async Task<string?> FindPaymentStatusByKeyAsync(string idempotencyKey, CancellationToken ct)
     {
         await using var command = Command(
-            "SELECT COUNT(*) FROM payments WHERE idempotency_key = @key");
+            "SELECT status FROM payments WHERE idempotency_key = @key LIMIT 1");
         command.Parameters.AddWithValue("@key", idempotencyKey);
-        return Convert.ToInt64(await command.ExecuteScalarAsync(ct)) > 0;
+        return await command.ExecuteScalarAsync(ct) as string;
     }
 
     /// <summary>
