@@ -63,6 +63,8 @@ body:not(:has(.adm-shell)) {
 .sh-state-icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%;
   color: var(--blue); background: var(--blue-soft); }
 .sh-state--error .sh-state-icon { color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, transparent); }
+.sh-state--success .sh-state-icon { color: var(--green); background: var(--success-bg); }
+.sh-state--warning .sh-state-icon { color: var(--sun-ink); background: var(--sun-soft); }
 
 /* ---------- Review score (sample reviews only) ---------- */
 .ui-review-score { display: inline-flex; gap: 2px; color: var(--line-strong); }

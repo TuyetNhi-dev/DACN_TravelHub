@@ -8,9 +8,10 @@ VNPAY sandbox là cổng thứ hai, đang làm dở:
 | A | `VnPayPaymentGateway`: tạo URL thanh toán, ký và kiểm chữ ký HMAC-SHA512 | Xong, có test |
 | B | `InitiateVnPayAsync`, `ConfirmVnPayAsync`, `VnPayConfirmDecision` | Xong, có test |
 | C | Endpoint khởi tạo, IPN và verify-return | Xong, có test (chưa chạy với sandbox thật) |
-| D | Nút VNPAY trong `PaymentPanel`, trang `/payment/result` | Chưa làm ([ROADMAP](../ROADMAP.md) 6.5) |
+| D | Nút VNPAY trong `PaymentPanel`, trang `/payment/result` | Xong (chưa chạy với sandbox thật) |
 
-Phần D chưa có nên hiện **chưa thể thanh toán VNPAY từ giao diện**. Backend đã có các endpoint:
+Nút "Thanh toán qua VNPAY" chỉ hiện với đơn có giữ chỗ (tour, vé deal), vì hạn giữ chỗ được dùng làm
+`vnp_ExpireDate`. Đơn khách sạn và vé thường vẫn chỉ có thanh toán mô phỏng. Các endpoint:
 
 | Endpoint | Ai gọi | Ghi chú |
 |---|---|---|
