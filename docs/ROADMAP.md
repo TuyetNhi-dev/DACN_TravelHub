@@ -110,7 +110,7 @@
 | Vẽ sơ đồ kiến trúc (endpoint → service → repository → DB) |
 | Chuẩn hóa URL trang khách hàng sang tiếng Việt (vd. `/tours` → `/tour`, `/login` → `/dang-nhap`, `/privacy` → `/chinh-sach-rieng-tu`); giữ `/admin/*` tiếng Anh; thêm redirect 301 từ URL cũ trong `next.config.ts` (`redirects()` với `permanent: true` trả 308, cần `statusCode: 301`); cập nhật link nội bộ, email và URL return/IPN VNPAY |
 | Gom `frontend/src/lib/` theo nhóm (`lib/calendar/`, `lib/admin/`, `lib/booking/`, `lib/flights/`, `lib/hotels/`...), sửa import và `tests/*.test.cjs`, không đổi logic ✅ Xong 01/12/2026: 37 file vào `admin/`, `booking/`, `cart/`, `calendar/`, `flights/`, `hotels/`, `tours/` (bỏ tiền tố trùng tên thư mục); kiểu admin tour/lịch khởi hành tách sang `types/admin-catalog.ts` |
-| Ghi quy ước CSS vào `docs/design/theme.md`: khi nào dùng Tailwind, khi nào dùng file trong `src/styles/`, tiền tố class theo trang (vd. `adm-`), thứ tự import trong `globals.css`, chỗ đặt CSS cho điện thoại (`mobile.css`) |
+| Ghi quy ước CSS vào `docs/design/theme.md`: khi nào dùng Tailwind, khi nào dùng file trong `src/styles/`, tiền tố class theo trang (vd. `adm-`), thứ tự import trong `globals.css`, chỗ đặt CSS cho điện thoại (`mobile.css`) ✅ Xong 01/12/2026: mục "Quy ước CSS" (Tailwind chỉ cho token, chỗ nạp CSS, thứ tự nạp, bảng tiền tố, mốc màn hình) |
 
 ---
 
