@@ -50,19 +50,7 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
         <article className="detail-content">
           <TourHighlights tour={tour} departures={departures} />
           {tour.description && <section><h2>Giới thiệu hành trình</h2><p>{tour.description}</p></section>}
-          <section>
-            <h2>Lịch trình</h2>
-            {itinerary.length ? (
-              <ol className="sh-timeline tour-timeline">
-                {itinerary.map(day => (
-                  <li key={day.dayNumber}>
-                    <b>Ngày {day.dayNumber}</b>
-                    <div><h3>{day.title}</h3>{day.description && <p>{day.description}</p>}</div>
-                  </li>
-                ))}
-              </ol>
-            ) : <p>Lịch trình chi tiết đang được cập nhật.</p>}
-          </section>
+          <TourItinerary itinerary={itinerary} />
           <TourInclusions inclusions={inclusions} />
           <section>
             <h2>Lịch khởi hành</h2>
@@ -83,5 +71,23 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
       </div>
       <TourMobileBookBar price={tour.basePrice} targetId={BOOKING_PANEL_ID} />
     </>
+  );
+}
+
+function TourItinerary({ itinerary }: { itinerary: Detail["itinerary"] }) {
+  return (
+    <section>
+      <h2>Lịch trình</h2>
+      {itinerary.length ? (
+        <ol className="sh-timeline tour-timeline">
+          {itinerary.map(day => (
+            <li key={day.dayNumber}>
+              <b>Ngày {day.dayNumber}</b>
+              <div><h3>{day.title}</h3>{day.description && <p>{day.description}</p>}</div>
+            </li>
+          ))}
+        </ol>
+      ) : <p>Lịch trình chi tiết đang được cập nhật.</p>}
+    </section>
   );
 }

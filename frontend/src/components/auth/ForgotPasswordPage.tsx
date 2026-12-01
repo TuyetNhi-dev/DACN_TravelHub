@@ -17,7 +17,9 @@ export function ForgotPasswordPage() {
   return (
     <main id="main-content" className="auth-page auth-stage">
       <section className="auth-card auth-form-card" aria-labelledby="auth-title">
-        <Link href="/login" className="auth-close" aria-label="Đóng và về trang đăng nhập"><Icon name="close" /></Link>
+        <Link href="/login" className="auth-close" aria-label="Đóng và về trang đăng nhập">
+          <Icon name="close" />
+        </Link>
         <div className="auth-brand"><Logo /></div>
         <div className="auth-intro">
           <h1 id="auth-title">Quên mật khẩu</h1>
@@ -33,22 +35,35 @@ export function ForgotPasswordPage() {
             <Button type="submit" className="auth-submit" loading={flow.busy}>Gửi mã đặt lại</Button>
           </form>
         ) : (
-          <form onSubmit={flow.resetPassword}>
-            <p className="auth-notice" role="status">{step.message}</p>
-            <p className="otp-step-email">Email: <b>{step.email}</b></p>
-            <fieldset className="auth-otp-field">
-              <legend>Mã gồm 6 chữ số</legend>
-              <OtpInput value={flow.code} onChange={flow.setCode} disabled={flow.busy} />
-            </fieldset>
-            <PasswordPair name="newPassword" label="Mật khẩu mới" />
-            <Button type="submit" className="auth-submit" loading={flow.busy}>Đặt mật khẩu mới</Button>
-            <p className="otp-step-hint">Mã có hiệu lực 10 phút. Không thấy thư? Hãy xem mục Spam.</p>
-            <ResendVerification email={step.email} startCoolingDown send={requestPasswordReset} />
-            <button type="button" className="auth-link-button" onClick={flow.changeEmail}>Nhập email khác</button>
-          </form>
+          <ResetPasswordForm flow={flow} email={step.email} message={step.message} />
         )}
         <p className="auth-back"><Link href="/login">← Quay lại đăng nhập</Link></p>
       </section>
     </main>
+  );
+}
+
+interface ResetPasswordFormProps {
+  flow: ReturnType<typeof useForgotPassword>;
+  email: string;
+  message: string;
+}
+
+/** Second step: the 6-digit code from the email and the new password. */
+function ResetPasswordForm({ flow, email, message }: ResetPasswordFormProps) {
+  return (
+    <form onSubmit={flow.resetPassword}>
+      <p className="auth-notice" role="status">{message}</p>
+      <p className="otp-step-email">Email: <b>{email}</b></p>
+      <fieldset className="auth-otp-field">
+        <legend>Mã gồm 6 chữ số</legend>
+        <OtpInput value={flow.code} onChange={flow.setCode} disabled={flow.busy} />
+      </fieldset>
+      <PasswordPair name="newPassword" label="Mật khẩu mới" />
+      <Button type="submit" className="auth-submit" loading={flow.busy}>Đặt mật khẩu mới</Button>
+      <p className="otp-step-hint">Mã có hiệu lực 10 phút. Không thấy thư? Hãy xem mục Spam.</p>
+      <ResendVerification email={email} startCoolingDown send={requestPasswordReset} />
+      <button type="button" className="auth-link-button" onClick={flow.changeEmail}>Nhập email khác</button>
+    </form>
   );
 }

@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
-import { useResource } from "@/hooks/useResource";
+import { useResource, type Resource } from "@/hooks/useResource";
 import { DEPARTURES_HREF, departurePageCount } from "@/lib/admin-departures";
 import { DEPARTURE_STATUS } from "@/lib/admin-labels";
 import { getAdminDepartures, getAdminLookups, type DepartureFilter } from "@/services/admin-catalog";
-import type { AdminDeparture, DepartureStatus } from "@/types/admin";
+import type { AdminDeparture, DepartureStatus, Paged } from "@/types/admin";
 import { useAdmin } from "../shell/AdminProvider";
 import { DepartureEditPanel } from "./DepartureEditPanel";
 import { DepartureTable } from "./DepartureTable";
@@ -56,18 +56,30 @@ function DepartureQueue({ initialTourId }: { initialTourId: string }) {
         <DepartureEditPanel key={editing.id} departure={editing} lookups={lookups.state.data}
           onSaved={next => { saved(next); setEditing(next); }} onClose={() => setEditing(null)} />
       )}
-      {list.state.status === "loading" && <LoadingState label="Đang tải lịch khởi hành…" />}
-      {list.state.status === "error" && <ErrorState error={list.state.error} onRetry={list.retry} />}
-      {list.state.status === "ready" && list.state.data.items.length === 0 && (
-        <EmptyState title="Không có lịch khởi hành phù hợp bộ lọc" />
-      )}
-      {list.state.status === "ready" && list.state.data.items.length > 0 && (
-        <>
-          <DepartureTable departures={list.state.data.items} onEdit={setEditing} onChanged={saved} />
-          <Pagination page={filter.page} pageCount={departurePageCount(list.state.data.total)}
-            label="Trang lịch khởi hành" onChange={page => setFilter(current => ({ ...current, page }))} />
-        </>
-      )}
+      <DepartureResults state={list.state} retry={list.retry} page={filter.page} onEdit={setEditing}
+        onChanged={saved} onPageChange={page => setFilter(current => ({ ...current, page }))} />
+    </>
+  );
+}
+
+interface DepartureResultsProps {
+  state: Resource<Paged<AdminDeparture>>;
+  retry: () => void;
+  page: number;
+  onEdit: (departure: AdminDeparture) => void;
+  onChanged: (departure: AdminDeparture) => void;
+  onPageChange: (page: number) => void;
+}
+
+function DepartureResults({ state, retry, page, onEdit, onChanged, onPageChange }: DepartureResultsProps) {
+  if (state.status === "loading") return <LoadingState label="Đang tải lịch khởi hành…" />;
+  if (state.status === "error") return <ErrorState error={state.error} onRetry={retry} />;
+  if (state.data.items.length === 0) return <EmptyState title="Không có lịch khởi hành phù hợp bộ lọc" />;
+  return (
+    <>
+      <DepartureTable departures={state.data.items} onEdit={onEdit} onChanged={onChanged} />
+      <Pagination page={page} pageCount={departurePageCount(state.data.total)} label="Trang lịch khởi hành"
+        onChange={onPageChange} />
     </>
   );
 }

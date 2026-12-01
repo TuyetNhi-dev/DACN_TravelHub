@@ -24,15 +24,7 @@ export function FlightDealsPage({ origin }: { origin: string }) {
         </p>
       </div></section>
       <div className="container sf-body">
-        <nav className="fd-origins" aria-label="Lọc theo điểm đi">
-          {DEAL_ORIGINS.map(item => (
-            <Link key={item.code} href={item.code ? `/flights/deals?from=${item.code}` : "/flights/deals"}
-              aria-current={item.code === origin ? "page" : undefined}
-              className={item.code === origin ? "fd-chip is-active" : "fd-chip"}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <OriginChips origin={origin} />
         <DealNotice />
         {state.status === "loading" && <LoadingState label="Đang tìm giá tốt…" />}
         {state.status === "error" && <ErrorState error={state.error} onRetry={retry} />}
@@ -50,5 +42,20 @@ export function FlightDealsPage({ origin }: { origin: string }) {
         )}
       </div>
     </main>
+  );
+}
+
+/** "Tất cả" plus one chip per origin airport; the current one is marked for screen readers too. */
+function OriginChips({ origin }: { origin: string }) {
+  return (
+    <nav className="fd-origins" aria-label="Lọc theo điểm đi">
+      {DEAL_ORIGINS.map(item => (
+        <Link key={item.code} href={item.code ? `/flights/deals?from=${item.code}` : "/flights/deals"}
+          aria-current={item.code === origin ? "page" : undefined}
+          className={item.code === origin ? "fd-chip is-active" : "fd-chip"}>
+          {item.label}
+        </Link>
+      ))}
+    </nav>
   );
 }

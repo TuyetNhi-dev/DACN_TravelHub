@@ -26,17 +26,8 @@ export function PassengerFields({ passengers, onChange, idPrefix, typeEditable =
         const id = `${idPrefix}-${index}`;
         return (
           <div className="sh-passenger" key={id}>
-            {typeEditable ? (
-              <label className="sh-field" htmlFor={`${id}-type`}>
-                Khách {index + 1}
-                <select id={`${id}-type`} value={passenger.passengerType}
-                  onChange={event => update(index, { passengerType: event.target.value as PassengerType })}>
-                  {EDITABLE_TYPES.map(value => <option key={value} value={value}>{PASSENGER_LABELS[value]}</option>)}
-                </select>
-              </label>
-            ) : (
-              <span className="sh-passenger-type">{index + 1}. {PASSENGER_LABELS[passenger.passengerType]}</span>
-            )}
+            <PassengerTypeField id={`${id}-type`} index={index} type={passenger.passengerType}
+              editable={typeEditable} onChange={passengerType => update(index, { passengerType })} />
             <label className="sh-field" htmlFor={`${id}-name`}>
               Họ và tên (như trên giấy tờ)
               <input
@@ -55,6 +46,26 @@ export function PassengerFields({ passengers, onChange, idPrefix, typeEditable =
         );
       })}
     </div>
+  );
+}
+
+interface PassengerTypeFieldProps {
+  id: string;
+  index: number;
+  type: PassengerType;
+  editable: boolean;
+  onChange: (type: PassengerType) => void;
+}
+
+function PassengerTypeField({ id, index, type, editable, onChange }: PassengerTypeFieldProps) {
+  if (!editable) return <span className="sh-passenger-type">{index + 1}. {PASSENGER_LABELS[type]}</span>;
+  return (
+    <label className="sh-field" htmlFor={id}>
+      Khách {index + 1}
+      <select id={id} value={type} onChange={event => onChange(event.target.value as PassengerType)}>
+        {EDITABLE_TYPES.map(value => <option key={value} value={value}>{PASSENGER_LABELS[value]}</option>)}
+      </select>
+    </label>
   );
 }
 

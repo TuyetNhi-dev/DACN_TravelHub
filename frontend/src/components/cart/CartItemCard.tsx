@@ -43,29 +43,49 @@ export function CartItemCard({ item }: { item: CartItem }) {
       <div className="cart-item-body">
         <span className="cart-item-code">{item.tourCode}</span>
         <h2><Link href={tourHref}>{item.tourTitle}</Link></h2>
-        <dl className="cart-item-facts">
-          <div><dt>Khởi hành</dt>
-            <dd>{formatDate(item.departureDate)} – {formatDate(item.returnDate)} · {item.departureFrom}</dd></div>
-          <div><dt>Số khách</dt><dd>{travelersLabel(item)}</dd></div>
-          <div><dt>Giá hiện tại</dt><dd>{formatCurrency(item.adultPrice)} / người lớn</dd></div>
-          <div><dt>Chỗ còn</dt><dd>{item.availableSeats > 0 ? `${item.availableSeats} chỗ` : "Hết chỗ"}</dd></div>
-        </dl>
+        <CartItemFacts item={item} />
         {warning && <p className="cart-item-warning"><Icon name="bell" size={16} />{warning}</p>}
         {error && <p className="sh-error" role="alert">{error}</p>}
       </div>
-      <div className="cart-item-side">
-        <p className="cart-item-price">
-          <small>Tạm tính</small>
-          <strong>{bookable ? formatCurrency(item.subtotal) : "—"}</strong>
-        </p>
-        {bookable
-          ? <Link className="btn btn-primary" href={bookingHref(item)}>Đặt ngay</Link>
-          : <button type="button" className="btn btn-primary" disabled>Đặt ngay</button>}
-        <button type="button" className="cart-item-remove" disabled={busy} onClick={() => void removeItem()}
-          aria-label={`Xóa ${item.tourTitle} khỏi giỏ`}>
-          <Icon name="close" size={16} />{busy ? "Đang xóa…" : "Xóa"}
-        </button>
-      </div>
+      <CartItemActions item={item} bookable={bookable} busy={busy} onRemove={() => void removeItem()} />
     </li>
+  );
+}
+
+function CartItemFacts({ item }: { item: CartItem }) {
+  return (
+    <dl className="cart-item-facts">
+      <div><dt>Khởi hành</dt>
+        <dd>{formatDate(item.departureDate)} – {formatDate(item.returnDate)} · {item.departureFrom}</dd></div>
+      <div><dt>Số khách</dt><dd>{travelersLabel(item)}</dd></div>
+      <div><dt>Giá hiện tại</dt><dd>{formatCurrency(item.adultPrice)} / người lớn</dd></div>
+      <div><dt>Chỗ còn</dt><dd>{item.availableSeats > 0 ? `${item.availableSeats} chỗ` : "Hết chỗ"}</dd></div>
+    </dl>
+  );
+}
+
+interface CartItemActionsProps {
+  item: CartItem;
+  bookable: boolean;
+  busy: boolean;
+  onRemove: () => void;
+}
+
+/** Subtotal, "Đặt ngay" (only while the line can still be booked) and "Xóa". */
+function CartItemActions({ item, bookable, busy, onRemove }: CartItemActionsProps) {
+  return (
+    <div className="cart-item-side">
+      <p className="cart-item-price">
+        <small>Tạm tính</small>
+        <strong>{bookable ? formatCurrency(item.subtotal) : "—"}</strong>
+      </p>
+      {bookable
+        ? <Link className="btn btn-primary" href={bookingHref(item)}>Đặt ngay</Link>
+        : <button type="button" className="btn btn-primary" disabled>Đặt ngay</button>}
+      <button type="button" className="cart-item-remove" disabled={busy} onClick={onRemove}
+        aria-label={`Xóa ${item.tourTitle} khỏi giỏ`}>
+        <Icon name="close" size={16} />{busy ? "Đang xóa…" : "Xóa"}
+      </button>
+    </div>
   );
 }

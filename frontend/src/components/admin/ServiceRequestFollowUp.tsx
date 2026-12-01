@@ -8,7 +8,9 @@ import { STATUS_META } from "@/lib/service-request-admin";
 import {
   addServiceRequestNote, assignServiceRequest, updateServiceRequestStatus,
 } from "@/services/admin-service-requests";
-import { SERVICE_REQUEST_STATUSES, type ServiceRequestDetail, type ServiceRequestStatus } from "@/types/service-request";
+import {
+  SERVICE_REQUEST_STATUSES, type ServiceRequestDetail, type ServiceRequestNote, type ServiceRequestStatus,
+} from "@/types/service-request";
 
 const MAX_NOTE = 2000;
 
@@ -67,7 +69,9 @@ function StatusCard({ detail, busy, run }: CardProps) {
         <label className="sh-field">
           <span className="sr-only">Trạng thái mới</span>
           <select value={choice} onChange={event => setChoice(event.target.value as ServiceRequestStatus)}>
-            {SERVICE_REQUEST_STATUSES.map(value => <option key={value} value={value}>{STATUS_META[value].label}</option>)}
+            {SERVICE_REQUEST_STATUSES.map(value => (
+              <option key={value} value={value}>{STATUS_META[value].label}</option>
+            ))}
           </select>
         </label>
         <button type="button" className="btn btn-primary" disabled={busy || choice === status}
@@ -84,7 +88,11 @@ function AssigneeCard({ detail, busy, run }: CardProps) {
   return (
     <section className="admin-card" aria-labelledby="assignee-title">
       <h2 id="assignee-title">Người phụ trách</h2>
-      <p>{assignedToName ? (mine ? `${assignedToName} (bạn)` : assignedToName) : <span className="admin-muted">Chưa có ai nhận</span>}</p>
+      <p>
+        {assignedToName
+          ? (mine ? `${assignedToName} (bạn)` : assignedToName)
+          : <span className="admin-muted">Chưa có ai nhận</span>}
+      </p>
       <div className="admin-inline">
         {!mine && (
           <button type="button" className="btn btn-primary" disabled={busy}
@@ -118,16 +126,7 @@ function NotesCard({ detail, busy, run }: CardProps) {
   return (
     <section className="admin-card" aria-labelledby="notes-title">
       <h2 id="notes-title">Ghi chú nội bộ</h2>
-      {detail.notes.length > 0 ? (
-        <ol className="admin-notes">
-          {detail.notes.map(item => (
-            <li key={item.id}>
-              <div className="admin-note-meta"><b>{item.authorName}</b><time dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time></div>
-              <p>{item.note}</p>
-            </li>
-          ))}
-        </ol>
-      ) : <p className="admin-muted">Chưa có ghi chú.</p>}
+      <NoteList notes={detail.notes} />
       <form className="admin-note-form" onSubmit={event => void submit(event)} noValidate>
         <label className="sh-field">
           Thêm ghi chú
@@ -135,10 +134,29 @@ function NotesCard({ detail, busy, run }: CardProps) {
             aria-invalid={touched && invalid} aria-describedby="note-help" />
         </label>
         <small id="note-help" className={touched && invalid ? "admin-error-text" : "admin-muted"}>
-          {touched && invalid ? `Ghi chú cần từ 1 đến ${MAX_NOTE} ký tự.` : "Ghi chú chỉ thêm mới, không sửa hay xóa được."}
+          {touched && invalid
+            ? `Ghi chú cần từ 1 đến ${MAX_NOTE} ký tự.`
+            : "Ghi chú chỉ thêm mới, không sửa hay xóa được."}
         </small>
         <button type="submit" className="btn btn-outline" disabled={busy}>Thêm ghi chú</button>
       </form>
     </section>
+  );
+}
+
+function NoteList({ notes }: { notes: ServiceRequestNote[] }) {
+  if (notes.length === 0) return <p className="admin-muted">Chưa có ghi chú.</p>;
+  return (
+    <ol className="admin-notes">
+      {notes.map(item => (
+        <li key={item.id}>
+          <div className="admin-note-meta">
+            <b>{item.authorName}</b>
+            <time dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time>
+          </div>
+          <p>{item.note}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
