@@ -12,6 +12,8 @@ Next.js (frontend/, cổng 3000) ── rewrite /api/:path* ──►  ASP.NET C
                                                            MySQL 8
 ```
 
+Sơ đồ chi tiết (thành phần, các tầng backend, luồng đặt tour và VNPAY): [diagrams.md](diagrams.md).
+
 Frontend không gọi thẳng backend từ trình duyệt mà đi qua rewrite của Next.js (`frontend/next.config.ts`,
 biến `API_BASE_URL`). Nhờ vậy cookie phiên và CSRF là first-party, cookie `SameSite=Strict` vẫn hoạt động.
 
