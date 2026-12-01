@@ -19,7 +19,7 @@ export function CollectionStrip({ collections, active, showAll = false }: Collec
   return (
     <nav className="collection-strip" aria-label="Tour theo mùa">
       {showAll && (
-        <Link href="/tours" className="collection-pill collection-pill--all"
+        <Link href="/tour" className="collection-pill collection-pill--all"
           aria-current={!active ? "page" : undefined}>
           Tất cả tour
         </Link>

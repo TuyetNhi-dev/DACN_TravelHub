@@ -6,12 +6,12 @@ export function destinationSlug(name: string): string {
 }
 
 export function destinationHref(name: string): string {
-  return "/destinations/" + destinationSlug(name);
+  return "/diem-den/" + destinationSlug(name);
 }
 
 /** Collections are opened as a filtered tour list. */
 export function collectionHref(slug: string): string {
-  return "/tours?collection=" + encodeURIComponent(slug);
+  return "/tour?collection=" + encodeURIComponent(slug);
 }
 
 /** Same rule as the backend TourCollectionService and the migrations/006 CHECK. */

@@ -17,7 +17,7 @@ export const ticketStatusLabel = (itemStatus: string) => TICKET_STATUS_LABELS[it
 /** Name of the saved QR image; the ticket code is random, so it reveals nothing about the traveller. */
 export const ticketQrFileName = (ticketCode: string) => `ve-saihanh-${ticketCode}.png`;
 
-export const ticketHref =(bookingId: string) => `/bookings/${encodeURIComponent(bookingId)}/ve`;
+export const ticketHref =(bookingId: string) => `/don-hang/${encodeURIComponent(bookingId)}/ve`;
 export const checkInHref = (departureId: string) => `/admin/departures/${encodeURIComponent(departureId)}/check-in`;
 
 export function hasTicket(booking: { serviceType: ServiceType; itemStatus: BookingItemStatus }): boolean {

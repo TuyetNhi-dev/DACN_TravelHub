@@ -24,7 +24,7 @@ export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: str
   return (
     <main id="main-content" className="container sh-page">
       <div className="sh-page-head">
-        <Breadcrumb items={[{ label: "Đơn của tôi", href: "/bookings" }, { label: "Chi tiết đơn" }]} />
+        <Breadcrumb items={[{ label: "Đơn của tôi", href: "/don-hang" }, { label: "Chi tiết đơn" }]} />
         <h1>Chi tiết đơn đặt chỗ</h1>
       </div>
       {state.status === "ready" && <CheckoutProgress booking={state.data} />}
@@ -37,7 +37,7 @@ export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: str
       )}
       {state.status === "loading" && <LoadingState label="Đang tải đơn đặt chỗ…" />}
       {state.status === "error" && (
-        <ErrorState error={state.error} onRetry={retry} backHref="/bookings" backLabel="Đơn của tôi" />
+        <ErrorState error={state.error} onRetry={retry} backHref="/don-hang" backLabel="Đơn của tôi" />
       )}
       {state.status === "ready" && (
         <BookingDetailView booking={state.data}
@@ -103,7 +103,7 @@ function CustomerActions({ booking, onChanged }: { booking: BookingDetail; onCha
           </div>
         </div>
       )}
-      <Link className="btn btn-ghost" href="/bookings">Về danh sách đơn</Link>
+      <Link className="btn btn-ghost" href="/don-hang">Về danh sách đơn</Link>
     </div>
   );
 }

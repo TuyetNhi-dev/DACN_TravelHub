@@ -9,7 +9,7 @@ Code: `frontend/src/lib/tours/departure-region.ts` (ánh xạ, lọc), `frontend
 - Sáu khu vực; "Bỏ qua" lưu lựa chọn `all` (tất cả).
 - Đóng hoặc Escape ở lần đầu cũng lưu `all`, không hỏi lại khi tải lại trang.
 - Khi mở lại từ Header, đóng/Escape giữ lựa chọn hiện tại.
-- Khu vực áp dụng cho tour nổi bật ở trang chủ và trang `/tours`. Trang chi tiết tour mở trực tiếp giữ nguyên nội
+- Khu vực áp dụng cho tour nổi bật ở trang chủ và trang `/tour`. Trang chi tiết tour mở trực tiếp giữ nguyên nội
   dung tour đã chọn.
 - Header luôn có nút đổi khu vực; màn hình hẹp chỉ hiện icon kèm tooltip và `aria-label`.
 - Popup dùng `dialog.showModal`: focus nằm trong popup, nền không tương tác được, Escape và trả focus theo hành vi
@@ -32,7 +32,7 @@ Khu vực chưa có tour nào (ví dụ Tây Nguyên với dữ liệu demo hi�
 
 Backend chưa có tham số lọc theo khu vực. Frontend lọc danh sách tour đã tải trước khi chọn tour nổi bật hoặc
 phân trang (không lọc trên mấy card đã cắt sẵn). Cách này đủ cho số tour demo hiện tại; khi danh mục lớn hơn cần
-chuyển việc lọc sang API. Đổi khu vực ở `/tours` sẽ đặt lại bộ lọc và trang.
+chuyển việc lọc sang API. Đổi khu vực ở `/tour` sẽ đặt lại bộ lọc và trang.
 
 ## Thử lại lần truy cập đầu
 

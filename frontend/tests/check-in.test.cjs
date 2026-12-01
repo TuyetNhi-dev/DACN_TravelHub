@@ -31,7 +31,7 @@ test('ticket status and QR file name', () => {
 });
 
 test('routes are encoded', () => {
-  assert.equal(checkIn.ticketHref('42'), '/bookings/42/ve');
+  assert.equal(checkIn.ticketHref('42'), '/don-hang/42/ve');
   assert.equal(checkIn.checkInHref('7'), '/admin/departures/7/check-in');
 });
 

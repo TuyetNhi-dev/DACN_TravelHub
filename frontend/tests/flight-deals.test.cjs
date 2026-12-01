@@ -25,7 +25,7 @@ test('only known origin chips are accepted from the URL', () => {
 test('a deal links to its route on the Vietnamese departure day', () => {
   // 23:05 UTC on 8 December is 06:05 on 9 December in Vietnam.
   const href = new URL(deals.dealSearchHref(deal), 'http://x');
-  assert.equal(href.pathname, '/flights');
+  assert.equal(href.pathname, '/ve-may-bay');
   assert.equal(href.searchParams.get('date'), '2026-12-09');
   assert.equal(href.searchParams.get('from'), 'SGN');
   assert.equal(href.searchParams.get('to'), 'HAN');

@@ -12,7 +12,7 @@ const CARD_SIZES = "(max-width: 760px) 100vw, 220px";
 
 export function HotelCard({ hotel, stay }: { hotel: HotelSummary; stay: Stay }) {
   const image = getHotelImages(hotel)[0];
-  const href = `/hotels/${encodeURIComponent(hotel.id)}?${stayParams(stay)}`;
+  const href = `/khach-san/${encodeURIComponent(hotel.id)}?${stayParams(stay)}`;
   return (
     <article className="sh-hotel-card">
       <Link href={href} className="sh-hotel-card-image" aria-label={`Xem ${hotel.name}`}>

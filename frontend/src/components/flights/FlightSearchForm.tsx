@@ -19,7 +19,7 @@ export function FlightSearchForm({ initial }: { initial: FlightSearch }) {
     event.preventDefault();
     const issue = validateFlightSearch(search);
     setError(issue ?? "");
-    if (!issue) router.push("/flights?" + flightSearchParams(search));
+    if (!issue) router.push("/ve-may-bay?" + flightSearchParams(search));
   }
 
   return (

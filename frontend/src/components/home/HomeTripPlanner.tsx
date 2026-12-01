@@ -61,7 +61,7 @@ function HolidayRow({ item: { holiday, daysLeft } }: { item: UpcomingHoliday }) 
       <div className="home-holiday-actions">
         <span className="home-holiday-left">{daysLeftLabel(daysLeft)}</span>
         {/* Not filtered by occasion yet: /tours does not support a date range or occasion filter. */}
-        <Link className="ui-view-all" href="/tours" aria-label={`Xem tour dịp ${holiday.name}`}>
+        <Link className="ui-view-all" href="/tour" aria-label={`Xem tour dịp ${holiday.name}`}>
           Xem tour dịp này <Icon name="arrow" size={16} />
         </Link>
       </div>

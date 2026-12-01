@@ -4,7 +4,7 @@ import type { TourSuggestions } from "@/types/tour";
 
 /** Mirrors TourSearchRules.MinSuggestLength: shorter text is not sent at all. */
 export const MIN_SUGGEST_LENGTH = 2;
-const TOURS_PATH = "/tours";
+const TOURS_PATH = "/tour";
 
 export type SuggestKind = "destination" | "tour" | "search";
 

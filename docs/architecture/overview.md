@@ -46,7 +46,7 @@ Luồng gọi: **component → hook → service → API client**. Component khô
 
 | Thư mục | Vai trò |
 |---|---|
-| `app/` | Route của Next.js App Router (mặc định Server Component) |
+| `app/` | Route của Next.js App Router (mặc định Server Component). URL trang khách bằng tiếng Việt (`/tour`, `/khach-san`, `/ve-may-bay`, `/don-hang`, `/dang-nhap`…); URL tiếng Anh cũ chuyển hướng vĩnh viễn trong `next.config.ts`. `/admin/*` và `/payment/result` (đã khai báo với VNPAY) giữ nguyên |
 | `components/` | Giao diện theo khu vực: `tours`, `hotels`, `flights`, `bookings`, `cart`, `admin`, `auth`, `ui`… |
 | `hooks/` | Trạng thái và tác vụ phía client (`useResource`, `useBookingSubmit`, `useRequireSession`…) |
 | `services/` | Một file cho mỗi nhóm API, giải mã và kiểm tra dữ liệu trả về |

@@ -50,7 +50,7 @@ function OriginChips({ origin }: { origin: string }) {
   return (
     <nav className="fd-origins" aria-label="Lọc theo điểm đi">
       {DEAL_ORIGINS.map(item => (
-        <Link key={item.code} href={item.code ? `/flights/deals?from=${item.code}` : "/flights/deals"}
+        <Link key={item.code} href={item.code ? `/ve-may-bay/san-ve-re?from=${item.code}` : "/ve-may-bay/san-ve-re"}
           aria-current={item.code === origin ? "page" : undefined}
           className={item.code === origin ? "fd-chip is-active" : "fd-chip"}>
           {item.label}

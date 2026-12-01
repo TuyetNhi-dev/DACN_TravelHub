@@ -37,7 +37,7 @@ test('a departure without a seat count is a contract error, not "Còn undefined 
 test('labels count days from the server value and link to the chosen departure', () => {
   assert.equal(display.departsInLabel(1), 'Khởi hành ngày mai');
   assert.equal(display.departsInLabel(5), 'Khởi hành sau 5 ngày');
-  assert.equal(display.departureHref('5', '11'), '/tours/5?departure=11');
+  assert.equal(display.departureHref('5', '11'), '/tour/5?departure=11');
   assert.equal(display.isFewSeats(5), true);
   assert.equal(display.isFewSeats(6), false);
 });

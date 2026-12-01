@@ -26,8 +26,8 @@ test('history keeps the last six lines and clips long answers', () => {
 });
 
 test('fallback search link carries the question', () => {
-  assert.equal(assistant.searchHref('Đi Đà Lạt tháng 12'), '/tours?q=%C4%90i+%C4%90%C3%A0+L%E1%BA%A1t+th%C3%A1ng+12');
-  assert.equal(assistant.searchHref('  '), '/tours');
+  assert.equal(assistant.searchHref('Đi Đà Lạt tháng 12'), '/tour?q=%C4%90i+%C4%90%C3%A0+L%E1%BA%A1t+th%C3%A1ng+12');
+  assert.equal(assistant.searchHref('  '), '/tour');
 });
 
 test('length hint appears near the limit', () => {

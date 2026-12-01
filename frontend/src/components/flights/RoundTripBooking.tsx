@@ -54,13 +54,13 @@ interface ReturnLegStepProps {
 function ReturnLegStep({ outboundBooking, inbound, passengers }: ReturnLegStepProps) {
   const router = useRouter();
   const { submit, busy, error } = useBookingSubmit();
-  const outboundHref = `/bookings/${encodeURIComponent(outboundBooking.id)}?created=1`;
+  const outboundHref = `/don-hang/${encodeURIComponent(outboundBooking.id)}?created=1`;
   const shortage = seatShortage(inbound, passengers.length);
   // The return leg is the same trip: same travellers and the same đặt hộ contact as the outbound order.
   const send = () => void submit(() => createFlightBooking({
     offerId: inbound.offerId, passengers, contact: outboundBooking.contact,
   }),
-    booking => router.push(`/bookings/${encodeURIComponent(booking.id)}?created=1`));
+    booking => router.push(`/don-hang/${encodeURIComponent(booking.id)}?created=1`));
 
   return (
     <div className="sh-two-column">

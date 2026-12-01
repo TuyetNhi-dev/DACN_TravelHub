@@ -19,12 +19,12 @@ export function TicketPage({ bookingId }: { bookingId: string }) {
   const { session } = useRequireSession();
   const { state, retry } = useResource(session ? `ticket:${bookingId}` : null,
     signal => getMyTicket(bookingId, signal));
-  const bookingHref = `/bookings/${encodeURIComponent(bookingId)}`;
+  const bookingHref = `/don-hang/${encodeURIComponent(bookingId)}`;
   return (
     <main id="main-content" className="container sh-page ticket-page">
       <div className="sh-page-head ticket-no-print">
         <Breadcrumb items={[
-          { label: "Đơn của tôi", href: "/bookings" }, { label: "Chi tiết đơn", href: bookingHref },
+          { label: "Đơn của tôi", href: "/don-hang" }, { label: "Chi tiết đơn", href: bookingHref },
           { label: "Vé điện tử" },
         ]} />
         <h1>Vé điện tử</h1>

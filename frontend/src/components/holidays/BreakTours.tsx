@@ -21,7 +21,7 @@ export function BreakTours({ item, tours }: { item: HolidayBreak; tours: Resourc
     return (
       <div className="break-empty">
         <p>Chưa có tour mở bán vừa khoảng nghỉ này.</p>
-        <Link className="btn btn-outline btn-small" href="/tours">Xem tất cả tour</Link>
+        <Link className="btn btn-outline btn-small" href="/tour">Xem tất cả tour</Link>
       </div>
     );
   }

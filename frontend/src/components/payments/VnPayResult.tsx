@@ -21,12 +21,12 @@ export function VnPayResult({ query }: { query: string | null }) {
       {query === null ? (
         <EmptyState title="Không có kết quả thanh toán" icon="wallet">
           <p>Trang này chỉ mở được khi VNPAY chuyển bạn về sau khi thanh toán.</p>
-          <Link className="btn btn-outline" href="/bookings">Xem đơn của tôi</Link>
+          <Link className="btn btn-outline" href="/don-hang">Xem đơn của tôi</Link>
         </EmptyState>
       ) : state.status === "loading" ? (
         <LoadingState label="Đang xác nhận kết quả thanh toán…" />
       ) : state.status === "error" ? (
-        <ErrorState error={state.error} onRetry={retry} backHref="/bookings" backLabel="Xem đơn của tôi" />
+        <ErrorState error={state.error} onRetry={retry} backHref="/don-hang" backLabel="Xem đơn của tôi" />
       ) : (
         <ResultCard result={state.data} />
       )}

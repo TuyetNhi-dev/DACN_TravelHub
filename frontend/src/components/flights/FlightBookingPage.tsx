@@ -41,12 +41,12 @@ export function FlightBookingPage({ search, offerId, returnOfferId }: FlightBook
   const { state, retry } = useResource(`flight-offer:${offerId}:${returnOfferId ?? ""}`,
     signal => loadOffers(search, offerId, returnOfferId, signal));
   const { session, loading } = useAuth();
-  const resultsHref = "/flights?" + flightSearchParams(search);
+  const resultsHref = "/ve-may-bay?" + flightSearchParams(search);
   return (
     <main id="main-content" className="sf">
       <div className="container sf-body sh-page">
         <Breadcrumb items={[
-          { label: "Vé máy bay", href: "/flights" }, { label: "Kết quả", href: resultsHref },
+          { label: "Vé máy bay", href: "/ve-may-bay" }, { label: "Kết quả", href: resultsHref },
           { label: returnOfferId ? "Gửi yêu cầu đặt vé khứ hồi" : "Gửi yêu cầu đặt vé" },
         ]} />
         {state.status === "loading" && <LoadingState label="Đang kiểm tra báo giá…" />}

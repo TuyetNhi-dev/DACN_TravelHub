@@ -30,7 +30,7 @@ Hướng dẫn: [docs/setup/ai-assistant.md](../setup/ai-assistant.md).
 
 - Backend `Features/Assistant/`: `IAiProvider` + adapter `GeminiProvider`; `AssistantService` cho tối đa 3 vòng
   công cụ rồi một lần gọi cuối không công cụ, hạn 15 giây cả lượt; lỗi, thiếu khóa hay quá hạn trả 503.
-- Công cụ: `search_tours` (qua `TourService`, cùng bộ lọc `/tours`) và `get_policy` (kho tri thức xuất từ
+- Công cụ: `search_tours` (qua `TourService`, cùng bộ lọc `/tour`) và `get_policy` (kho tri thức xuất từ
   `frontend/src/data` bằng `npm run export:assistant-knowledge`). Công cụ khác bị từ chối không chạy.
 - Model không nhận giá và ngày; thẻ tour render từ `TourSummaryDto`. Email, số điện thoại trong câu hỏi bị che trước
   khi gửi; không đọc tài khoản hay đơn. Rate limit 6 câu/phút theo người dùng hoặc IP; câu hỏi ≤ 500 ký tự.
@@ -94,7 +94,7 @@ nhánh điều hành được check-in, chỉ quản lý/admin được hoàn t�
 
 - Migration `017_tour_tickets_and_check_in.sql`: `tour_tickets` (một vé mỗi mục đơn tour, tạo khi khách mở vé lần
   đầu) và `passenger_check_ins` (khóa chính `passenger_id`, quét lặp hoặc đồng thời trả 409).
-- Khách: `/bookings/[id]/ve` (xem, in vé); nút "Xem vé điện tử" ở chi tiết đơn tour đã thanh toán.
+- Khách: `/don-hang/[id]/ve` (xem, in vé); nút "Xem vé điện tử" ở chi tiết đơn tour đã thanh toán.
 - Nhân viên: `/admin/departures/[id]/check-in` (mở từ "Danh sách đoàn"): quét QR bằng camera, hoặc tìm theo mã đơn
   hay tên khách rồi chọn từng người. Check-in mở từ 1 ngày trước ngày đi tới ngày về. Audit ghi mã đơn và số khách,
   không ghi tên hay mã vé.

@@ -12,9 +12,9 @@ const OUTPUT = path.join(root, '..', 'backend', 'src', 'TravelHub.Api', 'Feature
   'assistant-knowledge.json');
 
 const POLICY_PAGES = [
-  ['privacyPolicy', '/privacy'],
+  ['privacyPolicy', '/chinh-sach-rieng-tu'],
   ['dataProtectionPolicy', '/bao-ve-du-lieu-ca-nhan'],
-  ['termsOfUse', '/terms'],
+  ['termsOfUse', '/dieu-khoan'],
   ['cancellationPolicy', '/huy-va-hoan-tien'],
 ];
 

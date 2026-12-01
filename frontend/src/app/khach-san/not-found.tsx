@@ -6,7 +6,7 @@ export default function HotelNotFound() {
       <div className="sh-state">
         <h1>Không tìm thấy khách sạn</h1>
         <p>Vui lòng kiểm tra liên kết hoặc chọn một nơi lưu trú khác.</p>
-        <Link className="btn btn-primary" href="/hotels">Khám phá khách sạn</Link>
+        <Link className="btn btn-primary" href="/khach-san">Khám phá khách sạn</Link>
       </div>
     </main>
   );

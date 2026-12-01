@@ -31,7 +31,7 @@ export function buildHistory(lines: readonly AssistantLine[]): AssistantHistoryI
 /** Plain tour search for the same words: the fallback when the assistant is unavailable. */
 export function searchHref(text: string): string {
   const query = text.trim().slice(0, 100);
-  return query ? `/tours?${new URLSearchParams({ q: query })}` : "/tours";
+  return query ? `/tour?${new URLSearchParams({ q: query })}` : "/tour";
 }
 
 /** "123/500", shown under the box once the question gets long. */

@@ -24,7 +24,7 @@ function HotelTile({ hotel }: { hotel: HotelSummary }) {
       <div className="hotel-tile-body">
         <StarRating stars={hotel.starRating} />
         <h3>
-          <Link className="ui-stretched" href={"/hotels/" + encodeURIComponent(hotel.id)}>{hotel.name}</Link>
+          <Link className="ui-stretched" href={"/khach-san/" + encodeURIComponent(hotel.id)}>{hotel.name}</Link>
         </h3>
         <span className="hotel-tile-city"><Icon name="map" size={14} />{hotel.city}</span>
         <PriceTag prefix="Giá từ" amount={hotel.referencePricePerNight} unit="/ đêm" quote />

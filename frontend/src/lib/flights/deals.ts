@@ -19,7 +19,7 @@ export function dealOrigin(raw: string | undefined): string {
 
 /** Results page for the deal's route and departure day, where the price strip and month calendar show. */
 export function dealSearchHref(deal: FlightDeal): string {
-  return "/flights?" + flightSearchParams({
+  return "/ve-may-bay?" + flightSearchParams({
     from: deal.originCode, to: deal.destinationCode, date: vietnamDay(deal.departAt), passengers: 1,
     cabin: deal.cabinClass,
   });

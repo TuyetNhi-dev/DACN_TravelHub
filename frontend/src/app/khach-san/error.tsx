@@ -10,7 +10,7 @@ export default function HotelsError({ reset }: { reset: () => void }) {
         <p>Vui lòng thử lại để tiếp tục hành trình.</p>
         <div className="sh-state-actions">
           <button className="btn btn-primary" onClick={reset}>Thử lại</button>
-          <Link className="btn btn-outline" href="/hotels">Về danh sách</Link>
+          <Link className="btn btn-outline" href="/khach-san">Về danh sách</Link>
         </div>
       </div>
     </main>

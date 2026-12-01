@@ -20,7 +20,7 @@ export function FlexibleMatrix({ route, search }: FlexibleMatrixProps) {
   const key = JSON.stringify({ ...route, date: search.date, returnDate: search.returnDate });
   const { state, retry } = useResource(key, signal =>
     getFlexibleFares(route, search.date, search.returnDate, signal));
-  const pick = (fare: RoundTripFare) => router.push("/flights?" + flightSearchParams({
+  const pick = (fare: RoundTripFare) => router.push("/ve-may-bay?" + flightSearchParams({
     ...search, date: fare.departDate, returnDate: fare.returnDate,
   }));
 

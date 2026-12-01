@@ -41,7 +41,7 @@ Các khóa không bí mật, có mặc định (chỉ đặt khi cần đổi):
 
 - Khóa gửi qua header `x-goog-api-key`, không nằm trong URL nên không lọt vào log. Log chỉ ghi mã HTTP và trạng thái
   lỗi của Google, không ghi nội dung câu hỏi hay khóa.
-- Model chỉ được gọi 2 công cụ: `search_tours` (cùng bộ lọc với trang `/tours`) và `get_policy` (FAQ, chính sách,
+- Model chỉ được gọi 2 công cụ: `search_tours` (cùng bộ lọc với trang `/tour`) và `get_policy` (FAQ, chính sách,
   cẩm nang). Công cụ khác bị từ chối, không chạy.
 - Thẻ tour hiển thị từ dữ liệu hệ thống (DTO), không từ chữ model viết. Model không nhận giá và ngày khởi hành nên
   không lặp lại được; nó được dặn mời khách xem thẻ.

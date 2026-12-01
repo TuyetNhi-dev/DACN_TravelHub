@@ -24,7 +24,7 @@ public sealed class BookingEmailTests
         Assert.Contains("10:10 01/12/2026", mail.Subject);
         Assert.Contains("3.980.000 ₫", mail.TextBody);
         Assert.Contains("Số khách: 2", mail.TextBody);
-        Assert.Contains("https://saihanh.example/bookings/7", mail.TextBody);
+        Assert.Contains("https://saihanh.example/don-hang/7", mail.TextBody);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class BookingEmailTests
         var tour = BookingEmail.BuildPaymentReceived(Booking(), Customer, BaseUrl);
         var hotel = BookingEmail.BuildPaymentReceived(Booking(ServiceType.Hotel), Customer, BaseUrl);
 
-        Assert.Contains("/bookings/7/ve", tour.TextBody);
+        Assert.Contains("/don-hang/7/ve", tour.TextBody);
         Assert.DoesNotContain("/ve", hotel.TextBody);
         Assert.Contains("10:05 01/12/2026", tour.TextBody);
     }

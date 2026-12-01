@@ -26,7 +26,7 @@ export function HotelListPage({ initialStay, initialQuery }: { initialStay: Stay
     setApplied({ stay, query: query.trim() });
     const params = stayParams(stay);
     if (query.trim()) params.set("q", query.trim());
-    window.history.replaceState(null, "", "/hotels?" + params);
+    window.history.replaceState(null, "", "/khach-san?" + params);
   }
 
   return (

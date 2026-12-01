@@ -116,7 +116,7 @@ export function bookingHref(
     departure: item.departureId, adults: String(item.adultCount), children: String(item.childCount),
     infants: String(item.infantCount),
   });
-  return `/tours/${encodeURIComponent(item.tourId)}?${query}#tour-booking`;
+  return `/tour/${encodeURIComponent(item.tourId)}?${query}#tour-booking`;
 }
 
 /** Reads ?departure=&adults=&children=&infants= back on the tour page; anything invalid is ignored. */

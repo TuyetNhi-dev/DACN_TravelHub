@@ -27,7 +27,7 @@ export function HotelDetailPage({ hotelId, initialStay }: { hotelId: string; ini
       <div className="container sh-hotel-body">
         {state.status === "loading" && <LoadingState label="Đang tải thông tin khách sạn…" />}
         {state.status === "error" && (
-          <ErrorState error={state.error} onRetry={retry} backHref="/hotels" backLabel="Danh sách khách sạn" />
+          <ErrorState error={state.error} onRetry={retry} backHref="/khach-san" backLabel="Danh sách khách sạn" />
         )}
         {state.status === "ready" && <HotelDetailContent detail={state.data} initialStay={initialStay} />}
       </div>
@@ -58,12 +58,12 @@ function HotelDetailContent({ detail, initialStay }: { detail: HotelDetail; init
     }
     const params = stayParams(stay);
     params.set("roomType", room.id);
-    router.push(`/hotels/${encodeURIComponent(hotel.id)}/booking?${params}`);
+    router.push(`/khach-san/${encodeURIComponent(hotel.id)}/dat-phong?${params}`);
   }
 
   return (
     <>
-      <Breadcrumb items={[{ label: "Khách sạn", href: "/hotels?" + stayParams(stay) }, { label: hotel.name }]} />
+      <Breadcrumb items={[{ label: "Khách sạn", href: "/khach-san?" + stayParams(stay) }, { label: hotel.name }]} />
       <HotelTitle hotel={hotel} />
       <div className="sh-hotel-detail-layout">
         <div className="sh-hotel-detail-content">

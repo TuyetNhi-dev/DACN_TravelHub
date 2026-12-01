@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api-client";
 import { confirmPasswordReset, requestPasswordReset } from "@/services/auth";
 
 /** Login page shows "Đã đặt mật khẩu mới thành công" when it gets this query. */
-export const RESET_DONE_PATH = "/login?reset=1";
+export const RESET_DONE_PATH = "/dang-nhap?reset=1";
 
 type Step = { kind: "email" } | { kind: "code"; email: string; message: string };
 

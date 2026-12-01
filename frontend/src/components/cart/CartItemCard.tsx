@@ -20,7 +20,7 @@ export function CartItemCard({ item }: { item: CartItem }) {
   const [error, setError] = useState("");
   const warning = cartWarning(item);
   const bookable = canBook(item.status);
-  const tourHref = `/tours/${encodeURIComponent(item.tourId)}`;
+  const tourHref = `/tour/${encodeURIComponent(item.tourId)}`;
   const cover = getTourImages({ id: item.tourId, destination: item.destination, title: item.tourTitle },
     item.imageUrl ? [{ url: item.imageUrl, alt: item.imageAlt }] : [])[0];
 

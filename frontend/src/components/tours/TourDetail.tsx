@@ -23,7 +23,7 @@ export function TourDetail({ id, prefill = {} }: { id: string; prefill?: Partial
       {state.status === "loading" && <div className="container"><LoadingState label="Đang tải thông tin tour…" /></div>}
       {state.status === "error" && (
         <div className="container">
-          <ErrorState error={state.error} onRetry={retry} backHref="/tours" backLabel="Về danh sách tour" />
+          <ErrorState error={state.error} onRetry={retry} backHref="/tour" backLabel="Về danh sách tour" />
         </div>
       )}
       {state.status === "ready" && <TourDetailContent detail={state.data} prefill={prefill} />}

@@ -20,7 +20,7 @@ export function lunarDateLabel(iso: string): string {
   return lunar ? `Âm lịch ${formatLunar(lunar)}` : "";
 }
 
-export const tourHref = (id: string) => "/tours/" + encodeURIComponent(id);
+export const tourHref = (id: string) => "/tour/" + encodeURIComponent(id);
 
 /** Tour page with this departure already picked in the booking panel (read by parseBookingPrefill). */
 export const departureHref = (tourId: string, departureId: string) =>

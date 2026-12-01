@@ -36,5 +36,5 @@ export function vnPayResultView(status: VnPayReturnStatus): ResultView {
 
 /** Where the result page sends the customer next: their order, or the order list when it is unknown. */
 export function vnPayResultHref(bookingId: string | null): string {
-  return bookingId ? `/bookings/${encodeURIComponent(bookingId)}` : "/bookings";
+  return bookingId ? `/don-hang/${encodeURIComponent(bookingId)}` : "/don-hang";
 }

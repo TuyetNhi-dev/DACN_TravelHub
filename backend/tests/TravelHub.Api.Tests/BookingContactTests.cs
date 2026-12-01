@@ -56,7 +56,7 @@ public sealed class BookingContactTests
         var contact =
             BookingEmail.Recipients(Owner, new BookingContactDto("Bình", "0903123456", "binh@example.com"))[1];
 
-        Assert.Contains("/bookings/7", BookingEmail.BuildPaymentReceived(booking, Owner, "https://x").TextBody);
-        Assert.DoesNotContain("/bookings/7", BookingEmail.BuildPaymentReceived(booking, contact, "https://x").TextBody);
+        Assert.Contains("/don-hang/7", BookingEmail.BuildPaymentReceived(booking, Owner, "https://x").TextBody);
+        Assert.DoesNotContain("/don-hang/7", BookingEmail.BuildPaymentReceived(booking, contact, "https://x").TextBody);
     }
 }

@@ -107,10 +107,10 @@ function HeroCopy({ slide }: { slide: HeroSlide }) {
       </h1>
       <p className="hero-desc">{slide.tagline}</p>
       <div className="hero-actions">
-        <Link className="btn btn-primary btn-large hero-shine" href={`/tours?q=${encodeURIComponent(slide.query)}`}>
+        <Link className="btn btn-primary btn-large hero-shine" href={`/tour?q=${encodeURIComponent(slide.query)}`}>
           Xem tour {slide.place} <Icon name="arrow" />
         </Link>
-        <Link className="btn btn-large hero-ghost-btn" href={`/hotels?q=${encodeURIComponent(slide.query)}`}>
+        <Link className="btn btn-large hero-ghost-btn" href={`/khach-san?q=${encodeURIComponent(slide.query)}`}>
           <Icon name="hotel" size={18} /> Khách sạn
         </Link>
       </div>

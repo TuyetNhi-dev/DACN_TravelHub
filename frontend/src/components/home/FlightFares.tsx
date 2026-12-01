@@ -14,7 +14,7 @@ import type { FlightOffer } from "@/types/flight";
 const SKELETON_COUNT = 3;
 
 function fareHref(flight: FlightOffer): string {
-  return "/flights?" + flightSearchParams({
+  return "/ve-may-bay?" + flightSearchParams({
     from: flight.originCode, to: flight.destinationCode, date: flightDay(flight), passengers: 1,
     cabin: flight.cabinClass,
   });

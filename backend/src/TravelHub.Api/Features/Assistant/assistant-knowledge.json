@@ -186,59 +186,59 @@
       "text": "Tổng đài hỗ trợ: 0123 456 789 (08:00 – 22:00 hằng ngày).\nEmail: hotro@saihanh.example.\nĐịa chỉ: Số 01 Đường Mô Phỏng, Phường Ví Dụ, TP. Hồ Chí Minh.\nThông tin liên hệ mô phỏng của đồ án sinh viên, không phải số điện thoại, email hay địa chỉ thật."
     },
     {
-      "id": "policy:privacy#du-lieu-thu-thap",
+      "id": "policy:chinh-sach-rieng-tu#du-lieu-thu-thap",
       "kind": "policy",
       "title": "Chính sách riêng tư: 1. Dữ liệu chúng tôi thu thập",
       "section": "Chính sách riêng tư",
-      "url": "/privacy#du-lieu-thu-thap",
+      "url": "/chinh-sach-rieng-tu#du-lieu-thu-thap",
       "text": "Tài khoản: họ tên, email, mật khẩu (chỉ lưu dạng băm, không ai đọc được mật khẩu gốc), số điện thoại liên hệ nếu bạn lưu. Nếu đăng nhập bằng Google, chúng tôi lưu thêm mã định danh tài khoản Google do Google cung cấp. Thời điểm bạn tích đồng ý với Chính sách bảo vệ dữ liệu cá nhân và Thỏa thuận sử dụng cũng được lưu.\nĐơn đặt chỗ: dịch vụ bạn chọn, ngày đi, số khách, giá đã tính, trạng thái đơn và thời điểm thanh toán.\nHành khách: họ tên từng người, loại khách (người lớn/trẻ em) và ngày sinh nếu bạn nhập (không bắt buộc).\nYêu cầu dịch vụ cộng thêm (vé tham quan, thuê xe, visa, tour đoàn): họ tên, số điện thoại, email nếu có, ghi chú và các thông tin của từng dịch vụ (ví dụ ngày đi, số người). Chúng tôi không hỏi và không lưu số hộ chiếu hay số căn cước, và không lưu địa chỉ IP của bạn.\nGiỏ hàng: tour, lịch khởi hành và số khách bạn đã lưu; khi đã đăng nhập, giỏ lưu theo tài khoản.\nMã xác nhận email: chỉ lưu dạng băm, hết hạn sau 10 phút."
     },
     {
-      "id": "policy:privacy#cookie",
+      "id": "policy:chinh-sach-rieng-tu#cookie",
       "kind": "policy",
       "title": "Chính sách riêng tư: 2. Cookie và bộ nhớ trình duyệt",
       "section": "Chính sách riêng tư",
-      "url": "/privacy#cookie",
+      "url": "/chinh-sach-rieng-tu#cookie",
       "text": "Chúng tôi chỉ dùng cookie cần thiết để website hoạt động, không dùng cookie quảng cáo hay theo dõi:\nCookie phiên đăng nhập: giữ bạn đăng nhập tối đa 8 giờ, sau đó cần đăng nhập lại.\nCookie chống giả mạo yêu cầu (CSRF): bảo vệ các thao tác như đặt chỗ, thanh toán, hủy đơn.\nBộ nhớ trình duyệt (localStorage) trên máy của bạn: khu vực khởi hành bạn chọn, giao diện sáng/tối và giỏ hàng khi chưa đăng nhập. Khi bạn đăng nhập, giỏ hàng này được chuyển vào tài khoản rồi xóa khỏi trình duyệt. Bạn có thể xóa dữ liệu này bất cứ lúc nào trong cài đặt trình duyệt."
     },
     {
-      "id": "policy:privacy#muc-dich",
+      "id": "policy:chinh-sach-rieng-tu#muc-dich",
       "kind": "policy",
       "title": "Chính sách riêng tư: 3. Chúng tôi dùng dữ liệu để làm gì",
       "section": "Chính sách riêng tư",
-      "url": "/privacy#muc-dich",
+      "url": "/chinh-sach-rieng-tu#muc-dich",
       "text": "Tạo và bảo vệ tài khoản, gửi mã xác nhận qua email.\nTạo đơn, giữ chỗ tour, tính tiền, để nhân viên liên hệ xác nhận và hỗ trợ bạn.\nLiên hệ lại theo yêu cầu dịch vụ cộng thêm bạn gửi (bạn phải tích đồng ý trước khi gửi).\nKhông dùng dữ liệu để quảng cáo và không bán dữ liệu cho bất kỳ ai."
     },
     {
-      "id": "policy:privacy#chia-se",
+      "id": "policy:chinh-sach-rieng-tu#chia-se",
       "kind": "policy",
       "title": "Chính sách riêng tư: 4. Chia sẻ dữ liệu",
       "section": "Chính sách riêng tư",
-      "url": "/privacy#chia-se",
+      "url": "/chinh-sach-rieng-tu#chia-se",
       "text": "Nhân viên và quản trị viên của SàiHành xem đơn và yêu cầu dịch vụ để xử lý; khách hàng chỉ xem được dữ liệu của chính mình.\nDịch vụ gửi email (Gmail SMTP) nhận địa chỉ email và nội dung thư chứa mã xác nhận.\nGoogle nhận yêu cầu đăng nhập khi bạn chọn \"Tiếp tục với Google\".\nThanh toán: hiện website chỉ có thanh toán mô phỏng, không trừ tiền và không hỏi thông tin thẻ. Khi tích hợp cổng VNPAY (môi trường thử nghiệm), bạn nhập thông tin thẻ trên trang của VNPAY; SàiHành không nhận và không lưu số thẻ, chỉ lưu mã giao dịch và kết quả thanh toán VNPAY gửi về."
     },
     {
-      "id": "policy:privacy#luu-tru",
+      "id": "policy:chinh-sach-rieng-tu#luu-tru",
       "kind": "policy",
       "title": "Chính sách riêng tư: 5. Lưu ở đâu và bao lâu",
       "section": "Chính sách riêng tư",
-      "url": "/privacy#luu-tru",
+      "url": "/chinh-sach-rieng-tu#luu-tru",
       "text": "Dữ liệu lưu trên máy chủ cơ sở dữ liệu MySQL do nhóm thực hiện đồ án quản lý, kết nối có mã hóa. Tài khoản, đơn và yêu cầu dịch vụ được giữ trong thời gian đồ án vận hành để bạn xem lại lịch sử; khi kết thúc đồ án, dữ liệu demo có thể được xóa toàn bộ. Món trong giỏ được xóa khi bạn xóa, khi bạn đặt lịch đó, hoặc khi lịch khởi hành bị xóa khỏi hệ thống."
     },
     {
-      "id": "policy:privacy#quyen",
+      "id": "policy:chinh-sach-rieng-tu#quyen",
       "kind": "policy",
       "title": "Chính sách riêng tư: 6. Quyền của bạn",
       "section": "Chính sách riêng tư",
-      "url": "/privacy#quyen",
+      "url": "/chinh-sach-rieng-tu#quyen",
       "text": "Bạn có thể xem và sửa số điện thoại trong trang Tài khoản, xem đơn trong trang Đơn của tôi và xóa món khỏi giỏ bất cứ lúc nào. Hiện website chưa có chức năng tự xóa tài khoản; để yêu cầu xem, sửa hoặc xóa dữ liệu khác, hãy liên hệ theo mục bên dưới. Chi tiết các quyền theo pháp luật nằm ở trang Chính sách bảo vệ dữ liệu cá nhân."
     },
     {
-      "id": "policy:privacy#lien-he",
+      "id": "policy:chinh-sach-rieng-tu#lien-he",
       "kind": "policy",
       "title": "Chính sách riêng tư: 7. Liên hệ",
       "section": "Chính sách riêng tư",
-      "url": "/privacy#lien-he",
+      "url": "/chinh-sach-rieng-tu#lien-he",
       "text": "Email: hotro@saihanh.example · Tổng đài: 0123 456 789 (08:00 – 22:00 hằng ngày). Đây là thông tin liên hệ mô phỏng của đồ án; trong bản demo, nhóm thực hiện tiếp nhận yêu cầu trực tiếp."
     },
     {
@@ -314,67 +314,67 @@
       "text": "Email: hotro@saihanh.example · Tổng đài: 0123 456 789 (08:00 – 22:00 hằng ngày). Đây là thông tin liên hệ mô phỏng của đồ án; trong bản demo, nhóm thực hiện tiếp nhận yêu cầu trực tiếp."
     },
     {
-      "id": "policy:terms#do-an",
+      "id": "policy:dieu-khoan#do-an",
       "kind": "policy",
       "title": "Thỏa thuận sử dụng: 1. Website đồ án mô phỏng",
       "section": "Thỏa thuận sử dụng",
-      "url": "/terms#do-an",
+      "url": "/dieu-khoan#do-an",
       "text": "SàiHành là website đồ án chuyên ngành của sinh viên HUTECH, không phải doanh nghiệp lữ hành thật. Tour, giá, lịch khởi hành, khách sạn, chuyến bay và thông tin liên hệ là dữ liệu mô phỏng. Không có dịch vụ du lịch thật nào được cung cấp và thanh toán hiện không trừ tiền thật."
     },
     {
-      "id": "policy:terms#tai-khoan",
+      "id": "policy:dieu-khoan#tai-khoan",
       "kind": "policy",
       "title": "Thỏa thuận sử dụng: 2. Tài khoản",
       "section": "Thỏa thuận sử dụng",
-      "url": "/terms#tai-khoan",
+      "url": "/dieu-khoan#tai-khoan",
       "text": "Bạn cung cấp họ tên và email chính xác. Tài khoản đăng ký bằng mật khẩu chỉ hoạt động sau khi bạn nhập đúng mã 6 số gửi tới email; mật khẩu tối thiểu 12 ký tự.\nBạn có thể đăng nhập bằng Google; nếu email đó đã có tài khoản SàiHành, hai tài khoản được liên kết.\nBạn tự bảo mật mật khẩu và mã xác nhận. SàiHành không bao giờ hỏi mã xác nhận qua điện thoại hay tin nhắn.\nCần lưu số điện thoại liên hệ trong tài khoản trước khi đặt chỗ."
     },
     {
-      "id": "policy:terms#dat-cho",
+      "id": "policy:dieu-khoan#dat-cho",
       "kind": "policy",
       "title": "Thỏa thuận sử dụng: 3. Đặt chỗ",
       "section": "Thỏa thuận sử dụng",
-      "url": "/terms#dat-cho",
+      "url": "/dieu-khoan#dat-cho",
       "text": "Tour: khi tạo đơn, chỗ được giữ trong 10 phút. Thanh toán trong thời gian này thì đơn được xác nhận; quá hạn thì đơn tự hủy và chỗ được trả lại.\nKhách sạn và vé máy bay: giá là giá hợp đồng với đối tác. Đơn chờ nhân viên xác nhận với đối tác trước, sau đó bạn mới thanh toán. SàiHành không cam kết còn phòng hay còn ghế trước khi xác nhận.\nVé deal (có ghi \"Xác nhận ngay\") được giữ ghế 10 phút như tour.\nGiỏ hàng chỉ lưu lựa chọn, không giữ chỗ và không giữ giá."
     },
     {
-      "id": "policy:terms#gia",
+      "id": "policy:dieu-khoan#gia",
       "kind": "policy",
       "title": "Thỏa thuận sử dụng: 4. Giá có thể thay đổi",
       "section": "Thỏa thuận sử dụng",
-      "url": "/terms#gia",
+      "url": "/dieu-khoan#gia",
       "text": "Giá hiển thị có thể thay đổi theo thời điểm đặt. Tổng tiền của đơn luôn do hệ thống tính lại theo giá của lịch khởi hành hoặc báo giá tại lúc đặt, không dựa trên số tiền hiển thị trên trình duyệt hay trong giỏ hàng."
     },
     {
-      "id": "policy:terms#su-dung",
+      "id": "policy:dieu-khoan#su-dung",
       "kind": "policy",
       "title": "Thỏa thuận sử dụng: 5. Sử dụng đúng mục đích",
       "section": "Thỏa thuận sử dụng",
-      "url": "/terms#su-dung",
+      "url": "/dieu-khoan#su-dung",
       "text": "Không dùng công cụ tự động gửi số lượng lớn yêu cầu; hệ thống giới hạn số lần thao tác để chống lạm dụng.\nKhông nhập thông tin của người khác khi chưa được họ đồng ý.\nKhông tìm cách truy cập dữ liệu của người dùng khác hoặc khu vực quản trị."
     },
     {
-      "id": "policy:terms#trach-nhiem",
+      "id": "policy:dieu-khoan#trach-nhiem",
       "kind": "policy",
       "title": "Thỏa thuận sử dụng: 6. Giới hạn trách nhiệm",
       "section": "Thỏa thuận sử dụng",
-      "url": "/terms#trach-nhiem",
+      "url": "/dieu-khoan#trach-nhiem",
       "text": "Vì đây là website mô phỏng, nhóm thực hiện không chịu trách nhiệm về quyết định du lịch thật dựa trên thông tin trên website. Nội dung cẩm nang du lịch chỉ mang tính tham khảo chung. Website có thể tạm dừng hoặc thay đổi chức năng bất cứ lúc nào trong quá trình làm đồ án."
     },
     {
-      "id": "policy:terms#lien-quan",
+      "id": "policy:dieu-khoan#lien-quan",
       "kind": "policy",
       "title": "Thỏa thuận sử dụng: 7. Chính sách liên quan",
       "section": "Thỏa thuận sử dụng",
-      "url": "/terms#lien-quan",
+      "url": "/dieu-khoan#lien-quan",
       "text": "Chính sách riêng tư và Chính sách bảo vệ dữ liệu cá nhân: cách website xử lý dữ liệu của bạn.\nChính sách hủy & hoàn tiền: khi nào bạn tự hủy được đơn."
     },
     {
-      "id": "policy:terms#lien-he",
+      "id": "policy:dieu-khoan#lien-he",
       "kind": "policy",
       "title": "Thỏa thuận sử dụng: 8. Liên hệ",
       "section": "Thỏa thuận sử dụng",
-      "url": "/terms#lien-he",
+      "url": "/dieu-khoan#lien-he",
       "text": "Email: hotro@saihanh.example · Tổng đài: 0123 456 789 (08:00 – 22:00 hằng ngày). Đây là thông tin liên hệ mô phỏng của đồ án; trong bản demo, nhóm thực hiện tiếp nhận yêu cầu trực tiếp."
     },
     {

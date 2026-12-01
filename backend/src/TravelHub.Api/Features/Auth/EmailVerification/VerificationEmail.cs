@@ -9,7 +9,7 @@ namespace TravelHub.Api.Features.Auth.EmailVerification;
 public static class VerificationEmail
 {
     /// <summary>Page where a user who closed the sign-up form can still enter the code.</summary>
-    public const string VerifyPath = "/verify-email";
+    public const string VerifyPath = "/xac-thuc-email";
     /// <summary>Page of the "Quên mật khẩu" flow.</summary>
     public const string ResetPasswordPath = "/quen-mat-khau";
 

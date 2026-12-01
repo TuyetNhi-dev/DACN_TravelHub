@@ -16,7 +16,7 @@ const BOOKING_STEP = "booking";
 type Params = Promise<{ step?: string[] }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** Serves /flights (search and results) and /flights/booking?offer=… (passenger details). */
+/** Serves /ve-may-bay (search and results) and /ve-may-bay/booking?offer=… (passenger details). */
 export default async function FlightsPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const [{ step = [] }, query] = await Promise.all([params, searchParams]);
   const values = Object.fromEntries(Object.entries(query).map(([key, value]) => [key, firstParam(value)]));

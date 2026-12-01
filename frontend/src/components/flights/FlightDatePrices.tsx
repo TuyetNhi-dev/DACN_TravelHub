@@ -16,7 +16,7 @@ interface FlightDatePricesProps {
 export function FlightDatePrices({ route, search }: FlightDatePricesProps) {
   const router = useRouter();
   const [showMonth, setShowMonth] = useState(false);
-  const pick = (date: string) => router.push("/flights?" + flightSearchParams({ ...search, date }));
+  const pick = (date: string) => router.push("/ve-may-bay?" + flightSearchParams({ ...search, date }));
 
   return (
     <div className="fp-dates">

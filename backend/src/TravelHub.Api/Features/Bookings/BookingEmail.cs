@@ -84,7 +84,7 @@ public static class BookingEmail
     }
 
     private static string BookingUrl(BookingDetailDto booking, string frontendBaseUrl) =>
-        $"{frontendBaseUrl.TrimEnd('/')}/bookings/{Uri.EscapeDataString(booking.Id)}";
+        $"{frontendBaseUrl.TrimEnd('/')}/don-hang/{Uri.EscapeDataString(booking.Id)}";
 
     private static string FormatTime(DateTime utc) =>
         VietnamClock.ToVietnamTime(utc).ToString(DateTimeFormat, Vietnamese);

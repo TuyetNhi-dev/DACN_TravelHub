@@ -32,14 +32,14 @@ export function HotelBookingPage({ hotelId, roomTypeId, initialStay }: HotelBook
     <main id="main-content" className="sh-hotels">
       <div className="container sh-hotel-body">
         {state.status === "loading" && <LoadingState label="Đang tải thông tin phòng…" />}
-        {state.status === "error" && <ErrorState error={state.error} onRetry={retry} backHref="/hotels" />}
+        {state.status === "error" && <ErrorState error={state.error} onRetry={retry} backHref="/khach-san" />}
         {state.status === "ready" && (
           <>
             <Breadcrumb items={[
-              { label: "Khách sạn", href: "/hotels" },
+              { label: "Khách sạn", href: "/khach-san" },
               {
                 label: state.data.hotel.name,
-                href: `/hotels/${encodeURIComponent(hotelId)}?${stayParams(initialStay)}`,
+                href: `/khach-san/${encodeURIComponent(hotelId)}?${stayParams(initialStay)}`,
               },
               { label: "Gửi yêu cầu đặt phòng" },
             ]} />

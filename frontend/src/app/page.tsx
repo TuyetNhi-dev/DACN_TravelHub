@@ -51,7 +51,7 @@ function HomeTourSections() {
         <Reveal className="container">
           <SectionHeader id="featured-title" eyebrow="Tour trọn gói" title="Tour trọn gói SàiHành"
             description="Chọn vùng điểm đến. Lịch khởi hành và giá lấy trực tiếp từ hệ thống SàiHành."
-            link={{ href: "/tours", label: "Xem tất cả tour" }} />
+            link={{ href: "/tour", label: "Xem tất cả tour" }} />
           <FeaturedTours />
         </Reveal>
       </section>
@@ -60,7 +60,7 @@ function HomeTourSections() {
         <Reveal className="container">
           <SectionHeader id="destinations-title" eyebrow="Đi đâu tiếp theo?" title="Điểm đến được yêu thích"
             description="Từ vịnh biển di sản tới phố cổ, cao nguyên và đảo ngọc."
-            link={{ href: "/tours", label: "Tất cả tour" }} />
+            link={{ href: "/tour", label: "Tất cả tour" }} />
           <DestinationAccordion />
         </Reveal>
       </section>
@@ -70,7 +70,7 @@ function HomeTourSections() {
           <div className="soon-band">
             <SectionHeader id="soon-title" eyebrow="Sắp khởi hành" title={`Khởi hành trong ${SOON_DAYS} ngày tới`}
               description="Số chỗ còn lại tính tại lúc tải trang; chỗ chỉ được giữ khi bạn đặt."
-              link={{ href: "/tours", label: "Xem tất cả tour" }} />
+              link={{ href: "/tour", label: "Xem tất cả tour" }} />
             <DepartingSoon />
           </div>
         </Reveal>
@@ -97,7 +97,7 @@ function HomePartnerSections() {
         <Reveal className="container">
           <SectionHeader id="hotels-title" eyebrow="Lưu trú" title="Khách sạn nổi bật"
             description={<>Giá phòng do đối tác cung cấp. <strong>{QUOTE_LABEL}.</strong></>}
-            link={{ href: "/hotels", label: "Xem tất cả khách sạn" }} />
+            link={{ href: "/khach-san", label: "Xem tất cả khách sạn" }} />
           <HotelHighlights />
         </Reveal>
       </section>
@@ -106,7 +106,7 @@ function HomePartnerSections() {
         <Reveal className="container">
           <SectionHeader id="deals-title" eyebrow="Săn deal vé máy bay" title="Vé deal, xác nhận ngay"
             description="Quỹ ghế SàiHành đã ký với hãng: giữ ghế khi đặt, thanh toán trong hạn là có vé."
-            link={{ href: "/flights/deals", label: "Xem tất cả vé deal" }} />
+            link={{ href: "/ve-may-bay/san-ve-re", label: "Xem tất cả vé deal" }} />
           <HomeFlightDeals />
         </Reveal>
       </section>

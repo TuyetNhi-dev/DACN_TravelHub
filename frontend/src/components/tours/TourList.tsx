@@ -15,7 +15,7 @@ import { TourSearchResults } from "./TourSearchResults";
 
 const HERO_DESTINATION = "Ninh Bình";
 const SKELETON_COUNT = 6;
-const CRUMBS = [{ label: "Trang chủ", href: "/" }, { label: "Tour du lịch", href: "/tours" }];
+const CRUMBS = [{ label: "Trang chủ", href: "/" }, { label: "Tour du lịch", href: "/tour" }];
 
 interface TourListProps {
   initialQuery?: string;
@@ -75,7 +75,7 @@ function CollectionTours({ slug, filters }: { slug: string; filters: TourFilters
         {(!detail || region === null) && state.status !== "error" && (
           <CardSkeletons count={SKELETON_COUNT} label="Đang tải danh sách tour…" />
         )}
-        {state.status === "error" && <ErrorState error={state.error} onRetry={retry} backHref="/tours" />}
+        {state.status === "error" && <ErrorState error={state.error} onRetry={retry} backHref="/tour" />}
         {detail && region !== null && (
           <TourResults key={region} tours={detail.tours} region={region} showAll={() => choose("all")}
             initialFilters={filters} />

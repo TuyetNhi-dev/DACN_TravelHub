@@ -17,8 +17,8 @@ export function CtaBand() {
         <h2 id="cta-title">Sẵn sàng cho chuyến đi tiếp theo?</h2>
         <p>Chọn lịch khởi hành, giữ chỗ tour ngay và theo dõi đơn trong tài khoản của bạn.</p>
         <div className="cta-band-actions">
-          <ButtonLink href="/tours" size="lg">Xem tất cả tour <Icon name="arrow" /></ButtonLink>
-          <ButtonLink href="/flights" size="lg" variant="glass">
+          <ButtonLink href="/tour" size="lg">Xem tất cả tour <Icon name="arrow" /></ButtonLink>
+          <ButtonLink href="/ve-may-bay" size="lg" variant="glass">
             <Icon name="plane" size={18} /> Tìm vé máy bay
           </ButtonLink>
         </div>

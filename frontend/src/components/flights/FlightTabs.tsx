@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 const TABS = [
-  { key: "search", label: "Tìm chuyến bay", href: "/flights" },
-  { key: "deals", label: "Săn vé rẻ", href: "/flights/deals" },
+  { key: "search", label: "Tìm chuyến bay", href: "/ve-may-bay" },
+  { key: "deals", label: "Săn vé rẻ", href: "/ve-may-bay/san-ve-re" },
 ] as const;
 
 export type FlightTab = (typeof TABS)[number]["key"];

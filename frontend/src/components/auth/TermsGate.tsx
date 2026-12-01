@@ -11,7 +11,7 @@ import { SignOutButton } from "./SignOutButton";
 import { DATA_PROTECTION_PATH, TERMS_PATH, TermsConsent } from "./TermsConsent";
 
 /** Pages that stay readable while the agreement is pending: the documents being agreed to. */
-const READABLE_PATHS = [DATA_PROTECTION_PATH, TERMS_PATH, "/privacy"];
+const READABLE_PATHS = [DATA_PROTECTION_PATH, TERMS_PATH, "/chinh-sach-rieng-tu"];
 
 /**
  * A signed-in account that has not agreed yet (first Google sign-in, or an account created before consent was

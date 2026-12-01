@@ -17,7 +17,7 @@ export function ForgotPasswordPage() {
   return (
     <main id="main-content" className="auth-page auth-stage">
       <section className="auth-card auth-form-card" aria-labelledby="auth-title">
-        <Link href="/login" className="auth-close" aria-label="Đóng và về trang đăng nhập">
+        <Link href="/dang-nhap" className="auth-close" aria-label="Đóng và về trang đăng nhập">
           <Icon name="close" />
         </Link>
         <div className="auth-brand"><Logo /></div>
@@ -37,7 +37,7 @@ export function ForgotPasswordPage() {
         ) : (
           <ResetPasswordForm flow={flow} email={step.email} message={step.message} />
         )}
-        <p className="auth-back"><Link href="/login">← Quay lại đăng nhập</Link></p>
+        <p className="auth-back"><Link href="/dang-nhap">← Quay lại đăng nhập</Link></p>
       </section>
     </main>
   );

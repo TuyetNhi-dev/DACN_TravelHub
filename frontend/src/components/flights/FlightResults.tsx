@@ -31,5 +31,5 @@ export function FlightResults({ search }: { search: FlightSearch }) {
 function bookingHref(search: FlightSearch, offer: FlightOffer): string {
   const params = flightSearchParams(search);
   params.set("offer", offer.offerId);
-  return "/flights/booking?" + params;
+  return "/ve-may-bay/booking?" + params;
 }

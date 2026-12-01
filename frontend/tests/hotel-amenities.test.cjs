@@ -41,7 +41,7 @@ test('places match without accents or the TP. prefix', () => {
 
 test('destination slugs round-trip to the API name', () => {
   assert.equal(places.destinationSlug('TP. Hồ Chí Minh'), 'tp-ho-chi-minh');
-  assert.equal(places.destinationHref('Đà Lạt'), '/destinations/da-lat');
+  assert.equal(places.destinationHref('Đà Lạt'), '/diem-den/da-lat');
   const names = ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng'];
   assert.equal(places.placeName('tp-ho-chi-minh', names), 'TP. Hồ Chí Minh');
   assert.equal(places.placeName('ho-chi-minh', names), 'TP. Hồ Chí Minh');
