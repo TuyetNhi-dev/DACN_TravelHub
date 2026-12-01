@@ -8,8 +8,9 @@ import { Icon } from "@/components/ui/Icon";
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
+import { useStayPricedHotel } from "@/hooks/useStayPricedHotel";
 import { formatCurrency } from "@/lib/format";
-import { roomIssue, stayParams } from "@/lib/hotels/stay";
+import { roomIssue, stayParams, validateStay } from "@/lib/hotels/stay";
 import { getHotelImages } from "@/lib/media";
 import { getHotel } from "@/services/hotels";
 import type { HotelDetail, HotelSummary, RoomType, Stay } from "@/types/hotel";
@@ -21,7 +22,10 @@ import { RoomTypeCard } from "./RoomTypeCard";
 import { StayFields } from "./StayFields";
 
 export function HotelDetailPage({ hotelId, initialStay }: { hotelId: string; initialStay: Stay }) {
-  const { state, retry } = useResource(`hotel:${hotelId}`, signal => getHotel(hotelId, signal));
+  // A stay already in the past (an old link) would be refused; the page then prices for today, as before.
+  const pricedStay = validateStay(initialStay) === null ? initialStay : null;
+  const { state, retry } = useResource(`hotel:${hotelId}?${pricedStay ? stayParams(pricedStay) : ""}`,
+    signal => getHotel(hotelId, pricedStay, signal));
   return (
     <main id="main-content" className="sh-hotels">
       <div className="container sh-hotel-body">
@@ -43,19 +47,18 @@ const SECTIONS = [
 ];
 
 function HotelDetailContent({ detail, initialStay }: { detail: HotelDetail; initialStay: Stay }) {
-  const { hotel, roomTypes, amenities, houseRules } = detail;
+  const { amenities, houseRules } = detail;
   const router = useRouter();
   const [stay, setStay] = useState(initialStay);
+  const priced = useStayPricedHotel(detail.hotel.id, stay, detail, initialStay);
+  const { hotel, roomTypes } = priced.detail;
   const [error, setError] = useState<string | null>(null);
   const stayPanel = useRef<HTMLElement>(null);
 
   function selectRoom(room: RoomType) {
-    const issue = roomIssue(room, stay);
+    const issue = priced.updating ? "Đang cập nhật giá cho ngày đã chọn, vui lòng chờ." : roomIssue(room, stay);
     setError(issue);
-    if (issue) {
-      stayPanel.current?.querySelector("input")?.focus();
-      return;
-    }
+    if (issue) { stayPanel.current?.querySelector("input")?.focus(); return; }
     const params = stayParams(stay);
     params.set("roomType", room.id);
     router.push(`/khach-san/${encodeURIComponent(hotel.id)}/dat-phong?${params}`);
@@ -71,7 +74,8 @@ function HotelDetailContent({ detail, initialStay }: { detail: HotelDetail; init
             {SECTIONS.map(section => <a key={section.id} href={"#" + section.id}>{section.label}</a>)}
           </nav>
           <HotelOverview hotel={hotel} amenities={amenities} houseRules={houseRules} />
-          <RoomsSection rooms={roomTypes} stay={stay} onSelect={selectRoom} />
+          <RoomsSection rooms={roomTypes} stay={stay} onSelect={selectRoom} updating={priced.updating}
+            failed={priced.failed} />
           <HotelFacilities amenities={amenities} />
           <HotelHouseRules rules={houseRules} />
           <NearbyTours city={hotel.city} />
@@ -131,13 +135,20 @@ interface RoomsSectionProps {
   rooms: RoomType[];
   stay: Stay;
   onSelect: (room: RoomType) => void;
+  /** Prices are being reloaded for a stay just changed on the page. */
+  updating: boolean;
+  failed: boolean;
 }
 
-function RoomsSection({ rooms, stay, onSelect }: RoomsSectionProps) {
+function RoomsSection({ rooms, stay, onSelect, updating, failed }: RoomsSectionProps) {
   return (
-    <section id="hotel-rooms" className="sh-hotel-panel">
+    <section id="hotel-rooms" className="sh-hotel-panel" aria-busy={updating}>
       <h2>Chọn loại phòng</h2>
       <QuoteNotice service="hotel" />
+      <p className="sh-hotel-caption" role="status">
+        {updating ? "Đang cập nhật giá cho ngày đã chọn…"
+          : failed ? "Chưa cập nhật được giá cho ngày đã chọn; giá dưới đây có thể khác khi đặt." : ""}
+      </p>
       {rooms.length === 0
         ? <EmptyState title="Khách sạn chưa có loại phòng mở bán" />
         : rooms.map(room => <RoomTypeCard key={room.id} room={room} stay={stay} onSelect={onSelect} />)}

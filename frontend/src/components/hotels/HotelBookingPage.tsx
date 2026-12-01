@@ -10,9 +10,10 @@ import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
 import { useResource } from "@/hooks/useResource";
+import { useStayPricedHotel } from "@/hooks/useStayPricedHotel";
 import { nameIssue } from "@/lib/booking/rules";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { roomIssue, stayEstimate, stayNights, stayParams } from "@/lib/hotels/stay";
+import { roomIssue, stayEstimate, stayNights, stayParams, validateStay } from "@/lib/hotels/stay";
 import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking/contact";
 import { createHotelBooking } from "@/services/bookings";
 import { getHotel } from "@/services/hotels";
@@ -26,7 +27,9 @@ interface HotelBookingPageProps {
 }
 
 export function HotelBookingPage({ hotelId, roomTypeId, initialStay }: HotelBookingPageProps) {
-  const { state, retry } = useResource(`hotel:${hotelId}`, signal => getHotel(hotelId, signal));
+  const pricedStay = validateStay(initialStay) === null ? initialStay : null;
+  const { state, retry } = useResource(`hotel:${hotelId}?${pricedStay ? stayParams(pricedStay) : ""}`,
+    signal => getHotel(hotelId, pricedStay, signal));
   const { session, loading } = useAuth();
   return (
     <main id="main-content" className="sh-hotels">
@@ -70,7 +73,9 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
   const { submit, busy, error, setError } = useBookingSubmit();
   const hasPhone = useHasContactPhone();
   const [contact, setContact] = useState(EMPTY_CONTACT);
-  const room = detail.roomTypes.find(item => item.id === roomId);
+  // Prices follow the stay edited here; the server recalculates the real total when the request is sent.
+  const { detail: priced } = useStayPricedHotel(detail.hotel.id, stay, detail, initialStay);
+  const room = priced.roomTypes.find(item => item.id === roomId);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,7 +91,7 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
   return (
     <form className="sh-two-column" onSubmit={handleSubmit}>
       <div>
-        <RoomAndStay rooms={detail.roomTypes} roomId={roomId} onRoomChange={setRoomId} stay={stay}
+        <RoomAndStay rooms={priced.roomTypes} roomId={roomId} onRoomChange={setRoomId} stay={stay}
           onStayChange={setStay} />
         <LeadGuestField value={guestName} onChange={setGuestName} />
         <ContactDetails contact={contact} onContactChange={setContact} />

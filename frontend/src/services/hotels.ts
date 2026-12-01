@@ -2,7 +2,10 @@ import { apiGet } from "@/lib/api-client";
 import {
   bool, invalid, isRecord, itemEnvelope, list, num, optNum, optStr, pagedListEnvelope, str, type Row,
 } from "@/lib/decode";
-import type { HotelAmenity, HotelDetail, HotelPolicy, HotelSummary, HouseRules, RoomType } from "@/types/hotel";
+import { stayParams } from "@/lib/hotels/stay";
+import type {
+  HotelAmenity, HotelDetail, HotelPolicy, HotelSummary, HouseRules, RoomType, Stay,
+} from "@/types/hotel";
 
 const RESOURCE = "khách sạn";
 
@@ -72,7 +75,9 @@ export async function getHotels(
   return pagedListEnvelope(await apiGet("/api/hotels" + qs, signal), decodeHotel, RESOURCE);
 }
 
-export async function getHotel(id: string, signal?: AbortSignal): Promise<HotelDetail> {
-  const value = await apiGet("/api/hotels/" + encodeURIComponent(id), signal);
+/** With a stay, room and "from" prices are the contract prices covering every night of it; otherwise today's. */
+export async function getHotel(id: string, stay?: Stay | null, signal?: AbortSignal): Promise<HotelDetail> {
+  const qs = stay ? "?" + stayParams(stay) : "";
+  const value = await apiGet("/api/hotels/" + encodeURIComponent(id) + qs, signal);
   return itemEnvelope(value, decodeHotelDetail, RESOURCE);
 }

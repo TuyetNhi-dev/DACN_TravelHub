@@ -46,11 +46,11 @@ public sealed class HotelRepository(MySqlConnectionFactory connections)
         return await command.ReadAllAsync(ReadSummary, ct);
     }
 
-    public async Task<HotelSummaryDto?> FindActiveAsync(ulong id, DateOnly today, CancellationToken ct)
+    public async Task<HotelSummaryDto?> FindActiveAsync(ulong id, HotelStayWindow window, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand(SummarySelect + " AND h.id = @id", connection);
-        AddWindow(command, HotelStayWindow.Today(today));
+        AddWindow(command, window);
         command.Parameters.AddWithValue("@id", id);
         return await command.ReadSingleAsync(ReadSummary, ct);
     }
@@ -69,7 +69,12 @@ public sealed class HotelRepository(MySqlConnectionFactory connections)
         command.Parameters.AddWithValue("@rooms", window.Rooms);
     }
 
-    public async Task<IReadOnlyList<RoomTypeDto>> ListRoomTypesAsync(ulong hotelId, DateOnly today, CancellationToken ct)
+    /// <summary>
+    /// Every room type with its cheapest active VND offer covering the window (check-in to the last night);
+    /// capacity is not filtered here, the page shows it per room.
+    /// </summary>
+    public async Task<IReadOnlyList<RoomTypeDto>> ListRoomTypesAsync(ulong hotelId, HotelStayWindow window,
+        CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand("""
@@ -78,13 +83,14 @@ public sealed class HotelRepository(MySqlConnectionFactory connections)
             LEFT JOIN hotel_offers o ON o.id = (
                 SELECT offer.id FROM hotel_offers offer
                 WHERE offer.room_type_id = r.id AND offer.status = 'active' AND offer.currency = 'VND'
-                  AND offer.valid_from <= @today AND offer.valid_to >= @today
+                  AND offer.valid_from <= @from AND offer.valid_to >= @lastNight
                 ORDER BY offer.nightly_price, offer.id LIMIT 1)
             WHERE r.hotel_id = @id
             ORDER BY o.nightly_price IS NULL, o.nightly_price, r.id
             """, connection);
         command.Parameters.AddWithValue("@id", hotelId);
-        command.Parameters.AddWithValue("@today", today);
+        command.Parameters.AddWithValue("@from", window.From);
+        command.Parameters.AddWithValue("@lastNight", window.LastNight);
         return await command.ReadAllAsync(reader => new RoomTypeDto(
             reader.GetId("id"),
             reader.GetString("name"),

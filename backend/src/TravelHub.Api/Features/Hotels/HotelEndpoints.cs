@@ -16,7 +16,8 @@ public static class HotelEndpoints
             var (rows, total) = await service.ListPagedAsync(query, p, size, ct);
             return Results.Ok(ListResponse<HotelSummaryDto>.Paged(rows, total));
         });
-        group.MapGet("/{id}", async (string id, HotelService service, CancellationToken ct) =>
-            Results.Ok(new ItemResponse<HotelDetailDto>(await service.GetAsync(id, ct))));
+        group.MapGet("/{id}", async (string id, [AsParameters] HotelStayQuery stay, HotelService service,
+                CancellationToken ct) =>
+            Results.Ok(new ItemResponse<HotelDetailDto>(await service.GetAsync(id, stay, ct))));
     }
 }

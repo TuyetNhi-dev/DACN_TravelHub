@@ -10,6 +10,7 @@ class ApiError extends Error {}
 const service = get => loadTs('src/services/hotels.ts', {
   '@/lib/api-client': { apiGet: get },
   '@/lib/decode': loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } }),
+  '@/lib/hotels/stay': stayLib,
 });
 
 const today = '2026-11-17';
@@ -81,6 +82,11 @@ test('the service decodes hotel detail and rejects a malformed envelope', async 
   const detail = { hotel: hotels[0], roomTypes: [room], amenities: [amenity], houseRules };
   const ok = service(async path => { assert.equal(path, '/api/hotels/a%2Fb'); return { data: detail }; });
   const decoded = await ok.getHotel('a/b');
+  const priced = service(async path => {
+    assert.equal(path, '/api/hotels/7?checkIn=2026-12-30&checkOut=2027-01-02&guests=3&rooms=2');
+    return { data: detail };
+  });
+  await priced.getHotel('7', stay);
   assert.equal(decoded.roomTypes[0].maxGuests, 2);
   assert.equal(decoded.amenities[0].isHighlight, true);
   assert.equal(decoded.houseRules.checkOutUntil, null);

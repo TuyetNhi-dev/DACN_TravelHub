@@ -8,6 +8,9 @@ namespace TravelHub.Api.Features.Hotels;
 public sealed record HotelSearchQuery(string? Q, DateOnly? CheckIn, DateOnly? CheckOut, int? Guests, int? Rooms,
     decimal? MaxPrice, int? Stars, string? Sort, int? Page, int? PageSize);
 
+/// <summary>Query string of GET /api/hotels/{id}: the stay that room prices cover. All optional.</summary>
+public sealed record HotelStayQuery(DateOnly? CheckIn, DateOnly? CheckOut, int? Guests, int? Rooms);
+
 public enum HotelSort { Default, PriceAscending, PriceDescending, Stars }
 
 /// <summary>
@@ -43,7 +46,8 @@ public static class HotelSearchRules
         var text = string.IsNullOrWhiteSpace(query.Q) ? null : query.Q.Trim();
         errors.AddIf(text?.Length > TourSearchRules.MaxQueryLength, "q",
             $"Từ khóa tối đa {TourSearchRules.MaxQueryLength} ký tự.");
-        var window = ParseStay(query, today, errors);
+        var stay = new HotelStayQuery(query.CheckIn, query.CheckOut, query.Guests, query.Rooms);
+        var window = ParseStay(stay, today, errors);
         errors.AddIf(query.MaxPrice < 0, "maxPrice", "Giá tối đa không hợp lệ.");
         errors.AddIf(query.Stars is < 1 or > 5, "stars", "Hạng sao từ 1 đến 5.");
         var sort = HotelSort.Default;
@@ -54,8 +58,17 @@ public static class HotelSearchRules
             window is not null, query.MaxPrice, query.Stars, sort);
     }
 
+    /// <summary>The stay a hotel page prices its rooms for; without one, today (as before).</summary>
+    public static HotelStayWindow ParseWindow(HotelStayQuery query, DateOnly today)
+    {
+        var errors = new ValidationErrors();
+        var window = ParseStay(query, today, errors);
+        errors.ThrowIfAny();
+        return window ?? HotelStayWindow.Today(today);
+    }
+
     /// <summary>Same limits as a hotel booking (BookingRequestValidator.Hotel); dates come as a pair.</summary>
-    private static HotelStayWindow? ParseStay(HotelSearchQuery query, DateOnly today, ValidationErrors errors)
+    private static HotelStayWindow? ParseStay(HotelStayQuery query, DateOnly today, ValidationErrors errors)
     {
         if (query is { CheckIn: null, CheckOut: null, Guests: null, Rooms: null }) return null;
         if (query is not { CheckIn: { } checkIn, CheckOut: { } checkOut })

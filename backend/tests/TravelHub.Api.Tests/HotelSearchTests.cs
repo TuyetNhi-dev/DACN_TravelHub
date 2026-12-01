@@ -71,4 +71,16 @@ public sealed class HotelSearchTests
         Assert.StartsWith(" ORDER BY hits.reference_price IS NULL", HotelSearchSql.OrderBy(HotelSort.PriceDescending));
         Assert.Equal(" ORDER BY hits.id", HotelSearchSql.OrderBy(HotelSort.Default));
     }
+
+    [Fact]
+    public void Hotel_page_prices_rooms_for_the_stay_or_for_today()
+    {
+        Assert.Equal(HotelStayWindow.Today(Today),
+            HotelSearchRules.ParseWindow(new HotelStayQuery(null, null, null, null), Today));
+        Assert.Equal(new HotelStayWindow(Today.AddDays(2), Today.AddDays(4), 2, 1),
+            HotelSearchRules.ParseWindow(new HotelStayQuery(Today.AddDays(2), Today.AddDays(5), 2, null), Today));
+        var error = Assert.Throws<ApiValidationException>(() =>
+            HotelSearchRules.ParseWindow(new HotelStayQuery(Today.AddDays(2), null, null, null), Today));
+        Assert.Equal(["checkIn"], error.Errors.Keys);
+    }
 }

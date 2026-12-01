@@ -78,7 +78,7 @@
 | # | Việc | File chính | Trạng thái |
 |---|---|---|---|
 | 9.1 | Hoàn thiện vé deal (tiếp từ commit c84bb70 wip): allotment, giữ ghế, giá theo hạng vé | `FlightEndpoints`, `BookingService`, deal seed | ✅ Rà 01/12/2026: đã có từ trước (migration 010, giữ ghế `Booking:DealHoldMinutes`, tác vụ nền trả ghế dùng chung `hold_expires_at`, mỗi báo giá có hạng vé riêng) |
-| 9.2 | Trang khách sạn: lọc theo thành phố, ngày check-in/out, loại phòng | `HotelEndpoints`, `hotels/page.tsx` | ✅ Đã code 01/12/2026: lọc, sắp xếp, phân trang ở server (`HotelSearchRules`, `HotelSearchSql`); có ngày ở thì giá theo đúng các đêm và ẩn khách sạn không có giá; "loại phòng" = đủ chỗ cho số khách/phòng (`max_guests`) |
+| 9.2 | Trang khách sạn: lọc theo thành phố, ngày check-in/out, loại phòng | `HotelEndpoints`, `hotels/page.tsx` | ✅ Đã code 01/12/2026: lọc, sắp xếp, phân trang ở server (`HotelSearchRules`, `HotelSearchSql`); có ngày ở thì giá theo đúng các đêm và ẩn khách sạn không có giá; "loại phòng" = đủ chỗ cho số khách/phòng (`max_guests`); 01/12/2026: trang chi tiết và trang đặt phòng cũng tính giá theo ngày ở (`GET /api/hotels/{id}?checkIn…`) |
 | 9.3 | Gợi ý tour/KS/vé kèm câu giải thích (không dùng AI — dựa trên tag, điểm đến, mùa) | `SuggestionService.cs`, `RecommendedSection.tsx` | ⬜ |
 
 ---
