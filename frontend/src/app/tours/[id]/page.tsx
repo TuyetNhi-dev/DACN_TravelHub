@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { TourDetail } from "@/components/tours/TourDetail";
-import { parseBookingPrefill } from "@/lib/cart-rules";
+import { parseBookingPrefill } from "@/lib/cart/rules";
 import { firstParam, isResourceId } from "@/lib/route-params";
 
 export const metadata = { title: "Chi tiết tour | SàiHành" };

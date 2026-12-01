@@ -5,12 +5,12 @@ import { useState } from "react";
 import { SectionMessage, type SectionMessageValue } from "@/components/admin/tours/SectionMessage";
 import { Badge } from "@/components/ui/Badge";
 import { ApiError } from "@/lib/api-client";
-import { manifestHref, seatSummary, statusToggleFor, type StatusToggle } from "@/lib/admin-departures";
-import { DEPARTURE_STATUS } from "@/lib/admin-labels";
-import { tourEditHref } from "@/lib/admin-tours";
+import { manifestHref, seatSummary, statusToggleFor, type StatusToggle } from "@/lib/admin/departures";
+import { DEPARTURE_STATUS } from "@/lib/admin/labels";
+import { tourEditHref } from "@/lib/admin/tours";
 import { formatCurrency, formatDate, vietnamToday } from "@/lib/format";
 import { setDepartureStatus } from "@/services/admin-catalog";
-import type { AdminDeparture } from "@/types/admin";
+import type { AdminDeparture } from "@/types/admin-catalog";
 
 interface TableProps {
   departures: AdminDeparture[];

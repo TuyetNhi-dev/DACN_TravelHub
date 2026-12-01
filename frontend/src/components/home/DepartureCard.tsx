@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { formatDate } from "@/lib/format";
 import { getTourImages } from "@/lib/media";
-import { departsInLabel, departureHref, isFewSeats, tourDuration } from "@/lib/tour-display";
+import { departsInLabel, departureHref, isFewSeats, tourDuration } from "@/lib/tours/display";
 import type { UpcomingDeparture } from "@/types/tour";
 import { TOUR_CARD_SIZES } from "./TourCard";
 

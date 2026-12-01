@@ -5,10 +5,10 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Icon } from "@/components/ui/Icon";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useCheckInBoard, type CheckInMessage } from "@/hooks/useCheckInBoard";
-import { DEPARTURES_HREF } from "@/lib/admin-departures";
+import { DEPARTURES_HREF } from "@/lib/admin/departures";
 import {
   PROGRESS_FILTERS, filterCheckInBookings, findBooking, isTicketPayload, matchesProgress, type ProgressFilter,
-} from "@/lib/check-in";
+} from "@/lib/admin/check-in";
 import type { CheckInBoard, CheckInBooking } from "@/types/ticket";
 import { CheckInBookingCard } from "./CheckInBookingCard";
 import { CheckInScanner } from "./CheckInScanner";

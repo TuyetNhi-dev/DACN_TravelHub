@@ -3,13 +3,13 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const flightCalendar = loadTs('src/lib/flight-calendar.ts');
-const lunar = loadTs('src/lib/lunar-calendar.ts');
-const holidays = loadTs('src/lib/vn-holidays.ts', { '@/lib/lunar-calendar': lunar });
-const cal = loadTs('src/lib/month-calendar.ts', {
-  '@/lib/flight-calendar': flightCalendar,
-  '@/lib/lunar-calendar': lunar,
-  '@/lib/vn-holidays': holidays,
+const flightCalendar = loadTs('src/lib/flights/calendar.ts');
+const lunar = loadTs('src/lib/calendar/lunar.ts');
+const holidays = loadTs('src/lib/calendar/vn-holidays.ts', { '@/lib/calendar/lunar': lunar });
+const cal = loadTs('src/lib/calendar/month.ts', {
+  '@/lib/flights/calendar': flightCalendar,
+  '@/lib/calendar/lunar': lunar,
+  '@/lib/calendar/vn-holidays': holidays,
 });
 
 const cellOf = (weeks, date) => weeks.flat().find(cell => cell && cell.date === date);

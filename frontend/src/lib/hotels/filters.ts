@@ -1,4 +1,4 @@
-import { stayParams } from "@/lib/hotel-stay";
+import { stayParams } from "@/lib/hotels/stay";
 import type { Stay } from "@/types/hotel";
 
 export type HotelSort = "default" | "low" | "high" | "stars";

@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { formatDate } from "@/lib/format";
 import { getTourImages } from "@/lib/media";
-import { tourDuration, tourHref } from "@/lib/tour-display";
+import { tourDuration, tourHref } from "@/lib/tours/display";
 import type { TourSummary } from "@/types/tour";
 import { DepartureChips } from "./DepartureChips";
 

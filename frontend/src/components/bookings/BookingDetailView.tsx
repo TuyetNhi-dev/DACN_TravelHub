@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { PASSENGER_LABELS, SERVICE_LABELS, itemStatusMeta } from "@/lib/booking-rules";
+import { PASSENGER_LABELS, SERVICE_LABELS, itemStatusMeta } from "@/lib/booking/rules";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import type { BookingContact, BookingCustomer, BookingDetail } from "@/types/booking";
 

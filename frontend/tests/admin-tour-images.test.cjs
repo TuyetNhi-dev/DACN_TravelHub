@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const lib = loadTs('src/lib/admin-tour-images.ts');
+const lib = loadTs('src/lib/admin/tour-images.ts');
 const format = loadTs('src/lib/format.ts');
 const library = loadTs('src/data/photo-library.ts');
 const media = loadTs('src/lib/media.ts', { '@/data/photo-library': library, '@/lib/format': format });

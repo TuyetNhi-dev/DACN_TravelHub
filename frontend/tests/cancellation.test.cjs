@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = { formatCurrency: v => `${v.toLocaleString('vi-VN')} ₫` };
-const lib = loadTs('src/lib/cancellation.ts', { '@/lib/format': format });
+const lib = loadTs('src/lib/booking/cancellation.ts', { '@/lib/format': format });
 
 // "Mẫu A", as GET /api/policies/cancellation returns it.
 const TIERS = [

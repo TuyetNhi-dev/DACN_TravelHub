@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { FlightBookingPage } from "@/components/flights/FlightBookingPage";
 import { FlightPage } from "@/components/flights/FlightPage";
-import { parseFlightSearch } from "@/lib/flight-search";
+import { parseFlightSearch } from "@/lib/flights/search";
 import { firstParam, isResourceId } from "@/lib/route-params";
 import "@/styles/flights.css";
 import "@/styles/flight-prices.css";

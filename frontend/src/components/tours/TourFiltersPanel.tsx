@@ -2,7 +2,7 @@
 
 import { FilterSheet } from "@/components/listing/FilterSheet";
 import { formatCurrency } from "@/lib/format";
-import { DURATION_OPTIONS, type TourFilters } from "@/lib/tour-display";
+import { DURATION_OPTIONS, type TourFilters } from "@/lib/tours/display";
 import { TourDateFilter, type DateFilterData } from "./TourDateFilter";
 
 const PRICE_STEP = 100_000;

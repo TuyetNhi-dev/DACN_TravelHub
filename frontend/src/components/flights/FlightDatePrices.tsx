@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { flightSearchParams } from "@/lib/flight-search";
+import { flightSearchParams } from "@/lib/flights/search";
 import type { FlightRoute, FlightSearch } from "@/types/flight";
 import { PriceCalendar } from "./PriceCalendar";
 import { PriceStrip } from "./PriceStrip";

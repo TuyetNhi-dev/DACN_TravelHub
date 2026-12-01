@@ -1,7 +1,7 @@
 "use client";
 
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
-import { validateFlightSearch } from "@/lib/flight-search";
+import { validateFlightSearch } from "@/lib/flights/search";
 import type { FlightSearch } from "@/types/flight";
 import { FlightResults } from "./FlightResults";
 import { FlightSearchForm } from "./FlightSearchForm";

@@ -10,10 +10,10 @@ import { useCart } from "@/components/cart/CartProvider";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
 import {
   MAX_TOUR_TRAVELERS, infantBirthIssue, passengersIssue, resizePassengers, trimPassengers,
-} from "@/lib/booking-rules";
-import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking-contact";
+} from "@/lib/booking/rules";
+import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking/contact";
 import { vietnamToday } from "@/lib/format";
-import { bookableCounts } from "@/lib/tour-display";
+import { bookableCounts } from "@/lib/tours/display";
 import { createTourBooking } from "@/services/bookings";
 import type { PassengerInput } from "@/types/booking";
 import type { TourDeparture, TravelerCounts } from "@/types/tour";

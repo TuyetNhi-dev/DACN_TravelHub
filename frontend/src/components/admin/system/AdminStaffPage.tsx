@@ -5,7 +5,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessa
 import { ApiError } from "@/lib/api-client";
 import { useAdmin } from "@/components/admin/shell/AdminProvider";
 import { useResource, type Resource } from "@/hooks/useResource";
-import { assignmentScopeLabel, staffRoleLabel } from "@/lib/admin-labels";
+import { assignmentScopeLabel, staffRoleLabel } from "@/lib/admin/labels";
 import { getStaff } from "@/services/admin-system";
 import { getAdminLookups } from "@/services/admin-catalog";
 import type { StaffMember } from "@/types/admin";

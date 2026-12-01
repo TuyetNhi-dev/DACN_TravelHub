@@ -1,7 +1,7 @@
 import { apiGet, apiPost } from "@/lib/api-client";
 import { listEnvelope, pagedListEnvelope } from "@/lib/decode";
-import { decodeAuditLog, decodeStaffMember } from "@/lib/admin-decode";
-import { decodeAuditActor } from "@/lib/admin-ops-decode";
+import { decodeAuditLog, decodeStaffMember } from "@/lib/admin/decode";
+import { decodeAuditActor } from "@/lib/admin/ops-decode";
 import { query } from "@/services/admin-catalog";
 import type { AssignStaffInput, AuditLog, Paged, StaffMember } from "@/types/admin";
 import type { AuditActor } from "@/types/admin-ops";

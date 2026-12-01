@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { adminBreadcrumb } from "@/lib/admin-nav";
+import { adminBreadcrumb } from "@/lib/admin/nav";
 
 export function AdminBreadcrumb() {
   const crumbs = adminBreadcrumb(usePathname());

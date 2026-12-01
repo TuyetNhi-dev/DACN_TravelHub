@@ -3,9 +3,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const rules = loadTs('src/lib/booking-rules.ts');
+const rules = loadTs('src/lib/booking/rules.ts');
 const phone = loadTs('src/lib/phone-vn.ts');
-const lib = loadTs('src/lib/booking-contact.ts', { '@/lib/booking-rules': rules, '@/lib/phone-vn': phone });
+const lib = loadTs('src/lib/booking/contact.ts', { '@/lib/booking/rules': rules, '@/lib/phone-vn': phone });
 
 const other = changes => ({ ...lib.EMPTY_CONTACT, forOther: true, fullName: 'Trần Thị Bình', phone: '0903 123 456',
   email: '', ...changes });

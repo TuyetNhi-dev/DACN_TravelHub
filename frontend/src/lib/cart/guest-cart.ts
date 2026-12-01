@@ -1,4 +1,4 @@
-import { parseGuestCart } from "@/lib/cart-rules";
+import { parseGuestCart } from "@/lib/cart/rules";
 import type { GuestCartLine } from "@/types/cart";
 
 /** localStorage key of the guest cart; the version suffix lets a future format start clean. */

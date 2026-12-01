@@ -1,6 +1,7 @@
 /** Vietnamese labels of the admin codes (statuses, roles, scopes). Pure, tested in tests/admin.test.cjs. */
 import type { BadgeTone } from "@/components/ui/Badge";
-import type { DepartureStatus, InclusionType, StaffAssignment, TourStatus } from "@/types/admin";
+import type { StaffAssignment } from "@/types/admin";
+import type { DepartureStatus, InclusionType, TourStatus } from "@/types/admin-catalog";
 
 export const TOUR_STATUS: Record<TourStatus, { label: string; tone: BadgeTone }> = {
   draft: { label: "Bản nháp", tone: "neutral" },

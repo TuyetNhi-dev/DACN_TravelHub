@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_GUESTS, MAX_ROOMS, addDays } from "@/lib/hotel-stay";
+import { MAX_GUESTS, MAX_ROOMS, addDays } from "@/lib/hotels/stay";
 import { vietnamToday } from "@/lib/format";
 import type { Stay } from "@/types/hotel";
 

@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const lib = loadTs('src/lib/hotel-amenities.ts');
-const places = loadTs('src/lib/destinations.ts', { '@/lib/format': format });
+const lib = loadTs('src/lib/hotels/amenities.ts');
+const places = loadTs('src/lib/tours/destinations.ts', { '@/lib/format': format });
 const amenity = (code, category, isHighlight = false) => ({ code, name: code, category, isHighlight, isPaid: false });
 
 test('groups follow the page order, skip empty groups and collect unknown categories last', () => {

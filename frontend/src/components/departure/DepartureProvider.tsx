@@ -2,7 +2,7 @@
 import {
   createContext, useContext, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject,
 } from "react";
-import { DEPARTURE_STORAGE_KEY, regionLabel, regions, validRegion, type Region } from "@/lib/departure-region";
+import { DEPARTURE_STORAGE_KEY, regionLabel, regions, validRegion, type Region } from "@/lib/tours/departure-region";
 import { Icon } from "@/components/ui/Icon";
 
 interface DepartureContextValue {

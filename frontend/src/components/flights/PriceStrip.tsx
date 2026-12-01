@@ -5,7 +5,7 @@ import { useDayPrices } from "@/hooks/useDayPrices";
 import {
   FLEXIBLE_DAYS, addDays, compactPrice, dayWindow, isBookableMonth, lowestOf, monthOf, monthsCovering,
   weekdayLabel, weekdayName,
-} from "@/lib/flight-calendar";
+} from "@/lib/flights/calendar";
 import { formatCurrency, formatDate, vietnamToday } from "@/lib/format";
 import type { FlightRoute } from "@/types/flight";
 

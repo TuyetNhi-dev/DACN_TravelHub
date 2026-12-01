@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const forms = loadTs('src/lib/admin-forms.ts');
-const lib = loadTs('src/lib/admin-departures.ts', { '@/lib/admin-forms': forms, '@/lib/format': format });
+const forms = loadTs('src/lib/admin/forms.ts');
+const lib = loadTs('src/lib/admin/departures.ts', { '@/lib/admin/forms': forms, '@/lib/format': format });
 
 const departure = (changes = {}) => ({
   id: '11', tourId: '5', tourCode: 'SH-MB-003', tourTitle: 'Hạ Long', branchId: '1', branchName: 'Hà Nội',

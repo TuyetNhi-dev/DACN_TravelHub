@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useResource } from "@/hooks/useResource";
-import { hotelSearchParams, type HotelFilters } from "@/lib/hotel-filters";
+import { hotelSearchParams, type HotelFilters } from "@/lib/hotels/filters";
 import { getHotels } from "@/services/hotels";
 import type { HotelSummary, Stay } from "@/types/hotel";
 

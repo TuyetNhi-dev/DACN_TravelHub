@@ -6,11 +6,11 @@ import { useListEditor } from "@/hooks/useListEditor";
 import { useSectionSave } from "@/hooks/useSectionSave";
 import {
   EMPTY_INCLUSION, joinInclusions, MAX_INCLUSION_TEXT, MAX_INCLUSIONS, rowError, splitInclusions, type InclusionRow,
-} from "@/lib/admin-tour-content";
-import { INCLUSION_TYPES } from "@/lib/admin-labels";
+} from "@/lib/admin/tour-content";
+import { INCLUSION_TYPES } from "@/lib/admin/labels";
 import type { FieldErrors } from "@/lib/api-client";
 import { saveInclusions } from "@/services/admin-catalog";
-import type { AdminTourDetail, InclusionType } from "@/types/admin";
+import type { AdminTourDetail, InclusionType } from "@/types/admin-catalog";
 import { RowControls } from "./RowControls";
 import { SectionMessage } from "./SectionMessage";
 

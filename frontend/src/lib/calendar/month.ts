@@ -2,9 +2,9 @@
  * Pure logic behind the shared month calendar: grid cells with lunar dates and holidays, keyboard
  * movement and date-range selection. Dates are Vietnamese calendar days "yyyy-mm-dd".
  */
-import { addDays, monthGrid, monthOf, shiftMonth, weekdayLabel } from "@/lib/flight-calendar";
-import { jdFromDate, solarToLunar, type LunarDate } from "@/lib/lunar-calendar";
-import { holidaysBetween, type VnHoliday } from "@/lib/vn-holidays";
+import { addDays, monthGrid, monthOf, shiftMonth, weekdayLabel } from "@/lib/flights/calendar";
+import { jdFromDate, solarToLunar, type LunarDate } from "@/lib/calendar/lunar";
+import { holidaysBetween, type VnHoliday } from "@/lib/calendar/vn-holidays";
 
 /** Column headings, Monday first. */
 export const WEEK_HEADINGS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] as const;

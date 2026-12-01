@@ -1,5 +1,6 @@
 /** Pure rules of the admin tour screens. The server re-checks every one of them. */
-import type { BranchLookup, TourStatus } from "@/types/admin";
+import type { BranchLookup } from "@/types/admin";
+import type { TourStatus } from "@/types/admin-catalog";
 
 /** Mirrors AdminTourService.DefaultPageSize. */
 export const TOUR_PAGE_SIZE = 20;

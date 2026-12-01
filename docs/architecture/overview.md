@@ -48,7 +48,7 @@ Luồng gọi: **component → hook → service → API client**. Component khô
 | `components/` | Giao diện theo khu vực: `tours`, `hotels`, `flights`, `bookings`, `cart`, `admin`, `auth`, `ui`… |
 | `hooks/` | Trạng thái và tác vụ phía client (`useResource`, `useBookingSubmit`, `useRequireSession`…) |
 | `services/` | Một file cho mỗi nhóm API, giải mã và kiểm tra dữ liệu trả về |
-| `lib/` | `api-client.ts` (CSRF, đọc lỗi JSON), `decode.ts`, và logic thuần có test (lọc, tính tiền, lịch âm) |
+| `lib/` | Dùng chung ở gốc: `api-client.ts` (CSRF, đọc lỗi JSON), `decode.ts`, `format.ts`, `media.ts`. Logic thuần có test theo miền: `admin/`, `booking/`, `cart/`, `calendar/` (âm lịch, ngày lễ, kỳ nghỉ), `flights/`, `hotels/`, `tours/` |
 | `types/` | Kiểu dữ liệu khớp DTO backend |
 | `data/` | Nội dung tĩnh (chính sách, trợ giúp, cẩm nang, thư viện ảnh) |
 | `styles/` | CSS theo khu vực, dùng token trong `tokens.css` (xem [theme](../design/theme.md)) |

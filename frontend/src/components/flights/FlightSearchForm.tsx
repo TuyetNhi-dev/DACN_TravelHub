@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   AIRPORTS, CABIN_CLASSES, MAX_FLIGHT_PASSENGERS, flightSearchParams, validateFlightSearch,
-} from "@/lib/flight-search";
+} from "@/lib/flights/search";
 import { vietnamToday } from "@/lib/format";
 import type { CabinClass, FlightSearch } from "@/types/flight";
 

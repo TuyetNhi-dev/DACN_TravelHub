@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useResource } from "@/hooks/useResource";
-import { defaultStay } from "@/lib/hotel-stay";
+import { defaultStay } from "@/lib/hotels/stay";
 import { getTourCollections } from "@/services/tours";
 import type { PlaceServices } from "./DestinationPage";
 

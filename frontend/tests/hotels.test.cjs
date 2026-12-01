@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const stayLib = loadTs('src/lib/hotel-stay.ts', { '@/lib/format': format });
-const filters = loadTs('src/lib/hotel-filters.ts', { '@/lib/hotel-stay': stayLib });
+const stayLib = loadTs('src/lib/hotels/stay.ts', { '@/lib/format': format });
+const filters = loadTs('src/lib/hotels/filters.ts', { '@/lib/hotels/stay': stayLib });
 class ApiError extends Error {}
 const service = get => loadTs('src/services/hotels.ts', {
   '@/lib/api-client': { apiGet: get },

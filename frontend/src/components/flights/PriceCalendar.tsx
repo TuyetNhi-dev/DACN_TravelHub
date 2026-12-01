@@ -5,7 +5,7 @@ import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useDayPrices } from "@/hooks/useDayPrices";
 import {
   LOWEST_QUOTE_NOTE, compactPrice, isBookableMonth, monthGrid, monthLabel, monthOf, shiftMonth, weekdayName,
-} from "@/lib/flight-calendar";
+} from "@/lib/flights/calendar";
 import { formatCurrency, formatDate, vietnamToday } from "@/lib/format";
 import type { FlightDayPrice, FlightRoute } from "@/types/flight";
 

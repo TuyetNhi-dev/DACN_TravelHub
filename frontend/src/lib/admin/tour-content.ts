@@ -3,7 +3,7 @@
  * the server checks them again and answers field errors keyed "days[i].title" or "items[i].description".
  */
 import type { FieldErrors } from "@/lib/api-client";
-import type { Inclusion, InclusionType, ItineraryDay } from "@/types/admin";
+import type { Inclusion, InclusionType, ItineraryDay } from "@/types/admin-catalog";
 
 export const MAX_ITINERARY_DAYS = 60;
 export const MAX_INCLUSIONS = 40;

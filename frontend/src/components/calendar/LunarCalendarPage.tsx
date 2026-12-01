@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { MonthCalendar, useMonthsPerView } from "@/components/calendar/MonthCalendar";
-import { addDays, monthLabel, monthOf, shiftMonth, weekdayName } from "@/lib/flight-calendar";
+import { addDays, monthLabel, monthOf, shiftMonth, weekdayName } from "@/lib/flights/calendar";
 import { formatDate, vietnamToday } from "@/lib/format";
-import { formatLunar, leapMonthOf, solarToLunar, yearCanChi } from "@/lib/lunar-calendar";
-import { visibleMonths } from "@/lib/month-calendar";
-import { holidaysBetween, holidaysOn, type VnHoliday } from "@/lib/vn-holidays";
+import { yearCanChi } from "@/lib/calendar/can-chi";
+import { formatLunar, leapMonthOf, solarToLunar } from "@/lib/calendar/lunar";
+import { visibleMonths } from "@/lib/calendar/month";
+import { holidaysBetween, holidaysOn, type VnHoliday } from "@/lib/calendar/vn-holidays";
 
 const KIND_LABEL: Record<VnHoliday["kind"], string> = {
   official: "Nghỉ lễ",

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { HotelDetailPage } from "@/components/hotels/HotelDetailPage";
-import { parseStay } from "@/lib/hotel-stay";
+import { parseStay } from "@/lib/hotels/stay";
 import { isResourceId } from "@/lib/route-params";
 
 export const metadata = { title: "Chi tiết khách sạn" };

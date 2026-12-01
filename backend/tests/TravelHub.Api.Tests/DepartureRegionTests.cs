@@ -5,7 +5,7 @@ using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Tests;
 
-/// <summary>"Khởi hành từ" on /tours (ROADMAP 8.1): same city groups as frontend/src/lib/departure-region.ts.</summary>
+/// <summary>"Khởi hành từ" on /tours (ROADMAP 8.1): same city groups as frontend/src/lib/tours/departure-region.ts.</summary>
 public sealed class DepartureRegionTests
 {
     [Theory]

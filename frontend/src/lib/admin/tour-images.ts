@@ -1,6 +1,6 @@
 /** Pure rules of the tour photo editor. They mirror AdminTourValidator.Images; the server checks them again. */
 import type { LibraryChoice } from "@/lib/media";
-import type { TourImageInput } from "@/types/admin";
+import type { TourImageInput } from "@/types/admin-catalog";
 
 export const MAX_TOUR_IMAGES = 20;
 export const MAX_ALT_TEXT = 255;

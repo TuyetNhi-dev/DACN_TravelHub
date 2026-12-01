@@ -1,7 +1,7 @@
 "use client";
 
 import { FilterSheet } from "@/components/listing/FilterSheet";
-import type { HotelFilters } from "@/lib/hotel-filters";
+import type { HotelFilters } from "@/lib/hotels/filters";
 
 const STAR_OPTIONS = [5, 4, 3, 2];
 const PRICE_STEP = 50_000;

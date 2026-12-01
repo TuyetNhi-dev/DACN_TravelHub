@@ -1,6 +1,6 @@
 import { formatCurrency, formatDate, normalizeSearch } from "@/lib/format";
-import { formatLunar, solarToLunar } from "@/lib/lunar-calendar";
-import { holidaysBetween } from "@/lib/vn-holidays";
+import { formatLunar, solarToLunar } from "@/lib/calendar/lunar";
+import { holidaysBetween } from "@/lib/calendar/vn-holidays";
 import type { TourDeparture, TourSummary, TravelerCounts } from "@/types/tour";
 
 /**

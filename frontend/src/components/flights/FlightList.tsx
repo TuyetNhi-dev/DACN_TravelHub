@@ -5,8 +5,8 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessa
 import { useResource } from "@/hooks/useResource";
 import {
   DAY_PERIODS, EMPTY_FLIGHT_FILTERS, airportCode, applyFlightFilters, type FlightFilters, type FlightSort,
-} from "@/lib/flight-search";
-import { seatShortage } from "@/lib/flight-deals";
+} from "@/lib/flights/search";
+import { seatShortage } from "@/lib/flights/deals";
 import { searchFlights } from "@/services/flights";
 import type { FlightOffer, FlightSearch } from "@/types/flight";
 import { FlightCard } from "./FlightCard";

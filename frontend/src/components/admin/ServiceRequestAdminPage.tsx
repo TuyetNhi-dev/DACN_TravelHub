@@ -5,7 +5,7 @@ import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useNewRequestCount } from "@/hooks/useNewRequestCount";
 import { useResource } from "@/hooks/useResource";
 import { formatDateTime } from "@/lib/format";
-import { describeDetails } from "@/lib/service-request-admin";
+import { describeDetails } from "@/lib/admin/service-requests";
 import { getAdminServiceRequest } from "@/services/admin-service-requests";
 import type { ServiceRequestDetail } from "@/types/service-request";
 import { RequestFollowUp } from "./ServiceRequestFollowUp";
@@ -53,7 +53,6 @@ function RequestDetail({ requestId }: { requestId: string }) {
 
 function RequestInfo({ detail }: { detail: ServiceRequestDetail }) {
   const { summary } = detail;
-  const lines = describeDetails(summary.serviceType, detail.details);
   return (
     <div className="admin-request-main">
       <section className="admin-card" aria-labelledby="request-head">
@@ -79,20 +78,27 @@ function RequestInfo({ detail }: { detail: ServiceRequestDetail }) {
         </dl>
       </section>
 
-      <section className="admin-card" aria-labelledby="request-details">
-        <h2 id="request-details">Chi tiết yêu cầu</h2>
-        {lines.length > 0 ? (
-          <dl className="admin-dl">
-            {lines.map(line => (
-              <div key={line.label} className="admin-dl-row"><dt>{line.label}</dt><dd>{line.value}</dd></div>
-            ))}
-          </dl>
-        ) : <p className="admin-muted">Không có thông tin chi tiết.</p>}
-        <h3>Ghi chú của khách</h3>
-        {detail.customerNote
-          ? <p className="admin-quote">{detail.customerNote}</p>
-          : <p className="admin-muted">Không có.</p>}
-      </section>
+      <RequestDetails detail={detail} />
     </div>
+  );
+}
+
+function RequestDetails({ detail }: { detail: ServiceRequestDetail }) {
+  const lines = describeDetails(detail.summary.serviceType, detail.details);
+  return (
+    <section className="admin-card" aria-labelledby="request-details">
+      <h2 id="request-details">Chi tiết yêu cầu</h2>
+      {lines.length > 0 ? (
+        <dl className="admin-dl">
+          {lines.map(line => (
+            <div key={line.label} className="admin-dl-row"><dt>{line.label}</dt><dd>{line.value}</dd></div>
+          ))}
+        </dl>
+      ) : <p className="admin-muted">Không có thông tin chi tiết.</p>}
+      <h3>Ghi chú của khách</h3>
+      {detail.customerNote
+        ? <p className="admin-quote">{detail.customerNote}</p>
+        : <p className="admin-muted">Không có.</p>}
+    </section>
   );
 }

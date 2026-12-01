@@ -1,9 +1,9 @@
 "use client";
 
 import { FieldShell } from "@/components/services/ServiceFields";
-import { CHECKED, type TermsForm } from "@/lib/admin-forms";
-import { MAX_CAPACITY } from "@/lib/admin-departures";
-import { branchOptions } from "@/lib/admin-tours";
+import { CHECKED, type TermsForm } from "@/lib/admin/forms";
+import { MAX_CAPACITY } from "@/lib/admin/departures";
+import { branchOptions } from "@/lib/admin/tours";
 import type { AdminLookups } from "@/types/admin";
 
 interface DepartureTermsFieldsProps {

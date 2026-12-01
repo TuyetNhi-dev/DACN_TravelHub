@@ -1,5 +1,5 @@
 import { HotelListPage } from "@/components/hotels/HotelListPage";
-import { parseStay } from "@/lib/hotel-stay";
+import { parseStay } from "@/lib/hotels/stay";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

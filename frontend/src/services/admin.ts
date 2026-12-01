@@ -1,6 +1,6 @@
 import { apiGet, apiPost } from "@/lib/api-client";
 import { itemEnvelope, listEnvelope } from "@/lib/decode";
-import { decodeBookingActivity } from "@/lib/admin-ops-decode";
+import { decodeBookingActivity } from "@/lib/admin/ops-decode";
 import { query } from "@/services/admin-catalog";
 import { decodeBookingDetail, decodeBookingSummary } from "@/services/bookings";
 import type { BookingActivity } from "@/types/admin-ops";

@@ -6,10 +6,10 @@ import { Icon } from "@/components/ui/Icon";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useHolidayBreaks } from "@/hooks/useHolidayBreaks";
 import { useResource, type Resource } from "@/hooks/useResource";
-import { regions, validRegion, type Region } from "@/lib/departure-region";
+import { regions, validRegion, type Region } from "@/lib/tours/departure-region";
 import {
   BREAK_HORIZON_MONTHS, breakAnchor, startsInLabel, summarizeBreaks, type HolidayBreak,
-} from "@/lib/holiday-breaks";
+} from "@/lib/calendar/holiday-breaks";
 import { getTours } from "@/services/tours";
 import type { TourSummary } from "@/types/tour";
 import { BreakStripLegend } from "./BreakDayStrip";

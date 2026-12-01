@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { featuredDestinations } from "@/data/home";
-import { destinationHref } from "@/lib/destinations";
+import { destinationHref } from "@/lib/tours/destinations";
 import { getDestinationImages } from "@/lib/media";
-import { countByDestination } from "@/lib/tour-groups";
+import { countByDestination } from "@/lib/tours/groups";
 import { useHomeTours } from "./HomeToursProvider";
 
 // An open panel is about half the row on desktop and the full width on phones.

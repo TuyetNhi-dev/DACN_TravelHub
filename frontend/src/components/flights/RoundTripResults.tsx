@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { airportCode, airportLabel, flightSearchParams, flightTotal, returnLegSearch } from "@/lib/flight-search";
+import { airportCode, airportLabel, flightSearchParams, flightTotal, returnLegSearch } from "@/lib/flights/search";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { FlightOffer, FlightSearch } from "@/types/flight";
 import { FlexibleMatrix } from "./FlexibleMatrix";

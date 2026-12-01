@@ -3,7 +3,7 @@
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { useResource, type Resource } from "@/hooks/useResource";
-import { MAX_CART_ITEMS } from "@/lib/cart-rules";
+import { MAX_CART_ITEMS } from "@/lib/cart/rules";
 import { quoteGuestCart } from "@/services/cart";
 import type { Cart } from "@/types/cart";
 

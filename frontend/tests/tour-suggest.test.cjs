@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const lib = loadTs('src/lib/tour-suggest.ts', { '@/lib/format': format });
+const lib = loadTs('src/lib/tours/suggest.ts', { '@/lib/format': format });
 
 const suggestions = {
   destinations: [{ id: '8', name: 'Đà Lạt', tourCount: 4 }],

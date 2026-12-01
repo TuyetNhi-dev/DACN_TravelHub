@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { VnPayResult } from "@/components/payments/VnPayResult";
-import { vnPayCallbackQuery } from "@/lib/vnpay-return";
+import { vnPayCallbackQuery } from "@/lib/booking/vnpay-return";
 
 export const metadata: Metadata = {
   title: "Kết quả thanh toán | SàiHành",

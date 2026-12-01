@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type KeyboardEvent } from "react";
 import { useTourSuggestions } from "@/hooks/useTourSuggestions";
-import { canSuggest, moveActive, suggestOptions, type SuggestOption } from "@/lib/tour-suggest";
+import { canSuggest, moveActive, suggestOptions, type SuggestOption } from "@/lib/tours/suggest";
 
 /**
  * State of the header search combobox: the typed text, whether the list is open, the highlighted option and the

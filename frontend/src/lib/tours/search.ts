@@ -1,6 +1,6 @@
 /** Pure mapping of the /tours filters onto GET /api/tours (ROADMAP 8.1): the server filters, sorts and pages. */
-import type { Region } from "@/lib/departure-region";
-import { durationRange, type PriceSort, type TourFilters } from "@/lib/tour-display";
+import type { Region } from "@/lib/tours/departure-region";
+import { durationRange, type PriceSort, type TourFilters } from "@/lib/tours/display";
 import type { TourSummary } from "@/types/tour";
 
 export const TOUR_PAGE_SIZE = 9;

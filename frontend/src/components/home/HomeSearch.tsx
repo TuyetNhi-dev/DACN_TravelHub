@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { addDays, stayParams } from "@/lib/hotel-stay";
-import { airportCode, flightSearchParams } from "@/lib/flight-search";
+import { addDays, stayParams } from "@/lib/hotels/stay";
+import { airportCode, flightSearchParams } from "@/lib/flights/search";
 import { vietnamToday } from "@/lib/format";
 
 type Tab = "tour" | "hotel" | "flight";

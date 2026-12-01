@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/api-client";
-import { holdsSeats } from "@/lib/booking-rules";
+import { holdsSeats } from "@/lib/booking/rules";
 import { vietnamToday } from "@/lib/format";
 import { runAdminAction, type AdminAction } from "@/services/admin";
 import type { BookingDetail } from "@/types/booking";

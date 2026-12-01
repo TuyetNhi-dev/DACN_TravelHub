@@ -13,7 +13,7 @@ import { formatDateTime } from "@/lib/format";
 import {
   EMPTY_FILTER, MAX_QUERY_LENGTH, STATUS_META, changeFilter, hasActiveFilter, pageCount, readFilter, statusMeta,
   writeFilter, type AdminRequestFilter,
-} from "@/lib/service-request-admin";
+} from "@/lib/admin/service-requests";
 import { getAdminServiceRequests } from "@/services/admin-service-requests";
 import {
   SERVICE_REQUEST_STATUSES, type ServiceRequestStatus, type ServiceRequestSummary, type ServiceRequestType,

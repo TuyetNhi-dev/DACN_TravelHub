@@ -1,4 +1,4 @@
-import { departureRegion, regions } from "@/lib/departure-region";
+import { departureRegion, regions } from "@/lib/tours/departure-region";
 import { normalizeSearch } from "@/lib/format";
 import type { TourSummary } from "@/types/tour";
 

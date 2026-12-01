@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { ApiError, type FieldErrors } from "@/lib/api-client";
-import { EMPTY_TOUR_FORM, toSaveTourInput, type TourForm } from "@/lib/admin-forms";
-import type { AdminTourDetail, SaveTourInput } from "@/types/admin";
+import { EMPTY_TOUR_FORM, toSaveTourInput, type TourForm } from "@/lib/admin/forms";
+import type { AdminTourDetail, SaveTourInput } from "@/types/admin-catalog";
 
 const BAD_REQUEST = 400;
 

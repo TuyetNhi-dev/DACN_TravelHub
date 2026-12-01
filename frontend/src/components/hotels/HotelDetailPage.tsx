@@ -9,7 +9,7 @@ import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
 import { formatCurrency } from "@/lib/format";
-import { roomIssue, stayParams } from "@/lib/hotel-stay";
+import { roomIssue, stayParams } from "@/lib/hotels/stay";
 import { getHotelImages } from "@/lib/media";
 import { getHotel } from "@/services/hotels";
 import type { HotelDetail, HotelSummary, RoomType, Stay } from "@/types/hotel";

@@ -5,7 +5,7 @@ import { useResource } from "@/hooks/useResource";
 import { useAdmin } from "@/components/admin/shell/AdminProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { getDashboard } from "@/services/admin-catalog";
-import { compactMoney, occupancyText, revenueChange, todoItems } from "@/lib/admin-dashboard";
+import { compactMoney, occupancyText, revenueChange, todoItems } from "@/lib/admin/dashboard";
 import type { Dashboard } from "@/types/admin";
 import { RevenueChart } from "./RevenueChart";
 

@@ -1,6 +1,6 @@
 import { PriceSummary } from "@/components/bookings/PriceSummary";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { tourEstimate } from "@/lib/tour-display";
+import { tourEstimate } from "@/lib/tours/display";
 import type { TourDeparture, TravelerCounts } from "@/types/tour";
 
 /** Price lines shown before booking; mirrors BookingPricing.ForTour, and the server recalculates the total. */

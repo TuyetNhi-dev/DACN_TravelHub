@@ -6,14 +6,14 @@ import { PassengerFields } from "@/components/bookings/PassengerFields";
 import { PriceSummary } from "@/components/bookings/PriceSummary";
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
-import { emptyPassengers, passengersIssue, trimPassengers } from "@/lib/booking-rules";
-import { flightTotal } from "@/lib/flight-search";
+import { emptyPassengers, passengersIssue, trimPassengers } from "@/lib/booking/rules";
+import { flightTotal } from "@/lib/flights/search";
 import { formatCurrency } from "@/lib/format";
-import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking-contact";
+import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking/contact";
 import { createFlightBooking } from "@/services/bookings";
 import type { BookingDetail, PassengerInput } from "@/types/booking";
 import type { FlightOffer } from "@/types/flight";
-import { isDeal, seatShortage } from "@/lib/flight-deals";
+import { isDeal, seatShortage } from "@/lib/flights/deals";
 import { DealNotice } from "./DealBadges";
 import { FlightCard } from "./FlightCard";
 

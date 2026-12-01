@@ -2,7 +2,8 @@
  * Pure helpers of the admin screens: form ⇄ API mapping, reordering, weekly-date preview and chart scaling.
  * The server validates everything again; these only shape input and give instant feedback.
  */
-import type { AdminTourDetail, DepartureTerms, RegionRevenue, SaveTourInput, ScopeOption } from "@/types/admin";
+import type { RegionRevenue, ScopeOption } from "@/types/admin";
+import type { AdminTourDetail, DepartureTerms, SaveTourInput } from "@/types/admin-catalog";
 
 export const SCOPE_STORAGE_KEY = "saihanh-admin-scope-v1";
 export const ALL_SCOPE = "all";

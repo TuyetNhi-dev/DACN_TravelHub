@@ -4,10 +4,10 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = { formatCurrency: v => `${v} ₫`, formatDate: v => v, normalizeSearch: v => v };
-const rules = loadTs('src/lib/booking-rules.ts');
-const cart = loadTs('src/lib/cart-rules.ts', { '@/lib/format': format });
-const display = loadTs('src/lib/tour-display.ts', {
-  '@/lib/format': format, '@/lib/vn-holidays': {}, '@/lib/lunar-calendar': {},
+const rules = loadTs('src/lib/booking/rules.ts');
+const cart = loadTs('src/lib/cart/rules.ts', { '@/lib/format': format });
+const display = loadTs('src/lib/tours/display.ts', {
+  '@/lib/format': format, '@/lib/calendar/vn-holidays': {}, '@/lib/calendar/lunar': {},
 });
 
 const infant = birthDate => ({ fullName: 'Bé Na', passengerType: 'infant', birthDate });

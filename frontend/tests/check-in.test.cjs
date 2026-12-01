@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts', {}, { Intl });
-const checkIn = loadTs('src/lib/check-in.ts', { '@/lib/format': format });
+const checkIn = loadTs('src/lib/admin/check-in.ts', { '@/lib/format': format });
 
 const passenger = (id, fullName, checkedInAt = null) =>
   ({ id, fullName, type: 'adult', checkedInAt, checkedInBy: checkedInAt ? 'Nhân viên' : null });

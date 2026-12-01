@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/Icon";
-import { amenityHighlights } from "@/lib/hotel-amenities";
+import { amenityHighlights } from "@/lib/hotels/amenities";
 import type { HotelAmenity, HotelSummary, HouseRules } from "@/types/hotel";
 import { CATEGORY_ICONS } from "./HotelFacilities";
 

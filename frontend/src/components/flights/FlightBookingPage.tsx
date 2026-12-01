@@ -5,7 +5,7 @@ import { LoginPrompt } from "@/components/bookings/LoginPrompt";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { airportCode, flightSearchParams, returnLegSearch } from "@/lib/flight-search";
+import { airportCode, flightSearchParams, returnLegSearch } from "@/lib/flights/search";
 import { searchFlights } from "@/services/flights";
 import type { FlightOffer, FlightSearch } from "@/types/flight";
 import { FlightBookingForm } from "./FlightBookingForm";

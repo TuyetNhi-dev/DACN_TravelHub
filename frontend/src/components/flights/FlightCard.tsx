@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cabinLabel } from "@/lib/flight-search";
+import { cabinLabel } from "@/lib/flights/search";
 import { formatCurrency, formatDate, formatDuration, formatTime, vietnamDay } from "@/lib/format";
 import type { FlightOffer } from "@/types/flight";
 import { ConfirmationBadges } from "./DealBadges";

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { collectionHref } from "@/lib/destinations";
+import { collectionHref } from "@/lib/tours/destinations";
 import { getDestinationImages } from "@/lib/media";
 import type { TourCollection } from "@/types/tour";
 

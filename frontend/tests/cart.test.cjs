@@ -5,7 +5,7 @@ const { loadTs, plain } = require('./load-ts.cjs');
 
 class ApiError extends Error {}
 const format = loadTs('src/lib/format.ts');
-const rules = loadTs('src/lib/cart-rules.ts', { '@/lib/format': format });
+const rules = loadTs('src/lib/cart/rules.ts', { '@/lib/format': format });
 const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } });
 const service = api => loadTs('src/services/cart.ts', { '@/lib/api-client': api, '@/lib/decode': decode });
 
@@ -104,7 +104,7 @@ test('removing a line calls DELETE /api/cart/items/{id} with the id encoded', as
 test('guest storage helpers survive a browser that blocks localStorage', () => {
   const blocked = { localStorage: { getItem() { throw Error('blocked'); }, setItem() { throw Error('blocked'); },
     removeItem() { throw Error('blocked'); } } };
-  const storage = loadTs('src/lib/guest-cart.ts', { '@/lib/cart-rules': rules }, { window: blocked });
+  const storage = loadTs('src/lib/cart/guest-cart.ts', { '@/lib/cart/rules': rules }, { window: blocked });
   assert.deepEqual(plain(storage.readGuestCart()), []);
   assert.equal(storage.writeGuestCart([line('100')]), false);
 
@@ -113,7 +113,7 @@ test('guest storage helpers survive a browser that blocks localStorage', () => {
     getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value),
     removeItem: key => memory.delete(key),
   } };
-  const saved = loadTs('src/lib/guest-cart.ts', { '@/lib/cart-rules': rules }, { window: working });
+  const saved = loadTs('src/lib/cart/guest-cart.ts', { '@/lib/cart/rules': rules }, { window: working });
   assert.equal(saved.writeGuestCart([line('100')]), true);
   assert.deepEqual(plain(saved.readGuestCart()).map(entry => entry.departureId), ['100']);
   assert.equal(saved.writeGuestCart([]), true);

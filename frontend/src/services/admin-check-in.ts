@@ -1,5 +1,5 @@
 import { apiDelete, apiGet, apiPost } from "@/lib/api-client";
-import { decodeDeparture } from "@/lib/admin-decode";
+import { decodeDeparture } from "@/lib/admin/decode";
 import { bool, invalid, isRecord, itemEnvelope, list, num, optStr, str, type Row } from "@/lib/decode";
 import type { CheckInBoard, CheckInBooking } from "@/types/ticket";
 

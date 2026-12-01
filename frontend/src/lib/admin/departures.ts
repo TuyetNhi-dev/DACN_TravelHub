@@ -1,9 +1,9 @@
 /** Pure rules of the admin departure screens. Limits mirror DepartureRules; the server checks them again. */
-import { CHECKED, toTerms, type TermsForm } from "@/lib/admin-forms";
+import { CHECKED, toTerms, type TermsForm } from "@/lib/admin/forms";
 import { formatDate } from "@/lib/format";
 import type {
   AdminDeparture, AdminTourDetail, BulkResult, DepartureStatus, DepartureTerms, Manifest,
-} from "@/types/admin";
+} from "@/types/admin-catalog";
 
 /** Mirrors AdminDepartureService.DefaultPageSize. */
 export const DEPARTURE_PAGE_SIZE = 30;

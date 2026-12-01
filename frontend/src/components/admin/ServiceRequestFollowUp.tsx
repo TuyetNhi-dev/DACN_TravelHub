@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ApiError } from "@/lib/api-client";
 import { formatDateTime } from "@/lib/format";
-import { STATUS_META } from "@/lib/service-request-admin";
+import { STATUS_META } from "@/lib/admin/service-requests";
 import {
   addServiceRequestNote, assignServiceRequest, updateServiceRequestStatus,
 } from "@/services/admin-service-requests";

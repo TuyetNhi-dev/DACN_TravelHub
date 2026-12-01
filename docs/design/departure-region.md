@@ -1,7 +1,7 @@
 # Chọn khu vực khởi hành
 
 Popup thiết kế riêng, dùng màu, token và font của SàiHành.
-Code: `frontend/src/lib/departure-region.ts` (ánh xạ, lọc), `frontend/src/components/departure/` (popup, provider).
+Code: `frontend/src/lib/tours/departure-region.ts` (ánh xạ, lọc), `frontend/src/components/departure/` (popup, provider).
 
 ## Hành vi
 

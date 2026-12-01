@@ -5,7 +5,7 @@ import { ErrorState, EmptyState, LoadingState } from "@/components/ui/StateMessa
 import { Pagination } from "@/components/ui/Pagination";
 import { useAdmin } from "@/components/admin/shell/AdminProvider";
 import { useResource } from "@/hooks/useResource";
-import { AUDIT_ACTIONS, AUDIT_ENTITIES, entityLabel } from "@/lib/admin-labels";
+import { AUDIT_ACTIONS, AUDIT_ENTITIES, entityLabel } from "@/lib/admin/labels";
 import { formatDateTime } from "@/lib/format";
 import { getAuditActors, getAuditLogs, type AuditFilter } from "@/services/admin-system";
 import type { AuditLog } from "@/types/admin";

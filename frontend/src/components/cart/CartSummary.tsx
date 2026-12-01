@@ -1,5 +1,5 @@
 import { TrustNotes } from "@/components/ui/TrustNotes";
-import { canBook } from "@/lib/cart-rules";
+import { canBook } from "@/lib/cart/rules";
 import { formatCurrency } from "@/lib/format";
 import type { Cart } from "@/types/cart";
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
-import { seatShortage } from "@/lib/flight-deals";
+import { seatShortage } from "@/lib/flights/deals";
 import { formatTime } from "@/lib/format";
 import { createFlightBooking } from "@/services/bookings";
 import type { BookingDetail, PassengerInput } from "@/types/booking";

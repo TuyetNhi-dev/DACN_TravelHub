@@ -1,4 +1,4 @@
-import { nameIssue } from "@/lib/booking-rules";
+import { nameIssue } from "@/lib/booking/rules";
 import { normalizeVietnamesePhone, VIETNAMESE_PHONE_MESSAGE } from "@/lib/phone-vn";
 import type { BookingContactInput } from "@/types/booking";
 

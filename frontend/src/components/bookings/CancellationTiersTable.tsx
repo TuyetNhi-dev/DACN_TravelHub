@@ -1,7 +1,7 @@
 "use client";
 
 import { useResource } from "@/hooks/useResource";
-import { cancellationTierRows } from "@/lib/cancellation";
+import { cancellationTierRows } from "@/lib/booking/cancellation";
 import { getCancellationTiers } from "@/services/bookings";
 
 /** The fee table the server charges when a paid tour is cancelled (Booking:CancellationTiers). */

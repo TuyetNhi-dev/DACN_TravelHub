@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ApiError } from "@/lib/api-client";
-import { bookingHref, canBook, cartWarning, travelersLabel } from "@/lib/cart-rules";
+import { bookingHref, canBook, cartWarning, travelersLabel } from "@/lib/cart/rules";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getTourImages } from "@/lib/media";
 import type { CartItem } from "@/types/cart";

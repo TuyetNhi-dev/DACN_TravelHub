@@ -5,8 +5,10 @@
  * Only the days fixed by law are counted. Compensatory days, swapped working days and the extra Tết or
  * Quốc khánh days are announced every year, so a break is never presented as the official schedule.
  */
-import { addDays, shiftMonth, weekdayLabel, weekdayName } from "@/lib/flight-calendar";
-import { hasYearlySchedule, holidaysBetween, isTetHoliday, TET_NEW_YEAR, type VnHoliday } from "@/lib/vn-holidays";
+import { addDays, shiftMonth, weekdayLabel, weekdayName } from "@/lib/flights/calendar";
+import {
+  hasYearlySchedule, holidaysBetween, isTetHoliday, TET_NEW_YEAR, type VnHoliday,
+} from "@/lib/calendar/vn-holidays";
 import type { TourSummary } from "@/types/tour";
 
 /** How far ahead breaks are listed. */

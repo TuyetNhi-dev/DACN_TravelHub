@@ -1,7 +1,7 @@
 "use client";
 
 import { formatCurrency, formatDate } from "@/lib/format";
-import { seatLabel } from "@/lib/tour-display";
+import { seatLabel } from "@/lib/tours/display";
 import type { TourDeparture, TravelerCounts } from "@/types/tour";
 
 interface TourChoiceFieldsProps {

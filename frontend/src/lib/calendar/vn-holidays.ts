@@ -12,7 +12,7 @@
  * - `lunar-day`: mùng 1 and rằm (15) of every lunar month, leap months included, unless a named holiday
  *   already falls on that day.
  */
-import { jdFromDate, lunarMonthLength, lunarToSolar, solarToLunar, type LunarDate } from '@/lib/lunar-calendar';
+import { jdFromDate, lunarMonthLength, lunarToSolar, solarToLunar, type LunarDate } from '@/lib/calendar/lunar';
 
 export type HolidayKind = 'official' | 'traditional' | 'lunar-day';
 

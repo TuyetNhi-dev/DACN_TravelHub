@@ -7,10 +7,10 @@ class ApiError extends Error {}
 const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } });
 const service = get => loadTs('src/services/tours.ts', { '@/lib/api-client': { apiGet: get }, '@/lib/decode': decode });
 const format = loadTs('src/lib/format.ts');
-const lunar = loadTs('src/lib/lunar-calendar.ts');
-const holidays = loadTs('src/lib/vn-holidays.ts', { '@/lib/lunar-calendar': lunar });
-const display = loadTs('src/lib/tour-display.ts', {
-  '@/lib/format': format, '@/lib/media': {}, '@/lib/vn-holidays': holidays, '@/lib/lunar-calendar': lunar,
+const lunar = loadTs('src/lib/calendar/lunar.ts');
+const holidays = loadTs('src/lib/calendar/vn-holidays.ts', { '@/lib/calendar/lunar': lunar });
+const display = loadTs('src/lib/tours/display.ts', {
+  '@/lib/format': format, '@/lib/media': {}, '@/lib/calendar/vn-holidays': holidays, '@/lib/calendar/lunar': lunar,
 });
 
 const departure = {

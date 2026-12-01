@@ -6,7 +6,7 @@ import { PriceTag } from "@/components/ui/PriceTag";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { cabinLabel, flightDay, flightSearchParams } from "@/lib/flight-search";
+import { cabinLabel, flightDay, flightSearchParams } from "@/lib/flights/search";
 import { formatDate, formatDuration, formatTime } from "@/lib/format";
 import { getHomeFlights } from "@/services/home-catalog";
 import type { FlightOffer } from "@/types/flight";

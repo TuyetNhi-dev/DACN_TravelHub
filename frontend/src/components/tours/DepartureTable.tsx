@@ -1,5 +1,5 @@
 import { formatCurrency, formatDate } from "@/lib/format";
-import { lunarDateLabel, seatLabel, tripHolidayNames } from "@/lib/tour-display";
+import { lunarDateLabel, seatLabel, tripHolidayNames } from "@/lib/tours/display";
 import type { TourDeparture } from "@/types/tour";
 
 // Header cells and the phone card labels (td[data-label]) share these names.

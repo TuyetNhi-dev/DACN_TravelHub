@@ -3,10 +3,11 @@ import {
   bool, invalid, isoDate, isRecord, list, num, optIsoDate, optNum, optStr, str, type Row,
 } from "@/lib/decode";
 import type {
-  AdminContext, AdminDeparture, AdminLookups, AdminTourDetail, AdminTourSummary, AuditLog, BranchLookup,
-  Dashboard, DepartureStatus, InclusionType, Lookup, Manifest, ManifestBooking, RegionRevenue, ScopeOption,
-  StaffMember, TourStatus,
+  AdminContext, AdminLookups, AuditLog, BranchLookup, Dashboard, Lookup, RegionRevenue, ScopeOption, StaffMember,
 } from "@/types/admin";
+import type {
+  AdminDeparture, AdminTourDetail, AdminTourSummary, DepartureStatus, InclusionType, Manifest, ManifestBooking, TourStatus,
+} from "@/types/admin-catalog";
 
 const R = "quản trị";
 

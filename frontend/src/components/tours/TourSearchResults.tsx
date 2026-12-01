@@ -3,11 +3,11 @@
 import { useState } from "react";
 import type { Resource } from "@/hooks/useResource";
 import { useTourSearch } from "@/hooks/useTourSearch";
-import type { Region } from "@/lib/departure-region";
-import type { TourFilters } from "@/lib/tour-display";
-import { monthOf } from "@/lib/flight-calendar";
+import type { Region } from "@/lib/tours/departure-region";
+import type { TourFilters } from "@/lib/tours/display";
+import { monthOf } from "@/lib/flights/calendar";
 import { vietnamToday } from "@/lib/format";
-import { tourPageCount } from "@/lib/tour-search";
+import { tourPageCount } from "@/lib/tours/search";
 import type { TourDestination } from "@/types/tour";
 import { TourResultsView, type TourResultsState } from "./TourResultsView";
 

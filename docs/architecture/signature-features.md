@@ -7,7 +7,7 @@ Trạng thái: **đề xuất, chờ duyệt**. Đây là kế hoạch, chưa tr
 - Tour có tồn chỗ thật; khách sạn và vé máy bay thường là báo giá đối tác, phải ghi rõ chờ xác nhận.
 - Vé deal là ngoại lệ có quỹ ghế hợp đồng; chỉ vé deal mới được xác nhận ngay.
 - Backend kiểm tra giá, trạng thái, quyền và phạm vi chi nhánh; thao tác admin phải ghi `audit_logs`.
-- `frontend/src/lib/vn-holidays.ts` tính ngày lễ theo quy tắc đã biết, nhưng không tự đoán lịch nghỉ Tết/ngày nghỉ bù do cơ quan nhà nước công bố từng năm.
+- `frontend/src/lib/calendar/vn-holidays.ts` tính ngày lễ theo quy tắc đã biết, nhưng không tự đoán lịch nghỉ Tết/ngày nghỉ bù do cơ quan nhà nước công bố từng năm.
 - Nội dung FAQ, chính sách và cẩm nang hiện nằm ở `frontend/src/data/`; cần chuyển/tập hợp nguồn tri thức dùng bởi backend để AI không phụ thuộc dữ liệu chỉ có trong trình duyệt.
 - Migration 009 đã tạo `price_alerts` cho vé và `price_alert_notifications`; chưa thấy luồng ứng dụng sử dụng các bảng này.
 - Admin đã có manifest đoàn, `booking_passengers`, quy tắc phạm vi chi nhánh và nền audit log. Chưa có check-in.
@@ -67,7 +67,7 @@ Giá/điều kiện dưới đây được tra cứu ngày **24/11/2026**; giá 
 
 **Trạng thái: đã làm bản đầu (frontend, không API, không migration).**
 
-- `frontend/src/lib/holiday-breaks.ts`: đợt nghỉ = chuỗi ngày liên tục gồm ngày lễ `official` của `vn-holidays.ts` và thứ Bảy, Chủ nhật liền kề; liệt kê từ hôm nay (giờ Việt Nam) tới hết 12 tháng. Nếu chỉ cách cuối tuần một ngày làm việc thì gợi ý xin nghỉ thêm ngày đó. Tết và 2/9 kèm ghi chú lịch nghỉ do Thủ tướng công bố hằng năm.
+- `frontend/src/lib/calendar/holiday-breaks.ts`: đợt nghỉ = chuỗi ngày liên tục gồm ngày lễ `official` của `vn-holidays.ts` và thứ Bảy, Chủ nhật liền kề; liệt kê từ hôm nay (giờ Việt Nam) tới hết 12 tháng. Nếu chỉ cách cuối tuần một ngày làm việc thì gợi ý xin nghỉ thêm ngày đó. Tết và 2/9 kèm ghi chú lịch nghỉ do Thủ tướng công bố hằng năm.
 - Tour phù hợp: lịch khởi hành mở bán (`upcomingDepartureDates`) mà cả chuyến, tính ngày về = ngày đi + `durationDays` − 1, nằm trọn trong đợt nghỉ; tour cần ngày nghỉ thêm xếp sau và có nhãn riêng.
 - Lọc điểm khởi hành dùng `filterByDeparture` như các danh sách tour khác, tức là lọc theo thành phố khởi hành của tour, không theo từng lịch.
 - Màn hình: trang `/ky-nghi`, mục "Đợt nghỉ lễ sắp tới" trên trang chủ, liên kết ở chân trang. Ngày được tính trên trình duyệt vì trang được prerender tĩnh.

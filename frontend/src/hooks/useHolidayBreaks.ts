@@ -2,9 +2,9 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import type { Resource } from "@/hooks/useResource";
-import { filterByDeparture, type Region } from "@/lib/departure-region";
+import { filterByDeparture, type Region } from "@/lib/tours/departure-region";
 import { vietnamToday } from "@/lib/format";
-import { holidayBreaks, type HolidayBreak } from "@/lib/holiday-breaks";
+import { holidayBreaks, type HolidayBreak } from "@/lib/calendar/holiday-breaks";
 import type { TourSummary } from "@/types/tour";
 
 interface HolidayBreaksView {

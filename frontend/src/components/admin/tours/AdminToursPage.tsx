@@ -6,12 +6,13 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { TOUR_STATUS } from "@/lib/admin-labels";
-import { pageCountOf, TOUR_NEW_HREF, TOUR_SORTS, tourEditHref } from "@/lib/admin-tours";
+import { TOUR_STATUS } from "@/lib/admin/labels";
+import { pageCountOf, TOUR_NEW_HREF, TOUR_SORTS, tourEditHref } from "@/lib/admin/tours";
 import { formatCurrency } from "@/lib/format";
-import { tourDuration } from "@/lib/tour-display";
+import { tourDuration } from "@/lib/tours/display";
 import { getAdminLookups, getAdminTours, type TourFilter } from "@/services/admin-catalog";
-import type { AdminLookups, AdminTourSummary, TourStatus } from "@/types/admin";
+import type { AdminLookups } from "@/types/admin";
+import type { AdminTourSummary, TourStatus } from "@/types/admin-catalog";
 import { useAdmin } from "../shell/AdminProvider";
 import { TourStatusBadge } from "./TourStatusBadge";
 

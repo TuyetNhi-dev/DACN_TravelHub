@@ -5,8 +5,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useGuestCart } from "@/hooks/useGuestCart";
 import { useResource, type Resource } from "@/hooks/useResource";
 import { ApiError } from "@/lib/api-client";
-import { addGuestLine, guestLine, removeGuestLine } from "@/lib/cart-rules";
-import { readGuestCart, writeGuestCart } from "@/lib/guest-cart";
+import { addGuestLine, guestLine, removeGuestLine } from "@/lib/cart/rules";
+import { readGuestCart, writeGuestCart } from "@/lib/cart/guest-cart";
 import { deleteCartItem, getCart, mergeGuestCart, saveCartItem } from "@/services/cart";
 import type { CartChoice, CartItem, GuestCartLine, MergedCart } from "@/types/cart";
 

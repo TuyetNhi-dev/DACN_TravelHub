@@ -1,5 +1,5 @@
 import { TourList } from "@/components/tours/TourList";
-import { SLUG_PATTERN } from "@/lib/destinations";
+import { SLUG_PATTERN } from "@/lib/tours/destinations";
 
 export const metadata = { title: "Tour du lịch | SàiHành" };
 

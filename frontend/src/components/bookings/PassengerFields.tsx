@@ -1,6 +1,6 @@
 "use client";
 
-import { INFANT_MAX_AGE_YEARS, PASSENGER_LABELS } from "@/lib/booking-rules";
+import { INFANT_MAX_AGE_YEARS, PASSENGER_LABELS } from "@/lib/booking/rules";
 import { vietnamToday } from "@/lib/format";
 import type { PassengerInput, PassengerType } from "@/types/booking";
 

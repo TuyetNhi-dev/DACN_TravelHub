@@ -6,7 +6,7 @@ import { CardSkeletons } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
 import { getDestinationImages } from "@/lib/media";
-import { EMPTY_TOUR_FILTERS, type TourFilters } from "@/lib/tour-display";
+import { EMPTY_TOUR_FILTERS, type TourFilters } from "@/lib/tours/display";
 import { getTourCollection, getTourCollections, getTourDestinations } from "@/services/tours";
 import type { TourCollection } from "@/types/tour";
 import { CollectionStrip } from "./CollectionStrip";

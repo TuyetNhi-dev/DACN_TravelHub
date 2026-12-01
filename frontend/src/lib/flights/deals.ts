@@ -1,4 +1,4 @@
-import { flightSearchParams } from "@/lib/flight-search";
+import { flightSearchParams } from "@/lib/flights/search";
 import { vietnamDay } from "@/lib/format";
 import type { FlightDeal, FlightOffer } from "@/types/flight";
 

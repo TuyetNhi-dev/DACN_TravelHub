@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { HotelBookingPage } from "@/components/hotels/HotelBookingPage";
-import { parseStay } from "@/lib/hotel-stay";
+import { parseStay } from "@/lib/hotels/stay";
 import { isResourceId } from "@/lib/route-params";
 
 export const metadata = { title: "Gửi yêu cầu đặt phòng", robots: { index: false, follow: false } };

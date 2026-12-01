@@ -4,7 +4,7 @@ import Link from "next/link";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useResource } from "@/hooks/useResource";
-import { vnPayResultHref, vnPayResultView } from "@/lib/vnpay-return";
+import { vnPayResultHref, vnPayResultView } from "@/lib/booking/vnpay-return";
 import { verifyVnPayReturn } from "@/services/payments";
 import type { VnPayReturnResult } from "@/types/payment";
 

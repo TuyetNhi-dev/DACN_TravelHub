@@ -1,5 +1,5 @@
 import { FlightDealsPage } from "@/components/flights/FlightDealsPage";
-import { dealOrigin } from "@/lib/flight-deals";
+import { dealOrigin } from "@/lib/flights/deals";
 import { firstParam } from "@/lib/route-params";
 import "@/styles/flights.css";
 import "@/styles/flight-deals.css";

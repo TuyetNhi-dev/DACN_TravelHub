@@ -9,7 +9,9 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Resource } from "@/hooks/useResource";
 import { useHolidayBreaks } from "@/hooks/useHolidayBreaks";
-import { breakAnchor, rangeLabel, startsInLabel, toursForBreak, type HolidayBreak } from "@/lib/holiday-breaks";
+import {
+  breakAnchor, rangeLabel, startsInLabel, toursForBreak, type HolidayBreak,
+} from "@/lib/calendar/holiday-breaks";
 import type { TourSummary } from "@/types/tour";
 import { useHomeTours } from "./HomeToursProvider";
 

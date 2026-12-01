@@ -5,8 +5,8 @@ const { loadTs } = require('./load-ts.cjs');
 
 class ApiError extends Error {}
 const format = loadTs('src/lib/format.ts');
-const search = loadTs('src/lib/flight-search.ts', { '@/lib/format': format });
-const deals = loadTs('src/lib/flight-deals.ts', { '@/lib/flight-search': search, '@/lib/format': format });
+const search = loadTs('src/lib/flights/search.ts', { '@/lib/format': format });
+const deals = loadTs('src/lib/flights/deals.ts', { '@/lib/flights/search': search, '@/lib/format': format });
 const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } });
 
 const deal = {
@@ -36,7 +36,7 @@ test('deals decode and the origin filter reaches the API', async () => {
   const service = loadTs('src/services/flights.ts', {
     '@/lib/api-client': { apiGet: async url => { requested = url; return { data: [deal], count: 1 }; } },
     '@/lib/decode': decode,
-    '@/lib/flight-search': search,
+    '@/lib/flights/search': search,
   });
   const rows = await service.getFlightDeals('SGN');
   assert.equal(requested, '/api/flights/deals?from=SGN');
@@ -46,7 +46,7 @@ test('deals decode and the origin filter reaches the API', async () => {
   await assert.rejects(() => loadTs('src/services/flights.ts', {
     '@/lib/api-client': { apiGet: async () => ({ data: [{ ...deal, isFeatured: 'yes' }], count: 1 }) },
     '@/lib/decode': decode,
-    '@/lib/flight-search': search,
+    '@/lib/flights/search': search,
   }).getFlightDeals(''));
 });
 
@@ -60,7 +60,7 @@ test('only deals promise seats, and a deal with too few seats explains the short
 });
 
 test('seat holds are tours and orders with a hold deadline', () => {
-  const rules = loadTs('src/lib/booking-rules.ts');
+  const rules = loadTs('src/lib/booking/rules.ts');
   assert.equal(rules.holdsSeats({ serviceType: 'tour', holdExpiresAt: null }), true);
   assert.equal(rules.holdsSeats({ serviceType: 'flight', holdExpiresAt: '2026-11-17T08:10:00Z' }), true);
   assert.equal(rules.holdsSeats({ serviceType: 'flight', holdExpiresAt: null }), false);
@@ -73,6 +73,6 @@ test('a deal without a seat count is rejected by the decoder', async () => {
   await assert.rejects(() => loadTs('src/services/flights.ts', {
     '@/lib/api-client': { apiGet: async () => ({ data: [withoutSeats], count: 1 }) },
     '@/lib/decode': decode,
-    '@/lib/flight-search': search,
+    '@/lib/flights/search': search,
   }).getFlightDeals(''));
 });

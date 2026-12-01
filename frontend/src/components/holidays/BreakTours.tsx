@@ -4,8 +4,8 @@ import { PriceTag } from "@/components/ui/PriceTag";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Resource } from "@/hooks/useResource";
 import { formatDate } from "@/lib/format";
-import { dayLabel, toursForBreak, type BreakTourMatch, type HolidayBreak } from "@/lib/holiday-breaks";
-import { tourDuration, tourHref } from "@/lib/tour-display";
+import { dayLabel, toursForBreak, type BreakTourMatch, type HolidayBreak } from "@/lib/calendar/holiday-breaks";
+import { tourDuration, tourHref } from "@/lib/tours/display";
 import type { TourSummary } from "@/types/tour";
 
 const MAX_TOURS = 6;

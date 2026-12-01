@@ -14,7 +14,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 
-const groups = load('src/lib/tour-groups.ts', { '@/lib/format': load('src/lib/format.ts') });
+const groups = load('src/lib/tours/groups.ts', { '@/lib/format': load('src/lib/format.ts') });
 const tour = (id, days, transport, open = true, destination = 'Hạ Long') => ({
   id, durationDays: days, transport, destination, upcomingDepartureDates: open ? ['2026-12-01'] : [],
 });

@@ -1,8 +1,8 @@
 "use client";
 
 import { FieldShell } from "@/components/services/ServiceFields";
-import { MAX_BULK_DATES, weeklyDates } from "@/lib/admin-forms";
-import { WEEKDAYS } from "@/lib/admin-labels";
+import { MAX_BULK_DATES, weeklyDates } from "@/lib/admin/forms";
+import { WEEKDAYS } from "@/lib/admin/labels";
 
 export type ScheduleMode = "one" | "weekly";
 

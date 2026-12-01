@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@/components/auth/AuthProvider";
-import type { ContactForm } from "@/lib/booking-contact";
+import type { ContactForm } from "@/lib/booking/contact";
 import { VIETNAMESE_PHONE_HINT } from "@/lib/phone-vn";
 import { ContactPhoneField } from "./ContactPhoneField";
 

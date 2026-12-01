@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('./load-ts.cjs');
 
-const vnpay = loadTs('src/lib/vnpay-return.ts');
+const vnpay = loadTs('src/lib/booking/vnpay-return.ts');
 
 test('forwards only the vnp_ parameters so stray tags do not break the signature', () => {
   const query = vnpay.vnPayCallbackQuery({

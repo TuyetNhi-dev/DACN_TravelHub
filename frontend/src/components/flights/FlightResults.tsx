@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { airportCode, airportLabel, flightSearchParams } from "@/lib/flight-search";
+import { airportCode, airportLabel, flightSearchParams } from "@/lib/flights/search";
 import { formatDate } from "@/lib/format";
 import type { FlightOffer, FlightSearch } from "@/types/flight";
 import { FlightDatePrices } from "./FlightDatePrices";

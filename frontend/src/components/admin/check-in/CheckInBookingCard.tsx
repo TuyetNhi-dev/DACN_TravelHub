@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { passengerTypeLabel } from "@/lib/admin-departures";
-import { bookingProgress, waitingPassengerIds } from "@/lib/check-in";
+import { passengerTypeLabel } from "@/lib/admin/departures";
+import { bookingProgress, waitingPassengerIds } from "@/lib/admin/check-in";
 import { formatTime } from "@/lib/format";
 import type { CheckInBooking, CheckInPassenger } from "@/types/ticket";
 

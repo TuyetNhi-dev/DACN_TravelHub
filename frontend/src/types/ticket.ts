@@ -1,5 +1,5 @@
 /** Mirrors TravelHub.Api.Features.Tickets and Features.Admin.CheckIn DTOs (migration 017). */
-import type { AdminDeparture } from "@/types/admin";
+import type { AdminDeparture } from "@/types/admin-catalog";
 
 export interface TicketPassenger {
   fullName: string;

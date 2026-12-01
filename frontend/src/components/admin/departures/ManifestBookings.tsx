@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { passengerTypeLabel } from "@/lib/admin-departures";
-import { travelersLabel } from "@/lib/cart-rules";
+import { passengerTypeLabel } from "@/lib/admin/departures";
+import { travelersLabel } from "@/lib/cart/rules";
 import { formatDate } from "@/lib/format";
-import type { ManifestBooking } from "@/types/admin";
+import type { ManifestBooking } from "@/types/admin-catalog";
 
 // Header cells and the phone card labels (td[data-label]) share these names.
 const COLUMNS = ["Mã đơn", "Liên hệ", "Số khách", "Trạng thái", "Hành khách"] as const;

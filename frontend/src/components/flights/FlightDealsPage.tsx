@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { DEAL_ORIGINS, DEAL_WINDOW_DAYS } from "@/lib/flight-deals";
+import { DEAL_ORIGINS, DEAL_WINDOW_DAYS } from "@/lib/flights/deals";
 import { getFlightDeals } from "@/services/flights";
 import { DealNotice } from "./DealBadges";
 import { FlightDealCard } from "./FlightDealCard";

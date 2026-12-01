@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 import { formatCurrency } from "@/lib/format";
-import { stayEstimate, stayNights } from "@/lib/hotel-stay";
+import { stayEstimate, stayNights } from "@/lib/hotels/stay";
 import type { RoomType, Stay } from "@/types/hotel";
 
 interface RoomTypeCardProps {

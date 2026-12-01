@@ -4,11 +4,11 @@ import Link from "next/link";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { DEPARTURES_HREF, manifestSummary } from "@/lib/admin-departures";
-import { checkInHref } from "@/lib/check-in";
+import { DEPARTURES_HREF, manifestSummary } from "@/lib/admin/departures";
+import { checkInHref } from "@/lib/admin/check-in";
 import { formatDate } from "@/lib/format";
 import { getManifest, manifestExcelHref } from "@/services/admin-catalog";
-import type { Manifest } from "@/types/admin";
+import type { Manifest } from "@/types/admin-catalog";
 import { ManifestBookings } from "./ManifestBookings";
 
 /** "Danh sách đoàn" of one departure: passengers' personal data, visible only inside the admin scope. */

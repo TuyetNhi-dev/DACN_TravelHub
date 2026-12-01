@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/Icon";
-import { boardPercent } from "@/lib/check-in";
+import { boardPercent } from "@/lib/admin/check-in";
 import { formatDate } from "@/lib/format";
 import type { CheckInBoard } from "@/types/ticket";
 

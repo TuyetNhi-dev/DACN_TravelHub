@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { LOWEST_QUOTE_NOTE, compactPrice, weekdayLabel } from "@/lib/flight-calendar";
-import { flightSearchParams } from "@/lib/flight-search";
+import { LOWEST_QUOTE_NOTE, compactPrice, weekdayLabel } from "@/lib/flights/calendar";
+import { flightSearchParams } from "@/lib/flights/search";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getFlexibleFares } from "@/services/flights";
 import type { FlexibleFares, FlightRoute, FlightSearch, RoundTripFare } from "@/types/flight";
