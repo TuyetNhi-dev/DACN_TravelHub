@@ -1,5 +1,5 @@
 import { Icon, type IconName } from "@/components/ui/Icon";
-import type { SuggestKind, SuggestOption } from "@/lib/tour-suggest";
+import type { SuggestKind, SuggestOption } from "@/lib/tours/suggest";
 
 const KIND_ICONS: Record<SuggestKind, IconName> = { destination: "map", tour: "ticket", search: "search" };
 

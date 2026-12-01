@@ -7,7 +7,7 @@ Trạng thái: **đề xuất, chờ duyệt**. Đây là kế hoạch, chưa tr
 - Tour có tồn chỗ thật; khách sạn và vé máy bay thường là báo giá đối tác, phải ghi rõ chờ xác nhận.
 - Vé deal là ngoại lệ có quỹ ghế hợp đồng; chỉ vé deal mới được xác nhận ngay.
 - Backend kiểm tra giá, trạng thái, quyền và phạm vi chi nhánh; thao tác admin phải ghi `audit_logs`.
-- `frontend/src/lib/vn-holidays.ts` tính ngày lễ theo quy tắc đã biết, nhưng không tự đoán lịch nghỉ Tết/ngày nghỉ bù do cơ quan nhà nước công bố từng năm.
+- `frontend/src/lib/calendar/vn-holidays.ts` tính ngày lễ theo quy tắc đã biết, nhưng không tự đoán lịch nghỉ Tết/ngày nghỉ bù do cơ quan nhà nước công bố từng năm.
 - Nội dung FAQ, chính sách và cẩm nang hiện nằm ở `frontend/src/data/`; cần chuyển/tập hợp nguồn tri thức dùng bởi backend để AI không phụ thuộc dữ liệu chỉ có trong trình duyệt.
 - Migration 009 đã tạo `price_alerts` cho vé và `price_alert_notifications`; chưa thấy luồng ứng dụng sử dụng các bảng này.
 - Admin đã có manifest đoàn, `booking_passengers`, quy tắc phạm vi chi nhánh và nền audit log. Chưa có check-in.
@@ -30,7 +30,7 @@ Hướng dẫn: [docs/setup/ai-assistant.md](../setup/ai-assistant.md).
 
 - Backend `Features/Assistant/`: `IAiProvider` + adapter `GeminiProvider`; `AssistantService` cho tối đa 3 vòng
   công cụ rồi một lần gọi cuối không công cụ, hạn 15 giây cả lượt; lỗi, thiếu khóa hay quá hạn trả 503.
-- Công cụ: `search_tours` (qua `TourService`, cùng bộ lọc `/tours`) và `get_policy` (kho tri thức xuất từ
+- Công cụ: `search_tours` (qua `TourService`, cùng bộ lọc `/tour`) và `get_policy` (kho tri thức xuất từ
   `frontend/src/data` bằng `npm run export:assistant-knowledge`). Công cụ khác bị từ chối không chạy.
 - Model không nhận giá và ngày; thẻ tour render từ `TourSummaryDto`. Email, số điện thoại trong câu hỏi bị che trước
   khi gửi; không đọc tài khoản hay đơn. Rate limit 6 câu/phút theo người dùng hoặc IP; câu hỏi ≤ 500 ký tự.
@@ -67,7 +67,7 @@ Giá/điều kiện dưới đây được tra cứu ngày **24/11/2026**; giá 
 
 **Trạng thái: đã làm bản đầu (frontend, không API, không migration).**
 
-- `frontend/src/lib/holiday-breaks.ts`: đợt nghỉ = chuỗi ngày liên tục gồm ngày lễ `official` của `vn-holidays.ts` và thứ Bảy, Chủ nhật liền kề; liệt kê từ hôm nay (giờ Việt Nam) tới hết 12 tháng. Nếu chỉ cách cuối tuần một ngày làm việc thì gợi ý xin nghỉ thêm ngày đó. Tết và 2/9 kèm ghi chú lịch nghỉ do Thủ tướng công bố hằng năm.
+- `frontend/src/lib/calendar/holiday-breaks.ts`: đợt nghỉ = chuỗi ngày liên tục gồm ngày lễ `official` của `vn-holidays.ts` và thứ Bảy, Chủ nhật liền kề; liệt kê từ hôm nay (giờ Việt Nam) tới hết 12 tháng. Nếu chỉ cách cuối tuần một ngày làm việc thì gợi ý xin nghỉ thêm ngày đó. Tết và 2/9 kèm ghi chú lịch nghỉ do Thủ tướng công bố hằng năm.
 - Tour phù hợp: lịch khởi hành mở bán (`upcomingDepartureDates`) mà cả chuyến, tính ngày về = ngày đi + `durationDays` − 1, nằm trọn trong đợt nghỉ; tour cần ngày nghỉ thêm xếp sau và có nhãn riêng.
 - Lọc điểm khởi hành dùng `filterByDeparture` như các danh sách tour khác, tức là lọc theo thành phố khởi hành của tour, không theo từng lịch.
 - Màn hình: trang `/ky-nghi`, mục "Đợt nghỉ lễ sắp tới" trên trang chủ, liên kết ở chân trang. Ngày được tính trên trình duyệt vì trang được prerender tĩnh.
@@ -94,7 +94,7 @@ nhánh điều hành được check-in, chỉ quản lý/admin được hoàn t�
 
 - Migration `017_tour_tickets_and_check_in.sql`: `tour_tickets` (một vé mỗi mục đơn tour, tạo khi khách mở vé lần
   đầu) và `passenger_check_ins` (khóa chính `passenger_id`, quét lặp hoặc đồng thời trả 409).
-- Khách: `/bookings/[id]/ve` (xem, in vé); nút "Xem vé điện tử" ở chi tiết đơn tour đã thanh toán.
+- Khách: `/don-hang/[id]/ve` (xem, in vé); nút "Xem vé điện tử" ở chi tiết đơn tour đã thanh toán.
 - Nhân viên: `/admin/departures/[id]/check-in` (mở từ "Danh sách đoàn"): quét QR bằng camera, hoặc tìm theo mã đơn
   hay tên khách rồi chọn từng người. Check-in mở từ 1 ngày trước ngày đi tới ngày về. Audit ghi mã đơn và số khách,
   không ghi tên hay mã vé.

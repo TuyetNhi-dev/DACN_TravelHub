@@ -3,8 +3,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const lunar = loadTs('src/lib/lunar-calendar.ts');
-const holidays = loadTs('src/lib/vn-holidays.ts', { '@/lib/lunar-calendar': lunar });
+const lunar = loadTs('src/lib/calendar/lunar.ts');
+const holidays = loadTs('src/lib/calendar/vn-holidays.ts', { '@/lib/calendar/lunar': lunar });
 
 const on = date => plain(holidays.holidaysOn(date));
 const names = date => on(date).map(h => `${h.kind}:${h.name}`);

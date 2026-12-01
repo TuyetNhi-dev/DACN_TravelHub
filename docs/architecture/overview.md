@@ -12,6 +12,8 @@ Next.js (frontend/, cổng 3000) ── rewrite /api/:path* ──►  ASP.NET C
                                                            MySQL 8
 ```
 
+Sơ đồ chi tiết (thành phần, các tầng backend, luồng đặt tour và VNPAY): [diagrams.md](diagrams.md).
+
 Frontend không gọi thẳng backend từ trình duyệt mà đi qua rewrite của Next.js (`frontend/next.config.ts`,
 biến `API_BASE_URL`). Nhờ vậy cookie phiên và CSRF là first-party, cookie `SameSite=Strict` vẫn hoạt động.
 
@@ -44,11 +46,11 @@ Luồng gọi: **component → hook → service → API client**. Component khô
 
 | Thư mục | Vai trò |
 |---|---|
-| `app/` | Route của Next.js App Router (mặc định Server Component) |
+| `app/` | Route của Next.js App Router (mặc định Server Component). URL trang khách bằng tiếng Việt (`/tour`, `/khach-san`, `/ve-may-bay`, `/don-hang`, `/dang-nhap`…); URL tiếng Anh cũ chuyển hướng vĩnh viễn trong `next.config.ts`. `/admin/*` và `/payment/result` (đã khai báo với VNPAY) giữ nguyên |
 | `components/` | Giao diện theo khu vực: `tours`, `hotels`, `flights`, `bookings`, `cart`, `admin`, `auth`, `ui`… |
 | `hooks/` | Trạng thái và tác vụ phía client (`useResource`, `useBookingSubmit`, `useRequireSession`…) |
 | `services/` | Một file cho mỗi nhóm API, giải mã và kiểm tra dữ liệu trả về |
-| `lib/` | `api-client.ts` (CSRF, đọc lỗi JSON), `decode.ts`, và logic thuần có test (lọc, tính tiền, lịch âm) |
+| `lib/` | Dùng chung ở gốc: `api-client.ts` (CSRF, đọc lỗi JSON), `decode.ts`, `format.ts`, `media.ts`. Logic thuần có test theo miền: `admin/`, `booking/`, `cart/`, `calendar/` (âm lịch, ngày lễ, kỳ nghỉ), `flights/`, `hotels/`, `tours/` |
 | `types/` | Kiểu dữ liệu khớp DTO backend |
 | `data/` | Nội dung tĩnh (chính sách, trợ giúp, cẩm nang, thư viện ảnh) |
 | `styles/` | CSS theo khu vực, dùng token trong `tokens.css` (xem [theme](../design/theme.md)) |

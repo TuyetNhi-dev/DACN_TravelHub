@@ -28,7 +28,7 @@ export function useBookingSubmit() {
         onCreated(booking);
         return;
       }
-      router.push(`/bookings/${encodeURIComponent(booking.id)}?created=1`);
+      router.push(`/don-hang/${encodeURIComponent(booking.id)}?created=1`);
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : "Không thể tạo đơn. Vui lòng thử lại.");
       // The saved phone was removed elsewhere: reload the account so the contact block asks for it again.

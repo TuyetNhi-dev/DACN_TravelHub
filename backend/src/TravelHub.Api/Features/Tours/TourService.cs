@@ -144,5 +144,7 @@ public sealed class TourService(TourRepository repository, VietnamClock clock)
         row.AdultPrice,
         row.ChildPrice,
         row.Status,
-        IsBookable(row, today));
+        IsBookable(row, today),
+        row.InfantPrice,
+        row.IsNonRefundable);
 }

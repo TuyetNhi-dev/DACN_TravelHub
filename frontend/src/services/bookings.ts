@@ -3,8 +3,9 @@ import {
   bool, invalid, isRecord, itemEnvelope, list, listEnvelope, num, optIsoDate, optStr, str, type Row,
 } from "@/lib/decode";
 import type {
-  BookingCustomer, BookingDetail, BookingItemStatus, BookingStatus, BookingSummary, FlightBookingRequest,
-  HotelBookingRequest, PassengerInput, PassengerType, PriceLine, ServiceType, TourBookingRequest,
+  BookingContact, BookingCustomer, BookingDetail, BookingItemStatus, BookingStatus, BookingSummary, CancellationQuote,
+  CancellationTier, FlightBookingRequest, HotelBookingRequest, PassengerInput, PassengerType, PriceLine, ServiceType,
+  TourBookingRequest,
 } from "@/types/booking";
 
 const RESOURCE = "đơn đặt chỗ";
@@ -12,7 +13,7 @@ const SERVICE_TYPES: ServiceType[] = ["tour", "hotel", "flight"];
 const BOOKING_STATUSES: BookingStatus[] = ["pending", "confirmed", "cancelled", "completed"];
 const ITEM_STATUSES: BookingItemStatus[] =
   ["pending", "awaiting_supplier", "awaiting_payment", "confirmed", "cancelled", "completed", "failed"];
-const PASSENGER_TYPES: PassengerType[] = ["adult", "child"];
+const PASSENGER_TYPES: PassengerType[] = ["adult", "child", "infant"];
 
 function oneOf<T extends string>(row: Row, key: string, allowed: readonly T[]): T {
   const value = str(row, key, RESOURCE);
@@ -73,6 +74,29 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     paidAt: optStr(row, "paidAt", RESOURCE),
     canCancel: bool(row, "canCancel", RESOURCE),
     canPay: bool(row, "canPay", RESOURCE),
+    cancellationQuote: decodeQuote(row.cancellationQuote),
+    nonRefundable: bool(row, "nonRefundable", RESOURCE),
+    contact: decodeContact(row.contact),
+  };
+}
+
+function decodeContact(value: unknown): BookingContact | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) return invalid(RESOURCE);
+  return {
+    fullName: str(value, "fullName", RESOURCE), phone: str(value, "phone", RESOURCE),
+    email: optStr(value, "email", RESOURCE),
+  };
+}
+
+function decodeQuote(value: unknown): CancellationQuote | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) return invalid(RESOURCE);
+  return {
+    daysBeforeDeparture: num(value, "daysBeforeDeparture", RESOURCE),
+    feePercent: num(value, "feePercent", RESOURCE),
+    fee: num(value, "fee", RESOURCE), refundAmount: num(value, "refundAmount", RESOURCE),
+    nonRefundable: bool(value, "nonRefundable", RESOURCE),
   };
 }
 
@@ -98,8 +122,19 @@ export async function getMyBooking(id: string, signal?: AbortSignal): Promise<Bo
   return detail(await apiGet("/api/bookings/" + encodeURIComponent(id), signal));
 }
 
-export async function cancelMyBooking(id: string): Promise<BookingDetail> {
-  return detail(await apiPost(`/api/bookings/${encodeURIComponent(id)}/cancel`));
+/** Problem JSON code when the refund the customer saw changed before they confirmed (e.g. a day passed). */
+export const CANCELLATION_QUOTE_CHANGED = "cancellation_quote_changed";
+
+/** For a paid tour, `expectedRefund` must be the refund shown, so a fee that changed is never charged silently. */
+export async function cancelMyBooking(id: string, expectedRefund: number | null): Promise<BookingDetail> {
+  return detail(await apiPost(`/api/bookings/${encodeURIComponent(id)}/cancel`, { expectedRefund }));
+}
+
+/** The fee table the server charges, for the tour and policy pages. Public. */
+export async function getCancellationTiers(signal?: AbortSignal): Promise<CancellationTier[]> {
+  return listEnvelope(await apiGet("/api/policies/cancellation", signal), row => ({
+    minDaysBefore: num(row, "minDaysBefore", RESOURCE), feePercent: num(row, "feePercent", RESOURCE),
+  }), RESOURCE);
 }
 
 /** Problem JSON code when a tour hold ran out before payment; the order has been cancelled. */

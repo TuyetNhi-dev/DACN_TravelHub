@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { weekdayName } from "@/lib/flight-calendar";
-import { dealSearchHref } from "@/lib/flight-deals";
+import { weekdayName } from "@/lib/flights/calendar";
+import { dealSearchHref } from "@/lib/flights/deals";
 import { formatCurrency, formatDate, formatDateTime, formatTime, vietnamDay } from "@/lib/format";
 import type { FlightDeal } from "@/types/flight";
 import { ConfirmationBadges } from "./DealBadges";

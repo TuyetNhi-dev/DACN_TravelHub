@@ -73,11 +73,24 @@ public static class PassengerType
 {
     public const string Adult = "adult";
     public const string Child = "child";
+    /// <summary>Under <see cref="BookingLimits.InfantMaxAgeYears"/> on the departure date; travels on an adult's lap.</summary>
+    public const string Infant = "infant";
+}
+
+/// <summary>refunds.status (001). Simulated payments move no money, so their refunds succeed at once.</summary>
+public static class RefundStatus
+{
+    public const string Pending = "pending";
+    public const string Succeeded = "succeeded";
+    /// <summary>Set by a manager when the VNPAY refund could not be made (ROADMAP 7.2); final, like Succeeded.</summary>
+    public const string Failed = "failed";
 }
 
 public static class BookingLimits
 {
+    /// <summary>Adults + children (seat-taking travellers); infants are capped by the adult count instead.</summary>
     public const int MaxTourTravelers = 20;
+    public const int InfantMaxAgeYears = 2;
     public const int MaxFlightPassengers = 9;
     public const int MaxNights = 30;
     public const int MaxRooms = 10;

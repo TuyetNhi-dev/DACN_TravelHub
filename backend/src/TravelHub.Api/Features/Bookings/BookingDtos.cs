@@ -2,13 +2,23 @@ namespace TravelHub.Api.Features.Bookings;
 
 public sealed record PassengerInput(string? FullName, string? PassengerType, DateOnly? BirthDate);
 
+/// <param name="InfantCount">Optional for older clients; infants need a birth date in Passengers.</param>
 public sealed record CreateTourBookingRequest(string? DepartureId, int AdultCount, int ChildCount,
-    IReadOnlyList<PassengerInput>? Passengers);
+    IReadOnlyList<PassengerInput>? Passengers, int InfantCount = 0, BookingContactInput? Contact = null);
 
 public sealed record CreateHotelBookingRequest(string? RoomTypeId, DateOnly? CheckIn, DateOnly? CheckOut,
-    int RoomCount, int GuestCount, string? LeadGuestName);
+    int RoomCount, int GuestCount, string? LeadGuestName, BookingContactInput? Contact = null);
 
-public sealed record CreateFlightBookingRequest(string? OfferId, IReadOnlyList<PassengerInput>? Passengers);
+public sealed record CreateFlightBookingRequest(string? OfferId, IReadOnlyList<PassengerInput>? Passengers,
+    BookingContactInput? Contact = null);
+
+/// <summary>
+/// Đặt hộ: who SàiHành contacts about the order when it is not the account holder. Null = the account.
+/// </summary>
+public sealed record BookingContactInput(string? FullName, string? Phone, string? Email);
+
+/// <summary>The contact stored on an order booked for someone else (migration 020).</summary>
+public sealed record BookingContactDto(string FullName, string Phone, string? Email);
 
 public sealed record PriceLineDto(string Label, int Quantity, decimal UnitPrice, decimal Amount);
 
@@ -52,12 +62,21 @@ public sealed record BookingDetailDto(
     IReadOnlyList<PassengerDto> Passengers,
     BookingCustomerDto? Customer,
     bool CanCancel,
-    bool CanPay);
+    bool CanPay,
+    /// <summary>Set only when cancelling now costs a fee (a paid tour): what would be kept and refunded.</summary>
+    CancellationQuoteDto? CancellationQuote = null,
+    bool NonRefundable = false,
+    /// <summary>Set when the order was booked for someone else; otherwise contact the account holder.</summary>
+    BookingContactDto? Contact = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.
 /// Gateway selects the payment method: "vnpay" redirects to VNPAY; anything else uses the simulated flow.
 /// </summary>
+/// <param name="ExpectedRefund">The refund the customer saw (BookingDetailDto.CancellationQuote); required to
+/// cancel a paid tour so a fee that changed meanwhile is never charged silently. Ignored for unpaid orders.</param>
+public sealed record CancelBookingRequest(decimal? ExpectedRefund);
+
 public sealed record PayBookingRequest(string? IdempotencyKey, string? Gateway);
 
 /// <summary>
@@ -76,5 +95,7 @@ public sealed record PayBookingResponse(string Type, BookingDetailDto? Booking, 
 /// <summary>
 /// Frozen at order time in booking_items.price_snapshot so later catalogue edits never change an order.
 /// </summary>
+/// <param name="NonRefundable">Copied from the departure or room rate when ordering (migration 019); orders
+/// placed before it read as false.</param>
 public sealed record BookingSnapshot(string Title, string? Subtitle, DateOnly? StartDate, DateOnly? EndDate,
-    IReadOnlyList<PriceLineDto> PriceLines, string? Terms);
+    IReadOnlyList<PriceLineDto> PriceLines, string? Terms, bool NonRefundable = false);

@@ -24,7 +24,7 @@ const HOME_PATH = "/";
 const NO_SAFE_PATH = "";
 
 /** Only same-site relative paths are accepted as a post-login destination (no open redirect). */
-export function safeReturnPath(value: string | null, fallback = "/account"): string {
+export function safeReturnPath(value: string | null, fallback = "/tai-khoan"): string {
   return value?.startsWith("/") && !value.startsWith("//") && !value.includes("\\") ? value : fallback;
 }
 
@@ -40,7 +40,7 @@ export function postLoginPath(next: string | null, user: AuthUser | null | undef
 }
 
 export function loginHref(returnPath: string): string {
-  return "/login?next=" + encodeURIComponent(returnPath);
+  return "/dang-nhap?next=" + encodeURIComponent(returnPath);
 }
 
 /** Avatar letters: first and last word ("Nguyễn Văn An" → "NA"), or the first two letters of a single word. */
@@ -61,8 +61,8 @@ export interface AccountLink {
 /** Account menu entries; staff and admins also get the back-office queues (the server still checks roles). */
 export function accountLinks(user: AuthUser): AccountLink[] {
   const links: AccountLink[] = [
-    { href: "/account", label: "Tài khoản của tôi" },
-    { href: "/bookings", label: "Đơn của tôi" },
+    { href: "/tai-khoan", label: "Tài khoản của tôi" },
+    { href: "/don-hang", label: "Đơn của tôi" },
   ];
   if (!isOperator(user)) return links;
   return [

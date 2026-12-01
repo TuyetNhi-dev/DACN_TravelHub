@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/api-client";
-import { STAFF_ROLES, STAFF_SCOPES } from "@/lib/admin-labels";
+import { STAFF_ROLES, STAFF_SCOPES } from "@/lib/admin/labels";
 import { assignStaff } from "@/services/admin-system";
 import type { AdminLookups, AssignStaffInput, StaffMember } from "@/types/admin";
 

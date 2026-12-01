@@ -25,10 +25,26 @@ export interface BookingNote {
   createdAt: string;
 }
 
+/** A refund owed after a cancellation; "pending" means staff still have to refund it on the VNPAY portal. */
+export type RefundStatus = "pending" | "succeeded" | "failed";
+/** What a manager records for a pending VNPAY refund. */
+export type RefundOutcome = Exclude<RefundStatus, "pending">;
+
+export interface BookingRefund {
+  id: string;
+  amount: number;
+  status: string;
+  reason: string | null;
+  createdAt: string;
+  /** VNPAY refund transaction code entered when the refund was marked done. */
+  providerRefundId: string | null;
+}
+
 export interface BookingActivity {
   payments: BookingPayment[];
   history: BookingHistoryEntry[];
   notes: BookingNote[];
+  refunds: BookingRefund[];
 }
 
 export interface AuditActor {

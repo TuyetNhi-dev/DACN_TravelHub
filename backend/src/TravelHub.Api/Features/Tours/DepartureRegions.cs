@@ -4,7 +4,7 @@ namespace TravelHub.Api.Features.Tours;
 
 /// <summary>
 /// The "Khởi hành từ" filter of /tours: which departure cities belong to each region. Moved from the frontend
-/// (frontend/src/lib/departure-region.ts) so filtering and paging happen in one place; both keep the same lists.
+/// (frontend/src/lib/tours/departure-region.ts) so filtering and paging happen in one place; both keep the same lists.
 /// These are UX groupings of literal city labels, including former province names, NOT an administrative lookup.
 /// </summary>
 public static partial class DepartureRegions

@@ -6,9 +6,9 @@ import { Icon } from "@/components/ui/Icon";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useRequireSession } from "@/hooks/useRequireSession";
 import { useResource } from "@/hooks/useResource";
-import { passengerTypeLabel } from "@/lib/admin-departures";
-import { ticketStatusLabel } from "@/lib/check-in";
-import { weekdayName } from "@/lib/flight-calendar";
+import { passengerTypeLabel } from "@/lib/admin/departures";
+import { ticketStatusLabel } from "@/lib/admin/check-in";
+import { weekdayName } from "@/lib/flights/calendar";
 import { formatDate } from "@/lib/format";
 import { getMyTicket } from "@/services/tickets";
 import type { TicketPassenger, TourTicket } from "@/types/ticket";
@@ -19,12 +19,12 @@ export function TicketPage({ bookingId }: { bookingId: string }) {
   const { session } = useRequireSession();
   const { state, retry } = useResource(session ? `ticket:${bookingId}` : null,
     signal => getMyTicket(bookingId, signal));
-  const bookingHref = `/bookings/${encodeURIComponent(bookingId)}`;
+  const bookingHref = `/don-hang/${encodeURIComponent(bookingId)}`;
   return (
     <main id="main-content" className="container sh-page ticket-page">
       <div className="sh-page-head ticket-no-print">
         <Breadcrumb items={[
-          { label: "Đơn của tôi", href: "/bookings" }, { label: "Chi tiết đơn", href: bookingHref },
+          { label: "Đơn của tôi", href: "/don-hang" }, { label: "Chi tiết đơn", href: bookingHref },
           { label: "Vé điện tử" },
         ]} />
         <h1>Vé điện tử</h1>

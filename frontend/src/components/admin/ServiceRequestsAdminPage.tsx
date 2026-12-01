@@ -13,7 +13,7 @@ import { formatDateTime } from "@/lib/format";
 import {
   EMPTY_FILTER, MAX_QUERY_LENGTH, STATUS_META, changeFilter, hasActiveFilter, pageCount, readFilter, statusMeta,
   writeFilter, type AdminRequestFilter,
-} from "@/lib/service-request-admin";
+} from "@/lib/admin/service-requests";
 import { getAdminServiceRequests } from "@/services/admin-service-requests";
 import {
   SERVICE_REQUEST_STATUSES, type ServiceRequestStatus, type ServiceRequestSummary, type ServiceRequestType,
@@ -25,7 +25,10 @@ export function ServiceRequestsAdminPage() {
       <div className="sh-page-head">
         <span className="kicker">QUẢN TRỊ · DỊCH VỤ CỘNG THÊM</span>
         <h1>Yêu cầu tư vấn</h1>
-        <p>Yêu cầu gửi từ các trang dịch vụ cộng thêm. Liên hệ khách trong 24 giờ và cập nhật trạng thái sau mỗi lần trao đổi.</p>
+        <p>
+          Yêu cầu gửi từ các trang dịch vụ cộng thêm. Liên hệ khách trong 24 giờ và cập nhật trạng thái sau mỗi
+          lần trao đổi.
+        </p>
       </div>
       <RequestQueue />
     </main>
@@ -56,7 +59,11 @@ function RequestQueue() {
           ? <EmptyState title="Không có yêu cầu phù hợp bộ lọc">
               <button type="button" className="btn btn-outline" onClick={() => go(EMPTY_FILTER)}>Xóa bộ lọc</button>
             </EmptyState>
-          : <EmptyState title="Chưa có yêu cầu nào">Yêu cầu khách gửi từ trang dịch vụ cộng thêm sẽ hiện ở đây.</EmptyState>
+          : (
+            <EmptyState title="Chưa có yêu cầu nào">
+              Yêu cầu khách gửi từ trang dịch vụ cộng thêm sẽ hiện ở đây.
+            </EmptyState>
+          )
       )}
       {state.status === "ready" && state.data.items.length > 0 && (
         <>
@@ -92,7 +99,8 @@ function Filters({ filter, onSearch, onChange, onRefresh }: FiltersProps) {
       <label className="sh-field">
         Dịch vụ
         <select value={filter.serviceType}
-          onChange={event => onChange(changeFilter(filter, { serviceType: event.target.value as ServiceRequestType | "" }))}>
+          onChange={event => onChange(
+            changeFilter(filter, { serviceType: event.target.value as ServiceRequestType | "" }))}>
           <option value="">Tất cả</option>
           {EXTRA_SERVICES.map(service => <option key={service.type} value={service.type}>{service.name}</option>)}
         </select>
@@ -100,9 +108,12 @@ function Filters({ filter, onSearch, onChange, onRefresh }: FiltersProps) {
       <label className="sh-field">
         Trạng thái
         <select value={filter.status}
-          onChange={event => onChange(changeFilter(filter, { status: event.target.value as ServiceRequestStatus | "" }))}>
+          onChange={event => onChange(
+            changeFilter(filter, { status: event.target.value as ServiceRequestStatus | "" }))}>
           <option value="">Tất cả</option>
-          {SERVICE_REQUEST_STATUSES.map(status => <option key={status} value={status}>{STATUS_META[status].label}</option>)}
+          {SERVICE_REQUEST_STATUSES.map(status => (
+            <option key={status} value={status}>{STATUS_META[status].label}</option>
+          ))}
         </select>
       </label>
       <button type="button" className="btn btn-outline" onClick={onRefresh}>Làm mới</button>

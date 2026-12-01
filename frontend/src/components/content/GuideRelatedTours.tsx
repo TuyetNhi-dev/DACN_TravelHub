@@ -21,7 +21,7 @@ export function GuideRelatedTours({ keywords }: { keywords: string[] }) {
       {state.status === "loading"
         ? <CardSkeletons count={SUGGESTED} label="Đang tải tour gợi ý…" />
         : <div className="guide-related-grid">{tours.map(tour => <TourCard key={tour.id} tour={tour} />)}</div>}
-      <Link className="btn btn-outline" href="/tours">Xem tất cả tour</Link>
+      <Link className="btn btn-outline" href="/tour">Xem tất cả tour</Link>
     </section>
   );
 }

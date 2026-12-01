@@ -16,7 +16,8 @@ public sealed partial class BookingPaymentService(
     BookingService bookings,
     VietnamClock clock,
     ILogger<BookingPaymentService> logger,
-    VnPayPaymentGateway vnPayGateway)
+    VnPayPaymentGateway vnPayGateway,
+    BookingEmailNotifier emails)
 {
     public const string HoldExpiredCode = "hold_expired";
 
@@ -50,6 +51,7 @@ public sealed partial class BookingPaymentService(
             await session.CommitAsync(ct);
         }
         logger.LogInformation("Booking {BookingId} paid (simulated)", bookingId);
+        await emails.SendPaymentReceivedAsync(bookingId, ct);
         return await bookings.GetForCustomerAsync(customerId, rawId, ct);
     }
 
@@ -89,16 +91,56 @@ public sealed partial class BookingPaymentService(
                 : "Đơn không ở trạng thái chờ thanh toán.");
 
         var bookingId = ResourceId.Parse(rawId, "id");
-        var attempt = await repository.CountPaymentAttemptsAsync(bookingId, ct) + 1;
         var orderInfo = $"Thanh toan tour {detail.Code}";
         var urlRequest = new CreatePaymentUrlRequest(
-            detail.Code, attempt, (long)detail.Total, orderInfo,
+            detail.Code, (long)detail.Total, orderInfo,
             now, detail.HoldExpiresAt!.Value, clientIpAddress);
 
         var result = vnPayGateway.CreatePaymentUrl(urlRequest);
-        logger.LogInformation("VNPAY payment URL created for booking {BookingId}, attempt {Attempt}",
-            bookingId, attempt);
+        logger.LogInformation("VNPAY payment URL created for booking {BookingId}", bookingId);
         return PayBookingResponse.Redirect(result.RedirectUrl!);
+    }
+
+    /// <summary>
+    /// Entry point for both the IPN and the verify-return endpoint. Only signed callbacks touch the database;
+    /// both paths are idempotent per TxnRef, so whichever arrives first wins and the other replays it.
+    /// </summary>
+    public async Task<VnPayConfirmResult> HandleVnPayCallbackAsync(
+        IReadOnlyDictionary<string, string> callback, CancellationToken ct)
+    {
+        var verified = vnPayGateway.VerifyCallback(callback);
+        if (!verified.SignatureValid)
+        {
+            logger.LogWarning("VNPAY callback rejected: {Reason}", verified.FailureReason);
+            return new VnPayConfirmResult(VnPayConfirmOutcome.InvalidSignature, null);
+        }
+        // Kept in payments.gateway_meta for reconciliation; it never contains the HashSecret.
+        var raw = new Dictionary<string, string>(callback);
+        if (verified.IsSuccess)
+            return await ConfirmVnPayAsync(verified.TxnRef, verified.TransactionNo, verified.AmountVnd,
+                verified.ResponseCode, raw, ct);
+        return await RecordVnPayFailureAsync(verified, raw, ct);
+    }
+
+    /// <summary>The booking stays payable until its hold expires; only the attempt is recorded.</summary>
+    private async Task<VnPayConfirmResult> RecordVnPayFailureAsync(
+        GatewayVerifyResult verified, IDictionary<string, string> raw, CancellationToken ct)
+    {
+        var bookingId = await repository.FindIdByCodeAsync(
+            VnPayPaymentGateway.BookingCodeFromTxnRef(verified.TxnRef), ct);
+        if (bookingId is null) return new VnPayConfirmResult(VnPayConfirmOutcome.BookingNotFound, null);
+
+        await using (var session = await repository.BeginWriteAsync(ct))
+        {
+            // A duplicate callback hits the unique key and inserts nothing.
+            await session.TryInsertGatewayPaymentAsync(bookingId.Value, verified.AmountVnd, verified.TxnRef,
+                verified.TransactionNo, PaymentStatus.Failed, raw, clock.UtcNow, ct);
+            await session.CommitAsync(ct);
+        }
+        logger.LogInformation("VNPAY payment failed for booking {BookingId}, TxnRef {TxnRef}, code {Code}",
+            bookingId, verified.TxnRef, verified.ResponseCode);
+        return new VnPayConfirmResult(VnPayConfirmOutcome.PaymentFailed, null, bookingId.Value.ToString(),
+            verified.FailureReason);
     }
 
     /// <summary>
@@ -114,22 +156,30 @@ public sealed partial class BookingPaymentService(
         if (bookingId is null)
         {
             logger.LogWarning("VNPAY IPN for unknown booking code {Code}", bookingCode);
-            return new VnPayConfirmResult(VnPayConfirmOutcome.BookingNotPayable, null);
+            return new VnPayConfirmResult(VnPayConfirmOutcome.BookingNotFound, null);
         }
 
         await using var session = await repository.BeginWriteAsync(ct);
         var item = await session.LockItemAsync(bookingId.Value, ct);
         if (item is null)
-            return new VnPayConfirmResult(VnPayConfirmOutcome.BookingNotPayable, null);
+            return new VnPayConfirmResult(VnPayConfirmOutcome.BookingNotFound, null);
 
-        var alreadyProcessed = await session.HasPaymentByKeyAsync(txnRef, ct);
-        var outcome = VnPayConfirmDecision.Evaluate(item, amountVnd, alreadyProcessed);
+        var existingStatus = await session.FindPaymentStatusByKeyAsync(txnRef, ct);
+        var outcome = VnPayConfirmDecision.Evaluate(item, amountVnd, existingStatus is not null);
 
         switch (outcome)
         {
             case VnPayConfirmOutcome.AlreadyProcessed:
                 await session.CommitAsync(ct);
-                return new VnPayConfirmResult(outcome, await LoadBookingDetailAsync(bookingId.Value, ct));
+                // A replay (IPN retry, or return page after IPN) reports what the first callback recorded.
+                var replayed = existingStatus switch
+                {
+                    PaymentStatus.Succeeded => VnPayConfirmOutcome.AlreadyProcessed,
+                    PaymentStatus.RefundNeeded => VnPayConfirmOutcome.RefundNeeded,
+                    _ => VnPayConfirmOutcome.PaymentFailed,
+                };
+                return new VnPayConfirmResult(replayed, await LoadBookingDetailAsync(bookingId.Value, ct),
+                    bookingId.Value.ToString());
 
             case VnPayConfirmOutcome.Confirm:
                 await session.TryInsertGatewayPaymentAsync(bookingId.Value, item.Total, txnRef,
@@ -137,7 +187,9 @@ public sealed partial class BookingPaymentService(
                 await BookingLifecycle.TransitionAsync(session, item, BookingItemStatus.Confirmed, null, ct);
                 await session.CommitAsync(ct);
                 logger.LogInformation("VNPAY booking {BookingId} confirmed, TxnRef {TxnRef}", bookingId, txnRef);
-                return new VnPayConfirmResult(outcome, await LoadBookingDetailAsync(bookingId.Value, ct));
+                await emails.SendPaymentReceivedAsync(bookingId.Value, ct);
+                return new VnPayConfirmResult(outcome, await LoadBookingDetailAsync(bookingId.Value, ct),
+                    bookingId.Value.ToString());
 
             case VnPayConfirmOutcome.RefundNeeded:
                 // Job cancelled the booking; VNPAY still charged the customer. Record for manual refund.
@@ -147,7 +199,7 @@ public sealed partial class BookingPaymentService(
                 logger.LogWarning(
                     "VNPAY collected money for already-cancelled booking {BookingId}, TxnRef {TxnRef}. Manual refund required.",
                     bookingId, txnRef);
-                return new VnPayConfirmResult(outcome, null);
+                return new VnPayConfirmResult(outcome, null, bookingId.Value.ToString());
 
             case VnPayConfirmOutcome.AmountMismatch:
                 await session.TryInsertGatewayPaymentAsync(bookingId.Value, amountVnd, txnRef,
@@ -156,12 +208,12 @@ public sealed partial class BookingPaymentService(
                 logger.LogError(
                     "VNPAY amount mismatch for booking {BookingId}: expected {Expected} VND, received {Actual} VND, TxnRef {TxnRef}",
                     bookingId, item.Total, amountVnd, txnRef);
-                return new VnPayConfirmResult(outcome, null);
+                return new VnPayConfirmResult(outcome, null, bookingId.Value.ToString());
 
             default:
                 logger.LogWarning("VNPAY callback for booking {BookingId} in unexpected status {Status}",
                     bookingId, item.Status);
-                return new VnPayConfirmResult(outcome, null);
+                return new VnPayConfirmResult(outcome, null, bookingId.Value.ToString());
         }
     }
 

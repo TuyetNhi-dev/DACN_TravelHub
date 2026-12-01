@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { SectionMessage } from "@/components/admin/tours/SectionMessage";
 import { useSectionSave } from "@/hooks/useSectionSave";
-import { bulkResultMessage, departuresOfTourHref, newTermsForm } from "@/lib/admin-departures";
-import { toTerms, type TermsForm } from "@/lib/admin-forms";
-import { addDays } from "@/lib/flight-calendar";
+import { bulkResultMessage, departuresOfTourHref, newTermsForm } from "@/lib/admin/departures";
+import { toTerms, type TermsForm } from "@/lib/admin/forms";
+import { addDays } from "@/lib/flights/calendar";
 import { formatDate, vietnamToday } from "@/lib/format";
 import { createDeparture, createWeeklyDepartures } from "@/services/admin-catalog";
-import type { AdminLookups, AdminTourDetail } from "@/types/admin";
+import type { AdminLookups } from "@/types/admin";
+import type { AdminTourDetail } from "@/types/admin-catalog";
 import { DepartureScheduleFields, type Schedule } from "./DepartureScheduleFields";
 import { DepartureTermsFields } from "./DepartureTermsFields";
 

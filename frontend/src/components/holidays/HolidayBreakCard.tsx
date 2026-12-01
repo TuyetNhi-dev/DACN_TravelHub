@@ -2,7 +2,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { Resource } from "@/hooks/useResource";
 import {
   breakAnchor, dayLabel, rangeLabel, startsInLabel, type BridgeDay, type HolidayBreak,
-} from "@/lib/holiday-breaks";
+} from "@/lib/calendar/holiday-breaks";
 import type { TourSummary } from "@/types/tour";
 import { BreakDayStrip } from "./BreakDayStrip";
 import { BreakTours } from "./BreakTours";

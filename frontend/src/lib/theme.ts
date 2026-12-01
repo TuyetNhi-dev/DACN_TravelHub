@@ -3,7 +3,9 @@ export const THEME_STORAGE_KEY = "travelhub-theme";
 export const THEME_EVENT = "travelhub-theme-change";
 
 /** Runs in the document head before the first paint. No system-theme override. */
-export const themeInitScript = `(function(){var theme="light";try{if(localStorage.getItem("travelhub-theme")==="dark")theme="dark";}catch(e){}document.documentElement.dataset.theme=theme;})();`;
+export const themeInitScript =
+  `(function(){var theme="light";try{if(localStorage.getItem("travelhub-theme")==="dark")theme="dark";}catch(e){}`
+  + "document.documentElement.dataset.theme=theme;})();";
 
 export function readTheme(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";

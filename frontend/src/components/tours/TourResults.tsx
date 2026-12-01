@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { filterByDeparture, hasUnknownRegion, type Region } from "@/lib/departure-region";
-import { monthOf } from "@/lib/flight-calendar";
+import { filterByDeparture, hasUnknownRegion, type Region } from "@/lib/tours/departure-region";
+import { monthOf } from "@/lib/flights/calendar";
 import { vietnamToday } from "@/lib/format";
-import { destinationsOf, filterTours, type TourFilters } from "@/lib/tour-display";
-import { countByDepartureDay, TOUR_PAGE_SIZE, tourPageCount } from "@/lib/tour-search";
+import { destinationsOf, filterTours, type TourFilters } from "@/lib/tours/display";
+import { countByDepartureDay, TOUR_PAGE_SIZE, tourPageCount } from "@/lib/tours/search";
 import type { TourSummary } from "@/types/tour";
 import { TourResultsView } from "./TourResultsView";
 

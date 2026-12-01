@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SectionMessage } from "@/components/admin/tours/SectionMessage";
 import { useSectionSave } from "@/hooks/useSectionSave";
-import { termsFormFrom, toUpdateTerms } from "@/lib/admin-departures";
-import type { TermsForm } from "@/lib/admin-forms";
+import { termsFormFrom, toUpdateTerms } from "@/lib/admin/departures";
+import type { TermsForm } from "@/lib/admin/forms";
 import { formatDate } from "@/lib/format";
 import { updateDeparture } from "@/services/admin-catalog";
-import type { AdminDeparture, AdminLookups } from "@/types/admin";
+import type { AdminLookups } from "@/types/admin";
+import type { AdminDeparture } from "@/types/admin-catalog";
 import { DepartureTermsFields } from "./DepartureTermsFields";
 
 interface EditPanelProps {

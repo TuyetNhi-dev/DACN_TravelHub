@@ -17,7 +17,7 @@ test('avatar letters come from the first and last word, Vietnamese capitals incl
 });
 
 test('customers get their account and bookings only', () => {
-  assert.deepEqual(plain(auth.accountLinks(user('CUSTOMER')).map(link => link.href)), ['/account', '/bookings']);
+  assert.deepEqual(plain(auth.accountLinks(user('CUSTOMER')).map(link => link.href)), ['/tai-khoan', '/don-hang']);
 });
 
 test('staff and admins also get the back-office queues, with the new-request count on service requests', () => {
@@ -35,14 +35,14 @@ test('after sign-in, staff and admins start in the back office unless they came 
     assert.equal(auth.postLoginPath(null, operator), '/admin/bookings');
     assert.equal(auth.postLoginPath('/', operator), '/admin/bookings');
     assert.equal(auth.postLoginPath('//evil.example', operator), '/admin/bookings');
-    assert.equal(auth.postLoginPath('/tours/3', operator), '/tours/3');
+    assert.equal(auth.postLoginPath('/tour/3', operator), '/tour/3');
   }
 });
 
 test('after sign-in, customers keep the usual destination', () => {
   const customer = user('CUSTOMER');
-  assert.equal(auth.postLoginPath(null, customer), '/account');
+  assert.equal(auth.postLoginPath(null, customer), '/tai-khoan');
   assert.equal(auth.postLoginPath('/', customer), '/');
   assert.equal(auth.postLoginPath('/gio-hang', customer), '/gio-hang');
-  assert.equal(auth.postLoginPath('https://evil.example', customer), '/account');
+  assert.equal(auth.postLoginPath('https://evil.example', customer), '/tai-khoan');
 });

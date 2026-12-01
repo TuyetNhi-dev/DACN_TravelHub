@@ -38,7 +38,7 @@ function NoDealsNote() {
   return (
     <p className="home-deals-empty" role="status">
       <span><Icon name="plane" size={18} />Hiện chưa có vé deal trong 30 ngày tới.</span>
-      <Link className="ui-view-all" href="/flights">
+      <Link className="ui-view-all" href="/ve-may-bay">
         Tìm vé theo hành trình <Icon name="arrow" size={16} />
       </Link>
     </p>

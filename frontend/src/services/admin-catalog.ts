@@ -3,11 +3,11 @@ import { itemEnvelope, pagedListEnvelope } from "@/lib/decode";
 import {
   decodeContext, decodeDashboard, decodeDeparture, decodeLookups, decodeManifest, decodeTourDetail,
   decodeTourSummary,
-} from "@/lib/admin-decode";
+} from "@/lib/admin/decode";
+import type { AdminContext, AdminLookups, Dashboard, Paged } from "@/types/admin";
 import type {
-  AdminContext, AdminDeparture, AdminLookups, AdminTourDetail, AdminTourSummary, BulkResult, Dashboard,
-  DepartureStatus, DepartureTerms, Inclusion, ItineraryDay, Manifest, Paged, SaveTourInput, TourImageInput, TourStatus,
-} from "@/types/admin";
+  AdminDeparture, AdminTourDetail, AdminTourSummary, BulkResult, DepartureStatus, DepartureTerms, Inclusion, ItineraryDay, Manifest, SaveTourInput, TourImageInput, TourStatus,
+} from "@/types/admin-catalog";
 
 const R = "quản trị";
 const BASE = "/api/admin";

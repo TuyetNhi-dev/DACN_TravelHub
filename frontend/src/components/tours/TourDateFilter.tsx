@@ -1,9 +1,9 @@
 "use client";
 
 import { MonthCalendar, type DayInfo } from "@/components/calendar/MonthCalendar";
-import { monthOf, shiftMonth } from "@/lib/flight-calendar";
+import { monthOf, shiftMonth } from "@/lib/flights/calendar";
 import { vietnamToday } from "@/lib/format";
-import { MAX_CALENDAR_MONTHS_AHEAD } from "@/lib/tour-search";
+import { MAX_CALENDAR_MONTHS_AHEAD } from "@/lib/tours/search";
 
 /** Day counts of the visible month and how to page it; filled by the server (/tours) or the page (a collection). */
 export interface DateFilterData {

@@ -1,13 +1,21 @@
 "use client";
 
 import { useAuth } from "@/components/auth/AuthProvider";
+import type { ContactForm } from "@/lib/booking/contact";
+import { VIETNAMESE_PHONE_HINT } from "@/lib/phone-vn";
 import { ContactPhoneField } from "./ContactPhoneField";
+
+interface ContactDetailsProps {
+  contact: ContactForm;
+  onContactChange: (contact: ContactForm) => void;
+}
 
 /**
  * Contact block on every booking form, filled from the signed-in account. The phone is saved on the account,
- * so it is asked at most once and reused for every later booking.
+ * so it is asked at most once and reused for every later booking. "Đặt hộ" adds the person SàiHành should call
+ * instead; the account holder still owns and pays for the order.
  */
-export function ContactDetails() {
+export function ContactDetails({ contact, onContactChange }: ContactDetailsProps) {
   const { session } = useAuth();
   if (!session) return null;
   const { fullName, email, phone } = session.user;
@@ -24,7 +32,37 @@ export function ContactDetails() {
         <div><dt>Email</dt><dd>{email}</dd></div>
         <div><dt>Điện thoại</dt><dd><ContactPhoneField key={phone ?? "none"} phone={phone} /></dd></div>
       </dl>
+      <label className="sh-check">
+        <input type="checkbox" checked={contact.forOther}
+          onChange={event => onContactChange({ ...contact, forOther: event.target.checked })} />
+        Tôi đặt hộ người khác
+      </label>
+      {contact.forOther && <OtherContactFields contact={contact} onContactChange={onContactChange} />}
     </section>
+  );
+}
+
+/** Name and phone of the traveller SàiHành should call; email only if they want the confirmations too. */
+function OtherContactFields({ contact, onContactChange }: ContactDetailsProps) {
+  const field = (key: "fullName" | "phone" | "email") =>
+    (event: { target: { value: string } }) => onContactChange({ ...contact, [key]: event.target.value });
+  return (
+    <fieldset className="sh-form-grid">
+      <legend>Người liên hệ cho đơn này</legend>
+      <label className="sh-field">
+        Họ và tên
+        <input value={contact.fullName} onChange={field("fullName")} autoComplete="off" required minLength={2}
+          maxLength={160} />
+      </label>
+      <label className="sh-field">
+        Điện thoại <small>({VIETNAMESE_PHONE_HINT})</small>
+        <input type="tel" inputMode="tel" value={contact.phone} onChange={field("phone")} autoComplete="off" required />
+      </label>
+      <label className="sh-field">
+        Email <small>(không bắt buộc, để người này cũng nhận email xác nhận)</small>
+        <input type="email" value={contact.email} onChange={field("email")} autoComplete="off" maxLength={254} />
+      </label>
+    </fieldset>
   );
 }
 

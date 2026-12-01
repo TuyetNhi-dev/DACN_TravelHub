@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { useQrImage } from "@/hooks/useQrImage";
-import { ticketQrFileName } from "@/lib/check-in";
+import { ticketQrFileName } from "@/lib/admin/check-in";
 
 /** The QR on a white plate (cameras need the light quiet zone, dark theme included) and the code under it. */
 export function TicketQr({ payload, code }: { payload: string; code: string }) {

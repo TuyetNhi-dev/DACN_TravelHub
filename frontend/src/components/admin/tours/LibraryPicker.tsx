@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { groupByPlace, unusedChoices, type ImageRow } from "@/lib/admin-tour-images";
+import { groupByPlace, unusedChoices, type ImageRow } from "@/lib/admin/tour-images";
 import { libraryPhotoChoices, type LibraryChoice } from "@/lib/media";
 
 interface LibraryPickerProps {

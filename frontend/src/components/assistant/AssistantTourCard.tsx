@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { formatDate } from "@/lib/format";
-import { tourDuration, tourHref } from "@/lib/tour-display";
+import { tourDuration, tourHref } from "@/lib/tours/display";
 import type { TourSummary } from "@/types/tour";
 
 /** Every figure here comes from the tour DTO the search returned, never from the assistant's text. */

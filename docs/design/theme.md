@@ -128,3 +128,65 @@ và trang luôn ghi rõ điều đó ngay trên danh sách. Không trình bày d
 
 Ảnh chụp các trang ở 390, 768 và 1440px, cả giao diện sáng và tối, lưu trong `docs/design/screenshots/before`
 và `docs/design/screenshots/after`.
+
+## Quy ước CSS (cập nhật 01/12/2026)
+
+Ghi lại cách code đang làm, để người mới thêm CSS đúng chỗ. Áp dụng cho cả trang khách hàng và `/admin`.
+
+### Tailwind hay file trong `src/styles/`
+
+- Viết CSS thường trong `frontend/src/styles/*.css`, đặt tên class theo tiền tố ở bảng dưới.
+- Tailwind chỉ được nạp cho preflight và khối `@theme inline` trong `styles/theme.css`, nơi ánh xạ token sang tên
+  Tailwind (`background`, `foreground`, `card`, `primary`, `border`). Hiện không component nào dùng class tiện ích
+  của Tailwind (`flex`, `p-4`, `text-sm`…). Giữ như vậy để một giao diện chỉ có một nguồn quy tắc.
+- `.sr-only` là class của dự án (trong `styles/ui.css`), không phải của Tailwind.
+- Không dùng `style={...}` để tạo kiểu. Ngoại lệ là truyền biến CSS động, ví dụ `--slide-duration` ở `HeroBanner`.
+
+### Nạp CSS ở đâu
+
+| Phạm vi | Nạp ở | Ví dụ |
+|---|---|---|
+| Nhiều trang dùng | `@import` trong `src/app/globals.css` | `tokens.css`, `ui.css`, `booking.css`, `listing.css` |
+| Một route | `import` trong `page.tsx` hoặc `layout.tsx` của route | `hotels/layout.tsx` → `hotels.css`; `flights/deals/page.tsx` → `flight-deals.css` |
+| Một khối tự chứa | `import` ngay trong component | `AssistantLauncher` → `assistant.css`; `TicketPage` → `ticket.css`; `CheckInPage` → `check-in.css` |
+
+CSS nạp theo route hay theo component vẫn là CSS toàn cục khi đã tải, nên tiền tố class phải riêng, không dựa vào
+việc "file chỉ nạp ở trang này".
+
+### Thứ tự nạp
+
+1. `globals.css`: `tailwindcss` → `tokens.css` → các file trang → `admin-*.css` → `content.css`, `cart.css` →
+   **`mobile.css` cuối cùng**, để quy tắc cảm ứng dùng chung (vùng bấm, cỡ chữ tối thiểu) thắng các file cũ.
+2. `app/layout.tsx` nạp sau `globals.css`: `coastal.css`, rồi **`refresh.css` cuối cùng** (lớp làm đẹp trang khách,
+   xem "Quy ước giao diện trang khách hàng" ở trên).
+3. CSS của route và component nạp sau, khi trang đó mở.
+
+Thêm file mới vào `globals.css` thì đặt **trước** `mobile.css`. Không thêm gì sau `refresh.css`.
+
+### Tiền tố class
+
+| Tiền tố | Phạm vi | Tiền tố | Phạm vi |
+|---|---|---|---|
+| `sh-` | Khung chung trang đặt chỗ, khách sạn, đơn hàng | `adm-` | Trang quản trị |
+| `ui-` | `components/ui` | `auth-` | Đăng nhập, đăng ký, quên mật khẩu |
+| `tour-`, `detail-`, `departure-` | Tour, chi tiết tour, chọn khu vực khởi hành | `listing-`, `filter-sheet` | Trang danh sách và bộ lọc |
+| `sf-` | Tìm chuyến bay | `fd-` | Vé deal |
+| `mc-` | `MonthCalendar` | `lich-` | Trang `/lich` |
+| `home-`, `hero-` | Trang chủ | `svc-` | Dịch vụ cộng thêm |
+| `cart-` | Giỏ hàng | `ticket-` | Vé điện tử |
+| `checkin-` | Check-in đoàn | `content-`, `help-` | Trang nội dung, trợ giúp |
+| `branch-` | Văn phòng, bản đồ | | |
+
+Khu vực mới thì chọn tiền tố chưa có trong bảng và thêm vào đây. Trạng thái dùng tiền tố `is-` (`is-active`,
+`is-selected`), biến thể dùng `--` (`cart-item--price_changed`).
+
+### Màn hình nhỏ
+
+- Media query đặt ngay cạnh quy tắc nó sửa, trong cùng file. `mobile.css` chỉ dành cho quy tắc cảm ứng dùng chung.
+- Code hiện có dùng khoảng 12 mốc khác nhau (nhiều nhất là 600, 640, 900, 767px). Code mới dùng bộ mốc sau:
+  - `1219px` / `1220px`: header chuyển giữa menu hamburger và menu đầy đủ.
+  - `900px`: bố cục hai cột thành một cột.
+  - `640px`: điện thoại.
+
+  Chỉ dùng mốc khác khi nội dung thật sự vỡ, và ghi lý do trong comment.
+- Kiểm tra ở 360, 390, 768 và 1440px, cả giao diện sáng và tối.

@@ -37,7 +37,7 @@ export function VerifyEmailPanel() {
                 maxLength={254} />
               <Button type="submit" className="auth-submit">Tiếp tục</Button>
             </form>
-            <p className="auth-switch">Đã xác nhận? <Link href="/login">Đăng nhập</Link></p>
+            <p className="auth-switch">Đã xác nhận? <Link href="/dang-nhap">Đăng nhập</Link></p>
           </>
         )}
       </section>

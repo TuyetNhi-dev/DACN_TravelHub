@@ -1,6 +1,6 @@
 "use client";
 
-import { compactMoney, monthLabel, revenueChart } from "@/lib/admin-dashboard";
+import { compactMoney, monthLabel, revenueChart } from "@/lib/admin/dashboard";
 import type { MonthRevenue } from "@/types/admin";
 
 const WIDTH = 720;

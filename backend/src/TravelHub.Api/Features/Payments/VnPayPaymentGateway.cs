@@ -31,7 +31,7 @@ public sealed class VnPayPaymentGateway(IOptions<VnPayOptions> options) : IPayme
         // Checked per call, not at startup: without secrets only simulated payment works.
         if (!opts.IsConfigured)
             throw new ApiException(StatusCodes.Status503ServiceUnavailable, NotConfiguredMessage, NotConfiguredCode);
-        var txnRef = TxnRef(request.BookingCode, request.AttemptNumber);
+        var txnRef = TxnRef(request.BookingCode, request.NowUtc);
         var createDate = ToVnDateTime(request.NowUtc);
         var expireDate = ToVnDateTime(request.HoldExpiresAtUtc);
 
@@ -98,7 +98,7 @@ public sealed class VnPayPaymentGateway(IOptions<VnPayOptions> options) : IPayme
         return new GatewayVerifyResult(true, txnNo, txnRef, amountVnd, responseCode, null);
     }
 
-    /// <summary>Extracts the booking_code from "booking_code-attempt" format.</summary>
+    /// <summary>Extracts the booking_code from "booking_code-unixMs" format.</summary>
     public static string BookingCodeFromTxnRef(string txnRef)
     {
         var i = txnRef.LastIndexOf('-');
@@ -107,7 +107,12 @@ public sealed class VnPayPaymentGateway(IOptions<VnPayOptions> options) : IPayme
 
     // --- helpers ---
 
-    internal static string TxnRef(string bookingCode, int attempt) => $"{bookingCode}-{attempt}";
+    /// <summary>
+    /// VNPAY rejects a reused vnp_TxnRef, and an abandoned attempt leaves no trace in our database, so the
+    /// suffix comes from the clock (Unix milliseconds) instead of a count of recorded payments.
+    /// </summary>
+    internal static string TxnRef(string bookingCode, DateTime nowUtc) =>
+        $"{bookingCode}-{(long)(nowUtc - DateTime.UnixEpoch).TotalMilliseconds}";
 
     private static string BuildHashString(SortedDictionary<string, string> sorted)
         => string.Join("&", sorted.Select(p =>
@@ -131,7 +136,7 @@ public sealed class VnPayPaymentGateway(IOptions<VnPayOptions> options) : IPayme
         => long.TryParse(GetParam(p, "vnp_Amount"), out var raw) ? raw / 100 : 0;
 
     private static GatewayVerifyResult Fail(string txnNo, string txnRef, long amount, string reason)
-        => new(false, txnNo, txnRef, amount, "", reason);
+        => new(false, txnNo, txnRef, amount, "", reason, SignatureValid: false);
 
     private static string DescribeResponseCode(string code) => code switch
     {

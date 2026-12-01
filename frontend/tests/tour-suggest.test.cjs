@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const lib = loadTs('src/lib/tour-suggest.ts', { '@/lib/format': format });
+const lib = loadTs('src/lib/tours/suggest.ts', { '@/lib/format': format });
 
 const suggestions = {
   destinations: [{ id: '8', name: 'Đà Lạt', tourCount: 4 }],
@@ -20,12 +20,12 @@ test('nothing is asked for one letter or less', () => {
 test('destinations come first, then tours, then a plain search of the typed text', () => {
   const options = plain(lib.suggestOptions(' đà lạt ', suggestions));
   assert.deepEqual(options.map(o => o.kind), ['destination', 'tour', 'search']);
-  assert.equal(options[0].href, '/tours?destination=%C4%90%C3%A0+L%E1%BA%A1t');
+  assert.equal(options[0].href, '/tour?destination=%C4%90%C3%A0+L%E1%BA%A1t');
   assert.equal(options[0].detail, '4 tour');
-  assert.equal(options[1].href, '/tours/15');
+  assert.equal(options[1].href, '/tour/15');
   assert.match(options[1].detail, /^Đà Lạt · SH-MN-004 · Từ 2\.990\.000/);
   assert.equal(options[2].label, 'Tìm “đà lạt”');
-  assert.equal(options[2].href, '/tours?q=%C4%91%C3%A0+l%E1%BA%A1t');
+  assert.equal(options[2].href, '/tour?q=%C4%91%C3%A0+l%E1%BA%A1t');
   assert.equal(new Set(options.map(o => o.key)).size, options.length);
 });
 

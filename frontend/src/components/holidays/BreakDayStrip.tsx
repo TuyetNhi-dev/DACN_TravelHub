@@ -1,5 +1,5 @@
 import { formatDate } from "@/lib/format";
-import { breakStrip, type HolidayBreak, type StripDayKind } from "@/lib/holiday-breaks";
+import { breakStrip, type HolidayBreak, type StripDayKind } from "@/lib/calendar/holiday-breaks";
 
 /** Spoken and tooltip names; the strip also differs by border style, so colour is never the only cue. */
 export const STRIP_LABELS: Record<StripDayKind, string> = {

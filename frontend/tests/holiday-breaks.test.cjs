@@ -3,11 +3,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const lunar = loadTs('src/lib/lunar-calendar.ts');
-const holidays = loadTs('src/lib/vn-holidays.ts', { '@/lib/lunar-calendar': lunar });
-const calendar = loadTs('src/lib/flight-calendar.ts');
-const breaks = loadTs('src/lib/holiday-breaks.ts', {
-  '@/lib/flight-calendar': calendar, '@/lib/vn-holidays': holidays,
+const lunar = loadTs('src/lib/calendar/lunar.ts');
+const holidays = loadTs('src/lib/calendar/vn-holidays.ts', { '@/lib/calendar/lunar': lunar });
+const calendar = loadTs('src/lib/flights/calendar.ts');
+const breaks = loadTs('src/lib/calendar/holiday-breaks.ts', {
+  '@/lib/flights/calendar': calendar, '@/lib/calendar/vn-holidays': holidays,
 });
 
 const breaksFrom = today => plain(breaks.holidayBreaks(today));

@@ -3,30 +3,35 @@ namespace TravelHub.Api.Features.Admin.Departures;
 public sealed record AdminDepartureDto(string Id, string TourId, string TourCode, string TourTitle, string BranchId,
     string BranchName, string DepartureLocationId, string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate,
     int Capacity, int ReservedSeats, int MinGuests, decimal AdultPrice, decimal? ChildPrice, string Status,
-    bool CanEdit, int ActiveBookings = 0, string? CancelReason = null);
+    bool CanEdit, int ActiveBookings = 0, string? CancelReason = null, decimal? InfantPrice = null,
+    bool IsNonRefundable = false);
 
 /// <summary>Fields shared by one-day and weekly creation.</summary>
 public sealed record DepartureTermsInput(string? DepartureLocationId, string? OperatingBranchId, int? Capacity,
-    int? MinGuests, decimal? AdultPrice, decimal? ChildPrice);
+    int? MinGuests, decimal? AdultPrice, decimal? ChildPrice, decimal? InfantPrice = null,
+    bool IsNonRefundable = false);
 
+/// <param name="InfantPrice">Empty means the departure takes no infants (migration 018).</param>
 public sealed record CreateDepartureRequest(DateOnly? DepartureDate, string? DepartureLocationId,
-    string? OperatingBranchId, int? Capacity, int? MinGuests, decimal? AdultPrice, decimal? ChildPrice)
+    string? OperatingBranchId, int? Capacity, int? MinGuests, decimal? AdultPrice, decimal? ChildPrice,
+    decimal? InfantPrice = null, bool IsNonRefundable = false)
 {
     public DepartureTermsInput Terms => new(DepartureLocationId, OperatingBranchId, Capacity, MinGuests, AdultPrice,
-        ChildPrice);
+        ChildPrice, InfantPrice, IsNonRefundable);
 }
 
 /// <summary>Weekdays use .NET's numbering: 0 = Sunday … 6 = Saturday.</summary>
 public sealed record BulkDeparturesRequest(DateOnly? FromDate, DateOnly? ToDate, IReadOnlyList<int>? Weekdays,
     string? DepartureLocationId, string? OperatingBranchId, int? Capacity, int? MinGuests, decimal? AdultPrice,
-    decimal? ChildPrice)
+    decimal? ChildPrice, decimal? InfantPrice = null, bool IsNonRefundable = false)
 {
     public DepartureTermsInput Terms => new(DepartureLocationId, OperatingBranchId, Capacity, MinGuests, AdultPrice,
-        ChildPrice);
+        ChildPrice, InfantPrice, IsNonRefundable);
 }
 
+/// <summary>Replaces every term, as for ChildPrice: an omitted InfantPrice stops selling infants.</summary>
 public sealed record UpdateDepartureRequest(string? OperatingBranchId, int? Capacity, int? MinGuests,
-    decimal? AdultPrice, decimal? ChildPrice);
+    decimal? AdultPrice, decimal? ChildPrice, decimal? InfantPrice = null, bool IsNonRefundable = false);
 
 /// <summary>Reason is required when cancelling; it is shown to staff and kept in the audit log.</summary>
 public sealed record DepartureStatusRequest(string? Status, string? Reason = null);
@@ -34,7 +39,7 @@ public sealed record DepartureStatusRequest(string? Status, string? Reason = nul
 public sealed record BulkDeparturesResultDto(int Created, IReadOnlyList<DateOnly> SkippedDates);
 
 public sealed record ValidDepartureTerms(ulong DepartureLocationId, ulong OperatingBranchId, int Capacity,
-    int MinGuests, decimal AdultPrice, decimal? ChildPrice);
+    int MinGuests, decimal AdultPrice, decimal? ChildPrice, decimal? InfantPrice, bool IsNonRefundable);
 
 public sealed record AdminDepartureFilter(ulong? TourId, DateOnly? From, DateOnly? To, string? Status,
     ulong? BranchId = null);

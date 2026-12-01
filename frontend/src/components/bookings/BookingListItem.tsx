@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { SERVICE_LABELS } from "@/lib/booking-rules";
+import { SERVICE_LABELS } from "@/lib/booking/rules";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import type { BookingSummary } from "@/types/booking";
 

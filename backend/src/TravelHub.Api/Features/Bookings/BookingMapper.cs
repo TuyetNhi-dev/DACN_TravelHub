@@ -2,7 +2,8 @@ namespace TravelHub.Api.Features.Bookings;
 
 public static class BookingMapper
 {
-    public static BookingDetailDto ToDetail(BookingDetailRow row, bool canCancel, bool canPay, bool includeCustomer)
+    public static BookingDetailDto ToDetail(BookingDetailRow row, bool canCancel, bool canPay, bool includeCustomer,
+        CancellationQuoteDto? cancellationQuote = null)
     {
         var summary = row.Summary;
         return new BookingDetailDto(
@@ -27,6 +28,9 @@ public static class BookingMapper
             row.Passengers,
             includeCustomer ? summary.Customer : null,
             canCancel,
-            canPay);
+            canPay,
+            cancellationQuote,
+            row.Snapshot?.NonRefundable ?? false,
+            row.Contact);
     }
 }

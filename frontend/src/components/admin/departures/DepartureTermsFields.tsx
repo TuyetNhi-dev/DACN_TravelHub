@@ -1,9 +1,9 @@
 "use client";
 
 import { FieldShell } from "@/components/services/ServiceFields";
-import type { TermsForm } from "@/lib/admin-forms";
-import { MAX_CAPACITY } from "@/lib/admin-departures";
-import { branchOptions } from "@/lib/admin-tours";
+import { CHECKED, type TermsForm } from "@/lib/admin/forms";
+import { MAX_CAPACITY } from "@/lib/admin/departures";
+import { branchOptions } from "@/lib/admin/tours";
 import type { AdminLookups } from "@/types/admin";
 
 interface DepartureTermsFieldsProps {
@@ -16,12 +16,18 @@ interface DepartureTermsFieldsProps {
   onChange: (key: keyof TermsForm, value: string) => void;
 }
 
+const PRICE_FIELDS: [keyof TermsForm, string, boolean, string | undefined][] = [
+  ["adultPrice", "Giá người lớn (VND)", true, undefined],
+  ["childPrice", "Giá trẻ em (VND)", false, "Để trống nếu bằng giá người lớn"],
+  ["infantPrice", "Giá em bé dưới 2 tuổi (VND)", false, "Để trống nếu lịch không nhận em bé"],
+];
+
 /** Seats, minimum group and prices of a departure; shared by "thêm lịch" and "sửa lịch". */
 export function DepartureTermsFields(props: DepartureTermsFieldsProps) {
   const { idPrefix, form, lookups, withLocation, errorOf, onChange } = props;
   const id = (key: string) => `${idPrefix}-${key}`;
   const number = (key: keyof TermsForm, label: string, required = true, hint?: string) => (
-    <FieldShell fieldKey={id(key)} label={label} required={required} hint={hint} error={errorOf(key)}>
+    <FieldShell key={key} fieldKey={id(key)} label={label} required={required} hint={hint} error={errorOf(key)}>
       {a11y => <input {...a11y} inputMode="numeric" value={form[key]} onChange={e => onChange(key, e.target.value)} />}
     </FieldShell>
   );
@@ -52,8 +58,20 @@ export function DepartureTermsFields(props: DepartureTermsFieldsProps) {
       </FieldShell>
       {number("capacity", "Số chỗ", true, `Từ 1 đến ${MAX_CAPACITY}`)}
       {number("minGuests", "Số khách tối thiểu", true, "Dưới số này, lịch được báo chưa đủ khách")}
-      {number("adultPrice", "Giá người lớn (VND)")}
-      {number("childPrice", "Giá trẻ em (VND)", false, "Để trống nếu bằng giá người lớn")}
+      {PRICE_FIELDS.map(([key, label, required, hint]) => number(key, label, required, hint))}
+      <NonRefundableCheck id={id("isNonRefundable")} form={form} onChange={onChange} />
     </div>
+  );
+}
+
+function NonRefundableCheck({ id, form, onChange }: {
+  id: string; form: TermsForm; onChange: DepartureTermsFieldsProps["onChange"];
+}) {
+  return (
+    <label className="sh-check" htmlFor={id}>
+      <input id={id} type="checkbox" checked={form.isNonRefundable === CHECKED}
+        onChange={e => onChange("isNonRefundable", e.target.checked ? CHECKED : "")} />
+      Giá ưu đãi: khách hủy không được hoàn tiền
+    </label>
   );
 }

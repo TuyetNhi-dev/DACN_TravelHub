@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { useNewRequestCount } from "@/hooks/useNewRequestCount";
 import { useSignOut } from "@/hooks/useSignOut";
-import { activeAdminHref, visibleNav } from "@/lib/admin-nav";
+import { activeAdminHref, visibleNav } from "@/lib/admin/nav";
 import { NewRequestBadge } from "../NewRequestBadge";
 import { useAdmin } from "./AdminProvider";
 

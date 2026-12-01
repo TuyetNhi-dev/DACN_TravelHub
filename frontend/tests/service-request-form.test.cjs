@@ -20,7 +20,8 @@ test('choices and limits mirror the server', () => {
   assert.deepEqual(plain(form.AIRPORT_OPTIONS.map(o => o.value)), ['none', 'pickup', 'dropoff', 'both']);
   assert.deepEqual(plain(form.VISA_OPTIONS.map(o => o.value)), ['tourist', 'business', 'family']);
   assert.deepEqual(plain(form.BUDGET_OPTIONS.map(o => o.value)), ['under_3m', '3m_5m', '5m_10m', 'over_10m']);
-  assert.deepEqual(plain(form.PROGRAM_OPTIONS.map(o => o.value)), ['team_building', 'conference', 'incentive', 'custom']);
+  assert.deepEqual(plain(form.PROGRAM_OPTIONS.map(o => o.value)),
+    ['team_building', 'conference', 'incentive', 'custom']);
   assert.equal(form.LIMITS.maxNote, 1000);
 });
 
@@ -55,7 +56,8 @@ test('contact rules: Vietnamese phone with separators, optional email, note leng
   const values = withDetails('visa', { country: 'Úc', visaType: 'tourist', travelDate: '2027-01-10', applicants: '1' });
   assert.equal(form.buildPayload('visa', { ...values, phone: ' (090) 312-34.56 ' }, true).phone, '0903123456');
   assert.deepEqual(Object.keys(errorsOf('visa', { ...values, phone: '+1 415 555 0100' })), ['phone']);
-  assert.deepEqual(Object.keys(errorsOf('visa', { ...values, phone: '12ab', email: 'khach@', note: 'x'.repeat(1001) })).sort(),
+  const invalid = { ...values, phone: '12ab', email: 'khach@', note: 'x'.repeat(1001) };
+  assert.deepEqual(Object.keys(errorsOf('visa', invalid)).sort(),
     ['email', 'note', 'phone']);
   assert.deepEqual(errorsOf('visa', { ...values, phone: '+84903123456', email: 'khach@example.com' }), {});
 });
@@ -68,7 +70,8 @@ test('car rental: seats include the driver, return date within 60 days', () => {
   assert.equal(errors['details.returnDate'], 'Ngày về phải từ ngày đi trở đi, tối đa 60 ngày.');
   assert.ok(errorsOf('car_rental', withDetails('car_rental', { ...base, passengers: '3', returnDate: '2027-02-04' }))
     ['details.returnDate']);
-  assert.deepEqual(errorsOf('car_rental', withDetails('car_rental', { ...base, passengers: '3', returnDate: '2027-02-03' })), {});
+  const car = withDetails('car_rental', { ...base, passengers: '3', returnDate: '2027-02-03' });
+  assert.deepEqual(errorsOf('car_rental', car), {});
 });
 
 test('dates: from today up to two years ahead, real calendar days only', () => {
@@ -106,6 +109,7 @@ test('payload carries only the chosen service fields, numbers as numbers', () =>
 });
 
 test('a 429 gets the dedicated rate-limit message', () => {
-  assert.equal(form.submitErrorMessage({ status: 429, message: 'x' }), 'Bạn gửi quá nhiều yêu cầu, thử lại sau ít phút.');
+  assert.equal(form.submitErrorMessage({ status: 429, message: 'x' }),
+    'Bạn gửi quá nhiều yêu cầu, thử lại sau ít phút.');
   assert.equal(form.submitErrorMessage({ status: 400, message: 'Email không hợp lệ.' }), 'Email không hợp lệ.');
 });

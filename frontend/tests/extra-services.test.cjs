@@ -9,7 +9,8 @@ const phoneVn = loadTs('src/lib/phone-vn.ts');
 const form = loadTs('src/lib/service-request-form.ts', { '@/lib/phone-vn': phoneVn }, { Date });
 
 const textOf = service => [service.name, service.summary, service.lead, ...service.intro,
-  ...service.highlights.flatMap(h => [h.title, h.text]), ...service.faqs.flatMap(f => [f.question, f.answer])].join('\n');
+  ...service.highlights.flatMap(h => [h.title, h.text]),
+  ...service.faqs.flatMap(f => [f.question, f.answer])].join('\n');
 
 test('four services with unique URL-safe slugs, one per request type', () => {
   assert.equal(EXTRA_SERVICES.length, 4);

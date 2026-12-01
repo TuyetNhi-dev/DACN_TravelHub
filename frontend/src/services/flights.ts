@@ -2,7 +2,7 @@ import { apiGet } from "@/lib/api-client";
 import {
   bool, invalid, isoDate, itemEnvelope, list, listEnvelope, num, optIsoDate, optNum, optStr, str, type Row,
 } from "@/lib/decode";
-import { CABIN_CLASSES } from "@/lib/flight-search";
+import { CABIN_CLASSES } from "@/lib/flights/search";
 import type {
   CabinClass, FlexibleFares, FlightDayPrice, FlightDeal, FlightOffer, FlightPriceCalendar, FlightRoute, FlightSearch,
   RoundTripFare,

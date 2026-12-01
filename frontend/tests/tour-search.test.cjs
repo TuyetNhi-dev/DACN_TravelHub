@@ -4,12 +4,12 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const lunar = loadTs('src/lib/lunar-calendar.ts');
-const holidays = loadTs('src/lib/vn-holidays.ts', { '@/lib/lunar-calendar': lunar });
-const display = loadTs('src/lib/tour-display.ts', {
-  '@/lib/format': format, '@/lib/media': {}, '@/lib/vn-holidays': holidays,
+const lunar = loadTs('src/lib/calendar/lunar.ts');
+const holidays = loadTs('src/lib/calendar/vn-holidays.ts', { '@/lib/calendar/lunar': lunar });
+const display = loadTs('src/lib/tours/display.ts', {
+  '@/lib/format': format, '@/lib/media': {}, '@/lib/calendar/vn-holidays': holidays, '@/lib/calendar/lunar': lunar,
 });
-const search = loadTs('src/lib/tour-search.ts', { '@/lib/tour-display': display });
+const search = loadTs('src/lib/tours/search.ts', { '@/lib/tours/display': display });
 
 const params = (filters = {}, region = 'all', page = 1, destinationId = null) => Object.fromEntries(
   search.tourSearchParams({ filters: { ...display.EMPTY_TOUR_FILTERS, ...filters }, region, page, destinationId }));

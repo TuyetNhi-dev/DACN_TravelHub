@@ -2,9 +2,9 @@
 
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useResource, type Resource } from "@/hooks/useResource";
-import type { Region } from "@/lib/departure-region";
-import type { TourFilters } from "@/lib/tour-display";
-import { departureDayParams, tourSearchParams } from "@/lib/tour-search";
+import type { Region } from "@/lib/tours/departure-region";
+import type { TourFilters } from "@/lib/tours/display";
+import { departureDayParams, tourSearchParams } from "@/lib/tours/search";
 import { getTourDepartureDays, searchTours } from "@/services/tours";
 import type { TourDestination } from "@/types/tour";
 

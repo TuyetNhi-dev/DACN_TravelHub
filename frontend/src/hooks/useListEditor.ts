@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { moveItem } from "@/lib/admin-forms";
+import { moveItem } from "@/lib/admin/forms";
 
 export interface Keyed<T> {
   key: number;

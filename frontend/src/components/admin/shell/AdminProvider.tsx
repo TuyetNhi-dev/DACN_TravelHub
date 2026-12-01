@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { SCOPE_STORAGE_KEY, validScope } from "@/lib/admin-forms";
+import { SCOPE_STORAGE_KEY, validScope } from "@/lib/admin/forms";
 import { getAdminContext } from "@/services/admin-catalog";
 import type { AdminContext } from "@/types/admin";
 

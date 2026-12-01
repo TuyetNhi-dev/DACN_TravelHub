@@ -1,5 +1,5 @@
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { policyLabel } from "@/lib/hotel-amenities";
+import { policyLabel } from "@/lib/hotels/amenities";
 import type { HouseRules } from "@/types/hotel";
 
 const POLICY_ICONS: Record<string, IconName> = {

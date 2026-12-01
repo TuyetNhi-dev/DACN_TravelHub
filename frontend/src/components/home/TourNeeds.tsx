@@ -5,7 +5,7 @@ import { Carousel } from "@/components/ui/Carousel";
 import { CardSkeletons } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateMessage";
 import { Tabs } from "@/components/ui/Tabs";
-import { TOUR_GROUPS, toursInGroup, type TourGroupId } from "@/lib/tour-groups";
+import { TOUR_GROUPS, toursInGroup, type TourGroupId } from "@/lib/tours/groups";
 import { useHomeTours } from "./HomeToursProvider";
 import { TourCard } from "./TourCard";
 

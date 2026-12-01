@@ -20,6 +20,21 @@ export interface PendingVerification {
 
 type Values = Record<string, string>;
 
+/** Instant checks; the server repeats every one of them. */
+function registerIssue(values: Values): string {
+  if (values.password !== values.confirmPassword) return "Mật khẩu xác nhận không khớp.";
+  if (values.phone?.trim() && !normalizeVietnamesePhone(values.phone)) return VIETNAMESE_PHONE_MESSAGE;
+  return "";
+}
+
+function registerRequest(values: Values) {
+  return {
+    fullName: values.fullName, email: values.email, password: values.password,
+    confirmPassword: values.confirmPassword, acceptTerms: values.acceptTerms === "on",
+    phone: values.phone?.trim() || null,
+  };
+}
+
 export function useAuthFormSubmit(mode: AuthMode) {
   const router = useRouter();
   const { refresh } = useAuth();
@@ -28,11 +43,7 @@ export function useAuthFormSubmit(mode: AuthMode) {
   const [pending, setPending] = useState<PendingVerification | null>(null);
 
   async function signUp(values: Values) {
-    const result = await register({
-      fullName: values.fullName, email: values.email, password: values.password,
-      confirmPassword: values.confirmPassword, acceptTerms: values.acceptTerms === "on",
-      phone: values.phone?.trim() || null,
-    });
+    const result = await register(registerRequest(values));
     setPending({ email: values.email, ...result });
   }
 
@@ -45,9 +56,9 @@ export function useAuthFormSubmit(mode: AuthMode) {
   function fail(failure: unknown, email: string) {
     if (failure instanceof ApiError && failure.code === EMAIL_NOT_VERIFIED) {
       setPending({ email, message: failure.message, emailSent: false });
-      return;
+    } else {
+      setError(failure instanceof ApiError ? failure.message : "Không thể kết nối. Vui lòng thử lại.");
     }
-    setError(failure instanceof ApiError ? failure.message : "Không thể kết nối. Vui lòng thử lại.");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -55,10 +66,7 @@ export function useAuthFormSubmit(mode: AuthMode) {
     if (busy) return;
     const values = Object.fromEntries(new FormData(event.currentTarget)) as Values;
     const issue = mode === "register" ? registerIssue(values) : "";
-    if (issue) {
-      setError(issue);
-      return;
-    }
+    if (issue) { setError(issue); return; }
     setBusy(true);
     setError("");
     try {
@@ -70,15 +78,6 @@ export function useAuthFormSubmit(mode: AuthMode) {
     }
   }
 
-  /** Instant checks; the server repeats every one of them. */
-  function registerIssue(values: Values): string {
-    if (values.password !== values.confirmPassword) return "Mật khẩu xác nhận không khớp.";
-    if (values.phone?.trim() && !normalizeVietnamesePhone(values.phone)) return VIETNAMESE_PHONE_MESSAGE;
-    return "";
-  }
-
-  /** Back to the form, e.g. after a typo in the email address. */
-  const reset = () => setPending(null);
-
-  return { busy, error, pending, submit, reset };
+  // reset: back to the form, e.g. after a typo in the email address.
+  return { busy, error, pending, submit, reset: () => setPending(null) };
 }

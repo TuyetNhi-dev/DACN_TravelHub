@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const DATA_PROTECTION_PATH = "/bao-ve-du-lieu-ca-nhan";
-export const TERMS_PATH = "/terms";
+export const TERMS_PATH = "/dieu-khoan";
 
 interface TermsConsentProps {
   name: string;

@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ApiError } from "@/lib/api-client";
-import { statusActionsFor, tourEditHref } from "@/lib/admin-tours";
+import { statusActionsFor, tourEditHref } from "@/lib/admin/tours";
 import { cloneTour, setTourStatus } from "@/services/admin-catalog";
-import type { AdminTourDetail, TourStatus } from "@/types/admin";
+import type { AdminTourDetail, TourStatus } from "@/types/admin-catalog";
 import { SectionMessage, type SectionMessageValue } from "./SectionMessage";
 import { TourStatusBadge } from "./TourStatusBadge";
 

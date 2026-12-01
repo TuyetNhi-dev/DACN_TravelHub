@@ -2,7 +2,10 @@ import { apiGet } from "@/lib/api-client";
 import {
   bool, invalid, isRecord, itemEnvelope, list, num, optNum, optStr, pagedListEnvelope, str, type Row,
 } from "@/lib/decode";
-import type { HotelAmenity, HotelDetail, HotelPolicy, HotelSummary, HouseRules, RoomType } from "@/types/hotel";
+import { stayParams } from "@/lib/hotels/stay";
+import type {
+  HotelAmenity, HotelDetail, HotelPolicy, HotelSummary, HouseRules, RoomType, Stay,
+} from "@/types/hotel";
 
 const RESOURCE = "khách sạn";
 
@@ -26,6 +29,7 @@ function decodeRoomType(row: Row): RoomType {
     description: optStr(row, "description", RESOURCE),
     referencePricePerNight: optNum(row, "referencePricePerNight", RESOURCE),
     offerTerms: optStr(row, "offerTerms", RESOURCE),
+    offerNonRefundable: bool(row, "offerNonRefundable", RESOURCE),
   };
 }
 
@@ -61,17 +65,19 @@ export function decodeHotelDetail(row: Row): HotelDetail {
 }
 
 export async function getHotels(
-  params?: { page?: number; pageSize?: number },
+  params?: { page?: number; pageSize?: number; search?: URLSearchParams },
   signal?: AbortSignal,
 ): Promise<{ items: HotelSummary[]; total: number }> {
-  const query = new URLSearchParams();
+  const query = new URLSearchParams(params?.search);
   if (params?.page) query.set("page", String(params.page));
   if (params?.pageSize) query.set("pageSize", String(params.pageSize));
   const qs = query.size ? "?" + query : "";
   return pagedListEnvelope(await apiGet("/api/hotels" + qs, signal), decodeHotel, RESOURCE);
 }
 
-export async function getHotel(id: string, signal?: AbortSignal): Promise<HotelDetail> {
-  const value = await apiGet("/api/hotels/" + encodeURIComponent(id), signal);
+/** With a stay, room and "from" prices are the contract prices covering every night of it; otherwise today's. */
+export async function getHotel(id: string, stay?: Stay | null, signal?: AbortSignal): Promise<HotelDetail> {
+  const qs = stay ? "?" + stayParams(stay) : "";
+  const value = await apiGet("/api/hotels/" + encodeURIComponent(id) + qs, signal);
   return itemEnvelope(value, decodeHotelDetail, RESOURCE);
 }

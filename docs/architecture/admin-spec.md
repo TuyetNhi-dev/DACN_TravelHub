@@ -168,7 +168,7 @@ phím, không thêm thư viện. Mọi trang có trạng thái đang tải, rỗ
 | Q1 | Xuất Excel | **.xlsx thật**, tự ghi định dạng OpenXML tối giản bằng `System.IO.Compression` (không thêm thư viện). Phương án khác: CSV UTF-8 có BOM, hoặc thêm NuGet ClosedXML |
 | Q2 | Đơn khách sạn/vé không có chi nhánh | Chỉ nhân viên phạm vi toàn quốc thấy và xử lý |
 | Q3 | Yêu cầu dịch vụ | Giữ là hàng đợi chung, mọi nhân viên thấy |
-| Q4 | Khách chọn khu vực | Popup giữ 6 lựa chọn, ánh xạ về 3 khu vực (Tây Nguyên → Trung; TP.HCM, Đông Nam Bộ, Tây Nam Bộ → Nam); `/tours` và trang chủ **xếp ưu tiên** thay vì lọc bỏ như hiện nay |
+| Q4 | Khách chọn khu vực | Popup giữ 6 lựa chọn, ánh xạ về 3 khu vực (Tây Nguyên → Trung; TP.HCM, Đông Nam Bộ, Tây Nam Bộ → Nam); `/tour` và trang chủ **xếp ưu tiên** thay vì lọc bỏ như hiện nay |
 | Q5 | Số khách tối thiểu | Mặc định 10, sửa được từng lịch |
 | Q6 | Trang Nhân viên & phân quyền | Làm (cần để gán phạm vi mà không phải sửa database tay) |
 | Q7 | Nhân viên hiện có | Giữ nguyên STAFF/ADMIN `global` từ migration 007 |

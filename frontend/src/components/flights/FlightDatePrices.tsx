@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { flightSearchParams } from "@/lib/flight-search";
+import { flightSearchParams } from "@/lib/flights/search";
 import type { FlightRoute, FlightSearch } from "@/types/flight";
 import { PriceCalendar } from "./PriceCalendar";
 import { PriceStrip } from "./PriceStrip";
@@ -16,7 +16,7 @@ interface FlightDatePricesProps {
 export function FlightDatePrices({ route, search }: FlightDatePricesProps) {
   const router = useRouter();
   const [showMonth, setShowMonth] = useState(false);
-  const pick = (date: string) => router.push("/flights?" + flightSearchParams({ ...search, date }));
+  const pick = (date: string) => router.push("/ve-may-bay?" + flightSearchParams({ ...search, date }));
 
   return (
     <div className="fp-dates">

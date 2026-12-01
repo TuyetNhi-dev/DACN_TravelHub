@@ -9,7 +9,8 @@ public sealed class CartRepository(MySqlConnectionFactory connections)
     private const string DepartureSelect = """
         SELECT d.id AS departure_id, t.id AS tour_id, t.code, t.title, t.status AS tour_status,
             destination.name AS destination, cover.image_url, cover.alt_text, origin.name AS departure_from,
-            d.departure_date, d.return_date, d.capacity, d.reserved_seats, d.adult_price, d.child_price, d.status
+            d.departure_date, d.return_date, d.capacity, d.reserved_seats, d.adult_price, d.child_price, d.status,
+            d.infant_price
         FROM tour_departures d
         JOIN tours t ON t.id = d.tour_id
         JOIN locations destination ON destination.id = t.destination_id
@@ -23,7 +24,8 @@ public sealed class CartRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand("""
-            SELECT id, tour_departure_id, adult_count, child_count, adult_price_seen, child_price_seen, updated_at
+            SELECT id, tour_departure_id, adult_count, child_count, adult_price_seen, child_price_seen, updated_at,
+                infant_count, infant_price_seen
             FROM cart_items WHERE user_id = @user ORDER BY updated_at DESC, id DESC
             """, connection);
         command.Parameters.AddWithValue("@user", userId);
@@ -61,17 +63,21 @@ public sealed class CartRepository(MySqlConnectionFactory connections)
         foreach (var item in items)
         {
             await using var command = new MySqlCommand("""
-                INSERT INTO cart_items (user_id, tour_departure_id, adult_count, child_count, adult_price_seen,
-                    child_price_seen, created_at, updated_at)
-                VALUES (@user, @departure, @adults, @children, @adultPrice, @childPrice, @now, @now) AS new
+                INSERT INTO cart_items (user_id, tour_departure_id, adult_count, child_count, infant_count,
+                    adult_price_seen, child_price_seen, infant_price_seen, created_at, updated_at)
+                VALUES (@user, @departure, @adults, @children, @infants, @adultPrice, @childPrice, @infantPrice,
+                    @now, @now) AS new
                 ON DUPLICATE KEY UPDATE adult_count = new.adult_count, child_count = new.child_count,
-                    adult_price_seen = new.adult_price_seen, child_price_seen = new.child_price_seen,
+                    infant_count = new.infant_count, adult_price_seen = new.adult_price_seen,
+                    child_price_seen = new.child_price_seen, infant_price_seen = new.infant_price_seen,
                     updated_at = new.updated_at
                 """, connection, transaction);
             command.Parameters.AddWithValue("@user", userId);
             command.Parameters.AddWithValue("@departure", item.Choice.DepartureId);
             command.Parameters.AddWithValue("@adults", item.Choice.AdultCount);
             command.Parameters.AddWithValue("@children", item.Choice.ChildCount);
+            command.Parameters.AddWithValue("@infants", item.Choice.InfantCount);
+            command.Parameters.AddWithValue("@infantPrice", item.InfantPrice);
             command.Parameters.AddWithValue("@adultPrice", item.AdultPrice);
             command.Parameters.AddWithValue("@childPrice", item.ChildPrice);
             command.Parameters.AddWithValue("@now", item.UpdatedAt ?? nowUtc);
@@ -98,7 +104,9 @@ public sealed class CartRepository(MySqlConnectionFactory connections)
         reader.GetInt32("child_count"),
         reader.GetDecimal("adult_price_seen"),
         reader.GetNullableDecimal("child_price_seen"),
-        reader.GetUtcDateTime("updated_at"));
+        reader.GetUtcDateTime("updated_at"),
+        reader.GetInt32("infant_count"),
+        reader.GetNullableDecimal("infant_price_seen"));
 
     private static CartDepartureRow ReadDeparture(MySqlDataReader reader) => new(
         reader.GetId("departure_id"),
@@ -116,5 +124,6 @@ public sealed class CartRepository(MySqlConnectionFactory connections)
         reader.GetInt32("reserved_seats"),
         reader.GetDecimal("adult_price"),
         reader.GetNullableDecimal("child_price"),
-        reader.GetString("status"));
+        reader.GetString("status"),
+        reader.GetNullableDecimal("infant_price"));
 }

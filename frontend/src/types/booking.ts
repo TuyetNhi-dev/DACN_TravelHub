@@ -12,7 +12,8 @@ export type BookingItemStatus =
   | "completed"
   | "failed";
 
-export type PassengerType = "adult" | "child";
+/** Infants (under 2 on the departure date) only exist on tours; flights take adults and children. */
+export type PassengerType = "adult" | "child" | "infant";
 
 export interface PassengerInput {
   fullName: string;
@@ -50,6 +51,21 @@ export interface PriceLine {
   amount: number;
 }
 
+/** What cancelling a paid tour now would cost (mirrors CancellationQuoteDto); computed by the server. */
+export interface CancellationQuote {
+  daysBeforeDeparture: number;
+  feePercent: number;
+  fee: number;
+  refundAmount: number;
+  /** Promotional departure: cancelling is allowed but refunds nothing. */
+  nonRefundable: boolean;
+}
+
+export interface CancellationTier {
+  minDaysBefore: number;
+  feePercent: number;
+}
+
 export interface BookingDetail extends BookingSummary {
   endDate: string | null;
   subtotal: number;
@@ -61,13 +77,32 @@ export interface BookingDetail extends BookingSummary {
   paidAt: string | null;
   canCancel: boolean;
   canPay: boolean;
+  /** Set only when cancelling costs a fee (a paid tour); the cancel request must echo its refund. */
+  cancellationQuote: CancellationQuote | null;
+  /** Ordered at a "giá ưu đãi, không hoàn hủy" rate. */
+  nonRefundable: boolean;
+  /** Set when the order was booked for someone else (đặt hộ). */
+  contact: BookingContact | null;
 }
+
+/** Đặt hộ: who SàiHành contacts about the order; null = the account holder. Email is optional. */
+export interface BookingContactInput {
+  fullName: string;
+  phone: string;
+  email: string | null;
+}
+
+/** The contact stored on an order booked for someone else (phone normalised by the server). */
+export type BookingContact = BookingContactInput;
 
 export interface TourBookingRequest {
   departureId: string;
   adultCount: number;
   childCount: number;
+  /** Infants take no seat; each one needs a birth date in `passengers`. */
+  infantCount: number;
   passengers: PassengerInput[];
+  contact: BookingContactInput | null;
 }
 
 export interface HotelBookingRequest {
@@ -77,9 +112,11 @@ export interface HotelBookingRequest {
   roomCount: number;
   guestCount: number;
   leadGuestName: string;
+  contact: BookingContactInput | null;
 }
 
 export interface FlightBookingRequest {
   offerId: string;
   passengers: PassengerInput[];
+  contact: BookingContactInput | null;
 }

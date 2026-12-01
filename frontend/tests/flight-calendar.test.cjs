@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const cal = loadTs('src/lib/flight-calendar.ts');
+const cal = loadTs('src/lib/flights/calendar.ts');
 
 test('day arithmetic crosses month and year ends', () => {
   assert.equal(cal.addDays('2026-12-30', 3), '2027-01-02');
@@ -52,7 +52,7 @@ test('flexible fares decode outbound days, return days and round-trip totals', a
   class ApiError extends Error {}
   const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } });
   const format = loadTs('src/lib/format.ts');
-  const search = loadTs('src/lib/flight-search.ts', { '@/lib/format': format });
+  const search = loadTs('src/lib/flights/search.ts', { '@/lib/format': format });
   let requested = '';
   const service = loadTs('src/services/flights.ts', {
     '@/lib/api-client': { apiGet: async url => { requested = url; return { data: {
@@ -63,7 +63,7 @@ test('flexible fares decode outbound days, return days and round-trip totals', a
       cheapestTotal: null,
     } }; } },
     '@/lib/decode': decode,
-    '@/lib/flight-search': search,
+    '@/lib/flights/search': search,
   });
   const route = { from: 'SGN', to: 'HAN', cabin: 'economy' };
   const fares = await service.getFlexibleFares(route, '2026-12-10', '2026-12-12');

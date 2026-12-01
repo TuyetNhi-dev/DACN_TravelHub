@@ -5,7 +5,7 @@ import { Gallery } from "@/components/ui/Gallery";
 import { CardSkeletons } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { cheapestFlightsTo, placeName, sameCity } from "@/lib/destinations";
+import { cheapestFlightsTo, placeName, sameCity } from "@/lib/tours/destinations";
 import { formatCurrency } from "@/lib/format";
 import { getDestinationImages } from "@/lib/media";
 import { getUpcomingFlights } from "@/services/flights";

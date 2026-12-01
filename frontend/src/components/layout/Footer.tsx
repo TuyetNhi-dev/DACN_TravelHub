@@ -19,8 +19,8 @@ const LINK_COLUMNS = [
     { label: "Kỳ nghỉ lễ", href: "/ky-nghi" },
   ] },
   { title: "Điều kiện & điều khoản", links: [
-    { label: "Chính sách riêng tư", href: "/privacy" },
-    { label: "Thỏa thuận sử dụng", href: "/terms" },
+    { label: "Chính sách riêng tư", href: "/chinh-sach-rieng-tu" },
+    { label: "Thỏa thuận sử dụng", href: "/dieu-khoan" },
     { label: "Bảo vệ dữ liệu cá nhân", href: "/bao-ve-du-lieu-ca-nhan" },
     { label: "Hủy & hoàn tiền", href: "/huy-va-hoan-tien" },
   ] },

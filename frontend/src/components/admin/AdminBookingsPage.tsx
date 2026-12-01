@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessa
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useResource } from "@/hooks/useResource";
 import { getAdminLookups } from "@/services/admin-catalog";
-import { ITEM_STATUS_OPTIONS, SERVICE_LABELS } from "@/lib/booking-rules";
+import { ITEM_STATUS_OPTIONS, SERVICE_LABELS } from "@/lib/booking/rules";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { getAdminBookings, type AdminBookingFilter } from "@/services/admin";
 import type { BookingItemStatus, BookingSummary, ServiceType } from "@/types/booking";

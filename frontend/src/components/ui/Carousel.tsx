@@ -45,14 +45,28 @@ export function Carousel({ label, children }: { label: string; children: ReactNo
           </li>
         ))}
       </ul>
-      <button type="button" className="ui-carousel-arrow ui-carousel-arrow--prev" onClick={() => page(-1)}
-        disabled={edges.start} aria-label="Xem mục trước">
+      <CarouselArrows atStart={edges.start} atEnd={edges.end} onPage={page} />
+    </div>
+  );
+}
+
+interface CarouselArrowsProps {
+  atStart: boolean;
+  atEnd: boolean;
+  onPage: (direction: 1 | -1) => void;
+}
+
+function CarouselArrows({ atStart, atEnd, onPage }: CarouselArrowsProps) {
+  return (
+    <>
+      <button type="button" className="ui-carousel-arrow ui-carousel-arrow--prev" onClick={() => onPage(-1)}
+        disabled={atStart} aria-label="Xem mục trước">
         <span className="ui-flip"><Icon name="arrow" size={18} /></span>
       </button>
-      <button type="button" className="ui-carousel-arrow ui-carousel-arrow--next" onClick={() => page(1)}
-        disabled={edges.end} aria-label="Xem mục tiếp theo">
+      <button type="button" className="ui-carousel-arrow ui-carousel-arrow--next" onClick={() => onPage(1)}
+        disabled={atEnd} aria-label="Xem mục tiếp theo">
         <Icon name="arrow" size={18} />
       </button>
-    </div>
+    </>
   );
 }

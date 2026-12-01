@@ -3,9 +3,9 @@
 import { useState, type FormEvent } from "react";
 import { useListEditor } from "@/hooks/useListEditor";
 import { useSectionSave } from "@/hooks/useSectionSave";
-import { EMPTY_IMAGE, imageRowsFrom, MAX_TOUR_IMAGES, toImageInputs, type ImageRow } from "@/lib/admin-tour-images";
+import { EMPTY_IMAGE, imageRowsFrom, MAX_TOUR_IMAGES, toImageInputs, type ImageRow } from "@/lib/admin/tour-images";
 import { saveTourImages } from "@/services/admin-catalog";
-import type { AdminTourDetail } from "@/types/admin";
+import type { AdminTourDetail } from "@/types/admin-catalog";
 import { ImageRowFields } from "./ImageRowFields";
 import { LibraryPicker } from "./LibraryPicker";
 import { RowControls } from "./RowControls";

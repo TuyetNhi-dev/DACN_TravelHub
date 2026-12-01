@@ -1,6 +1,6 @@
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { formatDate } from "@/lib/format";
-import { tourDuration } from "@/lib/tour-display";
+import { tourDuration } from "@/lib/tours/display";
 import type { TourDeparture, TourSummary } from "@/types/tour";
 
 interface Highlight {

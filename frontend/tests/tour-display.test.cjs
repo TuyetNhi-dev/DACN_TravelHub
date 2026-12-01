@@ -4,10 +4,10 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const lunar = loadTs('src/lib/lunar-calendar.ts');
-const holidays = loadTs('src/lib/vn-holidays.ts', { '@/lib/lunar-calendar': lunar });
-const lib = loadTs('src/lib/tour-display.ts', {
-  '@/lib/format': format, '@/lib/media': {}, '@/lib/vn-holidays': holidays,
+const lunar = loadTs('src/lib/calendar/lunar.ts');
+const holidays = loadTs('src/lib/calendar/vn-holidays.ts', { '@/lib/calendar/lunar': lunar });
+const lib = loadTs('src/lib/tours/display.ts', {
+  '@/lib/format': format, '@/lib/media': {}, '@/lib/calendar/vn-holidays': holidays, '@/lib/calendar/lunar': lunar,
 });
 const filters = changes => ({ ...lib.EMPTY_TOUR_FILTERS, ...changes });
 const tour = (id, destination, price, days, dates = []) => ({
@@ -55,4 +55,9 @@ test('a departure row names the holidays its trip touches, not every mùng 1 or 
   assert.deepEqual(plain(lib.tripHolidayNames({ departureDate: '2026-12-31', returnDate: '2027-01-02' })),
     ['Tết Dương lịch']);
   assert.deepEqual(plain(lib.tripHolidayNames({ departureDate: '2026-12-08', returnDate: '2026-12-10' })), []);
+});
+
+test('departure rows show the lunar date, mùng 1 Tết included', () => {
+  assert.equal(lib.lunarDateLabel('2025-01-29'), 'Âm lịch 1/1');
+  assert.equal(lib.lunarDateLabel('2025-07-25'), 'Âm lịch 1/6 nhuận');
 });

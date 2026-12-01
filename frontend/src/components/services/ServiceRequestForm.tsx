@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useServiceRequestForm } from "@/hooks/useServiceRequestForm";
-import { addDays } from "@/lib/flight-calendar";
+import { addDays } from "@/lib/flights/calendar";
 import { DETAIL_FIELDS, LIMITS, PRIVACY_HINT } from "@/lib/service-request-form";
 import type { ServiceRequestCreated, ServiceRequestType } from "@/types/service-request";
 import { DetailInput, FieldShell } from "./ServiceFields";
@@ -84,7 +84,13 @@ function ContactFields({ values, errorOf, onChange, onBlur }: ContactProps) {
   );
 }
 
-function ConsentField({ checked, error, onChange }: { checked: boolean; error?: string; onChange: (v: boolean) => void }) {
+interface ConsentFieldProps {
+  checked: boolean;
+  error?: string;
+  onChange: (v: boolean) => void;
+}
+
+function ConsentField({ checked, error, onChange }: ConsentFieldProps) {
   return (
     <div className={error ? "svc-consent has-error" : "svc-consent"}>
       <label className="sh-check">

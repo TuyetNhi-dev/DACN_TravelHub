@@ -2,7 +2,7 @@
 
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useResource } from "@/hooks/useResource";
-import { canSuggest } from "@/lib/tour-suggest";
+import { canSuggest } from "@/lib/tours/suggest";
 import { getTourSuggestions } from "@/services/tours";
 
 const TYPING_DELAY_MS = 250;

@@ -3,17 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PriceSummary } from "@/components/bookings/PriceSummary";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
-import { flightTotal } from "@/lib/flight-search";
-import { QuoteNotice } from "@/components/ui/QuoteNotice";
-import { isDeal, seatShortage } from "@/lib/flight-deals";
-import { formatCurrency, formatTime } from "@/lib/format";
+import { seatShortage } from "@/lib/flights/deals";
+import { formatTime } from "@/lib/format";
 import { createFlightBooking } from "@/services/bookings";
 import type { BookingDetail, PassengerInput } from "@/types/booking";
 import type { FlightOffer } from "@/types/flight";
-import { DealNotice } from "./DealBadges";
-import { FlightBookingForm } from "./FlightBookingForm";
+import { FlightBookingForm, FlightFareSummary } from "./FlightBookingForm";
 import { FlightCard } from "./FlightCard";
 import { SEPARATE_ORDERS_NOTE } from "./RoundTripResults";
 
@@ -58,23 +54,18 @@ interface ReturnLegStepProps {
 function ReturnLegStep({ outboundBooking, inbound, passengers }: ReturnLegStepProps) {
   const router = useRouter();
   const { submit, busy, error } = useBookingSubmit();
-  const outboundHref = `/bookings/${encodeURIComponent(outboundBooking.id)}?created=1`;
+  const outboundHref = `/don-hang/${encodeURIComponent(outboundBooking.id)}?created=1`;
   const shortage = seatShortage(inbound, passengers.length);
-  const send = () => void submit(() => createFlightBooking({ offerId: inbound.offerId, passengers }),
-    booking => router.push(`/bookings/${encodeURIComponent(booking.id)}?created=1`));
+  // The return leg is the same trip: same travellers and the same đặt hộ contact as the outbound order.
+  const send = () => void submit(() => createFlightBooking({
+    offerId: inbound.offerId, passengers, contact: outboundBooking.contact,
+  }),
+    booking => router.push(`/don-hang/${encodeURIComponent(booking.id)}?created=1`));
 
   return (
     <div className="sh-two-column">
       <div>
-        <p className="sh-success" role="status">
-          Đã tạo đơn chiều đi, mã <strong>{outboundBooking.code}</strong>. Đặt chiều về ngay bên dưới.
-        </p>
-        {outboundBooking.holdExpiresAt && (
-          <p className="sh-error" role="note">
-            Chiều đi là vé deal, ghế được giữ đến {formatTime(outboundBooking.holdExpiresAt)}. Nhớ thanh toán đơn
-            {" "}{outboundBooking.code} trong hạn, nếu không ghế sẽ được trả lại.
-          </p>
-        )}
+        <OutboundCreatedNotice booking={outboundBooking} />
         <FlightCard offer={inbound} passengers={passengers.length} showTerms />
         <section className="sh-panel">
           <h2>Hành khách chiều về</h2>
@@ -86,11 +77,7 @@ function ReturnLegStep({ outboundBooking, inbound, passengers }: ReturnLegStepPr
       </div>
       <aside className="sh-panel sh-sticky" aria-label="Tóm tắt chiều về">
         <h2>Chiều về</h2>
-        <PriceSummary total={flightTotal(inbound, passengers.length)} lines={[{
-          label: isDeal(inbound) ? "Giá deal / khách" : "Giá hợp đồng / khách",
-          value: formatCurrency(inbound.referencePrice),
-        }]} />
-        {isDeal(inbound) ? <DealNotice /> : <QuoteNotice service="flight" />}
+        <FlightFareSummary offer={inbound} passengers={passengers.length} />
         {shortage && <p className="sh-error" role="alert">{shortage}</p>}
         {error && <p className="sh-error" role="alert">{error}</p>}
         <button type="button" className="btn btn-primary" disabled={busy || shortage !== null} onClick={send}>
@@ -99,5 +86,21 @@ function ReturnLegStep({ outboundBooking, inbound, passengers }: ReturnLegStepPr
         <Link className="btn btn-outline" href={outboundHref}>Để sau, xem đơn chiều đi</Link>
       </aside>
     </div>
+  );
+}
+
+function OutboundCreatedNotice({ booking }: { booking: BookingDetail }) {
+  return (
+    <>
+      <p className="sh-success" role="status">
+        Đã tạo đơn chiều đi, mã <strong>{booking.code}</strong>. Đặt chiều về ngay bên dưới.
+      </p>
+      {booking.holdExpiresAt && (
+        <p className="sh-error" role="note">
+          Chiều đi là vé deal, ghế được giữ đến {formatTime(booking.holdExpiresAt)}. Nhớ thanh toán đơn
+          {" "}{booking.code} trong hạn, nếu không ghế sẽ được trả lại.
+        </p>
+      )}
+    </>
   );
 }

@@ -15,7 +15,7 @@ export function HeaderSearch() {
   const box = useSearchCombobox();
   const optionId = (index: number) => `${listId}-${box.options[index]?.key}`;
   return (
-    <Form action="/tours" role="search" aria-label="Tìm tour trên SàiHành" className="header-search"
+    <Form action="/tour" role="search" aria-label="Tìm tour trên SàiHành" className="header-search"
       onSubmit={box.close}>
       <input name="q" type="search" role="combobox" aria-label="Tên tour hoặc điểm đến" aria-autocomplete="list"
         aria-expanded={box.showList} aria-controls={listId}

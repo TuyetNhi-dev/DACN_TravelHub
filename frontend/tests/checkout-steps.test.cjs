@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('./load-ts.cjs');
 
-const { tourCheckoutStep } = loadTs('src/lib/booking-rules.ts');
+const { tourCheckoutStep } = loadTs('src/lib/booking/rules.ts');
 const tour = (extra = {}) => ({
   serviceType: 'tour', holdExpiresAt: '2026-11-23T10:10:00Z', status: 'pending', paidAt: null, canPay: true, ...extra,
 });

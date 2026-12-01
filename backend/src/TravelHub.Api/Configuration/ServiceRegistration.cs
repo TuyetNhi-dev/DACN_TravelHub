@@ -59,6 +59,7 @@ public static class ServiceRegistration
         services.AddSingleton<VnPayPaymentGateway>();
         services.AddSingleton<SimulatedPaymentGateway>();
         services.AddScoped<BookingPaymentService>();
+        services.AddScoped<BookingEmailNotifier>();
         services.AddHostedService<TourHoldExpiryJob>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddScoped<AuthRepository>().AddScoped<AuthService>();
@@ -120,6 +121,7 @@ public static class ServiceRegistration
         app.MapBranchEndpoints();
         app.MapAuthEndpoints();
         app.MapBookingEndpoints();
+        app.MapVnPayEndpoints();
         app.MapAdminEndpoints();
         app.MapAdminCatalogEndpoints();
         app.MapAdminSystemEndpoints();

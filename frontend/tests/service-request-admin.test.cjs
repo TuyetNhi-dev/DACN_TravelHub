@@ -6,7 +6,7 @@ const { loadTs, plain } = require('./load-ts.cjs');
 const phoneVn = loadTs('src/lib/phone-vn.ts');
 const form = loadTs('src/lib/service-request-form.ts', { '@/lib/phone-vn': phoneVn }, { Date });
 const types = loadTs('src/types/service-request.ts');
-const admin = loadTs('src/lib/service-request-admin.ts', {
+const admin = loadTs('src/lib/admin/service-requests.ts', {
   '@/lib/service-request-form': form,
   '@/types/service-request': types,
 });

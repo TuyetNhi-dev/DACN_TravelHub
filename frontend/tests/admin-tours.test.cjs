@@ -3,8 +3,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const tours = loadTs('src/lib/admin-tours.ts');
-const forms = loadTs('src/lib/admin-forms.ts');
+const tours = loadTs('src/lib/admin/tours.ts');
+const forms = loadTs('src/lib/admin/forms.ts');
 
 test('status actions offer every settable status except the current one, and none for an archived tour', () => {
   const statuses = status => plain(tours.statusActionsFor(status)).map(action => action.status);

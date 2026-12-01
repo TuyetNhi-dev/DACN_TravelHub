@@ -2,8 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@/components/ui/Icon";
 import { formatCurrency } from "@/lib/format";
-import { amenitiesOf } from "@/lib/hotel-filters";
-import { stayParams } from "@/lib/hotel-stay";
+import { amenitiesOf } from "@/lib/hotels/filters";
+import { stayParams } from "@/lib/hotels/stay";
 import { getHotelImages } from "@/lib/media";
 import type { HotelSummary, Stay } from "@/types/hotel";
 
@@ -12,7 +12,7 @@ const CARD_SIZES = "(max-width: 760px) 100vw, 220px";
 
 export function HotelCard({ hotel, stay }: { hotel: HotelSummary; stay: Stay }) {
   const image = getHotelImages(hotel)[0];
-  const href = `/hotels/${encodeURIComponent(hotel.id)}?${stayParams(stay)}`;
+  const href = `/khach-san/${encodeURIComponent(hotel.id)}?${stayParams(stay)}`;
   return (
     <article className="sh-hotel-card">
       <Link href={href} className="sh-hotel-card-image" aria-label={`Xem ${hotel.name}`}>

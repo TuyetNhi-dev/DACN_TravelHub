@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const lib = loadTs('src/lib/admin-tour-content.ts');
+const lib = loadTs('src/lib/admin/tour-content.ts');
 
 test('itinerary rows follow the day number and save trimmed, renumbered, with empty text as null', () => {
   const rows = plain(lib.dayRowsFrom([

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { MonthCalendar } from "@/components/calendar/MonthCalendar";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { weekdayName } from "@/lib/flight-calendar";
+import { weekdayName } from "@/lib/flights/calendar";
 import { formatDate, vietnamToday } from "@/lib/format";
-import { formatLunar } from "@/lib/lunar-calendar";
-import { upcomingHolidays, type UpcomingHoliday } from "@/lib/vn-holidays";
+import { formatLunar } from "@/lib/calendar/lunar";
+import { upcomingHolidays, type UpcomingHoliday } from "@/lib/calendar/vn-holidays";
 
 const UPCOMING_COUNT = 3;
 
@@ -61,7 +61,7 @@ function HolidayRow({ item: { holiday, daysLeft } }: { item: UpcomingHoliday }) 
       <div className="home-holiday-actions">
         <span className="home-holiday-left">{daysLeftLabel(daysLeft)}</span>
         {/* Not filtered by occasion yet: /tours does not support a date range or occasion filter. */}
-        <Link className="ui-view-all" href="/tours" aria-label={`Xem tour dịp ${holiday.name}`}>
+        <Link className="ui-view-all" href="/tour" aria-label={`Xem tour dịp ${holiday.name}`}>
           Xem tour dịp này <Icon name="arrow" size={16} />
         </Link>
       </div>

@@ -8,7 +8,8 @@ interface FilterSheetProps {
   /** Accessible name of the filter region, e.g. "Bộ lọc tour". */
   label: string;
   activeCount: number;
-  resultCount: number;
+  /** Null while results are loading: the button then shows no number rather than a wrong one. */
+  resultCount: number | null;
   /** Viewport width (px) at and below which the sidebar no longer fits and becomes a sheet. */
   sheetBelow: number;
   /** Class of the sidebar <aside> on wide screens. */
@@ -42,7 +43,9 @@ export function FilterSheet({ label, activeCount, resultCount, sheetBelow, class
         </div>
         <div className="filter-sheet-body">{children}</div>
         <div className="filter-sheet-foot">
-          <button type="button" className="btn btn-primary" onClick={close}>Xem {resultCount} kết quả</button>
+          <button type="button" className="btn btn-primary" onClick={close}>
+            {resultCount === null ? "Xem kết quả" : `Xem ${resultCount} kết quả`}
+          </button>
         </div>
       </dialog>
     </div>

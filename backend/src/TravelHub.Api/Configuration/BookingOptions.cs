@@ -24,4 +24,35 @@ public sealed class BookingOptions
 
     public TimeSpan HoldSweep =>
         TimeSpan.FromSeconds(HoldSweepSeconds > 0 ? HoldSweepSeconds : DefaultHoldSweepSeconds);
+
+    /// <summary>
+    /// Fee for cancelling a paid tour, by days left before departure. Empty by default on purpose: the
+    /// configuration binder appends to a pre-filled list instead of replacing it, so defaults live in
+    /// <see cref="DefaultCancellationTiers"/>.
+    /// </summary>
+    public List<CancellationTier> CancellationTiers { get; set; } = [];
+
+    /// <summary>Agreed fee table (ROADMAP 7.2, "Mẫu A"); configuration may replace it as a whole.</summary>
+    public static readonly IReadOnlyList<CancellationTier> DefaultCancellationTiers =
+    [
+        new() { MinDaysBefore = 15, FeePercent = 10 },
+        new() { MinDaysBefore = 8, FeePercent = 30 },
+        new() { MinDaysBefore = 4, FeePercent = 50 },
+        new() { MinDaysBefore = 1, FeePercent = 75 },
+        new() { MinDaysBefore = 0, FeePercent = 100 },
+    ];
+
+    /// <summary>Configured tiers, or the defaults; always ordered from the furthest departure.</summary>
+    public IReadOnlyList<CancellationTier> EffectiveCancellationTiers =>
+        (CancellationTiers.Count > 0 ? CancellationTiers : DefaultCancellationTiers)
+            .OrderByDescending(tier => tier.MinDaysBefore).ToList();
+}
+
+/// <summary>
+/// Cancelling at least <see cref="MinDaysBefore"/> days before departure costs <see cref="FeePercent"/>.
+/// </summary>
+public sealed class CancellationTier
+{
+    public int MinDaysBefore { get; set; }
+    public int FeePercent { get; set; }
 }

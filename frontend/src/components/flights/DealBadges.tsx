@@ -1,4 +1,4 @@
-import { DEAL_LOW_SEATS, seatsLeftLabel } from "@/lib/flight-deals";
+import { DEAL_LOW_SEATS, seatsLeftLabel } from "@/lib/flights/deals";
 
 /**
  * "Xác nhận ngay" plus the seats left for a deal; "Chờ xác nhận" for an ordinary partner quote. Only deals may

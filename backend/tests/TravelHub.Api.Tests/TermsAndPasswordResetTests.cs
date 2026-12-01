@@ -158,7 +158,7 @@ public sealed class PasswordResetTests
         Assert.Contains("đặt lại mật khẩu", message.Subject);
         Assert.Contains("https://saihanh.test/quen-mat-khau", message.TextBody);
         Assert.DoesNotContain("<b>An</b>", message.HtmlBody);
-        Assert.DoesNotContain("/verify-email", message.TextBody);
+        Assert.DoesNotContain(VerificationEmail.VerifyPath, message.TextBody);
     }
 }
 

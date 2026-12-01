@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const departure = loadTs('src/lib/departure-region.ts');
-const lib = loadTs('src/lib/destination-region.ts', {
-  '@/lib/departure-region': departure,
+const departure = loadTs('src/lib/tours/departure-region.ts');
+const lib = loadTs('src/lib/tours/destination-region.ts', {
+  '@/lib/tours/departure-region': departure,
   '@/lib/format': format,
 });
 

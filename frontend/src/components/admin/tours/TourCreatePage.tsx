@@ -8,7 +8,7 @@ import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
 import { useTourForm } from "@/hooks/useTourForm";
 import { ApiError } from "@/lib/api-client";
-import { TOUR_LIST_HREF, tourEditHref } from "@/lib/admin-tours";
+import { TOUR_LIST_HREF, tourEditHref } from "@/lib/admin/tours";
 import { createTour, getAdminLookups } from "@/services/admin-catalog";
 import type { AdminLookups } from "@/types/admin";
 import { useAdmin } from "../shell/AdminProvider";

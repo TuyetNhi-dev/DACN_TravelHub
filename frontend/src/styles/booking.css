@@ -110,6 +110,8 @@
 .sh-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
 .sh-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
 .sh-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 760px; }
+/* Short two-column tables (e.g. the cancellation fee table) fit a phone without scrolling. */
+.sh-table--compact { min-width: 0; }
 .sh-table th, .sh-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line-subtle); vertical-align: top; }
 .sh-table th { font-size: max(12px, var(--text-min)); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--surface); }
 .sh-table tr:last-child td { border-bottom: 0; }

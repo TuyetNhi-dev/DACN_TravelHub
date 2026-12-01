@@ -30,6 +30,10 @@ public static class AdminEndpoints
         group.MapGet("/{id}/activity", async (string id, HttpContext http, BookingActivityService service,
             CancellationToken ct) => Results.Ok(new ItemResponse<BookingActivityDto>(
                 await service.GetAsync(http.GetRequiredAccount(), id, ct))));
+        group.MapPost("/{id}/refunds/{refundId}/resolve", async (string id, string refundId,
+            ResolveRefundRequest request, HttpContext http, BookingActivityService service, CancellationToken ct) =>
+            Results.Ok(new ItemResponse<BookingActivityDto>(
+                await service.ResolveRefundAsync(http.GetRequiredAccount(), id, refundId, request, ct))));
         group.MapPost("/{id}/notes", async (string id, BookingNoteRequest request, HttpContext http,
             BookingActivityService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingActivityDto>(
                 await service.AddNoteAsync(http.GetRequiredAccount(), id, request, ct))));

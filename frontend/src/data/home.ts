@@ -45,8 +45,8 @@ export interface NavItem {
 
 export const navigation: readonly NavItem[] = [
   { label: "Trang chủ", href: "/" },
-  { label: "Tour du lịch", href: "/tours" },
-  { label: "Khách sạn", href: "/hotels" },
-  { label: "Vé máy bay", href: "/flights", badge: "Săn deal", ariaLabel: "Vé máy bay, săn deal" },
-  { label: "Văn phòng", href: "/branches" },
+  { label: "Tour du lịch", href: "/tour" },
+  { label: "Khách sạn", href: "/khach-san" },
+  { label: "Vé máy bay", href: "/ve-may-bay", badge: "Săn deal", ariaLabel: "Vé máy bay, săn deal" },
+  { label: "Văn phòng", href: "/van-phong" },
 ];

@@ -8,7 +8,7 @@ import { AdminScopePicker } from "./AdminScopePicker";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminUserMenu } from "./AdminUserMenu";
 import { AdminBreadcrumb } from "./AdminBreadcrumb";
-import { adminBreadcrumb } from "@/lib/admin-nav";
+import { adminBreadcrumb } from "@/lib/admin/nav";
 import { usePathname } from "next/navigation";
 
 /**

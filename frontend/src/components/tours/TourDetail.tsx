@@ -7,6 +7,7 @@ import { getTour } from "@/services/tours";
 import type { CartChoice } from "@/types/cart";
 import type { TourDetail as Detail } from "@/types/tour";
 import { DepartureTable } from "./DepartureTable";
+import { TourBookingNotes } from "./TourBookingNotes";
 import { TourBookingPanel } from "./TourBookingPanel";
 import { TourHeader } from "./TourHeader";
 import { TourHighlights } from "./TourHighlights";
@@ -22,7 +23,7 @@ export function TourDetail({ id, prefill = {} }: { id: string; prefill?: Partial
       {state.status === "loading" && <div className="container"><LoadingState label="Đang tải thông tin tour…" /></div>}
       {state.status === "error" && (
         <div className="container">
-          <ErrorState error={state.error} onRetry={retry} backHref="/tours" backLabel="Về danh sách tour" />
+          <ErrorState error={state.error} onRetry={retry} backHref="/tour" backLabel="Về danh sách tour" />
         </div>
       )}
       {state.status === "ready" && <TourDetailContent detail={state.data} prefill={prefill} />}
@@ -49,19 +50,7 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
         <article className="detail-content">
           <TourHighlights tour={tour} departures={departures} />
           {tour.description && <section><h2>Giới thiệu hành trình</h2><p>{tour.description}</p></section>}
-          <section>
-            <h2>Lịch trình</h2>
-            {itinerary.length ? (
-              <ol className="sh-timeline tour-timeline">
-                {itinerary.map(day => (
-                  <li key={day.dayNumber}>
-                    <b>Ngày {day.dayNumber}</b>
-                    <div><h3>{day.title}</h3>{day.description && <p>{day.description}</p>}</div>
-                  </li>
-                ))}
-              </ol>
-            ) : <p>Lịch trình chi tiết đang được cập nhật.</p>}
-          </section>
+          <TourItinerary itinerary={itinerary} />
           <TourInclusions inclusions={inclusions} />
           <section>
             <h2>Lịch khởi hành</h2>
@@ -71,23 +60,34 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
               openBookingPanel(BOOKING_PANEL_ID, true);
             }} />
           </section>
-          <section>
-            <h2>Lưu ý khi đặt tour</h2>
-            <ul>
-              <li>Chỗ được giữ ngay khi đặt thành công; nhân viên liên hệ xác nhận trong giờ làm việc.</li>
-              <li>Bạn có thể tự hủy đơn khi đơn chưa được xác nhận và trước ngày khởi hành.</li>
-              <li>Giá trẻ em áp dụng theo từng lịch; nếu lịch chưa có giá trẻ em, áp dụng giá người lớn.</li>
-            </ul>
-          </section>
+          <TourBookingNotes />
         </article>
         <aside id={BOOKING_PANEL_ID} className="detail-booking" aria-label="Đặt tour" tabIndex={-1}>
           <span className="kicker">ĐẶT TOUR</span>
           <h2>Chọn lịch &amp; số khách</h2>
           <TourBookingPanel departures={departures} departureId={departureId} onDepartureChange={setDepartureId}
-            initialCounts={{ adultCount: prefill.adultCount, childCount: prefill.childCount }} />
+            initialCounts={prefill} />
         </aside>
       </div>
       <TourMobileBookBar price={tour.basePrice} targetId={BOOKING_PANEL_ID} />
     </>
+  );
+}
+
+function TourItinerary({ itinerary }: { itinerary: Detail["itinerary"] }) {
+  return (
+    <section>
+      <h2>Lịch trình</h2>
+      {itinerary.length ? (
+        <ol className="sh-timeline tour-timeline">
+          {itinerary.map(day => (
+            <li key={day.dayNumber}>
+              <b>Ngày {day.dayNumber}</b>
+              <div><h3>{day.title}</h3>{day.description && <p>{day.description}</p>}</div>
+            </li>
+          ))}
+        </ol>
+      ) : <p>Lịch trình chi tiết đang được cập nhật.</p>}
+    </section>
   );
 }

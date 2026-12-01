@@ -4,12 +4,12 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const lib = loadTs('src/lib/flight-search.ts', { '@/lib/format': format });
+const lib = loadTs('src/lib/flights/search.ts', { '@/lib/format': format });
 class ApiError extends Error {}
 const service = get => loadTs('src/services/flights.ts', {
   '@/lib/api-client': { apiGet: get },
   '@/lib/decode': loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } }),
-  '@/lib/flight-search': lib,
+  '@/lib/flights/search': lib,
 });
 
 const today = '2026-11-17';

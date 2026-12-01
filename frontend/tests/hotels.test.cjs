@@ -4,18 +4,19 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const stayLib = loadTs('src/lib/hotel-stay.ts', { '@/lib/format': format });
-const filters = loadTs('src/lib/hotel-filters.ts', { '@/lib/format': format });
+const stayLib = loadTs('src/lib/hotels/stay.ts', { '@/lib/format': format });
+const filters = loadTs('src/lib/hotels/filters.ts', { '@/lib/hotels/stay': stayLib });
 class ApiError extends Error {}
 const service = get => loadTs('src/services/hotels.ts', {
   '@/lib/api-client': { apiGet: get },
   '@/lib/decode': loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } }),
+  '@/lib/hotels/stay': stayLib,
 });
 
 const today = '2026-11-17';
 const stay = { checkIn: '2026-12-30', checkOut: '2027-01-02', guests: 3, rooms: 2 };
 const room = { id: 'R1', name: 'Deluxe', maxGuests: 2, description: null, referencePricePerNight: 1_000_000,
-  offerTerms: null };
+  offerTerms: null, offerNonRefundable: false };
 const hotel = (id, name, city, price, stars) => ({
   id, name, city, address: null, starRating: stars, description: null, referencePricePerNight: price,
 });
@@ -58,15 +59,15 @@ test('URL parameters fall back to tomorrow for one night when missing or invalid
   assert.equal(stayLib.stayParams(stay).toString(), 'checkIn=2026-12-30&checkOut=2027-01-02&guests=3&rooms=2');
 });
 
-test('filters search without accents, keep unpriced hotels last and never mutate the input', () => {
-  const ids = change => filters.filterHotels(hotels, { ...filters.EMPTY_HOTEL_FILTERS, ...change }).map(h => h.id);
-  assert.deepEqual(plain(ids({ query: 'hoi an' })), ['2']);
-  assert.deepEqual(plain(ids({ sort: 'low' })), ['1', '3', '2']);
-  assert.deepEqual(plain(ids({ sort: 'high' })), ['3', '1', '2']);
-  assert.deepEqual(plain(ids({ sort: 'stars' })), ['3', '2', '1']);
-  assert.deepEqual(plain(ids({ maxPrice: '1000000' })), ['1']);
-  assert.deepEqual(plain(ids({ stars: '4' })), ['2']);
-  assert.equal(hotels[0].id, '1');
+test('filters become the server query: stay always, other filters only when set', () => {
+  const stay = { checkIn: '2026-12-30', checkOut: '2027-01-02', guests: 3, rooms: 2 };
+  const params = change => filters.hotelSearchParams({ ...filters.EMPTY_HOTEL_FILTERS, ...change }, stay).toString();
+  const stayQuery = 'checkIn=2026-12-30&checkOut=2027-01-02&guests=3&rooms=2';
+  assert.equal(params({ query: '  ' }), stayQuery);
+  assert.equal(params({ query: ' Hội An ', maxPrice: '1000000', stars: '4', sort: 'low' }),
+    stayQuery + '&q=H%E1%BB%99i+An&maxPrice=1000000&stars=4&sort=price_asc');
+  assert.equal(params({ sort: 'high', maxPrice: '-5' }), stayQuery + '&sort=price_desc');
+  assert.equal(params({ sort: 'stars' }), stayQuery + '&sort=stars');
 });
 
 test('amenities are read from the seed description format', () => {
@@ -81,6 +82,11 @@ test('the service decodes hotel detail and rejects a malformed envelope', async 
   const detail = { hotel: hotels[0], roomTypes: [room], amenities: [amenity], houseRules };
   const ok = service(async path => { assert.equal(path, '/api/hotels/a%2Fb'); return { data: detail }; });
   const decoded = await ok.getHotel('a/b');
+  const priced = service(async path => {
+    assert.equal(path, '/api/hotels/7?checkIn=2026-12-30&checkOut=2027-01-02&guests=3&rooms=2');
+    return { data: detail };
+  });
+  await priced.getHotel('7', stay);
   assert.equal(decoded.roomTypes[0].maxGuests, 2);
   assert.equal(decoded.amenities[0].isHighlight, true);
   assert.equal(decoded.houseRules.checkOutUntil, null);

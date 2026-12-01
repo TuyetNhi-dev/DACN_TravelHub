@@ -1,28 +1,22 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
-import { useResource } from "@/hooks/useResource";
-import { EMPTY_HOTEL_FILTERS, filterHotels, type HotelFilters, type HotelSort } from "@/lib/hotel-filters";
-import { stayParams, validateStay } from "@/lib/hotel-stay";
-import { getHotels } from "@/services/hotels";
+import { useHotelSearch } from "@/hooks/useHotelSearch";
+import { EMPTY_HOTEL_FILTERS, type HotelFilters, type HotelSort } from "@/lib/hotels/filters";
+import { stayParams, validateStay } from "@/lib/hotels/stay";
 import type { HotelSummary, Stay } from "@/types/hotel";
 import { HotelCard } from "./HotelCard";
 import { HotelFiltersPanel } from "./HotelFiltersPanel";
 import { StayFields } from "./StayFields";
 
-const PAGE_SIZE = 12;
-
 export function HotelListPage({ initialStay, initialQuery }: { initialStay: Stay; initialQuery: string }) {
-  const loader = useCallback((signal: AbortSignal) => getHotels({ page: 1, pageSize: PAGE_SIZE }, signal), []);
-  const { state, retry, replace } = useResource("hotels", loader);
   const [stay, setStay] = useState(initialStay);
   const [query, setQuery] = useState(initialQuery);
   const [applied, setApplied] = useState({ stay: initialStay, query: initialQuery });
   const [error, setError] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,17 +26,7 @@ export function HotelListPage({ initialStay, initialQuery }: { initialStay: Stay
     setApplied({ stay, query: query.trim() });
     const params = stayParams(stay);
     if (query.trim()) params.set("q", query.trim());
-    window.history.replaceState(null, "", "/hotels?" + params);
-  }
-
-  async function loadMore(currentItems: HotelSummary[], nextPage: number) {
-    setLoadingMore(true);
-    try {
-      const { items, total } = await getHotels({ page: nextPage, pageSize: PAGE_SIZE });
-      replace({ items: [...currentItems, ...items], total });
-    } finally {
-      setLoadingMore(false);
-    }
+    window.history.replaceState(null, "", "/khach-san?" + params);
   }
 
   return (
@@ -53,7 +37,7 @@ export function HotelListPage({ initialStay, initialQuery }: { initialStay: Stay
         <form className="sh-hotel-search sh-hotel-panel" onSubmit={search}>
           <label className="sh-hotel-destination">
             Bạn muốn nghỉ ở đâu?
-            <input type="search" name="q" maxLength={200} value={query} placeholder="Thành phố hoặc tên khách sạn"
+            <input type="search" name="q" maxLength={100} value={query} placeholder="Thành phố hoặc tên khách sạn"
               onChange={event => setQuery(event.target.value)} />
           </label>
           <StayFields stay={stay} onChange={setStay} />
@@ -63,34 +47,16 @@ export function HotelListPage({ initialStay, initialQuery }: { initialStay: Stay
       </div></section>
       <div className="container sh-hotel-body">
         <QuoteNotice service="hotel" />
-        {state.status === "loading" && <LoadingState label="Đang tải danh sách khách sạn…" />}
-        {state.status === "error" && <ErrorState error={state.error} onRetry={retry} />}
-        {state.status === "ready" && (
-          <HotelResults key={applied.query} hotels={state.data.items} total={state.data.total}
-            stay={applied.stay} query={applied.query} loadingMore={loadingMore}
-            onLoadMore={() => {
-              const nextPage = Math.ceil(state.data.items.length / PAGE_SIZE) + 1;
-              void loadMore(state.data.items, nextPage);
-            }} />
-        )}
+        <HotelResults stay={applied.stay} query={applied.query} />
       </div>
     </main>
   );
 }
 
-interface HotelResultsProps {
-  hotels: HotelSummary[];
-  total: number;
-  stay: Stay;
-  query: string;
-  loadingMore: boolean;
-  onLoadMore: () => void;
-}
-
-function HotelResults({ hotels, total, stay, query, loadingMore, onLoadMore }: HotelResultsProps) {
-  const [filters, setFilters] = useState<HotelFilters>({ ...EMPTY_HOTEL_FILTERS, query });
-  const rows = filterHotels(hotels, filters);
-  const hasMore = hotels.length < total;
+/** The filter panel stays mounted while results reload, so a field being typed in keeps its focus. */
+function HotelResults({ stay, query }: { stay: Stay; query: string }) {
+  const [filters, setFilters] = useState<HotelFilters>(EMPTY_HOTEL_FILTERS);
+  const { state, retry, loadMore, loadingMore } = useHotelSearch({ ...filters, query }, stay);
 
   function change<K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) {
     setFilters(current => ({ ...current, [key]: value }));
@@ -98,41 +64,69 @@ function HotelResults({ hotels, total, stay, query, loadingMore, onLoadMore }: H
 
   return (
     <div className="sh-hotel-list-layout">
-      <HotelFiltersPanel filters={filters} resultCount={rows.length} onChange={change}
-        onReset={() => setFilters({ ...EMPTY_HOTEL_FILTERS, query })} />
+      <HotelFiltersPanel filters={filters} resultCount={state.status === "ready" ? state.data.total : null}
+        onChange={change} onReset={() => setFilters(EMPTY_HOTEL_FILTERS)} />
       <section aria-label="Kết quả khách sạn" className="sh-hotel-results">
         <div className="sh-hotel-results-head">
           <div>
             <h2>Chọn nơi bạn muốn đến</h2>
-            <p role="status">{rows.length} khách sạn phù hợp{hasMore && ` (đang hiển thị ${hotels.length}/${total})`}</p>
-          </div>
-          <label>
-            Sắp xếp
-            <select value={filters.sort} onChange={event => change("sort", event.target.value as HotelSort)}>
-              <option value="default">Phù hợp nhất</option>
-              <option value="low">Giá tăng dần</option>
-              <option value="high">Giá giảm dần</option>
-              <option value="stars">Hạng sao cao nhất</option>
-            </select>
-          </label>
-        </div>
-        {rows.length === 0 ? (
-          <EmptyState title="Chưa tìm thấy nơi lưu trú phù hợp">
-            <p>Thử địa điểm khác hoặc nới rộng bộ lọc.</p>
-          </EmptyState>
-        ) : (
-          <>
-            <div className="sh-hotel-cards">
-              {rows.map(hotel => <HotelCard key={hotel.id} hotel={hotel} stay={stay} />)}
-            </div>
-            {hasMore && (
-              <button className="btn btn-outline sh-hotel-more" onClick={onLoadMore} disabled={loadingMore}>
-                {loadingMore ? "Đang tải…" : "Xem thêm khách sạn"}
-              </button>
+            {state.status === "ready" && (
+              <p role="status">{state.data.total} khách sạn có giá cho ngày bạn chọn</p>
             )}
-          </>
+          </div>
+          <HotelSortSelect value={filters.sort} onChange={sort => change("sort", sort)} />
+        </div>
+        {state.status === "loading" && <LoadingState label="Đang tải danh sách khách sạn…" />}
+        {state.status === "error" && <ErrorState error={state.error} onRetry={retry} />}
+        {state.status === "ready" && (
+          <HotelCards hotels={state.data.items} hasMore={state.data.items.length < state.data.total} stay={stay}
+            loadingMore={loadingMore} onLoadMore={() => void loadMore(state.data.items)} />
         )}
       </section>
     </div>
+  );
+}
+
+function HotelSortSelect({ value, onChange }: { value: HotelSort; onChange: (sort: HotelSort) => void }) {
+  return (
+    <label>
+      Sắp xếp
+      <select value={value} onChange={event => onChange(event.target.value as HotelSort)}>
+        <option value="default">Phù hợp nhất</option>
+        <option value="low">Giá tăng dần</option>
+        <option value="high">Giá giảm dần</option>
+        <option value="stars">Hạng sao cao nhất</option>
+      </select>
+    </label>
+  );
+}
+
+interface HotelCardsProps {
+  hotels: HotelSummary[];
+  hasMore: boolean;
+  stay: Stay;
+  loadingMore: boolean;
+  onLoadMore: () => void;
+}
+
+function HotelCards({ hotels, hasMore, stay, loadingMore, onLoadMore }: HotelCardsProps) {
+  if (hotels.length === 0) {
+    return (
+      <EmptyState title="Chưa tìm thấy nơi lưu trú phù hợp">
+        <p>Chưa có khách sạn nào có giá hợp đồng cho ngày và số khách này. Thử đổi ngày, địa điểm hoặc bộ lọc.</p>
+      </EmptyState>
+    );
+  }
+  return (
+    <>
+      <div className="sh-hotel-cards">
+        {hotels.map(hotel => <HotelCard key={hotel.id} hotel={hotel} stay={stay} />)}
+      </div>
+      {hasMore && (
+        <button className="btn btn-outline sh-hotel-more" onClick={onLoadMore} disabled={loadingMore}>
+          {loadingMore ? "Đang tải…" : "Xem thêm khách sạn"}
+        </button>
+      )}
+    </>
   );
 }

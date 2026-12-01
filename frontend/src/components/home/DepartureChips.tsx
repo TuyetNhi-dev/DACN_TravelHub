@@ -1,4 +1,4 @@
-import { departureChips, shortDate } from "@/lib/destination-region";
+import { departureChips, shortDate } from "@/lib/tours/destination-region";
 import { formatDate } from "@/lib/format";
 
 const MAX_CHIPS = 4;

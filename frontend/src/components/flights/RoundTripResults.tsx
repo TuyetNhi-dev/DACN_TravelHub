@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { airportCode, airportLabel, flightSearchParams, flightTotal, returnLegSearch } from "@/lib/flight-search";
+import {
+  FLIGHT_BOOKING_PATH, airportCode, airportLabel, flightSearchParams, flightTotal, returnLegSearch,
+} from "@/lib/flights/search";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { FlightOffer, FlightSearch } from "@/types/flight";
 import { FlexibleMatrix } from "./FlexibleMatrix";
@@ -89,7 +91,7 @@ function SelectionBar({ search, selection }: { search: FlightSearch; selection: 
         <strong>{formatCurrency(total)}</strong> tạm tính cho {search.passengers} khách · giá hợp đồng
       </p>
       {outbound && inbound
-        ? <Link className="btn btn-primary" href={"/flights/booking?" + params}>Tiếp tục đặt 2 chiều</Link>
+        ? <Link className="btn btn-primary" href={FLIGHT_BOOKING_PATH + "?" + params}>Tiếp tục đặt 2 chiều</Link>
         : <span className="fp-selection-hint">Chọn đủ hai chiều để tiếp tục.</span>}
     </div>
   );

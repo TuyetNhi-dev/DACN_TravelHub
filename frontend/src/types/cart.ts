@@ -1,3 +1,5 @@
+import type { TravelerCounts } from "./tour";
+
 /** Mirrors TravelHub.Api.Features.Cart DTOs. A cart line is a choice only: no seats held, no price locked. */
 export type CartItemStatus = "ok" | "price_changed" | "not_enough_seats" | "sold_out" | "unavailable";
 
@@ -26,6 +28,10 @@ export interface CartItem {
   status: CartItemStatus;
   subtotal: number;
   updatedAt: string;
+  infantCount: number;
+  /** Null when the departure takes no infants (the line is then unavailable if it has infants). */
+  infantPrice: number | null;
+  infantPriceSeen: number | null;
 }
 
 export interface Cart {
@@ -41,16 +47,15 @@ export interface MergedCart {
 }
 
 /** What "Thêm vào giỏ" sends. */
-export interface CartChoice {
+export interface CartChoice extends TravelerCounts {
   departureId: string;
-  adultCount: number;
-  childCount: number;
 }
 
 /** One line of the guest cart in localStorage. */
 export interface GuestCartLine extends CartChoice {
   adultPriceSeen: number | null;
   childPriceSeen: number | null;
+  infantPriceSeen: number | null;
   /** ISO time of the last change; the newer side wins when merging at sign-in. */
   updatedAt: string;
 }
