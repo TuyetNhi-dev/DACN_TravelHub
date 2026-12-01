@@ -122,7 +122,7 @@
 |---|
 | Viết báo cáo đồ án (phần tour, VNPAY, kiến trúc) |
 | Làm slide thuyết trình |
-| Chuẩn bị kịch bản demo — **demo bằng luồng đặt tour trọn vẹn** |
+| Chuẩn bị kịch bản demo — **demo bằng luồng đặt tour trọn vẹn** 📝 Bản nháp 01/12/2026: `docs/demo/kich-ban-demo.md` (chuẩn bị, 9 bước, phần cần mạng, dự phòng); cần chạy thử trên database đủ 001–020 |
 | Chạy thử demo trên máy không có mạng (thanh toán mô phỏng) |
 
 ---
