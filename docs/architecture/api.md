@@ -80,6 +80,7 @@ Quy ước chung:
 | GET | `/api/admin/bookings` | `status`, `serviceType` |
 | GET | `/api/admin/bookings/{id}` | |
 | POST | `/api/admin/bookings/{id}/confirm`, `/reject`, `/complete` | Xác nhận cần mã xác nhận của đối tác |
+| POST | `/api/admin/bookings/{id}/refunds/{refundId}/resolve` | Đóng khoản hoàn VNPAY đang chờ (BRANCH_MANAGER trong phạm vi quản lý, ADMIN; STAFF nhận 403). Body `{ outcome: "succeeded", providerRefundId }` (mã giao dịch hoàn trên cổng VNPAY, tối đa 160 ký tự, không trùng) hoặc `{ outcome: "failed", reason }` (tối đa 500 ký tự). Trạng thái cuối; đã xử lý hoặc mã trùng: 409. Ghi `audit_logs` (`booking.refund`), trả lại hoạt động của đơn |
 
 ## Trợ lý AI
 

@@ -3,7 +3,7 @@ import { itemEnvelope, listEnvelope } from "@/lib/decode";
 import { decodeBookingActivity } from "@/lib/admin/ops-decode";
 import { query } from "@/services/admin-catalog";
 import { decodeBookingDetail, decodeBookingSummary } from "@/services/bookings";
-import type { BookingActivity } from "@/types/admin-ops";
+import type { BookingActivity, RefundOutcome } from "@/types/admin-ops";
 import type { BookingDetail, BookingItemStatus, BookingSummary, ServiceType } from "@/types/booking";
 
 const RESOURCE = "đơn đặt chỗ";
@@ -41,6 +41,14 @@ export async function getBookingActivity(id: string, signal?: AbortSignal): Prom
 export async function addBookingNote(id: string, text: string): Promise<BookingActivity> {
   return itemEnvelope(await apiPost(`${BASE}/${encodeURIComponent(id)}/notes`, { text }), decodeBookingActivity,
     RESOURCE);
+}
+
+/** Branch managers and admins close a pending VNPAY refund (POST …/refunds/{refundId}/resolve). */
+export async function resolveRefund(bookingId: string, refundId: string, outcome: RefundOutcome, detail: string)
+  : Promise<BookingActivity> {
+  const body = outcome === "succeeded" ? { outcome, providerRefundId: detail } : { outcome, reason: detail };
+  const url = `${BASE}/${encodeURIComponent(bookingId)}/refunds/${encodeURIComponent(refundId)}/resolve`;
+  return itemEnvelope(await apiPost(url, body), decodeBookingActivity, RESOURCE);
 }
 
 export async function runAdminAction(id: string, action: AdminAction, supplierConfirmationCode = "")

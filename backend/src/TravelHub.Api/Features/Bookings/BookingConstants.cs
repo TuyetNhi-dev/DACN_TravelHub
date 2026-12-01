@@ -82,6 +82,8 @@ public static class RefundStatus
 {
     public const string Pending = "pending";
     public const string Succeeded = "succeeded";
+    /// <summary>Set by a manager when the VNPAY refund could not be made (ROADMAP 7.2); final, like Succeeded.</summary>
+    public const string Failed = "failed";
 }
 
 public static class BookingLimits

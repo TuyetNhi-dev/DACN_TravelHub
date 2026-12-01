@@ -21,6 +21,7 @@ export function decodeBookingActivity(row: Row): BookingActivity {
     refunds: list(row.refunds, r => ({
       id: str(r, "id", R), amount: num(r, "amount", R), status: str(r, "status", R),
       reason: optStr(r, "reason", R), createdAt: str(r, "createdAt", R),
+      providerRefundId: optStr(r, "providerRefundId", R),
     }), R),
   };
 }
