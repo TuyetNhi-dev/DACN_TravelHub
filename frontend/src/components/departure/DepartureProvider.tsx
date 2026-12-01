@@ -1,5 +1,7 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext, useContext, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject,
+} from "react";
 import { DEPARTURE_STORAGE_KEY, regionLabel, regions, validRegion, type Region } from "@/lib/departure-region";
 import { Icon } from "@/components/ui/Icon";
 
@@ -16,6 +18,33 @@ export function useDeparture() {
 }
 
 export function DepartureProvider({ children }: { children: ReactNode }) {
+  const { region, choose, open, dialog, sessionChoice, storageWarning } = useDepartureChoice();
+  return (
+    <DepartureContext.Provider value={{ region, choose, open }}>
+      {children}
+      {storageWarning && (
+        <p className="departure-storage-note" role="status">
+          Trình duyệt không cho lưu khu vực; lựa chọn chỉ áp dụng trong phiên này.
+        </p>
+      )}
+      <DepartureDialog ref={dialog} region={region} onChoose={choose}
+        onDismiss={() => choose(sessionChoice.current)} />
+    </DepartureContext.Provider>
+  );
+}
+
+/** Gives the page back the scroll setting it had before the dialog opened, once. */
+function restoreOverflow(previous: RefObject<string | null>) {
+  if (previous.current === null) return;
+  document.body.style.overflow = previous.current;
+  previous.current = null;
+}
+
+/**
+ * The chosen region, kept in localStorage when the browser allows it. The first visit (nothing saved) opens the
+ * dialog; while it is open the page behind does not scroll.
+ */
+function useDepartureChoice() {
   const [region, setRegion] = useState<Region | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const previousOverflow = useRef<string | null>(null);
@@ -33,10 +62,7 @@ export function DepartureProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(DEPARTURE_STORAGE_KEY, value); setStorageWarning(false); }
     catch { setStorageWarning(true); }
     dialog.current?.close();
-    if (previousOverflow.current !== null) {
-      document.body.style.overflow = previousOverflow.current;
-      previousOverflow.current = null;
-    }
+    restoreOverflow(previousOverflow);
   }
   useEffect(() => {
     let active = true;
@@ -52,24 +78,46 @@ export function DepartureProvider({ children }: { children: ReactNode }) {
     });
     return () => {
       active = false;
-      if (previousOverflow.current !== null) document.body.style.overflow = previousOverflow.current;
+      restoreOverflow(previousOverflow);
     };
   }, []);
-  return <DepartureContext.Provider value={{ region, choose, open }}>
-    {children}
-    {storageWarning && <p className="departure-storage-note" role="status">Trình duyệt không cho lưu khu vực; lựa chọn chỉ áp dụng trong phiên này.</p>}
-    <dialog ref={dialog} className="departure-dialog" aria-labelledby="departure-title" aria-describedby="departure-description"
-      onCancel={event => { event.preventDefault(); choose(sessionChoice.current); }}>
-      <button className="departure-close" type="button" aria-label="Đóng chọn khu vực" onClick={() => choose(sessionChoice.current)}><Icon name="close" /></button>
+  return { region, choose, open, dialog, sessionChoice, storageWarning };
+}
+
+interface DepartureDialogProps {
+  ref: Ref<HTMLDialogElement>;
+  region: Region | null;
+  onChoose: (region: Region) => void;
+  /** Esc and the close button keep the region chosen earlier in this session. */
+  onDismiss: () => void;
+}
+
+function DepartureDialog({ ref, region, onChoose, onDismiss }: DepartureDialogProps) {
+  return (
+    <dialog ref={ref} className="departure-dialog" aria-labelledby="departure-title"
+      aria-describedby="departure-description" onCancel={event => { event.preventDefault(); onDismiss(); }}>
+      <button className="departure-close" type="button" aria-label="Đóng chọn khu vực" onClick={onDismiss}>
+        <Icon name="close" />
+      </button>
       <span className="kicker">KHÁM PHÁ VIỆT NAM CÙNG SÀIHÀNH</span>
       <h2 id="departure-title">Bạn muốn khởi hành từ đâu?</h2>
-      <p id="departure-description">Chọn điểm xuất phát để tìm tour nội địa phù hợp. Bạn có thể đổi lựa chọn bất cứ lúc nào.</p>
-      <div className="departure-options">{regions.map(item => <button type="button" key={item.id} className="departure-option"
-        aria-pressed={region === item.id} onClick={() => choose(item.id)}><Icon name="map" /><span>{item.label}</span><Icon name="arrow" size={16} /></button>)}</div>
+      <p id="departure-description">
+        Chọn điểm xuất phát để tìm tour nội địa phù hợp. Bạn có thể đổi lựa chọn bất cứ lúc nào.
+      </p>
+      <div className="departure-options">
+        {regions.map(item => (
+          <button type="button" key={item.id} className="departure-option" aria-pressed={region === item.id}
+            onClick={() => onChoose(item.id)}>
+            <Icon name="map" /><span>{item.label}</span><Icon name="arrow" size={16} />
+          </button>
+        ))}
+      </div>
       <p className="departure-help">Đông Nam Bộ bao gồm TP.HCM. Một số khu vực có thể chưa có tour khởi hành.</p>
-      <button className="btn btn-outline departure-skip" type="button" onClick={() => choose("all")}>Bỏ qua – Xem tất cả tour</button>
+      <button className="btn btn-outline departure-skip" type="button" onClick={() => onChoose("all")}>
+        Bỏ qua – Xem tất cả tour
+      </button>
     </dialog>
-  </DepartureContext.Provider>;
+  );
 }
 
 export function DepartureButton() {

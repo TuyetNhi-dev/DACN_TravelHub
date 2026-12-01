@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import type { MediaImage } from "@/lib/media";
 import { Icon } from "./Icon";
 
@@ -24,18 +24,7 @@ export function Lightbox({ images, index, onIndexChange, onClose }: LightboxProp
   const image = images[index];
   const step = (delta: number) => onIndexChange((index + delta + images.length) % images.length);
 
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    // A modal dialog does not stop the page behind it from scrolling (touch scroll leaks through on phones).
-    const root = document.documentElement;
-    const previousOverflow = root.style.overflow;
-    root.style.overflow = "hidden";
-    return () => {
-      root.style.overflow = previousOverflow;
-      element?.close();
-    };
-  }, []);
+  useModalDialog(dialog);
 
   function onKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key === "ArrowRight") step(1);
@@ -59,25 +48,55 @@ export function Lightbox({ images, index, onIndexChange, onClose }: LightboxProp
         onPointerUp={onPointerUp}>
         <Image key={image.src} src={image.src} alt={image.alt} fill sizes="100vw" />
       </div>
-      <p className="ui-lightbox-caption" aria-live="polite">
-        {index + 1} / {images.length} · {image.alt}
-        {image.illustrative && " · Ảnh minh họa"}
-        {image.author && ` · Ảnh: ${image.author} (Unsplash)`}
-      </p>
+      <Caption image={image} position={index + 1} total={images.length} />
       {images.length > 1 && <Thumbnails images={images} index={index} onSelect={onIndexChange} />}
       <button type="button" className="ui-lightbox-close" onClick={() => dialog.current?.close()}
         aria-label="Đóng">
         <Icon name="close" />
       </button>
-      <button type="button" className="ui-lightbox-nav ui-lightbox-nav--prev" onClick={() => step(-1)}
+      <PhotoArrows onStep={step} />
+    </dialog>
+  );
+}
+
+/** Opens the dialog as a modal on mount and locks the page scroll behind it until unmount. */
+function useModalDialog(dialog: RefObject<HTMLDialogElement | null>) {
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    // A modal dialog does not stop the page behind it from scrolling (touch scroll leaks through on phones).
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = previousOverflow;
+      element?.close();
+    };
+  }, [dialog]);
+}
+
+function Caption({ image, position, total }: { image: MediaImage; position: number; total: number }) {
+  return (
+    <p className="ui-lightbox-caption" aria-live="polite">
+      {position} / {total} · {image.alt}
+      {image.illustrative && " · Ảnh minh họa"}
+      {image.author && ` · Ảnh: ${image.author} (Unsplash)`}
+    </p>
+  );
+}
+
+function PhotoArrows({ onStep }: { onStep: (delta: number) => void }) {
+  return (
+    <>
+      <button type="button" className="ui-lightbox-nav ui-lightbox-nav--prev" onClick={() => onStep(-1)}
         aria-label="Ảnh trước">
         <span className="ui-flip"><Icon name="arrow" /></span>
       </button>
-      <button type="button" className="ui-lightbox-nav ui-lightbox-nav--next" onClick={() => step(1)}
+      <button type="button" className="ui-lightbox-nav ui-lightbox-nav--next" onClick={() => onStep(1)}
         aria-label="Ảnh tiếp theo">
         <Icon name="arrow" />
       </button>
-    </dialog>
+    </>
   );
 }
 

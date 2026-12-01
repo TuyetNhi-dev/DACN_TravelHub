@@ -29,9 +29,12 @@ export function FieldShell({ fieldKey, label, required, hint, error, children }:
   return (
     <div className={error ? "svc-field has-error" : "svc-field"}>
       <label htmlFor={id}>
-        {label}{required ? <span className="svc-required" aria-hidden="true"> *</span> : <small> (không bắt buộc)</small>}
+        {label}
+        {required ? <span className="svc-required" aria-hidden="true"> *</span> : <small> (không bắt buộc)</small>}
       </label>
-      {children({ id, name: fieldKey, "aria-invalid": !!error, "aria-describedby": describedBy, "aria-required": required })}
+      {children({
+        id, name: fieldKey, "aria-invalid": !!error, "aria-describedby": describedBy, "aria-required": required,
+      })}
       {hint && <small id={`${id}-hint`} className="svc-hint">{hint}</small>}
       {error && <p id={`${id}-error`} className="svc-field-error">{error}</p>}
     </div>
@@ -68,7 +71,10 @@ export function DetailInput({ field, values, today, maxDate, errorOf, onChange, 
               </select>
             );
           case "number":
-            return <input {...a11y} {...common} type="number" inputMode="numeric" min={field.min} max={field.max} step={1} />;
+            return (
+              <input {...a11y} {...common} type="number" inputMode="numeric" min={field.min} max={field.max}
+                step={1} />
+            );
           case "date": {
             const start = field.after ? values[detailKey(field.after.field)] : "";
             return <input {...a11y} {...common} type="date" min={start || today} max={maxDate} />;

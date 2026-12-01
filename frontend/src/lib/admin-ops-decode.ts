@@ -25,4 +25,6 @@ export function decodeBookingActivity(row: Row): BookingActivity {
   };
 }
 
-export const decodeAuditActor = (row: Row): AuditActor => ({ id: str(row, "id", R), fullName: str(row, "fullName", R) });
+export const decodeAuditActor = (row: Row): AuditActor => ({
+  id: str(row, "id", R), fullName: str(row, "fullName", R),
+});

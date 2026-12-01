@@ -186,7 +186,9 @@ function MonthTable({ month, today, dayInfo, ...handlers }: MonthTableProps) {
       <caption>{monthLabel(month)}</caption>
       <thead>
         <tr>
-          {WEEK_HEADINGS.map(day => <th key={day} scope="col" className={day === "CN" ? "is-sunday" : undefined}>{day}</th>)}
+          {WEEK_HEADINGS.map(day => (
+            <th key={day} scope="col" className={day === "CN" ? "is-sunday" : undefined}>{day}</th>
+          ))}
         </tr>
       </thead>
       <tbody>

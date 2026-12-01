@@ -69,7 +69,11 @@ function RequestInfo({ detail }: { detail: ServiceRequestDetail }) {
           <dt>Số điện thoại</dt>
           <dd><a href={`tel:${summary.phone}`} aria-label={`Gọi ${summary.phone}`}>{summary.phone}</a></dd>
           <dt>Email</dt>
-          <dd>{summary.email ? <a href={`mailto:${summary.email}`}>{summary.email}</a> : <span className="admin-muted">Không có</span>}</dd>
+          <dd>
+            {summary.email
+              ? <a href={`mailto:${summary.email}`}>{summary.email}</a>
+              : <span className="admin-muted">Không có</span>}
+          </dd>
           <dt>Ngày gửi</dt><dd>{formatDateTime(summary.createdAt)}</dd>
           <dt>Đồng ý liên hệ</dt><dd>{formatDateTime(detail.consentAt)}</dd>
         </dl>
@@ -79,11 +83,15 @@ function RequestInfo({ detail }: { detail: ServiceRequestDetail }) {
         <h2 id="request-details">Chi tiết yêu cầu</h2>
         {lines.length > 0 ? (
           <dl className="admin-dl">
-            {lines.map(line => <div key={line.label} className="admin-dl-row"><dt>{line.label}</dt><dd>{line.value}</dd></div>)}
+            {lines.map(line => (
+              <div key={line.label} className="admin-dl-row"><dt>{line.label}</dt><dd>{line.value}</dd></div>
+            ))}
           </dl>
         ) : <p className="admin-muted">Không có thông tin chi tiết.</p>}
         <h3>Ghi chú của khách</h3>
-        {detail.customerNote ? <p className="admin-quote">{detail.customerNote}</p> : <p className="admin-muted">Không có.</p>}
+        {detail.customerNote
+          ? <p className="admin-quote">{detail.customerNote}</p>
+          : <p className="admin-muted">Không có.</p>}
       </section>
     </div>
   );

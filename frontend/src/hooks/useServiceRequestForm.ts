@@ -76,7 +76,9 @@ export function useServiceRequestForm(type: ServiceRequestType) {
     setCreated(null);
   }
 
-  return { values, consent, busy, formError, created, formRef, today, errorOf, change, changeConsent, blur, submit, reset };
+  return {
+    values, consent, busy, formError, created, formRef, today, errorOf, change, changeConsent, blur, submit, reset,
+  };
 }
 
 function withoutKey(errors: FormErrors, key: string): FormErrors {

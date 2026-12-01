@@ -84,7 +84,13 @@ function ContactFields({ values, errorOf, onChange, onBlur }: ContactProps) {
   );
 }
 
-function ConsentField({ checked, error, onChange }: { checked: boolean; error?: string; onChange: (v: boolean) => void }) {
+interface ConsentFieldProps {
+  checked: boolean;
+  error?: string;
+  onChange: (v: boolean) => void;
+}
+
+function ConsentField({ checked, error, onChange }: ConsentFieldProps) {
   return (
     <div className={error ? "svc-consent has-error" : "svc-consent"}>
       <label className="sh-check">

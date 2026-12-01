@@ -43,6 +43,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setError("");
   }, []);
 
+  useSessionRefresh(refresh);
+
+  return (
+    <AuthContext.Provider value={{ session, loading, error, refresh, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+/** Re-checks the session right after mount, every minute, when the tab regains focus and after sign-in/out. */
+function useSessionRefresh(refresh: () => Promise<void>) {
   useEffect(() => {
     const onChange = () => { void refresh(); };
     const initial = window.setTimeout(onChange, 0);
@@ -56,12 +67,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener(AUTH_CHANGE_EVENT, onChange);
     };
   }, [refresh]);
-
-  return (
-    <AuthContext.Provider value={{ session, loading, error, refresh, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
 }
 
 export function useAuth(): AuthState {
