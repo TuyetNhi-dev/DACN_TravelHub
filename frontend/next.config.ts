@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
     return [
       ["/hotels/:id/booking", "/khach-san/:id/dat-phong"],
       ["/flights/deals", "/ve-may-bay/san-ve-re"],
+      ["/flights/booking", "/ve-may-bay/dat-ve"],
+      ["/ve-may-bay/booking", "/ve-may-bay/dat-ve"],
       ["/tours/:path*", "/tour/:path*"],
       ["/hotels/:path*", "/khach-san/:path*"],
       ["/flights/:path*", "/ve-may-bay/:path*"],

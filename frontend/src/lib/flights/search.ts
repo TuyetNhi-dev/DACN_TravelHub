@@ -3,6 +3,10 @@ import type { CabinClass, FlightOffer, FlightSearch } from "@/types/flight";
 
 export const MAX_FLIGHT_PASSENGERS = 9;
 
+/** Passenger-details step under /ve-may-bay; the old /ve-may-bay/booking redirects here (next.config.ts). */
+export const FLIGHT_BOOKING_STEP = "dat-ve";
+export const FLIGHT_BOOKING_PATH = `/ve-may-bay/${FLIGHT_BOOKING_STEP}`;
+
 export const CABIN_CLASSES: readonly { value: CabinClass; label: string }[] = [
   { value: "economy", label: "Phổ thông" },
   { value: "premium_economy", label: "Phổ thông đặc biệt" },

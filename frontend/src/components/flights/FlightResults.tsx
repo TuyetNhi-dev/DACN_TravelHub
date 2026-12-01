@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { airportCode, airportLabel, flightSearchParams } from "@/lib/flights/search";
+import { FLIGHT_BOOKING_PATH, airportCode, airportLabel, flightSearchParams } from "@/lib/flights/search";
 import { formatDate } from "@/lib/format";
 import type { FlightOffer, FlightSearch } from "@/types/flight";
 import { FlightDatePrices } from "./FlightDatePrices";
@@ -31,5 +31,5 @@ export function FlightResults({ search }: { search: FlightSearch }) {
 function bookingHref(search: FlightSearch, offer: FlightOffer): string {
   const params = flightSearchParams(search);
   params.set("offer", offer.offerId);
-  return "/ve-may-bay/booking?" + params;
+  return FLIGHT_BOOKING_PATH + "?" + params;
 }
