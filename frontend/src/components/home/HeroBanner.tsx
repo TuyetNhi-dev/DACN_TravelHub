@@ -38,10 +38,7 @@ export function HeroBanner() {
     >
       <HeroBackdrop index={index} />
       <span key={`ghost-${slide.place}`} className="hero-ghost" aria-hidden="true">{slide.place}</span>
-      <svg className="hero-route" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-20 170 C 300 20, 760 10, 1220 90" />
-        <g className="hero-route-plane"><path d="M-12 -6 L14 0 L-12 6 L-6 0 Z" /></g>
-      </svg>
+      <HeroRoute />
 
       <div className="container hero-stage">
         <div className="hero-copy-col">
@@ -52,13 +49,29 @@ export function HeroBanner() {
             onTogglePause={() => setStopped(!stopped)} />
         </div>
         <div className="hero-side">
-          <div className="hero-glass">
-            <span className="deal-icon"><Icon name="ticket" /></span>
-            <span><b>Giữ chỗ tour tức thì</b><small>Khách sạn, vé máy bay ghi rõ giá hợp đồng</small></span>
-          </div>
+          <HeroGlass />
           <HeroDeck index={index} onSelect={setIndex} />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Decorative flight path with a plane flying along it. */
+function HeroRoute() {
+  return (
+    <svg className="hero-route" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20 170 C 300 20, 760 10, 1220 90" />
+      <g className="hero-route-plane"><path d="M-12 -6 L14 0 L-12 6 L-6 0 Z" /></g>
+    </svg>
+  );
+}
+
+function HeroGlass() {
+  return (
+    <div className="hero-glass">
+      <span className="deal-icon"><Icon name="ticket" /></span>
+      <span><b>Giữ chỗ tour tức thì</b><small>Khách sạn, vé máy bay ghi rõ giá hợp đồng</small></span>
     </div>
   );
 }

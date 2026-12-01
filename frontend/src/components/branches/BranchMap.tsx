@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type * as Leaflet from "leaflet";
 import { BRANCH_ZOOM, VIETNAM_CENTER, VIETNAM_ZOOM } from "@/lib/branches";
 import type { LocatedBranch } from "@/types/branch";
@@ -22,18 +22,11 @@ interface BranchMapProps {
   onSelect: (id: string) => void;
 }
 
-/** Leaflet touches `window`, so it is imported only in the browser, after mount. */
-export function BranchMap({ branches, selectedId, onSelect }: BranchMapProps) {
-  const container = useRef<HTMLDivElement>(null);
+/** Loads Leaflet and creates the map once the container is mounted; removes the map on unmount. */
+function useLeafletMap(container: RefObject<HTMLDivElement | null>) {
   const leaflet = useRef<LeafletModule | null>(null);
   const map = useRef<Leaflet.Map | null>(null);
-  const markers = useRef(new Map<string, Leaflet.Marker>());
-  const select = useRef(onSelect);
   const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    select.current = onSelect;
-  });
 
   useEffect(() => {
     let cancelled = false;
@@ -48,7 +41,21 @@ export function BranchMap({ branches, selectedId, onSelect }: BranchMapProps) {
       map.current?.remove();
       map.current = null;
     };
-  }, []);
+  }, [container]);
+
+  return { leaflet, map, ready };
+}
+
+/** Leaflet touches `window`, so it is imported only in the browser, after mount. */
+export function BranchMap({ branches, selectedId, onSelect }: BranchMapProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const { leaflet, map, ready } = useLeafletMap(container);
+  const markers = useRef(new Map<string, Leaflet.Marker>());
+  const select = useRef(onSelect);
+
+  useEffect(() => {
+    select.current = onSelect;
+  });
 
   useEffect(() => {
     const L = leaflet.current;
@@ -62,7 +69,7 @@ export function BranchMap({ branches, selectedId, onSelect }: BranchMapProps) {
       layer.remove();
       markers.current = new Map();
     };
-  }, [ready, branches]);
+  }, [leaflet, map, ready, branches]);
 
   useEffect(() => {
     const L = leaflet.current;
@@ -70,7 +77,7 @@ export function BranchMap({ branches, selectedId, onSelect }: BranchMapProps) {
     markers.current.forEach((marker, id) => marker.setIcon(pinIcon(L, id === selectedId)));
     const marker = selectedId ? markers.current.get(selectedId) : undefined;
     if (marker && map.current) focusMarker(map.current, marker);
-  }, [ready, branches, selectedId]);
+  }, [leaflet, map, ready, branches, selectedId]);
 
   return <div ref={container} className="branch-map" role="region" aria-label="Bản đồ văn phòng SàiHành" />;
 }
