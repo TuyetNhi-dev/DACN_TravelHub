@@ -14,6 +14,20 @@ type Step = { kind: "email" } | { kind: "code"; email: string; message: string }
 const failureText = (failure: unknown) =>
   failure instanceof ApiError ? failure.message : "Không thể kết nối. Vui lòng thử lại.";
 
+function passwordsOf(form: HTMLFormElement) {
+  const data = new FormData(form);
+  return {
+    newPassword: String(data.get("newPassword") ?? ""), confirmPassword: String(data.get("confirmPassword") ?? ""),
+  };
+}
+
+/** Instant checks before the request; the server checks the code and the password rules again. */
+function resetIssue(code: string, newPassword: string, confirmPassword: string): string | null {
+  if (code.length !== OTP_LENGTH) return "Vui lòng nhập đủ mã gồm 6 chữ số.";
+  if (newPassword !== confirmPassword) return "Mật khẩu xác nhận không khớp.";
+  return null;
+}
+
 /** "Quên mật khẩu": email → 6-digit code + new password → back to the login page. */
 export function useForgotPassword() {
   const router = useRouter();
@@ -43,11 +57,9 @@ export function useForgotPassword() {
   function resetPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step.kind !== "code") return;
-    const form = new FormData(event.currentTarget);
-    const newPassword = String(form.get("newPassword") ?? "");
-    const confirmPassword = String(form.get("confirmPassword") ?? "");
-    if (code.length !== OTP_LENGTH) { setError("Vui lòng nhập đủ mã gồm 6 chữ số."); return; }
-    if (newPassword !== confirmPassword) { setError("Mật khẩu xác nhận không khớp."); return; }
+    const { newPassword, confirmPassword } = passwordsOf(event.currentTarget);
+    const issue = resetIssue(code, newPassword, confirmPassword);
+    if (issue) { setError(issue); return; }
     void run(async () => {
       await confirmPasswordReset({ email: step.email, code, newPassword, confirmPassword });
       router.replace(RESET_DONE_PATH);

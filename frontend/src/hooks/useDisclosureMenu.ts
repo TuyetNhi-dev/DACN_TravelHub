@@ -23,24 +23,11 @@ export function useDisclosureMenu(pathname: string) {
   const [state, setState] = useState<MenuState>(CLOSED);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const pendingFocus = useRef<Edge | null>(null);
   const hover = useHoverOpen(state.pinned, setState);
 
-  // Navigating to another page closes the menu.
-  const [seenPath, setSeenPath] = useState(pathname);
-  if (pathname !== seenPath) {
-    setSeenPath(pathname);
-    setState(CLOSED);
-  }
-
+  useCloseOnNavigate(pathname, setState);
   useCloseOnOutsidePointer(state.open, wrapperRef, () => setState(CLOSED));
-
-  // Focus requested together with opening is applied once the panel is visible.
-  useEffect(() => {
-    if (!state.open || !pendingFocus.current) return;
-    focusEdge(wrapperRef.current, pendingFocus.current);
-    pendingFocus.current = null;
-  }, [state.open]);
+  const focusAfterOpen = useFocusAfterOpen(state.open, wrapperRef);
 
   function close(returnFocus: boolean) {
     hover.cancel();
@@ -60,21 +47,12 @@ export function useDisclosureMenu(pathname: string) {
     if (action === "close") return close(true);
     const edge = action === "open-first" ? "first" : "last";
     if (state.open) return focusEdge(wrapperRef.current, edge);
-    pendingFocus.current = edge;
+    focusAfterOpen(edge);
     setState({ open: true, pinned: true });
   }
 
-  function onPanelKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      return close(true);
-    }
-    const items = menuItems(wrapperRef.current);
-    const index = nextItemIndex(items.indexOf(document.activeElement as HTMLElement), event.key, items.length);
-    if (index === null) return;
-    event.preventDefault();
-    items[index]?.focus();
-  }
+  const onPanelKeyDown = (event: KeyboardEvent<HTMLElement>) =>
+    movePanelFocus(event, wrapperRef.current, () => close(true));
 
   /** Tabbing out of the menu closes it on desktop; in the mobile panel the group stays as the visitor left it. */
   function onBlur(event: FocusEvent<HTMLDivElement>) {
@@ -86,6 +64,40 @@ export function useDisclosureMenu(pathname: string) {
     open: state.open, wrapperRef, triggerRef, close, onTriggerClick, onTriggerKeyDown, onPanelKeyDown,
     onPointerEnter: hover.onPointerEnter, onPointerLeave: hover.onPointerLeave, onBlur,
   };
+}
+
+/** Focus requested together with opening is applied once the panel is visible. */
+function useFocusAfterOpen(open: boolean, wrapperRef: RefObject<HTMLElement | null>) {
+  const pending = useRef<Edge | null>(null);
+  useEffect(() => {
+    if (!open || !pending.current) return;
+    focusEdge(wrapperRef.current, pending.current);
+    pending.current = null;
+  }, [open, wrapperRef]);
+  return (edge: Edge) => { pending.current = edge; };
+}
+
+/** Navigating to another page closes the menu (state adjusted during render, not in an effect). */
+function useCloseOnNavigate(pathname: string, setState: Dispatch<SetStateAction<MenuState>>) {
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    setState(CLOSED);
+  }
+}
+
+/** Escape closes the panel; arrow keys, Home and End move between its links. */
+function movePanelFocus(event: KeyboardEvent<HTMLElement>, wrapper: HTMLElement | null, closeMenu: () => void) {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeMenu();
+    return;
+  }
+  const items = menuItems(wrapper);
+  const index = nextItemIndex(items.indexOf(document.activeElement as HTMLElement), event.key, items.length);
+  if (index === null) return;
+  event.preventDefault();
+  items[index]?.focus();
 }
 
 /** Pointer hover on desktop: open at once, close after CLOSE_DELAY_MS unless the menu was pinned by a click. */
