@@ -1,6 +1,6 @@
 /** Pure rules of the admin departure screens. Limits mirror DepartureRules; the server checks them again. */
 import { CHECKED, toTerms, type TermsForm } from "@/lib/admin/forms";
-import { formatDate } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
 import type {
   AdminDeparture, AdminTourDetail, BulkResult, DepartureStatus, DepartureTerms, Manifest,
 } from "@/types/admin-catalog";
@@ -197,4 +197,15 @@ export function bulkResultMessage(result: BulkResult): string {
   if (result.skippedDates.length === 0) return created;
   return `${created} Bỏ qua ${result.skippedDates.length} ngày đã có lịch: `
     + result.skippedDates.map(formatDate).join(", ") + ".";
+}
+
+/**
+ * Asked before the company cancels a departure: every unpaid hold is cancelled and every paid order is cancelled
+ * with a 100% refund (DepartureCancellation on the server), so the operator sees what that costs first.
+ */
+export function departureCancelWarning(departure: AdminDeparture): string {
+  const unpaid = departure.activeBookings - departure.paidBookings;
+  if (departure.activeBookings === 0) return "Hủy chuyến này? Chuyến chưa có đơn nào.";
+  return `Hủy chuyến này? ${departure.activeBookings} đơn sẽ bị hủy: ${departure.paidBookings} đơn đã thanh toán `
+    + `được hoàn 100% (tổng ${formatCurrency(departure.paidTotal)}), ${unpaid} đơn chưa thanh toán bị hủy giữ chỗ.`;
 }

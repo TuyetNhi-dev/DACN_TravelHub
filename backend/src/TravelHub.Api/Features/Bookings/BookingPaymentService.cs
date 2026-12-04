@@ -192,9 +192,10 @@ public sealed partial class BookingPaymentService(
                     bookingId.Value.ToString());
 
             case VnPayConfirmOutcome.RefundNeeded:
-                // Job cancelled the booking; VNPAY still charged the customer. Record for manual refund.
-                await session.TryInsertGatewayPaymentAsync(bookingId.Value, item.Total, txnRef,
-                    transactionNo, PaymentStatus.RefundNeeded, rawCallback, clock.UtcNow, ct);
+                // Job cancelled the booking; VNPAY still charged the customer. Queue it for a manual refund, once.
+                if (await session.TryInsertGatewayPaymentAsync(bookingId.Value, item.Total, txnRef,
+                        transactionNo, PaymentStatus.RefundNeeded, rawCallback, clock.UtcNow, ct))
+                    await session.InsertLateRefundAsync(item.ItemId, txnRef, ct);
                 await session.CommitAsync(ct);
                 logger.LogWarning(
                     "VNPAY collected money for already-cancelled booking {BookingId}, TxnRef {TxnRef}. Manual refund required.",

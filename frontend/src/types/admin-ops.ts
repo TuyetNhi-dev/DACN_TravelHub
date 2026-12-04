@@ -1,4 +1,5 @@
 /** Order follow-up and audit filters of the back office (mirrors Features/Admin/Bookings and Audit DTOs). */
+import type { ServiceType } from "@/types/booking";
 
 export interface BookingPayment {
   id: string;
@@ -50,4 +51,22 @@ export interface BookingActivity {
 export interface AuditActor {
   id: string;
   fullName: string;
+}
+
+/** One refund of the "Hoàn tiền" queue (RefundQueueItemDto). */
+export interface RefundQueueItem {
+  id: string;
+  bookingId: string;
+  bookingCode: string;
+  serviceType: ServiceType;
+  customerName: string;
+  amount: number;
+  status: RefundStatus;
+  reason: string | null;
+  createdAt: string;
+  /** "simulated" refunds move no money and are done at once; "vnpay" ones are refunded by hand. */
+  paymentProvider: string;
+  providerRefundId: string | null;
+  branchName: string | null;
+  canResolve: boolean;
 }

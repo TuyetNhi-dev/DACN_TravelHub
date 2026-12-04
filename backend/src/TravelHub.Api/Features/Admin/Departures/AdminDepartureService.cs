@@ -7,6 +7,7 @@ using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
+using TravelHub.Api.Features.Bookings;
 using A = TravelHub.Api.Features.Admin.Audit.AuditActions;
 
 namespace TravelHub.Api.Features.Admin.Departures;
@@ -16,7 +17,7 @@ public sealed record AdminDepartureQuery(string? Scope, string? TourId, DateOnly
 
 /// <summary>Departure calendar. Changes need a branch manager or admin of the branch running the departure.</summary>
 public sealed class AdminDepartureService(AdminAccessService accessService, AdminDepartureRepository repository,
-    VietnamClock clock)
+    DepartureCancellation cancellation, VietnamClock clock)
 {
     public const int DefaultPageSize = 30;
     private const int MissingReference = 1452;
@@ -89,14 +90,26 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var reason = DepartureRules.CheckTransition(current.Status, request.Status, current.DepartureDate,
             current.ReturnDate, clock.Today, request.Reason);
         var summary = $"{DepartureRules.Label(status)}: lịch {current.TourCode} ngày {Day(current.DepartureDate)}"
-            + (reason is null ? "" : $" ({current.ActiveBookings} đơn bị ảnh hưởng). Lý do: {reason}");
+            + (reason is null ? "" : $" ({current.ActiveBookings} đơn bị ảnh hưởng, {current.PaidBookings} đơn "
+                + $"được hoàn 100%). Lý do: {reason}");
         var audit = await accessService.AuditAsync(access, A.DepartureStatus, AuditEntities.Departure, current.Id,
             Id(current.BranchId), summary, [new AuditChange("status", current.Status, status)], ct);
-        // The UPDATE re-checks the old status so two staff acting at once cannot both move the departure.
-        if (!await repository.SetStatusAsync(Id(current.Id), current.Status, status, reason, audit, ct))
-            throw ApiException.Conflict("Lịch vừa được người khác cập nhật, hãy tải lại.");
+        // Both paths re-check the old status, so two staff acting at once cannot both move the departure.
+        var changed = reason is null
+            ? await repository.SetStatusAsync(Id(current.Id), current.Status, status, null, audit, ct)
+            : await cancellation.CancelAsync(Id(current.Id), current.Status, reason, audit,
+                (item, paid) => OrderAuditAsync(access, current, item, paid, ct), ct);
+        if (!changed) throw ApiException.Conflict("Lịch vừa được người khác cập nhật, hãy tải lại.");
         return await GetAsync(access, current.Id, ct);
     }
+
+    /// <summary>One row per order closed by a cancelled departure, under the branch that sold it.</summary>
+    private Task<AuditEntry> OrderAuditAsync(AdminAccess access, AdminDepartureDto departure, LockedItem item,
+        bool paid, CancellationToken ct) =>
+        accessService.AuditAsync(access, A.BookingCancel, AuditEntities.Booking, ResourceId.Format(item.BookingId),
+            item.SellingBranchId, $"Hủy đơn vì công ty hủy lịch {departure.TourCode} ngày "
+            + Day(departure.DepartureDate) + (paid ? $", hoàn 100% ({item.Total:0} đ)" : ", đơn chưa thanh toán"),
+            [new AuditChange("status", item.Status, BookingItemStatus.Cancelled)], ct);
 
     private async Task<BulkDeparturesResultDto> InsertAsync(Account account, string rawTourId,
         DepartureTermsInput input, ValidationErrors errors, Func<ValidationErrors, IReadOnlyList<DateOnly>> dates,

@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Options;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Common.Time;
+using TravelHub.Api.Configuration;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Auth;
@@ -21,7 +23,7 @@ public sealed record AdminBookingQuery(string? Status, string? ServiceType, stri
 /// without a branch (online hotels and flights) belong to the global scope only. Out-of-scope orders answer 404.
 /// </summary>
 public sealed class AdminBookingService(BookingRepository repository, AdminAccessService accessService,
-    VietnamClock clock, ILogger<AdminBookingService> logger)
+    VietnamClock clock, IOptions<BookingOptions> options, ILogger<AdminBookingService> logger)
 {
     public const int MaxSearchLength = 100;
 
@@ -64,7 +66,18 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
         var access = await accessService.RequireAsync(operatorAccount, ct);
         var row = await repository.FindDetailAsync(ResourceId.Parse(rawId, "id"), ct);
         if (row is null || !access.View.Covers(row.SellingBranchId)) throw NotFound();
-        return BookingMapper.ToDetail(row, canCancel: false, canPay: false, includeCustomer: true);
+        return BookingMapper.ToDetail(row, canCancel: false, canPay: false, includeCustomer: true, PaidTourQuote(row));
+    }
+
+    /// <summary>The fee-table refund staff start from when cancelling a paid tour that has not left yet.</summary>
+    private CancellationQuoteDto? PaidTourQuote(BookingDetailRow row)
+    {
+        var summary = row.Summary;
+        var today = clock.Today;
+        return BookingLifecycle.CustomerCanCancelPaid(summary.ServiceType, summary.ItemStatus, summary.StartDate, today)
+            ? CancellationPolicy.Quote(summary.Total, summary.StartDate!.Value, today,
+                row.Snapshot?.NonRefundable ?? false, options.Value.EffectiveCancellationTiers)
+            : null;
     }
 
     public Task<BookingDetailDto> ConfirmAsync(Account operatorAccount, string rawId,

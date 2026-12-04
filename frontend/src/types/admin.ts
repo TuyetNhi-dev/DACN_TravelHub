@@ -74,6 +74,8 @@ export interface DashboardTodo {
   overduePendingItems: number;
   newServiceRequests: number;
   departuresBelowMinimum: number;
+  /** Refunds still to be made on the VNPAY portal. */
+  pendingRefunds: number;
 }
 
 export interface Dashboard {

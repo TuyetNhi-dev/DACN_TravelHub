@@ -84,6 +84,24 @@ public static class RefundStatus
     public const string Succeeded = "succeeded";
     /// <summary>Set by a manager when the VNPAY refund could not be made (ROADMAP 7.2); final, like Succeeded.</summary>
     public const string Failed = "failed";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { Pending, Succeeded, Failed };
+}
+
+/// <summary>refunds.reason written by the system (customers and staff write their own otherwise).</summary>
+public static class RefundReasons
+{
+    public const string LatePayment = "VNPAY thu tiền sau khi đơn đã hủy (hết hạn giữ chỗ), hoàn toàn bộ";
+
+    /// <summary>refunds.reason column width.</summary>
+    public const int MaxLength = 500;
+
+    /// <summary>Cut to fit: the departure's own reason may already use the whole column.</summary>
+    public static string DepartureCancelled(string reason)
+    {
+        var text = $"Công ty hủy chuyến: {reason}";
+        return text.Length <= MaxLength ? text : text[..(MaxLength - 1)] + "…";
+    }
 }
 
 public static class BookingLimits

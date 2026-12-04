@@ -73,6 +73,7 @@ export function decodeDashboard(row: Row): Dashboard {
       overduePendingItems: num(todo, "overduePendingItems", R),
       newServiceRequests: num(todo, "newServiceRequests", R),
       departuresBelowMinimum: num(todo, "departuresBelowMinimum", R),
+      pendingRefunds: typeof todo.pendingRefunds === "number" ? todo.pendingRefunds : 0,
     } : null,
   };
 }
@@ -125,6 +126,8 @@ export function decodeDeparture(r: Row): AdminDeparture {
     infantPrice: optNum(r, "infantPrice", R), isNonRefundable: bool(r, "isNonRefundable", R),
     status: str(r, "status", R) as DepartureStatus, canEdit: bool(r, "canEdit", R),
     activeBookings: typeof r.activeBookings === "number" ? r.activeBookings : 0,
+    paidBookings: typeof r.paidBookings === "number" ? r.paidBookings : 0,
+    paidTotal: typeof r.paidTotal === "number" ? r.paidTotal : 0,
     cancelReason: optStr(r, "cancelReason", R),
   };
 }

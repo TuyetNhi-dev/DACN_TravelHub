@@ -72,7 +72,7 @@ interface RefundResolveFormProps {
 }
 
 /** "Đã hoàn" asks for the VNPAY refund code, "Hoàn thất bại" for the reason; both close the refund for good. */
-function RefundResolveForm({ refundId, bookingId, onResolved }: RefundResolveFormProps) {
+export function RefundResolveForm({ refundId, bookingId, onResolved }: RefundResolveFormProps) {
   const [outcome, setOutcome] = useState<RefundOutcome | null>(null);
   const [detail, setDetail] = useState("");
   const { busy, error, resolve, clearError } = useRefundResolution(bookingId, onResolved);

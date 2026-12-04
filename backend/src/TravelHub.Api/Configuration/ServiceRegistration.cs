@@ -92,9 +92,12 @@ public static class ServiceRegistration
         services.AddScoped<AuditLogRepository>().AddScoped<AuditLogService>();
         services.AddScoped<AdminContextService>().AddScoped<DashboardRepository>().AddScoped<DashboardService>();
         services.AddScoped<AdminTourRepository>().AddScoped<AdminTourWriter>().AddScoped<AdminTourService>();
-        services.AddScoped<AdminDepartureRepository>().AddScoped<AdminDepartureService>();
+        services.AddScoped<AdminDepartureRepository>().AddScoped<DepartureCancellation>()
+            .AddScoped<AdminDepartureService>();
         services.AddScoped<AdminHotelRepository>().AddScoped<AdminHotelWriter>().AddScoped<AdminHotelService>();
         services.AddScoped<AdminCustomerRepository>().AddScoped<AdminCustomerService>();
+        services.AddScoped<PaidCancellationService>().AddScoped<RefundQueueRepository>()
+            .AddScoped<RefundQueueService>();
         services.AddScoped<AdminFlightDealRepository>().AddScoped<AdminFlightDealWriter>()
             .AddScoped<AdminFlightDealService>();
         services.AddScoped<ManifestRepository>().AddScoped<ManifestService>();

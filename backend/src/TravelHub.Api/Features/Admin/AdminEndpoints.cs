@@ -39,6 +39,23 @@ public static class AdminEndpoints
             BookingActivityService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingActivityDto>(
                 await service.AddNoteAsync(http.GetRequiredAccount(), id, request, ct))));
         MapCustomers(app);
+        MapRefunds(app);
+    }
+
+    /// <summary>Cancelling paid orders (managers, admins) and the refund queue every operator reads.</summary>
+    private static void MapRefunds(IEndpointRouteBuilder app)
+    {
+        var admin = app.MapGroup("/api/admin").WithTags("Admin")
+            .RequireAuthorization().AddEndpointFilter<AntiforgeryFilter>();
+        admin.MapPost("/bookings/{id}/cancel-paid", async (string id, PaidCancelRequest request, HttpContext http,
+            PaidCancellationService service, CancellationToken ct) =>
+            Item(await service.CancelAsync(http.GetRequiredAccount(), id, request, ct)));
+        admin.MapGet("/refunds", async ([AsParameters] RefundQueueQuery query, HttpContext http,
+            RefundQueueService service, CancellationToken ct) =>
+        {
+            var (rows, total) = await service.ListAsync(http.GetRequiredAccount(), query, ct);
+            return Results.Ok(ListResponse<RefundQueueItemDto>.Paged(rows, total));
+        });
     }
 
     /// <summary>Customer list and profile (every operator, inside their scope); lock and unlock (admins).</summary>

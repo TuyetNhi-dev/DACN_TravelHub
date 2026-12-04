@@ -138,6 +138,10 @@ public sealed class AdminEndpointAuthorizationTests
             ["POST /api/admin/bookings/{id}/refunds/{refundId}/resolve"] = (Need.Manager,
                 (s, a) => Get<BookingActivityService>(s).ResolveRefundAsync(a, "1", "1",
                     new ResolveRefundRequest("succeeded", "VNP123", null), Ct)),
+            ["POST /api/admin/bookings/{id}/cancel-paid"] = (Need.Manager, (s, a) =>
+                Get<PaidCancellationService>(s).CancelAsync(a, "1", new PaidCancelRequest(0m, "Khách đổi lịch"), Ct)),
+            ["GET /api/admin/refunds"] = (Need.Operator, (s, a) => Get<RefundQueueService>(s).ListAsync(a,
+                new RefundQueueQuery(null, null, null, null), Ct)),
             ["GET /api/admin/service-requests"] = (Need.Operator, (s, a) => Get<AdminServiceRequestService>(s)
                 .ListAsync(a, null, null, null, null, null, Ct)),
             ["GET /api/admin/service-requests/new-count"] = (Need.Operator,

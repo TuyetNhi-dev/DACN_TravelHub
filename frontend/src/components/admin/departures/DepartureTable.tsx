@@ -5,7 +5,9 @@ import { useState } from "react";
 import { SectionMessage, type SectionMessageValue } from "@/components/admin/tours/SectionMessage";
 import { Badge } from "@/components/ui/Badge";
 import { ApiError } from "@/lib/api-client";
-import { manifestHref, seatSummary, statusToggleFor, type StatusToggle } from "@/lib/admin/departures";
+import {
+  departureCancelWarning, manifestHref, seatSummary, statusToggleFor, type StatusToggle,
+} from "@/lib/admin/departures";
 import { DEPARTURE_STATUS } from "@/lib/admin/labels";
 import { tourEditHref } from "@/lib/admin/tours";
 import { formatCurrency, formatDate, vietnamToday } from "@/lib/format";
@@ -63,8 +65,7 @@ export function DepartureTable({ departures, onEdit, onChanged }: TableProps) {
 }
 
 function cancellationReason(departure: AdminDeparture): string | null {
-  const confirmText = `Hủy chuyến này? Có ${departure.activeBookings} đơn bị ảnh hưởng.`;
-  if (!window.confirm(confirmText)) return null;
+  if (!window.confirm(departureCancelWarning(departure))) return null;
   return window.prompt("Nhập lý do hủy chuyến:")?.trim() || null;
 }
 

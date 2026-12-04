@@ -100,6 +100,9 @@ export interface AdminDeparture {
   canEdit: boolean;
   /** Orders still holding seats; shown before a cancellation. */
   activeBookings: number;
+  /** Paid orders that a cancellation refunds in full, and what that costs. */
+  paidBookings: number;
+  paidTotal: number;
   cancelReason: string | null;
 }
 

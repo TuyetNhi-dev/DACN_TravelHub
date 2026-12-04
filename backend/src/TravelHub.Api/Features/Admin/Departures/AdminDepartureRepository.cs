@@ -18,7 +18,12 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
             d.capacity, d.reserved_seats, d.min_guests, d.adult_price, d.child_price, d.status, d.cancel_reason,
             d.infant_price, d.is_non_refundable,
             (SELECT COUNT(*) FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
-             WHERE td.tour_departure_id = d.id AND i.status NOT IN ('cancelled', 'failed')) AS active_bookings
+             WHERE td.tour_departure_id = d.id AND i.status NOT IN ('cancelled', 'failed')) AS active_bookings,
+            (SELECT COUNT(*) FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
+             WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_bookings,
+            (SELECT COALESCE(SUM(b.total), 0) FROM tour_booking_details td
+             JOIN booking_items i ON i.id = td.booking_item_id JOIN bookings b ON b.id = i.booking_id
+             WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_total
         FROM tour_departures d
         JOIN tours t ON t.id = d.tour_id
         JOIN branches b ON b.id = d.operating_branch_id
@@ -141,6 +146,7 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         r.GetDateOnly("departure_date"), r.GetDateOnly("return_date"), r.GetInt32("capacity"),
         r.GetInt32("reserved_seats"), r.GetInt32("min_guests"), r.GetDecimal("adult_price"),
         r.GetNullableDecimal("child_price"), r.GetString("status"), false, r.GetInt32("active_bookings"),
-        r.GetNullableString("cancel_reason"), r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable")),
+        r.GetNullableString("cancel_reason"), r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable"),
+        r.GetInt32("paid_bookings"), r.GetDecimal("paid_total")),
         r.GetUInt64("operating_branch_id"));
 }

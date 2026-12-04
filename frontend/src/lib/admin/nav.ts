@@ -34,7 +34,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     title: "Đơn & điều hành",
-    items: [{ href: "/admin/bookings", label: "Đơn đặt chỗ", icon: "ticket" }],
+    items: [
+      { href: "/admin/bookings", label: "Đơn đặt chỗ", icon: "ticket" },
+      { href: "/admin/refunds", label: "Hoàn tiền", icon: "wallet" },
+    ],
   },
   {
     title: "Khách hàng",
