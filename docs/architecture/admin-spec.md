@@ -175,5 +175,21 @@ phím, không thêm thư viện. Mọi trang có trạng thái đang tải, rỗ
 
 ## 9. Ngoài phạm vi lần này
 
-Tải ảnh lên máy chủ, quản lý khách sạn/vé, khuyến mãi, phân quyền chi tiết theo từng permission (bảng `permissions`
+Tải ảnh lên máy chủ, ảnh/tiện nghi/nội quy khách sạn trong admin, sửa giá vé máy bay, khuyến mãi, phân quyền chi tiết theo từng permission (bảng `permissions`
 có sẵn nhưng chưa dùng), xuất PDF, thông báo email cho nhân viên.
+
+## 10. Bổ sung tháng 12/2026 (đã chốt)
+
+| Chủ đề | Quyết định |
+|---|---|
+| Khách sạn, vé máy bay deal | Không thuộc chi nhánh nào: chỉ phạm vi toàn quốc xem (STAFF trở lên) và sửa (BRANCH_MANAGER/ADMIN); còn lại 403 |
+| Khách sạn | Không có số phòng. Giá theo khoảng ngày (`hotel_offers`), giá > 0, khoảng ngày chưa tắt của một loại phòng không chồng nhau; tắt thay vì xóa |
+| Vé deal | Quỹ ghế, ghim nổi bật, bật/tắt báo giá; không sửa giá, không tạo chuyến bay. Quỹ ghế không nhỏ hơn số ghế đã bán hoặc đang giữ |
+| Khách hàng | Xem theo phạm vi đơn (khách có đơn do chi nhánh trong phạm vi bán; toàn quốc thấy mọi khách). Khóa/mở chỉ ADMIN, khóa bắt buộc lý do |
+| Công ty hủy lịch | Hủy luôn mọi đơn của lịch, hoàn 100% đơn đã thanh toán (kể cả giá ưu đãi) |
+| Nhân viên hủy đơn đã thanh toán | BRANCH_MANAGER/ADMIN. Tour hoàn ít nhất theo bảng phí, chỉ được tăng (miễn phí cho khách); khách sạn/vé 0 tới số đã trả; luôn có lý do |
+| Tiền về sau khi đơn đã hủy | Tự tạo khoản hoàn 100% đang chờ (VNPAY và SePay) |
+| Hoàn tiền | Trang "Hoàn tiền" theo phạm vi; dashboard đếm khoản chờ hoàn. Chuyển tiền thật vẫn làm tay trên cổng thanh toán |
+| Email | Báo hủy (mọi kiểu hủy) và báo đã hoàn tiền; lý do nội bộ của nhân viên không gửi khách |
+
+Không cần migration mới cho các phần trên. API chi tiết: [api.md](api.md).

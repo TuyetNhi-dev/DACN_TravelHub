@@ -82,7 +82,39 @@ Quy ước chung:
 | GET | `/api/admin/bookings` | `status`, `serviceType` |
 | GET | `/api/admin/bookings/{id}` | |
 | POST | `/api/admin/bookings/{id}/confirm`, `/reject`, `/complete` | Xác nhận cần mã xác nhận của đối tác |
-| POST | `/api/admin/bookings/{id}/refunds/{refundId}/resolve` | Đóng khoản hoàn VNPAY đang chờ (BRANCH_MANAGER trong phạm vi quản lý, ADMIN; STAFF nhận 403). Body `{ outcome: "succeeded", providerRefundId }` (mã giao dịch hoàn trên cổng VNPAY, tối đa 160 ký tự, không trùng) hoặc `{ outcome: "failed", reason }` (tối đa 500 ký tự). Trạng thái cuối; đã xử lý hoặc mã trùng: 409. Ghi `audit_logs` (`booking.refund`), trả lại hoạt động của đơn |
+| POST | `/api/admin/bookings/{id}/refunds/{refundId}/resolve` | Đóng khoản hoàn đang chờ của VNPAY hoặc SePay (BRANCH_MANAGER trong phạm vi quản lý, ADMIN; STAFF nhận 403). Body `{ outcome: "succeeded", providerRefundId }` (mã giao dịch hoàn trên cổng VNPAY, tối đa 160 ký tự, không trùng) hoặc `{ outcome: "failed", reason }` (tối đa 500 ký tự). Trạng thái cuối; đã xử lý hoặc mã trùng: 409. Ghi `audit_logs` (`booking.refund`), trả lại hoạt động của đơn; "đã hoàn" gửi email cho khách |
+| POST | `/api/admin/bookings/{id}/cancel` | Hủy đơn **chưa thanh toán** (mọi nhân viên trong phạm vi); ghế giữ được trả lại; gửi email báo hủy |
+| POST | `/api/admin/bookings/{id}/cancel-paid` | Hủy đơn **đã thanh toán** thay khách (BRANCH_MANAGER/ADMIN trong phạm vi; đơn khách sạn/vé cần phạm vi toàn quốc; STAFF 403). Body `{ refundAmount, reason }`: tour hoàn ít nhất theo bảng phí, tối đa 100%; khách sạn/vé 0 tới số đã trả; lý do 5–400 ký tự (nội bộ, không gửi khách). Chưa thanh toán hoặc đã tới ngày dùng dịch vụ: 409. Ghi `refunds` và `audit_logs`, gửi email báo hủy |
+| GET | `/api/admin/refunds` | Hàng đợi hoàn tiền theo phạm vi (`scope`, `status`, `page`), khoản chờ hoàn xếp trước; `canResolve` cho biết người xem có đóng được khoản đó không |
+
+Hủy lịch khởi hành (`POST /api/admin/departures/{id}/status` với `cancelled`) đóng luôn mọi đơn của lịch trong cùng
+transaction: đơn giữ chỗ bị hủy, đơn đã thanh toán bị hủy và hoàn 100% (kể cả lịch giá ưu đãi), mỗi đơn một dòng
+audit và một email kèm lý do hủy. Lịch trả thêm `paidBookings`, `paidTotal` để màn hình báo trước số tiền phải hoàn.
+
+## Khách sạn và vé máy bay deal (phạm vi toàn quốc)
+
+Khách sạn và đơn vé không thuộc chi nhánh nào, nên chỉ nhân viên phạm vi toàn quốc xem (STAFF trở lên) và sửa
+(BRANCH_MANAGER/ADMIN); nhân viên chi nhánh/khu vực nhận 403. `GET /api/admin/context` trả `viewNationwide`,
+`manageNationwide`. Mọi thao tác ghi đều ghi `audit_logs` (`hotel`, `flight_offer`, không gắn chi nhánh).
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/hotels` | `q`, `status`, `page` |
+| GET | `/api/admin/hotels/{id}` | Kèm loại phòng và các khoảng giá |
+| POST, PUT | `/api/admin/hotels`, `/api/admin/hotels/{id}` | Tạo khách sạn tạo luôn đối tác `hotel` cùng tên; "ẩn" là `inactive` |
+| POST, PUT | `/api/admin/hotels/{id}/room-types`, `/room-types/{roomTypeId}` | Tên, số khách tối đa (1–20); không có số phòng; trùng tên 409 |
+| POST, PUT | `/api/admin/hotels/{id}/room-types/{roomTypeId}/offers`, `/offers/{offerId}` | Giá/đêm > 0, `validFrom ≤ validTo`, `active`/`disabled`. Các khoảng chưa tắt của một loại phòng không được chồng ngày (tính cả hai đầu): 409. Không xóa, chỉ tắt |
+| GET | `/api/admin/flight-offers` | Báo giá chuyến chưa khởi hành: `originId`, `destinationId`, `departFrom`, `departTo` (ngày Việt Nam), `cabin`, `kind` (`deal`/`quote`) |
+| PUT | `/api/admin/flight-offers/{id}/allotment` | `{ allotmentSeats }` 1–500, `null` để gỡ deal. Không nhỏ hơn số ghế đã bán hoặc đang giữ; chỉ gỡ khi chưa bán ghế nào; chuyến đã bay: 409. Không sửa giá |
+| POST | `/api/admin/flight-offers/{id}/featured`, `/status` | Ghim nổi bật; `active`/`disabled` (tắt thì khách không tìm và đặt được nữa) |
+
+## Khách hàng
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/customers` | Mọi nhân viên: khách có ít nhất một đơn do chi nhánh trong phạm vi bán (toàn quốc: mọi khách). `scope`, `q` (tên, email, số điện thoại), `status`, `page` |
+| GET | `/api/admin/customers/{id}` | Hồ sơ và các đơn trong phạm vi xem; khách ngoài phạm vi 404 |
+| POST | `/api/admin/customers/{id}/lock`, `/unlock` | Chỉ ADMIN. `{ reason }` bắt buộc khi khóa (5–500 ký tự). Khóa không hủy đơn; phiên đăng nhập bị từ chối ở request kế tiếp. Sai trạng thái 409. Audit `user.lock`/`user.unlock` |
 
 ## Trợ lý AI
 
