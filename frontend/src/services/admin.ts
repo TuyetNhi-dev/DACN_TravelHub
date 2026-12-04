@@ -19,6 +19,8 @@ export interface AdminBookingFilter {
   branchId: string;
   /** Booking code, or part of the customer's name, phone or email. */
   q: string;
+  /** "pending": paid orders whose company invoice is still to be issued. */
+  invoice?: "pending" | "";
 }
 
 export type AdminAction = "confirm" | "reject" | "complete" | "cancel";
@@ -75,4 +77,10 @@ export async function getRefundQueue(filter: RefundFilter, scope: string, signal
   : Promise<Paged<RefundQueueItem>> {
   const value = await apiGet("/api/admin/refunds" + query({ scope, ...filter }), signal);
   return pagedListEnvelope(value, decodeRefundQueueItem, RESOURCE);
+}
+
+/** Records the VAT invoice issued on the external e-invoice software (paid orders that asked for one). */
+export async function markInvoiceIssued(id: string, invoiceNumber: string): Promise<BookingDetail> {
+  const value = await apiPost(`${BASE}/${encodeURIComponent(id)}/invoice`, { invoiceNumber: invoiceNumber.trim() });
+  return itemEnvelope(value, decodeBookingDetail, RESOURCE);
 }

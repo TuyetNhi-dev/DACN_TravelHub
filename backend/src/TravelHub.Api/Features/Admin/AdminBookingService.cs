@@ -15,8 +15,9 @@ public sealed record ConfirmBookingRequest(string? SupplierConfirmationCode);
 /// <param name="From">First Vietnamese day the order was placed on (inclusive).</param>
 /// <param name="To">Last Vietnamese day the order was placed on (inclusive).</param>
 /// <param name="Q">Exact booking code, or part of the customer's name, email or phone.</param>
+/// <param name="Invoice">"pending": paid orders whose company invoice is still to be issued.</param>
 public sealed record AdminBookingQuery(string? Status, string? ServiceType, string? Scope, DateOnly? From = null,
-    DateOnly? To = null, string? BranchId = null, string? Q = null);
+    DateOnly? To = null, string? BranchId = null, string? Q = null, string? Invoice = null);
 
 /// <summary>
 /// Operator back-office for orders. Every operator handles the orders sold by a branch of their scope; orders
@@ -27,6 +28,7 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
     ILogger<AdminBookingService> logger)
 {
     public const int MaxSearchLength = 100;
+    public const string InvoicePendingFilter = "pending";
 
     public async Task<IReadOnlyList<BookingSummaryDto>> ListAsync(Account operatorAccount, AdminBookingQuery query,
         CancellationToken ct)
@@ -41,12 +43,14 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
         errors.AddIf(query.BranchId is not null && !ResourceId.TryParse(query.BranchId, out _), "branchId",
             "Mã chi nhánh sai.");
         errors.AddIf(query.Q?.Length > MaxSearchLength, "q", $"Từ khóa tối đa {MaxSearchLength} ký tự.");
+        errors.AddIf(query.Invoice is not (null or InvoicePendingFilter), "invoice", "Bộ lọc hóa đơn không hợp lệ.");
         errors.ThrowIfAny();
         var text = string.IsNullOrWhiteSpace(query.Q) ? null : query.Q.Trim();
         return await repository.ListForStaffAsync(new StaffBookingFilter(query.Status, query.ServiceType, selected,
             query.From is { } from ? VietnamClock.StartOfDayUtc(from) : null,
             query.To is { } to ? VietnamClock.StartOfDayUtc(to.AddDays(1)) : null,
-            query.BranchId is null ? null : ResourceId.Parse(query.BranchId, "branchId"), text), ct);
+            query.BranchId is null ? null : ResourceId.Parse(query.BranchId, "branchId"), text,
+            InvoicePending: query.Invoice == InvoicePendingFilter), ct);
     }
 
     /// <summary>

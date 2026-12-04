@@ -21,7 +21,8 @@ public sealed record FlightQuoteRow(ulong FlightId, ulong OfferId, string Flight
 /// <summary>HoldExpiresAt (UTC) is set for seat holds only (tours, flight deals): when unpaid seats go back.</summary>
 /// <param name="Discount">Taken off Quote.Total by a mã giảm giá; the order total is what the customer pays.</param>
 public sealed record NewBooking(ulong CustomerId, ulong? SellingBranchId, string ServiceType, PriceQuote Quote,
-    BookingSnapshot Snapshot, DateTime? HoldExpiresAt = null, BookingContactDto? Contact = null, decimal Discount = 0)
+    BookingSnapshot Snapshot, DateTime? HoldExpiresAt = null, BookingContactDto? Contact = null, decimal Discount = 0,
+    BookingInvoiceDto? Invoice = null)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
 }

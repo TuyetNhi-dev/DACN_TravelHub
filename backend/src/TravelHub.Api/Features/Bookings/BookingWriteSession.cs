@@ -482,9 +482,11 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     {
         await using var command = Command("""
             INSERT INTO bookings (booking_code, customer_id, selling_branch_id, contact_name, contact_phone,
-                contact_email, status, currency, subtotal, discount_total, total, hold_expires_at)
-            VALUES (@code, @customer, @branch, @contactName, @contactPhone, @contactEmail, @status, 'VND', @subtotal,
-                @discount, @total, @holdExpiresAt)
+                contact_email, invoice_company_name, invoice_tax_code, invoice_address, invoice_email, status,
+                currency, subtotal, discount_total, total, hold_expires_at)
+            VALUES (@code, @customer, @branch, @contactName, @contactPhone, @contactEmail, @invoiceName,
+                @invoiceTaxCode, @invoiceAddress, @invoiceEmail, @status, 'VND', @subtotal, @discount, @total,
+                @holdExpiresAt)
             """);
         command.Parameters.AddWithValue("@code", code);
         command.Parameters.AddWithValue("@customer", booking.CustomerId);
@@ -492,6 +494,10 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         command.Parameters.AddWithValue("@contactName", booking.Contact?.FullName);
         command.Parameters.AddWithValue("@contactPhone", booking.Contact?.Phone);
         command.Parameters.AddWithValue("@contactEmail", booking.Contact?.Email);
+        command.Parameters.AddWithValue("@invoiceName", booking.Invoice?.CompanyName);
+        command.Parameters.AddWithValue("@invoiceTaxCode", booking.Invoice?.TaxCode);
+        command.Parameters.AddWithValue("@invoiceAddress", booking.Invoice?.Address);
+        command.Parameters.AddWithValue("@invoiceEmail", booking.Invoice?.Email);
         command.Parameters.AddWithValue("@status", BookingStatus.Pending);
         command.Parameters.AddWithValue("@subtotal", booking.Quote.Total);
         command.Parameters.AddWithValue("@discount", booking.Discount);

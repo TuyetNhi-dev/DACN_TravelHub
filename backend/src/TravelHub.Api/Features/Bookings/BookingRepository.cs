@@ -2,18 +2,20 @@ using System.Text;
 using MySqlConnector;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
+using TravelHub.Api.Features.Admin.Audit;
 
 namespace TravelHub.Api.Features.Bookings;
 
 public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtotal, decimal DiscountTotal,
     ulong CustomerId, ulong? SellingBranchId, string? ConfirmationCode, DateTime? PaidAt,
-    BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null);
+    BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null,
+    BookingInvoiceDto? Invoice = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
 public sealed record StaffBookingFilter(string? ItemStatus, string? ServiceType, ScopeSet Scope,
     DateTime? FromUtc = null, DateTime? ToUtc = null, ulong? BranchId = null, string? Query = null,
-    ulong? CustomerId = null);
+    ulong? CustomerId = null, bool InvoicePending = false);
 
 public sealed class BookingRepository(MySqlConnectionFactory connections)
 {
@@ -25,7 +27,9 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             b.customer_id, b.selling_branch_id, b.hold_expires_at,
             (SELECT MAX(p.paid_at) FROM payments p WHERE p.booking_id = b.id AND p.status = 'succeeded') AS paid_at,
             i.id AS item_id, i.service_type, i.status AS item_status, i.supplier_confirmation_code, i.price_snapshot,
-            u.full_name, u.email, u.phone, b.contact_name, b.contact_phone, b.contact_email
+            u.full_name, u.email, u.phone, b.contact_name, b.contact_phone, b.contact_email,
+            b.invoice_company_name, b.invoice_tax_code, b.invoice_address, b.invoice_email, b.invoice_number,
+            b.invoice_issued_at
         FROM bookings b
         JOIN booking_items i ON i.id = (SELECT MIN(x.id) FROM booking_items x WHERE x.booking_id = b.id)
         JOIN users u ON u.id = b.customer_id
@@ -78,6 +82,10 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         SqlFilter.AddIfPresent(sql, command, "b.created_at < @to", "@to", filter.ToUtc);
         SqlFilter.AddIfPresent(sql, command, "b.selling_branch_id = @branchId", "@branchId", filter.BranchId);
         SqlFilter.AddIfPresent(sql, command, "b.customer_id = @customerId", "@customerId", filter.CustomerId);
+        // Paid orders whose company invoice is still to be issued (the "Chờ xuất hóa đơn" filter).
+        if (filter.InvoicePending)
+            sql.Append(" AND b.invoice_tax_code IS NOT NULL AND b.invoice_issued_at IS NULL")
+                .Append($" AND i.status IN ('{BookingItemStatus.Confirmed}', '{BookingItemStatus.Completed}')");
         if (filter.Query is not null)
         {
             sql.Append(" AND (b.booking_code = @code OR u.full_name LIKE @like OR u.email LIKE @like"
@@ -154,6 +162,47 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             reader.GetNullableUtcDateTime("hold_expires_at"), customer);
     }
 
+    /// <summary>
+    /// The customer sets, changes or (null) withdraws the invoice details; refused once staff issued the invoice.
+    /// False when nothing changed: not this customer's order, or already issued (the caller tells which).
+    /// </summary>
+    public async Task<bool> UpdateInvoiceAsync(ulong bookingId, ulong customerId, BookingInvoiceDto? invoice,
+        CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand("""
+            UPDATE bookings SET invoice_company_name = @name, invoice_tax_code = @taxCode, invoice_address = @address,
+                invoice_email = @email
+            WHERE id = @id AND customer_id = @customer AND invoice_issued_at IS NULL
+            """, connection);
+        command.Parameters.AddWithValue("@name", invoice?.CompanyName);
+        command.Parameters.AddWithValue("@taxCode", invoice?.TaxCode);
+        command.Parameters.AddWithValue("@address", invoice?.Address);
+        command.Parameters.AddWithValue("@email", invoice?.Email);
+        command.Parameters.AddWithValue("@id", bookingId);
+        command.Parameters.AddWithValue("@customer", customerId);
+        return await command.ExecuteNonQueryAsync(ct) == 1;
+    }
+
+    /// <summary>
+    /// Staff record the issued invoice: only on a paid order that asked for one and has none yet. The audit row is
+    /// written in the same transaction.
+    /// </summary>
+    public Task<bool> IssueInvoiceAsync(ulong bookingId, string invoiceNumber, AuditEntry audit,
+        CancellationToken ct) =>
+        connections.InTransactionAsync(async tx =>
+        {
+            var rows = await tx.ExecuteAsync("""
+                UPDATE bookings b SET b.invoice_number = @number, b.invoice_issued_at = UTC_TIMESTAMP(6)
+                WHERE b.id = @id AND b.invoice_tax_code IS NOT NULL AND b.invoice_issued_at IS NULL
+                  AND EXISTS (SELECT 1 FROM booking_items i WHERE i.booking_id = b.id
+                              AND i.status IN (@confirmed, @completed))
+                """, ct, ("@number", invoiceNumber), ("@id", bookingId),
+                ("@confirmed", BookingItemStatus.Confirmed), ("@completed", BookingItemStatus.Completed));
+            if (rows == 1) await AuditLogWriter.WriteAsync(tx.Connection, tx.Inner, audit, ct);
+            return rows == 1;
+        }, ct);
+
     private static BookingDetailRow ReadDetail(MySqlDataReader reader) => new(
         ReadSummary(reader, includeCustomer: true),
         reader.GetDecimal("subtotal"),
@@ -164,7 +213,8 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         reader.GetNullableUtcDateTime("paid_at"),
         BookingSnapshotReader.Read(reader.GetNullableString("price_snapshot")),
         [],
-        ReadContact(reader));
+        ReadContact(reader),
+        BookingInvoiceRules.Read(reader));
 
     private static BookingContactDto? ReadContact(MySqlDataReader reader) =>
         reader.GetNullableString("contact_name") is { } name

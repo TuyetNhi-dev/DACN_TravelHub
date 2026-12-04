@@ -1,11 +1,11 @@
-import { apiGet, apiPost } from "@/lib/api-client";
+import { apiGet, apiPost, apiPut } from "@/lib/api-client";
 import {
   bool, invalid, isRecord, itemEnvelope, list, listEnvelope, num, optIsoDate, optStr, str, type Row,
 } from "@/lib/decode";
 import type {
-  BookingContact, BookingCustomer, BookingDetail, BookingItemStatus, BookingStatus, BookingSummary, CancellationQuote,
-  CancellationTier, FlightBookingRequest, HotelBookingRequest, PassengerInput, PassengerType, PriceLine, ServiceType,
-  TourBookingRequest,
+  BookingContact, BookingCustomer, BookingDetail, BookingInvoice, BookingInvoiceInput, BookingItemStatus,
+  BookingStatus, BookingSummary, CancellationQuote, CancellationTier, FlightBookingRequest, HotelBookingRequest,
+  PassengerInput, PassengerType, PriceLine, ServiceType, TourBookingRequest,
 } from "@/types/booking";
 
 const RESOURCE = "đơn đặt chỗ";
@@ -77,7 +77,25 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     cancellationQuote: decodeQuote(row.cancellationQuote),
     nonRefundable: bool(row, "nonRefundable", RESOURCE),
     contact: decodeContact(row.contact),
+    invoice: decodeInvoice(row.invoice),
   };
+}
+
+function decodeInvoice(value: unknown): BookingInvoice | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) return invalid(RESOURCE);
+  return {
+    companyName: str(value, "companyName", RESOURCE), taxCode: str(value, "taxCode", RESOURCE),
+    address: str(value, "address", RESOURCE), email: str(value, "email", RESOURCE),
+    invoiceNumber: optStr(value, "invoiceNumber", RESOURCE), issuedAt: optStr(value, "issuedAt", RESOURCE),
+  };
+}
+
+/** Sets, changes or (null) withdraws the company invoice details, until staff issued the invoice. */
+export async function updateBookingInvoice(id: string, invoice: BookingInvoiceInput | null): Promise<BookingDetail> {
+  const body = invoice ?? { companyName: null, taxCode: null, address: null, email: null };
+  return itemEnvelope(await apiPut(`/api/bookings/${encodeURIComponent(id)}/invoice`, body), decodeBookingDetail,
+    RESOURCE);
 }
 
 function decodeContact(value: unknown): BookingContact | null {

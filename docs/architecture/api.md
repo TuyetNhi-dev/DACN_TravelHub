@@ -56,6 +56,7 @@ Quy ước chung:
 | POST | `/api/bookings/hotels`, `/api/bookings/flights` | Báo giá, đơn chờ đối tác (vé deal thì giữ ghế) |
 | GET | `/api/bookings/me`, `/api/bookings/{id}` | Đơn của chính khách |
 | POST | `/api/bookings/{id}/pay` | Thanh toán mô phỏng; hết hạn giữ chỗ trả 409 |
+| PUT | `/api/bookings/{id}/invoice` | Chủ đơn thêm/sửa thông tin hóa đơn VAT công ty `{ companyName, taxCode, address, email }` (mã số thuế 10 số hoặc 10 số kèm `-XXX`); gửi toàn trống để bỏ. Đã xuất hóa đơn: 409; đơn người khác: 404 |
 | GET | `/api/promotions/check` | Đã đăng nhập, giới hạn tần suất như tạo đơn. `code`, `serviceType`, `tourId`, `amount` (tổng tiền trang đang hiện). Trả `{ code, discount, message }`: chỉ để xem trước, không giữ lượt |
 | POST | `/api/bookings/{id}/pay/sepay` | Tạo bộ trường checkout SePay sandbox đã ký; khách gửi form để mở QR |
 | POST | `/api/payments/sepay/ipn` | IPN SePay; xác thực `X-Secret-Key`, xác nhận đơn idempotent |
@@ -86,6 +87,7 @@ Quy ước chung:
 | POST | `/api/admin/bookings/{id}/refunds/{refundId}/resolve` | Đóng khoản hoàn đang chờ của VNPAY hoặc SePay (BRANCH_MANAGER trong phạm vi quản lý, ADMIN; STAFF nhận 403). Body `{ outcome: "succeeded", providerRefundId }` (mã giao dịch hoàn trên cổng VNPAY, tối đa 160 ký tự, không trùng) hoặc `{ outcome: "failed", reason }` (tối đa 500 ký tự). Trạng thái cuối; đã xử lý hoặc mã trùng: 409. Ghi `audit_logs` (`booking.refund`), trả lại hoạt động của đơn; "đã hoàn" gửi email cho khách |
 | POST | `/api/admin/bookings/{id}/cancel` | Hủy đơn **chưa thanh toán** (mọi nhân viên trong phạm vi); ghế giữ được trả lại; gửi email báo hủy |
 | POST | `/api/admin/bookings/{id}/cancel-paid` | Hủy đơn **đã thanh toán** thay khách (BRANCH_MANAGER/ADMIN trong phạm vi; đơn khách sạn/vé cần phạm vi toàn quốc; STAFF 403). Body `{ refundAmount, reason }`: tour hoàn ít nhất theo bảng phí, tối đa 100%; khách sạn/vé 0 tới số đã trả; lý do 5–400 ký tự (nội bộ, không gửi khách). Chưa thanh toán hoặc đã tới ngày dùng dịch vụ: 409. Ghi `refunds` và `audit_logs`, gửi email báo hủy |
+| POST | `/api/admin/bookings/{id}/invoice` | Mọi nhân viên trong phạm vi ghi số hóa đơn VAT đã xuất trên phần mềm hóa đơn điện tử bên ngoài: `{ invoiceNumber }` (tối đa 50 ký tự). Chỉ đơn đã thanh toán và có yêu cầu hóa đơn, chưa ghi lần nào (409). Ghi `audit_logs` (`booking.invoice`). Danh sách `GET /api/admin/bookings?invoice=pending` lọc đơn chờ xuất hóa đơn |
 | GET | `/api/admin/refunds` | Hàng đợi hoàn tiền theo phạm vi (`scope`, `status`, `page`), khoản chờ hoàn xếp trước; `canResolve` cho biết người xem có đóng được khoản đó không |
 
 Hủy lịch khởi hành (`POST /api/admin/departures/{id}/status` với `cancelled`) đóng luôn mọi đơn của lịch trong cùng
@@ -109,7 +111,8 @@ Khách sạn và đơn vé không thuộc chi nhánh nào, nên chỉ nhân viê
 | PUT | `/api/admin/flight-offers/{id}/allotment` | `{ allotmentSeats }` 1–500, `null` để gỡ deal. Không nhỏ hơn số ghế đã bán hoặc đang giữ; chỉ gỡ khi chưa bán ghế nào; chuyến đã bay: 409. Không sửa giá |
 | POST | `/api/admin/flight-offers/{id}/featured`, `/status` | Ghim nổi bật; `active`/`disabled` (tắt thì khách không tìm và đặt được nữa) |
 
-Tạo đơn (`POST /api/bookings/tours|hotels|flights`) nhận thêm `promotionCode` (không bắt buộc). Máy chủ khóa dòng mã,
+Tạo đơn (`POST /api/bookings/tours|hotels|flights`) nhận thêm `invoice` (thông tin hóa đơn VAT công ty, không bắt buộc)
+và `promotionCode` (không bắt buộc). Máy chủ khóa dòng mã,
 kiểm tra trạng thái, thời hạn, tổng lượt, số lần mỗi khách, dịch vụ/tour áp dụng và đơn tối thiểu, tính số giảm (mã % có
 trần) sao cho đơn còn ít nhất 10.000 ₫, rồi ghi `bookings.discount_total` và `promotion_redemptions` trong cùng
 transaction. Mã sai trả 400 ở trường `promotionCode`. Đơn chưa thanh toán bị đóng (hết hạn, hủy, đối tác từ chối) trả lại

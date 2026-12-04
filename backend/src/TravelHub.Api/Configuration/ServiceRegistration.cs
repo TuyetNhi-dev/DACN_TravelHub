@@ -101,6 +101,7 @@ public static class ServiceRegistration
             .AddScoped<AdminDepartureService>();
         services.AddScoped<AdminHotelRepository>().AddScoped<AdminHotelWriter>().AddScoped<AdminHotelService>();
         services.AddScoped<AdminCustomerRepository>().AddScoped<AdminCustomerService>();
+        services.AddScoped<InvoiceService>();
         services.AddScoped<PaidCancellationService>().AddScoped<RefundQueueRepository>()
             .AddScoped<RefundQueueService>();
         services.AddScoped<AdminPromotionRepository>().AddScoped<AdminPromotionService>();

@@ -148,6 +148,13 @@ FROM (
         AND ((TABLE_NAME = 'promotions'
               AND COLUMN_NAME IN ('min_order_total', 'max_discount_amount', 'per_customer_limit'))
           OR (TABLE_NAME = 'promotion_redemptions' AND COLUMN_NAME = 'released_at')))
+
+  UNION ALL
+  SELECT '022_booking_vat_invoice', 22, 6,
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bookings'
+        AND COLUMN_NAME IN ('invoice_company_name', 'invoice_tax_code', 'invoice_address', 'invoice_email',
+          'invoice_number', 'invoice_issued_at'))
 ) AS checks
 ORDER BY sort_order;
 

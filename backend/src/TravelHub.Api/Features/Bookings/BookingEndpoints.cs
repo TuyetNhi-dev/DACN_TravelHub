@@ -47,6 +47,9 @@ public static class BookingEndpoints
                 CancellationToken ct) => Results.Ok(new ItemResponse<PayBookingResponse>(
                 await service.InitiateSePayAsync(http.GetRequiredUserId(), id, ct))))
             .RequireRateLimiting(CreateRateLimitPolicy);
+        group.MapPut("/{id}/invoice", async (string id, BookingInvoiceInput request, HttpContext http,
+            BookingService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingDetailDto>(
+                await service.UpdateInvoiceAsync(http.GetRequiredUserId(), id, request, ct))));
         group.MapPost("/{id}/cancel", async (string id, CancelBookingRequest request, HttpContext http,
             BookingService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingDetailDto>(
                 await service.CancelForCustomerAsync(http.GetRequiredUserId(), id, request, ct))));

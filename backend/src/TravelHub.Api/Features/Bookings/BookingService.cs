@@ -20,6 +20,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
     {
         var tour = BookingRequestValidator.Tour(request);
         var contact = BookingRequestValidator.Contact(request.Contact);
+        var invoice = BookingInvoiceRules.Validate(request.Invoice);
         var today = clock.Today;
         ulong bookingId;
         await using (var session = await repository.BeginWriteAsync(ct))
@@ -36,7 +37,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
                 ServiceType.Tour, pricing.TourId, quote.Total, clock.UtcNow, ct);
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
                 BookingSnapshots.Tour(pricing, quote), clock.UtcNow + options.Value.TourHold, contact,
-                promo?.Discount ?? 0);
+                promo?.Discount ?? 0, invoice);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
             await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
@@ -55,6 +56,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         var today = clock.Today;
         var hotel = BookingRequestValidator.Hotel(request, today);
         var contact = BookingRequestValidator.Contact(request.Contact);
+        var invoice = BookingInvoiceRules.Validate(request.Invoice);
         ulong bookingId;
         await using (var session = await repository.BeginWriteAsync(ct))
         {
@@ -70,7 +72,8 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             var promo = await PromotionApplier.CheckAsync(session, request.PromotionCode, customerId,
                 ServiceType.Hotel, null, quote.Total, clock.UtcNow, ct);
             var booking = new NewBooking(customerId, null, ServiceType.Hotel, quote,
-                BookingSnapshots.Hotel(quoteRow, hotel, quote), Contact: contact, Discount: promo?.Discount ?? 0);
+                BookingSnapshots.Hotel(quoteRow, hotel, quote), Contact: contact, Discount: promo?.Discount ?? 0,
+                Invoice: invoice);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
             await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
@@ -89,6 +92,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
     {
         var flight = BookingRequestValidator.Flight(request);
         var contact = BookingRequestValidator.Contact(request.Contact);
+        var invoice = BookingInvoiceRules.Validate(request.Invoice);
         ulong bookingId;
         await using (var session = await repository.BeginWriteAsync(ct))
         {
@@ -101,7 +105,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             var promo = await PromotionApplier.CheckAsync(session, request.PromotionCode, customerId,
                 ServiceType.Flight, null, quote.Total, clock.UtcNow, ct);
             var booking = new NewBooking(customerId, null, ServiceType.Flight, quote,
-                BookingSnapshots.Flight(quoteRow, quote), holdUntil, contact, promo?.Discount ?? 0);
+                BookingSnapshots.Flight(quoteRow, quote), holdUntil, contact, promo?.Discount ?? 0, invoice);
             bookingId = await session.InsertBookingAsync(booking, clock.Today, ct);
             await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
@@ -110,6 +114,23 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             await session.CommitAsync(ct);
         }
         logger.LogInformation("Flight booking {BookingId} created, offer {OfferId}", bookingId, flight.OfferId);
+        return await GetForCustomerAsync(customerId, bookingId, ct);
+    }
+
+    /// <summary>Sets, changes or (all fields empty) withdraws the company invoice details until issued.</summary>
+    public async Task<BookingDetailDto> UpdateInvoiceAsync(ulong customerId, string rawId, BookingInvoiceInput input,
+        CancellationToken ct)
+    {
+        var bookingId = ResourceId.Parse(rawId, "id");
+        var invoice = BookingInvoiceRules.Validate(input);
+        if (!await repository.UpdateInvoiceAsync(bookingId, customerId, invoice, ct))
+        {
+            // Reading through the owner check also hides other customers' orders (404).
+            var current = await GetForCustomerAsync(customerId, bookingId, ct);
+            if (current.Invoice?.IssuedAt is not null)
+                throw ApiException.Conflict(
+                    "Hóa đơn đã được xuất, không sửa được thông tin nữa. Vui lòng liên hệ tổng đài.");
+        }
         return await GetForCustomerAsync(customerId, bookingId, ct);
     }
 
