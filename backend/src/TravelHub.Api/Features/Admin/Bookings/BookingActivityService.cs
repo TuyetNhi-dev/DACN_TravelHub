@@ -4,6 +4,7 @@ using TravelHub.Api.Common.Http;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Auth;
+using TravelHub.Api.Features.Bookings;
 
 namespace TravelHub.Api.Features.Admin.Bookings;
 
@@ -11,7 +12,8 @@ namespace TravelHub.Api.Features.Admin.Bookings;
 /// The order's payments, status history and internal notes. Same visibility as the order itself: an order outside
 /// the operator's scope answers 404, as on GET /api/admin/bookings/{id}.
 /// </summary>
-public sealed class BookingActivityService(AdminAccessService accessService, BookingActivityRepository repository)
+public sealed class BookingActivityService(AdminAccessService accessService, BookingActivityRepository repository,
+    BookingEmailNotifier emails)
 {
     private const string NotFound = "Không tìm thấy đơn đặt chỗ.";
     private const int DuplicateKeyError = 1062;
@@ -62,6 +64,8 @@ public sealed class BookingActivityService(AdminAccessService accessService, Boo
             throw ApiException.Conflict("Mã giao dịch hoàn này đã được ghi cho một khoản hoàn khác.");
         }
         if (!resolved) throw ApiException.Conflict("Khoản hoàn này đã được xử lý trước đó.");
+        // A failed refund is followed up by staff; only money actually sent back is announced.
+        if (resolution.Status == RefundStatus.Succeeded) await emails.SendRefundCompletedAsync(id, refund.Amount, ct);
         return await repository.ReadAsync(owner, id, ct);
     }
 

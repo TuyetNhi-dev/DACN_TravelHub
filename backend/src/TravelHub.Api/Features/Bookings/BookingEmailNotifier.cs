@@ -22,6 +22,15 @@ public sealed class BookingEmailNotifier(
     public Task SendPaymentReceivedAsync(ulong bookingId, CancellationToken ct) =>
         SendAsync(bookingId, "receipt", BookingEmail.BuildPaymentReceived, ct);
 
+    /// <param name="refund">Owed back to the customer (0: nothing); null when the order was never paid.</param>
+    public Task SendCancelledAsync(ulong bookingId, decimal? refund, string? reason, CancellationToken ct) =>
+        SendAsync(bookingId, "cancelled", (booking, customer, baseUrl) =>
+            BookingEmail.BuildCancelled(booking, customer, refund, reason, baseUrl), ct);
+
+    public Task SendRefundCompletedAsync(ulong bookingId, decimal amount, CancellationToken ct) =>
+        SendAsync(bookingId, "refund", (booking, customer, baseUrl) =>
+            BookingEmail.BuildRefundCompleted(booking, customer, amount, baseUrl), ct);
+
     private async Task SendAsync(ulong bookingId, string kind,
         Func<BookingDetailDto, BookingCustomerDto, string, EmailMessage?> build, CancellationToken ct)
     {

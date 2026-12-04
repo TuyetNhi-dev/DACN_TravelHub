@@ -7,8 +7,8 @@ using TravelHub.Api.Common.Time;
 namespace TravelHub.Api.Features.Bookings;
 
 /// <summary>
-/// Vietnamese booking emails (seat hold created, payment received), as HTML and plain text. Pure: the caller
-/// supplies a booking loaded with its customer.
+/// Vietnamese booking emails (seat hold created, payment received, cancelled, refunded), as HTML and plain
+/// text. Pure: the caller supplies a booking loaded with its customer.
 /// </summary>
 public static class BookingEmail
 {
@@ -56,6 +56,45 @@ public static class BookingEmail
     }
 
     /// <summary>
+    /// Sent once an order is cancelled, by the customer, by staff or because the company cancelled the departure.
+    /// <paramref name="refund"/> is what is owed back (0 when nothing is); null when the order was never paid.
+    /// </summary>
+    public static EmailMessage BuildCancelled(BookingDetailDto booking, BookingCustomerDto customer, decimal? refund,
+        string? reason, string frontendBaseUrl)
+    {
+        var refundText = refund switch
+        {
+            null => "Đơn chưa thanh toán",
+            0 => "Không hoàn tiền",
+            { } amount => Money(amount),
+        };
+        IEnumerable<(string, string)> extra = reason is null
+            ? [("Số tiền hoàn", refundText)]
+            : [("Lý do", reason), ("Số tiền hoàn", refundText)];
+        return Compose(customer, new Content(
+            $"Đơn {booking.Code} đã được hủy",
+            "Đơn đã hủy",
+            $"Đơn {booking.Code} của bạn đã được hủy.",
+            [.. Details(booking), .. extra],
+            OwnerLinks(booking, customer, [new Link("Xem đơn", BookingUrl(booking, frontendBaseUrl))]),
+            refund is > 0
+                ? "Khoản hoàn được chuyển về phương thức bạn đã thanh toán; SàiHành gửi email khi hoàn xong. "
+                  + "Thanh toán mô phỏng (thử nghiệm) không chuyển tiền thật."
+                : "Cần hỗ trợ, hãy trả lời email này."));
+    }
+
+    /// <summary>Sent when staff record a refund as made on the payment gateway.</summary>
+    public static EmailMessage BuildRefundCompleted(BookingDetailDto booking, BookingCustomerDto customer,
+        decimal amount, string frontendBaseUrl) =>
+        Compose(customer, new Content(
+            $"Đã hoàn tiền đơn {booking.Code}",
+            "Hoàn tiền thành công",
+            $"SàiHành đã hoàn {Money(amount)} cho đơn {booking.Code}.",
+            [.. Details(booking), ("Số tiền đã hoàn", Money(amount))],
+            OwnerLinks(booking, customer, [new Link("Xem đơn", BookingUrl(booking, frontendBaseUrl))]),
+            "Tiền có thể mất vài ngày làm việc để về tài khoản, tùy ngân hàng của bạn."));
+
+    /// <summary>
     /// The account holder always gets the email; on an order booked for someone else (đặt hộ) the contact gets it too,
     /// unless they gave no email or the same address (compared case-insensitively, as emails are stored lower-cased).
     /// </summary>
@@ -80,8 +119,10 @@ public static class BookingEmail
         yield return ("Dịch vụ", booking.Title);
         if (booking.StartDate is { } start) yield return ("Ngày khởi hành", start.ToString(DateFormat, Vietnamese));
         if (booking.Passengers.Count > 0) yield return ("Số khách", booking.Passengers.Count.ToString(Vietnamese));
-        yield return ("Tổng tiền", booking.Total.ToString("N0", Vietnamese) + " ₫");
+        yield return ("Tổng tiền", Money(booking.Total));
     }
+
+    private static string Money(decimal amount) => amount.ToString("N0", Vietnamese) + " ₫";
 
     private static string BookingUrl(BookingDetailDto booking, string frontendBaseUrl) =>
         $"{frontendBaseUrl.TrimEnd('/')}/don-hang/{Uri.EscapeDataString(booking.Id)}";

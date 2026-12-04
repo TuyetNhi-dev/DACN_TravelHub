@@ -10,7 +10,8 @@ namespace TravelHub.Api.Features.Admin.Departures;
 /// cancelled and every paid order is cancelled with a 100% refund (the customer is not at fault, so neither the fee
 /// table nor a "giá ưu đãi" flag applies). Seats go back through BookingLifecycle.CloseAsync, exactly once.
 /// </summary>
-public sealed class DepartureCancellation(BookingRepository bookings, ILogger<DepartureCancellation> logger)
+public sealed class DepartureCancellation(BookingRepository bookings, BookingEmailNotifier emails,
+    ILogger<DepartureCancellation> logger)
 {
     private const int Deadlock = 1213;
 
@@ -19,25 +20,32 @@ public sealed class DepartureCancellation(BookingRepository bookings, ILogger<De
     public async Task<bool> CancelAsync(ulong departureId, string fromStatus, string reason, AuditEntry departureAudit,
         Func<LockedItem, bool, Task<AuditEntry>> orderAudit, CancellationToken ct)
     {
+        IReadOnlyList<ClosedOrder>? closed;
         try
         {
-            return await RunAsync(departureId, fromStatus, reason, departureAudit, orderAudit, ct);
+            closed = await RunAsync(departureId, fromStatus, reason, departureAudit, orderAudit, ct);
         }
         catch (MySqlException error) when (error.Number == Deadlock)
         {
             // A hold expiring at this very moment locks the same rows the other way round; nothing was committed.
             throw ApiException.Conflict("Lịch đang có đơn được cập nhật, vui lòng thử hủy lại.");
         }
+        if (closed is null) return false;
+        // After the commit: each customer learns why and what comes back (unpaid holds: nothing).
+        foreach (var (bookingId, refund) in closed) await emails.SendCancelledAsync(bookingId, refund, reason, ct);
+        return true;
     }
 
-    private async Task<bool> RunAsync(ulong departureId, string fromStatus, string reason, AuditEntry departureAudit,
-        Func<LockedItem, bool, Task<AuditEntry>> orderAudit, CancellationToken ct)
+    /// <returns>The orders closed, with the refund owed (null: never paid); null when the departure moved.</returns>
+    private async Task<IReadOnlyList<ClosedOrder>?> RunAsync(ulong departureId, string fromStatus, string reason,
+        AuditEntry departureAudit, Func<LockedItem, bool, Task<AuditEntry>> orderAudit, CancellationToken ct)
     {
         await using var session = await bookings.BeginWriteAsync(ct);
         if (!await session.CancelDepartureAsync(departureId, fromStatus, DepartureStatus.Cancelled, reason, ct))
-            return false;
+            return null;
         var refundReason = RefundReasons.DepartureCancelled(reason);
-        var (cancelled, refunded) = (0, 0);
+        var closed = new List<ClosedOrder>();
+        var refunded = 0;
         foreach (var bookingId in await session.ListLiveDepartureBookingsAsync(departureId, ct))
         {
             var item = await session.LockItemAsync(bookingId, ct);
@@ -50,12 +58,15 @@ public sealed class DepartureCancellation(BookingRepository bookings, ILogger<De
                 refunded++;
             }
             await session.WriteAuditAsync(await orderAudit(item, paid), ct);
-            cancelled++;
+            closed.Add(new ClosedOrder(item.BookingId, paid ? item.Total : null));
         }
         await session.WriteAuditAsync(departureAudit, ct);
         await session.CommitAsync(ct);
         logger.LogInformation("Departure {DepartureId} cancelled: {Orders} orders closed, {Refunds} refunds queued",
-            departureId, cancelled, refunded);
-        return true;
+            departureId, closed.Count, refunded);
+        return closed;
     }
+
+    /// <param name="Refund">Owed back in full; null for an unpaid hold.</param>
+    private sealed record ClosedOrder(ulong BookingId, decimal? Refund);
 }

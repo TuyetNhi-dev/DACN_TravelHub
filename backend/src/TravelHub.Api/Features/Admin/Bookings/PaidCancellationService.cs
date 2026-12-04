@@ -17,7 +17,7 @@ namespace TravelHub.Api.Features.Admin.Bookings;
 /// </summary>
 public sealed class PaidCancellationService(AdminAccessService accessService, BookingRepository repository,
     AdminBookingService bookings, VietnamClock clock, IOptions<BookingOptions> options,
-    ILogger<PaidCancellationService> logger)
+    BookingEmailNotifier emails, ILogger<PaidCancellationService> logger)
 {
     private const string NotFound = "Không tìm thấy đơn đặt chỗ.";
 
@@ -48,6 +48,8 @@ public sealed class PaidCancellationService(AdminAccessService accessService, Bo
         }
         logger.LogInformation("Paid booking {BookingId} cancelled by operator {OperatorId}", bookingId,
             account.User.Id);
+        // The staff reason is an internal note (e.g. a waived fee); the customer gets the amount, not the note.
+        await emails.SendCancelledAsync(bookingId, form.RefundAmount, null, ct);
         return await bookings.GetAsync(account, rawId, ct);
     }
 

@@ -46,4 +46,31 @@ public sealed class BookingEmailTests
         Assert.DoesNotContain("<An>", mail.HtmlBody);
         Assert.Contains("Nguyễn <An>", mail.TextBody);
     }
+
+    [Fact]
+    public void Cancellation_email_says_what_comes_back()
+    {
+        var unpaid = BookingEmail.BuildCancelled(Booking(), Customer, null, null, BaseUrl);
+        var noRefund = BookingEmail.BuildCancelled(Booking(), Customer, 0m, null, BaseUrl);
+        var refunded = BookingEmail.BuildCancelled(Booking(), Customer, 2_786_000m, "Bão <số 9>", BaseUrl);
+
+        Assert.Contains("SH261201ABC", unpaid.Subject);
+        Assert.Contains("Số tiền hoàn: Đơn chưa thanh toán", unpaid.TextBody);
+        Assert.Contains("Số tiền hoàn: Không hoàn tiền", noRefund.TextBody);
+        Assert.DoesNotContain("Lý do", noRefund.TextBody);
+        Assert.Contains("Số tiền hoàn: 2.786.000 ₫", refunded.TextBody);
+        Assert.Contains("Lý do: Bão <số 9>", refunded.TextBody);
+        Assert.DoesNotContain("<số 9>", refunded.HtmlBody);
+        Assert.Contains("gửi email khi hoàn xong", refunded.TextBody);
+        Assert.Contains("https://saihanh.example/don-hang/7", refunded.TextBody);
+    }
+
+    [Fact]
+    public void Refund_email_states_the_amount_sent_back()
+    {
+        var mail = BookingEmail.BuildRefundCompleted(Booking(), Customer, 2_786_000m, BaseUrl);
+
+        Assert.Contains("Đã hoàn tiền đơn SH261201ABC", mail.Subject);
+        Assert.Contains("Số tiền đã hoàn: 2.786.000 ₫", mail.TextBody);
+    }
 }
