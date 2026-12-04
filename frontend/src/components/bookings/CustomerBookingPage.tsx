@@ -15,6 +15,7 @@ import { cancellationQuoteText } from "@/lib/booking/cancellation";
 import { cancelMyBooking, getMyBooking } from "@/services/bookings";
 import type { BookingDetail } from "@/types/booking";
 import { BookingDetailView } from "./BookingDetailView";
+import { InvoicePanel } from "./InvoicePanel";
 import { PaymentPanel } from "./PaymentPanel";
 
 export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: string; justCreated: boolean }) {
@@ -50,6 +51,9 @@ export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: str
               <CustomerActions booking={state.data} onChanged={replace} />
             </>
           )} />
+      )}
+      {state.status === "ready" && state.data.itemStatus !== "cancelled" && (
+        <InvoicePanel booking={state.data} onChanged={replace} />
       )}
     </main>
   );

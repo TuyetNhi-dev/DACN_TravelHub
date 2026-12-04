@@ -83,6 +83,22 @@ export interface BookingDetail extends BookingSummary {
   nonRefundable: boolean;
   /** Set when the order was booked for someone else (đặt hộ). */
   contact: BookingContact | null;
+  /** Company VAT invoice asked for on this order, and its number once staff issued it. */
+  invoice: BookingInvoice | null;
+}
+
+/** Company details for a VAT invoice (doanh nghiệp only). */
+export interface BookingInvoiceInput {
+  companyName: string;
+  taxCode: string;
+  address: string;
+  email: string;
+}
+
+export interface BookingInvoice extends BookingInvoiceInput {
+  /** Set by staff once issued; from then on the customer can no longer change the details. */
+  invoiceNumber: string | null;
+  issuedAt: string | null;
 }
 
 /** Đặt hộ: who SàiHành contacts about the order; null = the account holder. Email is optional. */
@@ -105,6 +121,7 @@ export interface TourBookingRequest {
   contact: BookingContactInput | null;
   /** Mã giảm giá checked with "Áp dụng"; the server checks it again. */
   promotionCode?: string | null;
+  invoice?: BookingInvoiceInput | null;
 }
 
 export interface HotelBookingRequest {
@@ -116,6 +133,7 @@ export interface HotelBookingRequest {
   leadGuestName: string;
   contact: BookingContactInput | null;
   promotionCode?: string | null;
+  invoice?: BookingInvoiceInput | null;
 }
 
 export interface FlightBookingRequest {
@@ -123,4 +141,5 @@ export interface FlightBookingRequest {
   passengers: PassengerInput[];
   contact: BookingContactInput | null;
   promotionCode?: string | null;
+  invoice?: BookingInvoiceInput | null;
 }

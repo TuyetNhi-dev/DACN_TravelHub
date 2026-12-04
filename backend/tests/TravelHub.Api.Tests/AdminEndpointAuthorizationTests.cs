@@ -21,6 +21,7 @@ using TravelHub.Api.Features.Admin.Promotions;
 using TravelHub.Api.Features.Admin.Staff;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
+using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.ServiceRequests;
 
 namespace TravelHub.Api.Tests;
@@ -141,6 +142,8 @@ public sealed class AdminEndpointAuthorizationTests
             ["POST /api/admin/bookings/{id}/refunds/{refundId}/resolve"] = (Need.Manager,
                 (s, a) => Get<BookingActivityService>(s).ResolveRefundAsync(a, "1", "1",
                     new ResolveRefundRequest("succeeded", "VNP123", null), Ct)),
+            ["POST /api/admin/bookings/{id}/invoice"] = (Need.Operator, (s, a) =>
+                Get<InvoiceService>(s).MarkIssuedAsync(a, "1", new IssueInvoiceRequest("HD0001"), Ct)),
             ["POST /api/admin/bookings/{id}/cancel-paid"] = (Need.Manager, (s, a) =>
                 Get<PaidCancellationService>(s).CancelAsync(a, "1", new PaidCancelRequest(0m, "Khách đổi lịch"), Ct)),
             ["GET /api/admin/refunds"] = (Need.Operator, (s, a) => Get<RefundQueueService>(s).ListAsync(a,

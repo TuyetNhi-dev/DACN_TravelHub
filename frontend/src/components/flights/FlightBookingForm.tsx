@@ -6,8 +6,10 @@ import { PassengerFields } from "@/components/bookings/PassengerFields";
 import { PriceSummary } from "@/components/bookings/PriceSummary";
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { PromotionCodeField } from "@/components/bookings/PromotionCodeField";
+import { InvoiceFields } from "@/components/bookings/InvoiceFields";
+import { useInvoiceForm } from "@/hooks/useInvoiceForm";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
-import { usePromotionCode } from "@/hooks/usePromotionCode";
+import { usePromotionCode, type PromotionCodeState } from "@/hooks/usePromotionCode";
 import { emptyPassengers, passengersIssue, trimPassengers } from "@/lib/booking/rules";
 import { flightTotal } from "@/lib/flights/search";
 import { formatCurrency } from "@/lib/format";
@@ -34,14 +36,16 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
   const [contact, setContact] = useState(EMPTY_CONTACT);
   const shortage = seatShortage(offer, count);
   const promo = usePromotionCode({ serviceType: "flight", tourId: null, amount: flightTotal(offer, count) });
+  const invoice = useInvoiceForm();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const issue = flightRequestIssue(passengers, contact);
+    const issue = flightRequestIssue(passengers, contact) ?? invoice.issue;
     if (issue) { setError(issue); return; }
     const trimmed = trimPassengers(passengers);
     const request = {
       offerId: offer.offerId, passengers: trimmed, contact: contactRequest(contact), promotionCode: promo.code,
+      invoice: invoice.input,
     };
     void submit(() => createFlightBooking(request),
       onCreated && (booking => onCreated(booking, trimmed)));
@@ -53,19 +57,40 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
         <FlightCard offer={offer} passengers={count} showTerms />
         <FlightPassengers passengers={passengers} onChange={setPassengers} />
         <ContactDetails contact={contact} onContactChange={setContact} />
+        <InvoiceFields form={invoice.form} onChange={invoice.setForm} idPrefix="flight" />
       </div>
-      <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
-        <h2>Tóm tắt</h2>
-        <FlightFareSummary offer={offer} passengers={count} />
-        <PromotionCodeField promo={promo} idPrefix="flight" />
-        {shortage && <p className="sh-error" role="alert">{shortage}</p>}
-        {error && <p className="sh-error" role="alert">{error}</p>}
-        {!hasPhone && <MissingPhoneHint />}
-        <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone || shortage !== null}>
-          {busy ? "Đang gửi…" : submitLabel ?? (isDeal(offer) ? "Giữ ghế và thanh toán" : "Gửi yêu cầu đặt vé")}
-        </button>
-      </aside>
+      <FlightRequestSummary offer={offer} count={count} promo={promo} shortage={shortage} error={error}
+        hasPhone={hasPhone} busy={busy} submitLabel={submitLabel} />
     </form>
+  );
+}
+
+interface FlightRequestSummaryProps {
+  offer: FlightOffer;
+  count: number;
+  promo: PromotionCodeState;
+  shortage: string | null;
+  error: string;
+  hasPhone: boolean;
+  busy: boolean;
+  submitLabel?: string;
+}
+
+/** The sticky right column: fare, code, deal-seat shortage and the send button. */
+function FlightRequestSummary(props: FlightRequestSummaryProps) {
+  const { offer, count, promo, shortage, error, hasPhone, busy, submitLabel } = props;
+  return (
+    <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
+      <h2>Tóm tắt</h2>
+      <FlightFareSummary offer={offer} passengers={count} />
+      <PromotionCodeField promo={promo} idPrefix="flight" />
+      {shortage && <p className="sh-error" role="alert">{shortage}</p>}
+      {error && <p className="sh-error" role="alert">{error}</p>}
+      {!hasPhone && <MissingPhoneHint />}
+      <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone || shortage !== null}>
+        {busy ? "Đang gửi…" : submitLabel ?? (isDeal(offer) ? "Giữ ghế và thanh toán" : "Gửi yêu cầu đặt vé")}
+      </button>
+    </aside>
   );
 }
 

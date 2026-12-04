@@ -47,6 +47,9 @@ public static class AdminEndpoints
     {
         var admin = app.MapGroup("/api/admin").WithTags("Admin")
             .RequireAuthorization().AddEndpointFilter<AntiforgeryFilter>();
+        admin.MapPost("/bookings/{id}/invoice", async (string id, IssueInvoiceRequest request, HttpContext http,
+            InvoiceService service, CancellationToken ct) =>
+            Item(await service.MarkIssuedAsync(http.GetRequiredAccount(), id, request, ct)));
         admin.MapPost("/bookings/{id}/cancel-paid", async (string id, PaidCancelRequest request, HttpContext http,
             PaidCancellationService service, CancellationToken ct) =>
             Item(await service.CancelAsync(http.GetRequiredAccount(), id, request, ct)));

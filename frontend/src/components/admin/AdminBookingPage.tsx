@@ -8,6 +8,7 @@ import { canCancelPaid } from "@/lib/admin/refunds";
 import { vietnamToday } from "@/lib/format";
 import { getAdminBooking } from "@/services/admin";
 import { AdminBookingActions } from "./AdminBookingActions";
+import { AdminInvoicePanel } from "./AdminInvoicePanel";
 import { BookingRefunds } from "./BookingRefunds";
 import { PaidCancelPanel } from "./PaidCancelPanel";
 import { useAdmin } from "./shell/AdminProvider";
@@ -38,6 +39,7 @@ function AdminBookingDetail({ bookingId }: { bookingId: string }) {
         actions={<AdminBookingActions booking={state.data} onChanged={replace} />} />
       {canCancelPaid(state.data, vietnamToday(), capabilities) &&
         <PaidCancelPanel key={state.data.itemStatus} booking={state.data} onChanged={replace} />}
+      <AdminInvoicePanel booking={state.data} onChanged={replace} />
       <BookingRefunds key={state.data.itemStatus} bookingId={bookingId} />
     </>
   );

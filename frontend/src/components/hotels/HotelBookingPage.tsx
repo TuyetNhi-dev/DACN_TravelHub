@@ -9,6 +9,8 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { PromotionCodeField } from "@/components/bookings/PromotionCodeField";
+import { InvoiceFields } from "@/components/bookings/InvoiceFields";
+import { useInvoiceForm } from "@/hooks/useInvoiceForm";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
 import { usePromotionCode, type PromotionCodeState } from "@/hooks/usePromotionCode";
 import { useResource } from "@/hooks/useResource";
@@ -80,15 +82,16 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
   const room = priced.roomTypes.find(item => item.id === roomId);
   const amount = room ? stayEstimate(room, stay) : null;
   const promo = usePromotionCode({ serviceType: "hotel", tourId: null, amount });
+  const invoice = useInvoiceForm();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const issue = hotelRequestIssue(room, stay, guestName, contact);
+    const issue = hotelRequestIssue(room, stay, guestName, contact) ?? invoice.issue;
     if (issue || !room) { setError(issue ?? ""); return; }
     void submit(() => createHotelBooking({
       roomTypeId: room.id, checkIn: stay.checkIn, checkOut: stay.checkOut,
       roomCount: stay.rooms, guestCount: stay.guests, leadGuestName: guestName.trim(),
-      contact: contactRequest(contact), promotionCode: promo.code,
+      contact: contactRequest(contact), promotionCode: promo.code, invoice: invoice.input,
     }));
   }
 
@@ -99,6 +102,7 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
           onStayChange={setStay} />
         <LeadGuestField value={guestName} onChange={setGuestName} />
         <ContactDetails contact={contact} onContactChange={setContact} />
+        <InvoiceFields form={invoice.form} onChange={invoice.setForm} idPrefix="hotel" />
       </div>
       <HotelRequestSummary name={detail.hotel.name} stay={stay} room={room} promo={promo} error={error}
         hasPhone={hasPhone} busy={busy} />

@@ -17,6 +17,8 @@ import { bookableCounts } from "@/lib/tours/display";
 import { createTourBooking } from "@/services/bookings";
 import { tourEstimate } from "@/lib/tours/display";
 import { PromotionCodeField } from "@/components/bookings/PromotionCodeField";
+import { InvoiceFields } from "@/components/bookings/InvoiceFields";
+import { useInvoiceForm } from "@/hooks/useInvoiceForm";
 import { usePromotionCode } from "@/hooks/usePromotionCode";
 import type { PassengerInput } from "@/types/booking";
 import type { TourDeparture, TravelerCounts } from "@/types/tour";
@@ -116,15 +118,16 @@ function BookingFields(props: BookingFieldsProps) {
   const { removeDeparture } = useCart();
   const hasPhone = useHasContactPhone();
   const [contact, setContact] = useState(EMPTY_CONTACT);
+  const invoice = useInvoiceForm();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const issue = bookingIssue(props, contact);
+    const issue = bookingIssue(props, contact) ?? invoice.issue;
     if (issue) { setError(issue); return; }
     void submit(async () => {
       const booking = await createTourBooking({
         departureId: departure.id, ...counts, passengers: trimPassengers(passengers),
-        contact: contactRequest(contact), promotionCode: promo.code,
+        contact: contactRequest(contact), promotionCode: promo.code, invoice: invoice.input,
       });
       // The departure is booked now, so its cart line (if any) is no longer needed.
       await removeDeparture(departure.id);
@@ -136,18 +139,27 @@ function BookingFields(props: BookingFieldsProps) {
     <form className="sh-form" onSubmit={handleSubmit} aria-describedby="tour-booking-note">
       <PassengerFields passengers={passengers} onChange={onPassengersChange} idPrefix="tour-passenger" />
       <ContactDetails contact={contact} onContactChange={setContact} />
+      <InvoiceFields form={invoice.form} onChange={invoice.setForm} idPrefix="tour" />
       <TourEstimate departure={departure} counts={counts} />
       <PromotionCodeField promo={promo} idPrefix="tour" />
       {error && <p className="sh-error" role="alert">{error}</p>}
       {!hasPhone && <MissingPhoneHint />}
-      <div className="tour-booking-actions">
-        <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone}>
-          {busy ? "Đang giữ chỗ…" : "Giữ chỗ ngay"}
-        </button>
-        {cartButton}
-      </div>
+      <TourBookingActions busy={busy} hasPhone={hasPhone} cartButton={cartButton} />
       <TourBookingNote />
     </form>
+  );
+}
+
+function TourBookingActions({ busy, hasPhone, cartButton }: {
+  busy: boolean; hasPhone: boolean; cartButton: ReactNode;
+}) {
+  return (
+    <div className="tour-booking-actions">
+      <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone}>
+        {busy ? "Đang giữ chỗ…" : "Giữ chỗ ngay"}
+      </button>
+      {cartButton}
+    </div>
   );
 }
 

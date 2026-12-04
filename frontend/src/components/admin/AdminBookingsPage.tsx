@@ -67,7 +67,7 @@ function readBookingFilter(search: string): AdminBookingFilter {
     status: ITEM_STATUS_OPTIONS.some(item => item.value === status) ? status as BookingItemStatus : "",
     serviceType: Object.hasOwn(SERVICE_LABELS, serviceType) ? serviceType as ServiceType : "",
     from: params.get("from") ?? "", to: params.get("to") ?? "", branchId: params.get("branchId") ?? "",
-    q: params.get("q") ?? "",
+    q: params.get("q") ?? "", invoice: params.get("invoice") === "pending" ? "pending" : "",
   };
 }
 
@@ -101,6 +101,11 @@ function BookingSelectFilters({ filter, onChange }: {
       onChange({ serviceType: event.target.value as ServiceType | "" })}>
       <option value="">Tất cả</option>{Object.entries(SERVICE_LABELS).map(([value, label]) =>
         <option key={value} value={value}>{label}</option>)}
+    </select></label>
+    <label className="sh-field">Hóa đơn VAT<select value={filter.invoice ?? ""} onChange={event =>
+      onChange({ invoice: event.target.value === "pending" ? "pending" : "" })}>
+      <option value="">Tất cả</option>
+      <option value="pending">Chờ xuất hóa đơn</option>
     </select></label>
   </>;
 }

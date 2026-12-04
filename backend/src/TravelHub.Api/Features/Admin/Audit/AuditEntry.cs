@@ -45,6 +45,7 @@ public static class AuditActions
     public const string BookingCancel = "booking.cancel";
     public const string BookingNote = "booking.note";
     public const string BookingRefund = "booking.refund";
+    public const string BookingInvoice = "booking.invoice";
     public const string BookingCheckIn = "booking.check_in";
     public const string BookingCheckInUndo = "booking.check_in_undo";
     public const string RequestStatus = "service_request.status";
@@ -70,7 +71,8 @@ public static class AuditActions
     {
         TourCreate, TourUpdate, TourStatus, TourClone, TourImages, TourItinerary, TourInclusions, DepartureCreate,
         DepartureBulkCreate, DepartureUpdate, DepartureStatus, BookingConfirm, BookingReject, BookingComplete,
-        BookingCancel, BookingNote, BookingRefund, BookingCheckIn, BookingCheckInUndo, RequestStatus, RequestNote,
+        BookingCancel, BookingNote, BookingRefund,
+        BookingInvoice, BookingCheckIn, BookingCheckInUndo, RequestStatus, RequestNote,
         RequestAssign, StaffAssign, StaffRevoke, UserLock, UserUnlock, HotelCreate, HotelUpdate, RoomTypeCreate,
         RoomTypeUpdate, HotelOfferCreate, HotelOfferUpdate, FlightAllotment, FlightFeatured, FlightStatus,
         PromotionCreate, PromotionUpdate,
