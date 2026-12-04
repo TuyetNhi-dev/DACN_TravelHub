@@ -27,7 +27,10 @@
 .site-footer-grid .site-footer-hotline small { font-size: max(12px, var(--text-min)); white-space: nowrap; }
 
 /* ---------- Payment column ---------- */
-.site-footer-payment-logo { display: inline-flex; align-self: flex-start; padding: 6px 10px; border-radius: 8px;
+/* One white tile per gateway, stacked: the column is too narrow for two side by side. A one-column grid as wide
+   as the widest tile gives both tiles the same width, logos centred. */
+.site-footer-payment-logos { display: grid; gap: 8px; width: max-content; max-width: 100%; }
+.site-footer-payment-logo { display: flex; justify-content: center; padding: 6px 10px; border-radius: 8px;
   background: #fff; }
 .site-footer-payment-logo img { display: block; width: auto; height: 28px; }
 .site-footer-grid .site-footer-payment-methods { font-size: max(13px, var(--text-min)); white-space: nowrap; }
