@@ -1,11 +1,12 @@
 using TravelHub.Api.Common.Time;
 using TravelHub.Api.Features.Admin.Access;
+using TravelHub.Api.Features.Admin.Bookings;
 using TravelHub.Api.Features.Auth;
 
 namespace TravelHub.Api.Features.Admin.Dashboard;
 
 public sealed class DashboardService(AdminAccessService accessService, DashboardRepository repository,
-    VietnamClock clock)
+    RefundQueueRepository refunds, VietnamClock clock)
 {
     public async Task<DashboardDto> GetAsync(Account account, string? scopeValue, CancellationToken ct)
     {
@@ -22,7 +23,7 @@ public sealed class DashboardService(AdminAccessService accessService, Dashboard
             await repository.OverduePendingItemsAsync(scope,
                 clock.UtcNow.AddHours(-DashboardRules.PendingOverdueHours), ct),
             await repository.NewServiceRequestsAsync(ct),
-            upcoming.Count(d => d.BelowMinimum));
+            upcoming.Count(d => d.BelowMinimum), await refunds.CountPendingAsync(scope, ct));
         return new DashboardDto(
             await repository.OrdersCreatedAsync(scope, dayStart, dayEnd, ct), thisMonth, lastMonth,
             DashboardRules.ChangePercent(thisMonth, lastMonth), await repository.PendingItemsAsync(scope, ct),

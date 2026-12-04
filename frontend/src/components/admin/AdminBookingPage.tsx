@@ -4,9 +4,13 @@ import { BookingDetailView } from "@/components/bookings/BookingDetailView";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
+import { canCancelPaid } from "@/lib/admin/refunds";
+import { vietnamToday } from "@/lib/format";
 import { getAdminBooking } from "@/services/admin";
 import { AdminBookingActions } from "./AdminBookingActions";
 import { BookingRefunds } from "./BookingRefunds";
+import { PaidCancelPanel } from "./PaidCancelPanel";
+import { useAdmin } from "./shell/AdminProvider";
 
 export function AdminBookingPage({ bookingId }: { bookingId: string }) {
   return (
@@ -21,6 +25,7 @@ export function AdminBookingPage({ bookingId }: { bookingId: string }) {
 }
 
 function AdminBookingDetail({ bookingId }: { bookingId: string }) {
+  const { capabilities } = useAdmin().context;
   const { state, retry, replace } = useResource(`admin-booking:${bookingId}`,
     signal => getAdminBooking(bookingId, signal));
   if (state.status === "loading") return <LoadingState label="Đang tải đơn…" />;
@@ -31,7 +36,9 @@ function AdminBookingDetail({ bookingId }: { bookingId: string }) {
     <>
       <BookingDetailView booking={state.data}
         actions={<AdminBookingActions booking={state.data} onChanged={replace} />} />
-      <BookingRefunds bookingId={bookingId} />
+      {canCancelPaid(state.data, vietnamToday(), capabilities) &&
+        <PaidCancelPanel key={state.data.itemStatus} booking={state.data} onChanged={replace} />}
+      <BookingRefunds key={state.data.itemStatus} bookingId={bookingId} />
     </>
   );
 }

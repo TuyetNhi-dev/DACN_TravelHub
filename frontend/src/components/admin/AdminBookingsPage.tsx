@@ -23,7 +23,6 @@ export function AdminBookingsPage() {
   return (
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head">
-        <span className="kicker">QUẢN TRỊ · ĐIỀU HÀNH ĐƠN</span>
         <h1>Đơn đặt chỗ</h1>
         <p>Xác nhận giữ chỗ tour và phản hồi của đối tác khách sạn, vé máy bay trong phạm vi bạn phụ trách.</p>
       </div>

@@ -1,9 +1,10 @@
 import { apiGet, apiPost } from "@/lib/api-client";
-import { itemEnvelope, listEnvelope } from "@/lib/decode";
-import { decodeBookingActivity } from "@/lib/admin/ops-decode";
+import { itemEnvelope, listEnvelope, pagedListEnvelope } from "@/lib/decode";
+import { decodeBookingActivity, decodeRefundQueueItem } from "@/lib/admin/ops-decode";
 import { query } from "@/services/admin-catalog";
 import { decodeBookingDetail, decodeBookingSummary } from "@/services/bookings";
-import type { BookingActivity, RefundOutcome } from "@/types/admin-ops";
+import type { Paged } from "@/types/admin";
+import type { BookingActivity, RefundOutcome, RefundQueueItem, RefundStatus } from "@/types/admin-ops";
 import type { BookingDetail, BookingItemStatus, BookingSummary, ServiceType } from "@/types/booking";
 
 const RESOURCE = "đơn đặt chỗ";
@@ -56,4 +57,22 @@ export async function runAdminAction(id: string, action: AdminAction, supplierCo
   const body = action === "confirm" ? { supplierConfirmationCode: supplierConfirmationCode.trim() || null } : {};
   const value = await apiPost(`${BASE}/${encodeURIComponent(id)}/${action}`, body);
   return itemEnvelope(value, decodeBookingDetail, RESOURCE);
+}
+
+/** Cancels a paid order for its customer and queues the refund (branch managers and admins). */
+export async function cancelPaidBooking(id: string, refundAmount: number, reason: string): Promise<BookingDetail> {
+  const value = await apiPost(`${BASE}/${encodeURIComponent(id)}/cancel-paid`, { refundAmount, reason: reason.trim() });
+  return itemEnvelope(value, decodeBookingDetail, RESOURCE);
+}
+
+export interface RefundFilter {
+  status: RefundStatus | "";
+  page: number;
+}
+
+/** Refunds of the orders in the chosen scope, pending ones first. */
+export async function getRefundQueue(filter: RefundFilter, scope: string, signal?: AbortSignal)
+  : Promise<Paged<RefundQueueItem>> {
+  const value = await apiGet("/api/admin/refunds" + query({ scope, ...filter }), signal);
+  return pagedListEnvelope(value, decodeRefundQueueItem, RESOURCE);
 }

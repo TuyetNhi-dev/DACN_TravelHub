@@ -41,6 +41,37 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             throw new InvalidOperationException("Reserved seat counter is lower than the seats being released.");
     }
 
+    /// <summary>
+    /// Cancels the departure itself, compare-and-set on its old status. Taken before any order of it is locked,
+    /// the same order a new booking takes the two rows in.
+    /// </summary>
+    public async Task<bool> CancelDepartureAsync(ulong departureId, string fromStatus, string toStatus, string reason,
+        CancellationToken ct)
+    {
+        await using var command = Command("""
+            UPDATE tour_departures SET status = @to, cancel_reason = @reason, cancelled_at = UTC_TIMESTAMP(6)
+            WHERE id = @id AND status = @from
+            """);
+        command.Parameters.AddWithValue("@to", toStatus);
+        command.Parameters.AddWithValue("@reason", reason);
+        command.Parameters.AddWithValue("@id", departureId);
+        command.Parameters.AddWithValue("@from", fromStatus);
+        return await command.ExecuteNonQueryAsync(ct) == 1;
+    }
+
+    /// <summary>Orders of a departure still holding seats: unpaid holds and paid, confirmed orders.</summary>
+    public async Task<IReadOnlyList<ulong>> ListLiveDepartureBookingsAsync(ulong departureId, CancellationToken ct)
+    {
+        await using var command = Command("""
+            SELECT i.booking_id FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
+            WHERE td.tour_departure_id = @id AND i.status IN (@pending, @confirmed) ORDER BY i.booking_id
+            """);
+        command.Parameters.AddWithValue("@id", departureId);
+        command.Parameters.AddWithValue("@pending", BookingItemStatus.Pending);
+        command.Parameters.AddWithValue("@confirmed", BookingItemStatus.Confirmed);
+        return await command.ReadAllAsync(r => r.GetUInt64("booking_id"), ct);
+    }
+
     public async Task<DepartureState?> FindDepartureStateAsync(ulong departureId, CancellationToken ct)
     {
         await using var command = Command(
@@ -280,6 +311,25 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             throw new InvalidOperationException($"Confirmed booking {bookingId} has no successful payment to refund.");
     }
 
+    /// <summary>
+    /// Money VNPAY collected for an order that was already cancelled: the whole payment is owed back, so it joins
+    /// the refund queue as pending (staff refund it on the VNPAY portal).
+    /// </summary>
+    public async Task InsertLateRefundAsync(ulong itemId, string idempotencyKey, CancellationToken ct)
+    {
+        await using var command = Command("""
+            INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status)
+            SELECT p.id, @item, p.amount, @reason, @pending FROM payments p
+            WHERE p.idempotency_key = @key AND p.status = @refundNeeded
+            """);
+        command.Parameters.AddWithValue("@item", itemId);
+        command.Parameters.AddWithValue("@reason", RefundReasons.LatePayment);
+        command.Parameters.AddWithValue("@pending", RefundStatus.Pending);
+        command.Parameters.AddWithValue("@key", idempotencyKey);
+        command.Parameters.AddWithValue("@refundNeeded", PaymentStatus.RefundNeeded);
+        await command.ExecuteNonQueryAsync(ct);
+    }
+
     public async Task<LockedItem?> LockItemAsync(ulong bookingId, CancellationToken ct)
     {
         await using var command = Command("""
@@ -383,7 +433,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     /// </summary>
     public async Task<bool> TryInsertGatewayPaymentAsync(ulong bookingId, decimal amount,
         string idempotencyKey, string providerTransactionId, string status,
-        IDictionary<string, string>? gatewayMeta, DateTime nowUtc, CancellationToken ct)
+        IDictionary<string, string>? gatewayMeta, DateTime nowUtc, CancellationToken ct,
+        string provider = PaymentProvider.VnPay)
     {
         await using var command = Command("""
             INSERT INTO payments (booking_id, provider, provider_transaction_id, idempotency_key,
@@ -391,7 +442,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             VALUES (@booking, @provider, @txnNo, @key, @amount, 'VND', @meta, @status, @paidAt)
             """);
         command.Parameters.AddWithValue("@booking", bookingId);
-        command.Parameters.AddWithValue("@provider", PaymentProvider.VnPay);
+        command.Parameters.AddWithValue("@provider", provider);
         command.Parameters.AddWithValue("@txnNo", providerTransactionId);
         command.Parameters.AddWithValue("@key", idempotencyKey);
         command.Parameters.AddWithValue("@amount", amount);

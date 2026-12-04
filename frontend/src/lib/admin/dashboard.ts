@@ -89,5 +89,6 @@ export function todoItems(todo: DashboardTodo | null): TodoItem[] {
       href: "/admin/service-requests?trang-thai=new" },
     { label: "Chuyến 14 ngày tới chưa đủ khách tối thiểu", count: todo.departuresBelowMinimum,
       href: "/admin/departures?view=table" },
+    { label: "Khoản hoàn tiền chờ xử lý trên VNPAY", count: todo.pendingRefunds, href: "/admin/refunds" },
   ].filter(item => item.count > 0);
 }

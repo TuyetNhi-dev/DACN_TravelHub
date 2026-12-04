@@ -3,7 +3,7 @@
 -- Hotel/flight names and prices are simulated quotes, NOT verified supplier data.
 -- Regions/branches are demo organization data named after tour departure cities.
 -- Flight times in the sheet are Asia/Ho_Chi_Minh local time and are stored here as UTC.
--- Run AFTER migrations/001 and seeds/001 on an EMPTY catalog. Explicit IDs keep references stable.
+-- Run AFTER all migrations and seeds/001 on an EMPTY catalog. Explicit IDs keep references stable.
 SET NAMES utf8mb4;
 START TRANSACTION;
 
@@ -350,7 +350,23 @@ INSERT INTO tour_itinerary_days (tour_id, day_number, title, description) VALUES
   (50, 3, 'Tham quan Cầu Mây', 'Tham quan Cầu Mây, tự do mua sắm.'),
   (50, 4, 'Trả phòng', 'Trả phòng, kết thúc hành trình tại Tam Đảo.');
 
-INSERT INTO tour_departures (id, tour_id, departure_location_id, departure_date, return_date, capacity, reserved_seats, adult_price, child_price, status) VALUES
+-- Rows go through a temporary table so each departure takes its tour's operating branch (NOT NULL since
+-- migrations/015) without repeating it on every row.
+CREATE TEMPORARY TABLE seed_tour_departures (
+  id BIGINT UNSIGNED PRIMARY KEY,
+  tour_id BIGINT UNSIGNED NOT NULL,
+  departure_location_id BIGINT UNSIGNED NOT NULL,
+  departure_date DATE NOT NULL,
+  return_date DATE NOT NULL,
+  capacity INT UNSIGNED NOT NULL,
+  reserved_seats INT UNSIGNED NOT NULL,
+  adult_price DECIMAL(15,2) NOT NULL,
+  child_price DECIMAL(15,2) NULL,
+  status VARCHAR(20) NOT NULL
+);
+
+INSERT INTO seed_tour_departures (id, tour_id, departure_location_id, departure_date, return_date, capacity,
+  reserved_seats, adult_price, child_price, status) VALUES
   (1, 1, 22, '2026-11-01', '2026-11-03', 20, 0, 2960000, 2220000, 'open'),
   (2, 1, 22, '2026-11-16', '2026-11-18', 21, 0, 3080000, 2310000, 'open'),
   (3, 1, 22, '2026-12-01', '2026-12-03', 22, 0, 3200000, 2400000, 'open'),
@@ -551,6 +567,15 @@ INSERT INTO tour_departures (id, tour_id, departure_location_id, departure_date,
   (198, 50, 30, '2026-12-02', '2026-12-05', 28, 0, 3920000, 2940000, 'open'),
   (199, 50, 30, '2026-12-17', '2026-12-20', 29, 0, 4070000, 3052000, 'open'),
   (200, 50, 30, '2027-01-01', '2027-01-04', 30, 0, 3770000, 2828000, 'open');
+
+INSERT INTO tour_departures (id, tour_id, operating_branch_id, departure_location_id, departure_date, return_date,
+  capacity, reserved_seats, adult_price, child_price, status)
+SELECT d.id, d.tour_id, t.operating_branch_id, d.departure_location_id, d.departure_date, d.return_date,
+  d.capacity, d.reserved_seats, d.adult_price, d.child_price, d.status
+FROM seed_tour_departures d JOIN tours t ON t.id = d.tour_id
+ORDER BY d.id;
+
+DROP TEMPORARY TABLE seed_tour_departures;
 
 INSERT INTO partners (id, partner_type, name, status) VALUES
   (1, 'hotel', 'TravelHub Riverside TP. Hồ Chí Minh (DEMO)', 'active'),

@@ -12,8 +12,11 @@ using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Admin.Bookings;
 using TravelHub.Api.Features.Admin.CheckIn;
 using TravelHub.Api.Features.Admin.Context;
+using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.Admin.Departures;
+using TravelHub.Api.Features.Admin.FlightDeals;
+using TravelHub.Api.Features.Admin.Hotels;
 using TravelHub.Api.Features.Admin.Staff;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
@@ -53,10 +56,12 @@ public static class ServiceRegistration
         services.Configure<TicketOptions>(config.GetSection(TicketOptions.SectionName));
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
-        // Payments: gateways are stateless. Missing Vnpay secrets are allowed at startup; VnPayPaymentGateway
-        // reports "chưa cấu hình" when called, and simulated payment keeps working.
+        // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment
+        // keeps working and each real gateway reports its own configuration error when called.
         services.Configure<VnPayOptions>(config.GetSection(VnPayOptions.SectionName));
+        services.Configure<SePayOptions>(config.GetSection(SePayOptions.SectionName));
         services.AddSingleton<VnPayPaymentGateway>();
+        services.AddSingleton<SePayPaymentGateway>();
         services.AddSingleton<SimulatedPaymentGateway>();
         services.AddScoped<BookingPaymentService>();
         services.AddScoped<BookingEmailNotifier>();
@@ -89,7 +94,14 @@ public static class ServiceRegistration
         services.AddScoped<AuditLogRepository>().AddScoped<AuditLogService>();
         services.AddScoped<AdminContextService>().AddScoped<DashboardRepository>().AddScoped<DashboardService>();
         services.AddScoped<AdminTourRepository>().AddScoped<AdminTourWriter>().AddScoped<AdminTourService>();
-        services.AddScoped<AdminDepartureRepository>().AddScoped<AdminDepartureService>();
+        services.AddScoped<AdminDepartureRepository>().AddScoped<DepartureCancellation>()
+            .AddScoped<AdminDepartureService>();
+        services.AddScoped<AdminHotelRepository>().AddScoped<AdminHotelWriter>().AddScoped<AdminHotelService>();
+        services.AddScoped<AdminCustomerRepository>().AddScoped<AdminCustomerService>();
+        services.AddScoped<PaidCancellationService>().AddScoped<RefundQueueRepository>()
+            .AddScoped<RefundQueueService>();
+        services.AddScoped<AdminFlightDealRepository>().AddScoped<AdminFlightDealWriter>()
+            .AddScoped<AdminFlightDealService>();
         services.AddScoped<ManifestRepository>().AddScoped<ManifestService>();
         services.AddScoped<CheckInRepository>().AddScoped<CheckInService>();
         services.AddScoped<StaffRepository>().AddScoped<StaffService>();
@@ -122,6 +134,7 @@ public static class ServiceRegistration
         app.MapAuthEndpoints();
         app.MapBookingEndpoints();
         app.MapVnPayEndpoints();
+        app.MapSePayEndpoints();
         app.MapAdminEndpoints();
         app.MapAdminCatalogEndpoints();
         app.MapAdminSystemEndpoints();

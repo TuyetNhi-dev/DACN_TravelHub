@@ -4,7 +4,7 @@ public sealed record AdminDepartureDto(string Id, string TourId, string TourCode
     string BranchName, string DepartureLocationId, string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate,
     int Capacity, int ReservedSeats, int MinGuests, decimal AdultPrice, decimal? ChildPrice, string Status,
     bool CanEdit, int ActiveBookings = 0, string? CancelReason = null, decimal? InfantPrice = null,
-    bool IsNonRefundable = false);
+    bool IsNonRefundable = false, int PaidBookings = 0, decimal PaidTotal = 0);
 
 /// <summary>Fields shared by one-day and weekly creation.</summary>
 public sealed record DepartureTermsInput(string? DepartureLocationId, string? OperatingBranchId, int? Capacity,

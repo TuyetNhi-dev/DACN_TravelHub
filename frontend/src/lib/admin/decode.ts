@@ -25,7 +25,8 @@ export function decodeContext(row: Row): AdminContext {
     }), R),
     capabilities: {
       manageCatalog: bool(caps, "manageCatalog", R), viewAudit: bool(caps, "viewAudit", R),
-      manageStaff: bool(caps, "manageStaff", R),
+      manageStaff: bool(caps, "manageStaff", R), viewNationwide: bool(caps, "viewNationwide", R),
+      manageNationwide: bool(caps, "manageNationwide", R),
     },
   };
 }
@@ -40,7 +41,7 @@ export function decodeLookups(row: Row): AdminLookups {
   return {
     destinations: list(row.destinations, lookup, R), departureLocations: list(row.departureLocations, lookup, R),
     categories: list(row.categories, lookup, R), regions: list(row.regions, lookup, R),
-    branches: list(row.branches, branch, R),
+    branches: list(row.branches, branch, R), airports: list(row.airports, lookup, R),
   };
 }
 
@@ -72,6 +73,7 @@ export function decodeDashboard(row: Row): Dashboard {
       overduePendingItems: num(todo, "overduePendingItems", R),
       newServiceRequests: num(todo, "newServiceRequests", R),
       departuresBelowMinimum: num(todo, "departuresBelowMinimum", R),
+      pendingRefunds: typeof todo.pendingRefunds === "number" ? todo.pendingRefunds : 0,
     } : null,
   };
 }
@@ -124,6 +126,8 @@ export function decodeDeparture(r: Row): AdminDeparture {
     infantPrice: optNum(r, "infantPrice", R), isNonRefundable: bool(r, "isNonRefundable", R),
     status: str(r, "status", R) as DepartureStatus, canEdit: bool(r, "canEdit", R),
     activeBookings: typeof r.activeBookings === "number" ? r.activeBookings : 0,
+    paidBookings: typeof r.paidBookings === "number" ? r.paidBookings : 0,
+    paidTotal: typeof r.paidTotal === "number" ? r.paidTotal : 0,
     cancelReason: optStr(r, "cancelReason", R),
   };
 }

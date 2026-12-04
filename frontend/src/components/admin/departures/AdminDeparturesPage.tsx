@@ -21,7 +21,6 @@ export function AdminDeparturesPage({ initialTourId }: { initialTourId: string }
   return (
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head">
-        <span className="kicker">QUẢN TRỊ · SẢN PHẨM</span>
         <h1>Lịch khởi hành</h1>
         <p>Lịch do các chi nhánh trong phạm vi đang chọn điều hành. Thêm lịch mới trong trang sửa tour.</p>
       </div>

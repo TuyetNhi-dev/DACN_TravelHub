@@ -8,6 +8,8 @@ import { Logo } from "./Logo";
 const COPYRIGHT_YEAR = 2026;
 // Official logo, source in docs/design/image-credits.md. viewBox 138.32 × 42, shown 28px tall.
 const VNPAY_LOGO = { src: "/payments/vnpay-logo.svg", width: 92, height: 28 };
+// Cropped from SePay's logo to the mark and wordmark (354×112 px, shown 28 px high).
+const SEPAY_LOGO = { src: "/payments/sepay-logo.png", width: 89, height: 28 };
 
 /** Short labels keep every link on one line; the pages themselves keep their full titles. */
 const LINK_COLUMNS = [
@@ -40,14 +42,7 @@ export function Footer() {
             {column.links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
           </nav>
         ))}
-        <div className="site-footer-payment">
-          <b>Thanh toán an toàn</b>
-          <span className="site-footer-payment-logo">
-            <Image src={VNPAY_LOGO.src} alt="VNPAY" width={VNPAY_LOGO.width} height={VNPAY_LOGO.height} />
-          </span>
-          <span className="site-footer-payment-methods">ATM, Visa, Mastercard, JCB, QR</span>
-          <small>Môi trường thử nghiệm</small>
-        </div>
+        <PaymentColumn />
       </div>
       <div className="container site-footer-bottom">
         <div className="site-footer-bottom-start">
@@ -80,6 +75,25 @@ function BrandColumn() {
         <Icon name="headphones" size={22} />
         <span><strong>{SITE_CONTACT.hotline}</strong><small>Tổng đài hỗ trợ · {SITE_CONTACT.hoursShort}</small></span>
       </Link>
+    </div>
+  );
+}
+
+/** Gateways the site takes, one white tile each (both run in their sandbox here). */
+function PaymentColumn() {
+  return (
+    <div className="site-footer-payment">
+      <b>Thanh toán an toàn</b>
+      <span className="site-footer-payment-logos">
+        <span className="site-footer-payment-logo">
+          <Image src={VNPAY_LOGO.src} alt="VNPAY" width={VNPAY_LOGO.width} height={VNPAY_LOGO.height} />
+        </span>
+        <span className="site-footer-payment-logo">
+          <Image src={SEPAY_LOGO.src} alt="SePay" width={SEPAY_LOGO.width} height={SEPAY_LOGO.height} />
+        </span>
+      </span>
+      <span className="site-footer-payment-methods">ATM, Visa, Mastercard, JCB, QR</span>
+      <small>Môi trường thử nghiệm</small>
     </div>
   );
 }

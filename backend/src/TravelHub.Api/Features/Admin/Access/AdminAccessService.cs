@@ -39,6 +39,20 @@ public sealed class AdminAccessService(IBranchDirectory organization)
         return access.IsAdmin ? access : throw ApiException.Forbidden("Chỉ quản trị viên được thực hiện thao tác này.");
     }
 
+    public async Task<AdminAccess> RequireNationwideViewerAsync(Account account, CancellationToken ct)
+    {
+        var access = await RequireAsync(account, ct);
+        return access.CanViewNationwide ? access
+            : throw ApiException.Forbidden("Chỉ nhân viên phạm vi toàn quốc được xem mục này.");
+    }
+
+    public async Task<AdminAccess> RequireNationwideManagerAsync(Account account, CancellationToken ct)
+    {
+        var access = await RequireAsync(account, ct);
+        return access.CanManageNationwide ? access
+            : throw ApiException.Forbidden("Chỉ quản lý hoặc quản trị viên phạm vi toàn quốc được sửa mục này.");
+    }
+
     public async Task<(AdminAccess Access, ScopeSet Scope)> SelectAsync(Account account, string? scope,
         CancellationToken ct)
     {

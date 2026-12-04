@@ -84,12 +84,15 @@ public sealed record PayBookingRequest(string? IdempotencyKey, string? Gateway);
 /// Type "confirmed": simulated payment succeeded inline; Booking is non-null.
 /// Type "redirect": VNPAY gateway requires a browser redirect; RedirectUrl is non-null.
 /// </summary>
-public sealed record PayBookingResponse(string Type, BookingDetailDto? Booking, string? RedirectUrl)
+public sealed record PayBookingResponse(string Type, BookingDetailDto? Booking, string? RedirectUrl,
+    IReadOnlyDictionary<string, string>? FormFields = null)
 {
     public static PayBookingResponse Confirmed(BookingDetailDto booking) =>
         new("confirmed", booking, null);
     public static PayBookingResponse Redirect(string url) =>
         new("redirect", null, url);
+    public static PayBookingResponse FormPost(string url, IReadOnlyDictionary<string, string> fields) =>
+        new("form_post", null, url, fields);
 }
 
 /// <summary>

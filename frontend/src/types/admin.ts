@@ -10,6 +10,9 @@ export interface AdminCapabilities {
   manageCatalog: boolean;
   viewAudit: boolean;
   manageStaff: boolean;
+  /** Hotels and flight deals belong to no branch: only a nationwide scope sees (managers: edits) them. */
+  viewNationwide: boolean;
+  manageNationwide: boolean;
 }
 
 export interface AdminContext {
@@ -38,6 +41,8 @@ export interface AdminLookups {
   categories: Lookup[];
   regions: Lookup[];
   branches: BranchLookup[];
+  /** Name shown as "Hà Nội (HAN)"; id is the airport location id the flight filters take. */
+  airports: Lookup[];
 }
 
 export interface UpcomingDeparture {
@@ -69,6 +74,8 @@ export interface DashboardTodo {
   overduePendingItems: number;
   newServiceRequests: number;
   departuresBelowMinimum: number;
+  /** Refunds still to be made on the VNPAY portal. */
+  pendingRefunds: number;
 }
 
 export interface Dashboard {

@@ -12,7 +12,9 @@ public sealed record RegionRevenueDto(string Code, string Name, decimal Revenue)
 public sealed record MonthRevenueDto(string Month, IReadOnlyList<RegionRevenueDto> Regions);
 
 /// <summary>"Việc cần làm": counts that each link to a filtered list.</summary>
-public sealed record DashboardTodoDto(int OverduePendingItems, int NewServiceRequests, int DeparturesBelowMinimum);
+/// <param name="PendingRefunds">Refunds still to be made on the VNPAY portal (the "Hoàn tiền" queue).</param>
+public sealed record DashboardTodoDto(int OverduePendingItems, int NewServiceRequests, int DeparturesBelowMinimum,
+    int PendingRefunds = 0);
 
 public sealed record DashboardDto(int OrdersToday, decimal RevenueThisMonth, decimal RevenueLastMonth,
     decimal? RevenueChangePercent, int PendingItems, decimal? OccupancyPercent,

@@ -78,10 +78,10 @@ Mọi dữ liệu seed là **mô phỏng** (khách sạn, giá, chuyến bay, ch
 | File | Nội dung | Phụ thuộc | Chạy lại? |
 |---|---|---|---|
 | 001_reference_data | 4 mã vai trò: CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN | Migration 001 (chạy sau 007) | Có |
-| 002_demo_catalog | 50 tour, lịch khởi hành, 100 khách sạn, 300 loại phòng, 200 chuyến bay, khu vực/chi nhánh | Migration 001, seed 001; danh mục rỗng | Không (ID cố định) |
+| 002_demo_catalog | 50 tour, lịch khởi hành, 100 khách sạn, 300 loại phòng, 200 chuyến bay, khu vực/chi nhánh | Migration 001–015, seed 001; danh mục rỗng | Không (ID cố định) |
 | 003_branch_locations | Tọa độ văn phòng của 4 chi nhánh demo | Seed 002, migration 004 | Có, nhưng đặt lại hotline cũ: chạy lại 009 sau đó |
 | 004_hotel_amenities | Tiện nghi và nội quy khách sạn demo | Seed 002, migration 005 | Có (xóa và tạo lại liên kết demo) |
-| 005_seasonal_tours | Bộ sưu tập và 20 tour theo mùa (SEA001–SEA020) | Seed 002, migration 006 | **Không** (dừng ở mã trùng) |
+| 005_seasonal_tours | Bộ sưu tập và 20 tour theo mùa (SEA001–SEA020) | Seed 002, migration 006 và 015 | **Không** (dừng ở mã trùng) |
 | 006_flight_price_calendar | Báo giá 8 tuyến × 2 chiều × 60 ngày tính từ ngày chạy | Seed 002 | Có (ID theo ngày) |
 | 007_flight_allotments | Quỹ ghế vé deal cho 15% báo giá rẻ nhất | Seed 006, migration 009, 010 | Có (chỉ đổi báo giá chưa có quỹ) |
 | 008_tour_images_and_inclusions | Ảnh tour và mục bao gồm/không bao gồm | Seed 002, 005 | Có (bỏ qua tour đã có ảnh/mục, giữ chỉnh sửa sau này) |

@@ -51,7 +51,7 @@ function StaffContent({ lookups, staff, error, busyId, retryStaff, retryLookups,
 }
 
 function PageHeading() {
-  return <div className="sh-page-head adm-page-head"><div><span className="kicker">QUẢN TRỊ · HỆ THỐNG</span>
+  return <div className="sh-page-head adm-page-head"><div>
     <h1>Nhân viên &amp; phân quyền</h1>
     <p>Gán vai trò theo chi nhánh hoặc khu vực; khóa tài khoản khi cần thiết.</p></div></div>;
 }

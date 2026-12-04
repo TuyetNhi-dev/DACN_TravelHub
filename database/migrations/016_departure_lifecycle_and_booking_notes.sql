@@ -17,7 +17,7 @@ ALTER TABLE tour_departures
   MODIFY COLUMN status ENUM('open','closed','guaranteed','in_progress','completed','cancelled')
     NOT NULL DEFAULT 'open',
   ADD COLUMN cancel_reason VARCHAR(500) NULL AFTER status,
-  ADD COLUMN cancelled_at DATETIME(6) NULL AFTER cancel_reason COMMENT 'UTC';
+  ADD COLUMN cancelled_at DATETIME(6) NULL COMMENT 'UTC' AFTER cancel_reason;
 
 ALTER TABLE tours
   ADD COLUMN cancellation_policy TEXT NULL AFTER description,

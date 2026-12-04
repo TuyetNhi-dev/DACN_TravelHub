@@ -119,22 +119,25 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
     {
         var bookingId = ResourceId.Parse(rawId, "id");
         var today = clock.Today;
+        decimal? refund = null;
         await using (var session = await repository.BeginWriteAsync(ct))
         {
             var item = await session.LockItemAsync(bookingId, ct);
             // Someone else's order is reported as missing so order ids cannot be probed.
             if (item is null || item.CustomerId != customerId) throw NotFound();
             if (!BookingLifecycle.CustomerCanCancel(item.Status, item.StartDate, today))
-                await RefundPaidAsync(session, item, request, today, ct);
+                refund = await RefundPaidAsync(session, item, request, today, ct);
             await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
             await session.CommitAsync(ct);
         }
         logger.LogInformation("Booking {BookingId} cancelled by customer", bookingId);
+        await emails.SendCancelledAsync(bookingId, refund, null, ct);
         return await GetForCustomerAsync(customerId, bookingId, ct);
     }
 
-    private async Task RefundPaidAsync(BookingWriteSession session, LockedItem item, CancelBookingRequest request,
-        DateOnly today, CancellationToken ct)
+    /// <returns>The refund owed to the customer (0 for a "giá ưu đãi" order or a trip too close).</returns>
+    private async Task<decimal> RefundPaidAsync(BookingWriteSession session, LockedItem item,
+        CancelBookingRequest request, DateOnly today, CancellationToken ct)
     {
         if (!BookingLifecycle.CustomerCanCancelPaid(item.ServiceType, item.Status, item.StartDate, today))
             throw ApiException.Conflict(
@@ -149,6 +152,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
                 CancellationPolicy.RefundReason(quote), ct);
         logger.LogInformation("Paid booking {BookingId} cancelled {Days} days ahead, fee {Percent}%", item.BookingId,
             quote.DaysBeforeDeparture, quote.FeePercent);
+        return quote.RefundAmount;
     }
 
     private CancellationQuoteDto Quote(decimal paid, DateOnly departure, DateOnly today, bool nonRefundable) =>

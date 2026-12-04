@@ -6,7 +6,8 @@ using TravelHub.Api.Features.Auth;
 
 namespace TravelHub.Api.Features.Admin.Context;
 
-public sealed record AdminCapabilitiesDto(bool ManageCatalog, bool ViewAudit, bool ManageStaff);
+public sealed record AdminCapabilitiesDto(bool ManageCatalog, bool ViewAudit, bool ManageStaff, bool ViewNationwide,
+    bool ManageNationwide);
 
 public sealed record AdminContextDto(string UserId, string FullName, string Role,
     IReadOnlyList<ScopeOptionDto> ScopeOptions, AdminCapabilitiesDto Capabilities);
@@ -17,7 +18,8 @@ public sealed record BranchLookupDto(string Id, string Code, string Name, string
     bool CanManage);
 
 public sealed record AdminLookupsDto(IReadOnlyList<LookupDto> Destinations, IReadOnlyList<LookupDto> DepartureLocations,
-    IReadOnlyList<LookupDto> Categories, IReadOnlyList<LookupDto> Regions, IReadOnlyList<BranchLookupDto> Branches);
+    IReadOnlyList<LookupDto> Categories, IReadOnlyList<LookupDto> Regions, IReadOnlyList<BranchLookupDto> Branches,
+    IReadOnlyList<LookupDto> Airports);
 
 /// <summary>What the admin shell needs before showing any page: who you are, your scopes, what you may do.</summary>
 public sealed class AdminContextService(AdminAccessService accessService, OrganizationRepository organization,
@@ -32,7 +34,8 @@ public sealed class AdminContextService(AdminAccessService accessService, Organi
             && (code != RoleCodes.Admin || access.IsAdmin));
         return new AdminContextDto(account.User.Id, account.User.FullName, role,
             AdminScopeRules.Options(access, await accessService.BranchesAsync(ct)),
-            new AdminCapabilitiesDto(access.CanManageCatalog, access.CanViewAudit, access.CanManageStaff));
+            new AdminCapabilitiesDto(access.CanManageCatalog, access.CanViewAudit, access.CanManageStaff,
+                access.CanViewNationwide, access.CanManageNationwide));
     }
 
     public async Task<AdminLookupsDto> LookupsAsync(Account account, CancellationToken ct)
@@ -48,7 +51,9 @@ public sealed class AdminContextService(AdminAccessService accessService, Organi
             await ListAsync("SELECT id, name FROM locations WHERE location_type IN ('city', 'province') ORDER BY name",
                 ct),
             await ListAsync("SELECT id, name FROM tour_categories ORDER BY name", ct),
-            regions, branches);
+            regions, branches,
+            await ListAsync("SELECT id, CONCAT(name, ' (', code, ')') AS name FROM locations "
+                + "WHERE location_type = 'airport' ORDER BY name", ct));
     }
 
     private async Task<IReadOnlyList<LookupDto>> ListAsync(string sql, CancellationToken ct)

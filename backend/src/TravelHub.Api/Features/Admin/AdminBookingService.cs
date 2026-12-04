@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Options;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Common.Time;
+using TravelHub.Api.Configuration;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Auth;
@@ -21,7 +23,8 @@ public sealed record AdminBookingQuery(string? Status, string? ServiceType, stri
 /// without a branch (online hotels and flights) belong to the global scope only. Out-of-scope orders answer 404.
 /// </summary>
 public sealed class AdminBookingService(BookingRepository repository, AdminAccessService accessService,
-    VietnamClock clock, ILogger<AdminBookingService> logger)
+    VietnamClock clock, IOptions<BookingOptions> options, BookingEmailNotifier emails,
+    ILogger<AdminBookingService> logger)
 {
     public const int MaxSearchLength = 100;
 
@@ -50,21 +53,38 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
     /// Staff withdraw an order that is not paid yet (held seats go back exactly once). Paid orders need the refund
     /// process, which this version does not run, so they are refused here.
     /// </summary>
-    public Task<BookingDetailDto> CancelAsync(Account operatorAccount, string rawId, CancellationToken ct) =>
-        ChangeAsync(operatorAccount, rawId, AuditActions.BookingCancel, "Hủy đơn", async (session, item) =>
+    public async Task<BookingDetailDto> CancelAsync(Account operatorAccount, string rawId, CancellationToken ct)
+    {
+        var detail = await ChangeAsync(operatorAccount, rawId, AuditActions.BookingCancel, "Hủy đơn",
+            async (session, item) =>
         {
             if (!BookingItemStatus.Open.Contains(item.Status))
                 throw ApiException.Conflict("Chỉ hủy được đơn chưa thanh toán. Đơn đã thanh toán cần xử lý hoàn tiền.");
             await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
             return BookingItemStatus.Cancelled;
         }, ct);
+        // Unpaid, so nothing is owed back.
+        await emails.SendCancelledAsync(ResourceId.Parse(rawId, "id"), null, null, ct);
+        return detail;
+    }
 
     public async Task<BookingDetailDto> GetAsync(Account operatorAccount, string rawId, CancellationToken ct)
     {
         var access = await accessService.RequireAsync(operatorAccount, ct);
         var row = await repository.FindDetailAsync(ResourceId.Parse(rawId, "id"), ct);
         if (row is null || !access.View.Covers(row.SellingBranchId)) throw NotFound();
-        return BookingMapper.ToDetail(row, canCancel: false, canPay: false, includeCustomer: true);
+        return BookingMapper.ToDetail(row, canCancel: false, canPay: false, includeCustomer: true, PaidTourQuote(row));
+    }
+
+    /// <summary>The fee-table refund staff start from when cancelling a paid tour that has not left yet.</summary>
+    private CancellationQuoteDto? PaidTourQuote(BookingDetailRow row)
+    {
+        var summary = row.Summary;
+        var today = clock.Today;
+        return BookingLifecycle.CustomerCanCancelPaid(summary.ServiceType, summary.ItemStatus, summary.StartDate, today)
+            ? CancellationPolicy.Quote(summary.Total, summary.StartDate!.Value, today,
+                row.Snapshot?.NonRefundable ?? false, options.Value.EffectiveCancellationTiers)
+            : null;
     }
 
     public Task<BookingDetailDto> ConfirmAsync(Account operatorAccount, string rawId,

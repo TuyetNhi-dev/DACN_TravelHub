@@ -40,8 +40,7 @@ export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps
         ? <button type="button" className="btn btn-outline" onClick={onReload}>Tải lại đơn</button>
         : <PaymentButtons canUseVnPay={booking.holdExpiresAt !== null} {...payment} />}
       <p className="sh-hotel-caption">
-        VNPAY chạy ở môi trường thử nghiệm (sandbox). Thanh toán mô phỏng không trừ tiền thật và không cần thông tin
-        thẻ.
+        VNPAY và SePay đang chạy ở môi trường thử nghiệm (sandbox). Thanh toán mô phỏng không trừ tiền thật.
       </p>
     </section>
   );
@@ -52,9 +51,10 @@ interface PaymentButtonsProps {
   busy: boolean;
   paySimulated: () => Promise<void>;
   payWithVnPay: () => Promise<void>;
+  payWithSePay: () => Promise<void>;
 }
 
-function PaymentButtons({ canUseVnPay, busy, paySimulated, payWithVnPay }: PaymentButtonsProps) {
+function PaymentButtons({ canUseVnPay, busy, paySimulated, payWithVnPay, payWithSePay }: PaymentButtonsProps) {
   return (
     <div className="sh-state-actions">
       {canUseVnPay && (
@@ -62,6 +62,9 @@ function PaymentButtons({ canUseVnPay, busy, paySimulated, payWithVnPay }: Payme
           Thanh toán qua VNPAY
         </button>
       )}
+      <button type="button" className="btn btn-primary" onClick={() => void payWithSePay()} disabled={busy}>
+        Thanh toán qua SePay (QR ngân hàng hoặc thẻ)
+      </button>
       <button type="button" className="btn btn-outline" onClick={() => void paySimulated()} disabled={busy}>
         {busy ? "Đang xử lý…" : "Thanh toán (mô phỏng)"}
       </button>
