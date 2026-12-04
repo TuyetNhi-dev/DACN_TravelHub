@@ -8,7 +8,9 @@ import { PriceSummary } from "@/components/bookings/PriceSummary";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
+import { PromotionCodeField } from "@/components/bookings/PromotionCodeField";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
+import { usePromotionCode, type PromotionCodeState } from "@/hooks/usePromotionCode";
 import { useResource } from "@/hooks/useResource";
 import { useStayPricedHotel } from "@/hooks/useStayPricedHotel";
 import { nameIssue } from "@/lib/booking/rules";
@@ -76,6 +78,8 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
   // Prices follow the stay edited here; the server recalculates the real total when the request is sent.
   const { detail: priced } = useStayPricedHotel(detail.hotel.id, stay, detail, initialStay);
   const room = priced.roomTypes.find(item => item.id === roomId);
+  const amount = room ? stayEstimate(room, stay) : null;
+  const promo = usePromotionCode({ serviceType: "hotel", tourId: null, amount });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,7 +88,7 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
     void submit(() => createHotelBooking({
       roomTypeId: room.id, checkIn: stay.checkIn, checkOut: stay.checkOut,
       roomCount: stay.rooms, guestCount: stay.guests, leadGuestName: guestName.trim(),
-      contact: contactRequest(contact),
+      contact: contactRequest(contact), promotionCode: promo.code,
     }));
   }
 
@@ -96,16 +100,8 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
         <LeadGuestField value={guestName} onChange={setGuestName} />
         <ContactDetails contact={contact} onContactChange={setContact} />
       </div>
-      <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
-        <h2>{detail.hotel.name}</h2>
-        <StaySummary stay={stay} room={room} />
-        <QuoteNotice service="hotel" />
-        {error && <p className="sh-error" role="alert">{error}</p>}
-        {!hasPhone && <MissingPhoneHint />}
-        <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone}>
-          {busy ? "Đang gửi yêu cầu…" : "Gửi yêu cầu đặt phòng"}
-        </button>
-      </aside>
+      <HotelRequestSummary name={detail.hotel.name} stay={stay} room={room} promo={promo} error={error}
+        hasPhone={hasPhone} busy={busy} />
     </form>
   );
 }
@@ -167,5 +163,32 @@ function LeadGuestField({ value, onChange }: { value: string; onChange: (name: s
         <small>Đối tác dùng tên này để đối chiếu khi nhận phòng.</small>
       </label>
     </section>
+  );
+}
+
+interface HotelRequestSummaryProps {
+  name: string;
+  stay: Stay;
+  room: RoomType | undefined;
+  promo: PromotionCodeState;
+  error: string;
+  hasPhone: boolean;
+  busy: boolean;
+}
+
+/** The sticky right column: the stay's estimate, the partner-quote notice, the code and the send button. */
+function HotelRequestSummary({ name, stay, room, promo, error, hasPhone, busy }: HotelRequestSummaryProps) {
+  return (
+    <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
+      <h2>{name}</h2>
+      <StaySummary stay={stay} room={room} />
+      <QuoteNotice service="hotel" />
+      <PromotionCodeField promo={promo} idPrefix="hotel" />
+      {error && <p className="sh-error" role="alert">{error}</p>}
+      {!hasPhone && <MissingPhoneHint />}
+      <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone}>
+        {busy ? "Đang gửi yêu cầu…" : "Gửi yêu cầu đặt phòng"}
+      </button>
+    </aside>
   );
 }

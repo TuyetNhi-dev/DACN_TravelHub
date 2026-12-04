@@ -4,13 +4,15 @@ public sealed record PassengerInput(string? FullName, string? PassengerType, Dat
 
 /// <param name="InfantCount">Optional for older clients; infants need a birth date in Passengers.</param>
 public sealed record CreateTourBookingRequest(string? DepartureId, int AdultCount, int ChildCount,
-    IReadOnlyList<PassengerInput>? Passengers, int InfantCount = 0, BookingContactInput? Contact = null);
+    IReadOnlyList<PassengerInput>? Passengers, int InfantCount = 0, BookingContactInput? Contact = null,
+    string? PromotionCode = null);
 
 public sealed record CreateHotelBookingRequest(string? RoomTypeId, DateOnly? CheckIn, DateOnly? CheckOut,
-    int RoomCount, int GuestCount, string? LeadGuestName, BookingContactInput? Contact = null);
+    int RoomCount, int GuestCount, string? LeadGuestName, BookingContactInput? Contact = null,
+    string? PromotionCode = null);
 
 public sealed record CreateFlightBookingRequest(string? OfferId, IReadOnlyList<PassengerInput>? Passengers,
-    BookingContactInput? Contact = null);
+    BookingContactInput? Contact = null, string? PromotionCode = null);
 
 /// <summary>
 /// Đặt hộ: who SàiHành contacts about the order when it is not the account holder. Null = the account.

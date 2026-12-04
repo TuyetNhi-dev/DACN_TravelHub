@@ -5,7 +5,9 @@ import { ContactDetails, MissingPhoneHint, useHasContactPhone } from "@/componen
 import { PassengerFields } from "@/components/bookings/PassengerFields";
 import { PriceSummary } from "@/components/bookings/PriceSummary";
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
+import { PromotionCodeField } from "@/components/bookings/PromotionCodeField";
 import { useBookingSubmit } from "@/hooks/useBookingSubmit";
+import { usePromotionCode } from "@/hooks/usePromotionCode";
 import { emptyPassengers, passengersIssue, trimPassengers } from "@/lib/booking/rules";
 import { flightTotal } from "@/lib/flights/search";
 import { formatCurrency } from "@/lib/format";
@@ -31,13 +33,16 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
   const hasPhone = useHasContactPhone();
   const [contact, setContact] = useState(EMPTY_CONTACT);
   const shortage = seatShortage(offer, count);
+  const promo = usePromotionCode({ serviceType: "flight", tourId: null, amount: flightTotal(offer, count) });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const issue = flightRequestIssue(passengers, contact);
     if (issue) { setError(issue); return; }
     const trimmed = trimPassengers(passengers);
-    const request = { offerId: offer.offerId, passengers: trimmed, contact: contactRequest(contact) };
+    const request = {
+      offerId: offer.offerId, passengers: trimmed, contact: contactRequest(contact), promotionCode: promo.code,
+    };
     void submit(() => createFlightBooking(request),
       onCreated && (booking => onCreated(booking, trimmed)));
   }
@@ -46,17 +51,13 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
     <form className="sh-two-column" onSubmit={handleSubmit}>
       <div>
         <FlightCard offer={offer} passengers={count} showTerms />
-        <section className="sh-panel">
-          <h2>Thông tin hành khách</h2>
-          <p className="sh-hotel-caption">Nhập đúng họ tên như trên CCCD/hộ chiếu. Cần ít nhất một người lớn.</p>
-          <PassengerFields passengers={passengers} onChange={setPassengers} idPrefix="flight-passenger"
-            typeEditable />
-        </section>
+        <FlightPassengers passengers={passengers} onChange={setPassengers} />
         <ContactDetails contact={contact} onContactChange={setContact} />
       </div>
       <aside className="sh-panel sh-sticky" aria-label="Tóm tắt yêu cầu">
         <h2>Tóm tắt</h2>
         <FlightFareSummary offer={offer} passengers={count} />
+        <PromotionCodeField promo={promo} idPrefix="flight" />
         {shortage && <p className="sh-error" role="alert">{shortage}</p>}
         {error && <p className="sh-error" role="alert">{error}</p>}
         {!hasPhone && <MissingPhoneHint />}
@@ -65,6 +66,18 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
         </button>
       </aside>
     </form>
+  );
+}
+
+function FlightPassengers({ passengers, onChange }: {
+  passengers: PassengerInput[]; onChange: (passengers: PassengerInput[]) => void;
+}) {
+  return (
+    <section className="sh-panel">
+      <h2>Thông tin hành khách</h2>
+      <p className="sh-hotel-caption">Nhập đúng họ tên như trên CCCD/hộ chiếu. Cần ít nhất một người lớn.</p>
+      <PassengerFields passengers={passengers} onChange={onChange} idPrefix="flight-passenger" typeEditable />
+    </section>
   );
 }
 

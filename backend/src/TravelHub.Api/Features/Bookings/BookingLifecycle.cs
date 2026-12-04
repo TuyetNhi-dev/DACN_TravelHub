@@ -61,6 +61,8 @@ public static class BookingLifecycle
         CancellationToken ct)
     {
         await TransitionAsync(session, item, closedStatus, null, ct);
+        // An unpaid order gives its mã giảm giá use back; a paid one keeps it (the refund is on what was paid).
+        if (item.Status != BookingItemStatus.Confirmed) await session.ReleasePromotionAsync(item.BookingId, ct);
         if (!item.HoldsSeats || !HasSeatsOut(item.Status)) return;
         if (item.DepartureId is { } departureId)
             await session.ReleaseSeatsAsync(departureId, item.Seats, ct);

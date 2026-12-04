@@ -4,6 +4,8 @@ using Microsoft.Extensions.Options;
 using TravelHub.Api.Common.Time;
 using TravelHub.Api.Configuration;
 
+using TravelHub.Api.Features.Promotions;
+
 namespace TravelHub.Api.Features.Bookings;
 
 /// <summary>
@@ -30,9 +32,13 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             BookingRequestValidator.TourInfants(tour, pricing.InfantPrice, pricing.DepartureDate, today);
             var quote = BookingPricing.ForTour(pricing.AdultPrice, pricing.ChildPrice, tour.Adults, tour.Children,
                 pricing.InfantPrice, tour.Infants);
+            var promo = await PromotionApplier.CheckAsync(session, request.PromotionCode, customerId,
+                ServiceType.Tour, pricing.TourId, quote.Total, clock.UtcNow, ct);
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
-                BookingSnapshots.Tour(pricing, quote), clock.UtcNow + options.Value.TourHold, contact);
+                BookingSnapshots.Tour(pricing, quote), clock.UtcNow + options.Value.TourHold, contact,
+                promo?.Discount ?? 0);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
+            await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
             await session.InsertTourDetailAsync(itemId, tour, ct);
             await session.InsertPassengersAsync(itemId, tour.Passengers, ct);
@@ -61,9 +67,12 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
                 throw ApiException.Conflict("Đối tác chưa có giá cho toàn bộ khoảng ngày này. Vui lòng chọn ngày khác.");
             var quote = BookingPricing.ForHotel(nightly, BookingPricing.Nights(hotel.CheckIn, hotel.CheckOut),
                 hotel.Rooms);
+            var promo = await PromotionApplier.CheckAsync(session, request.PromotionCode, customerId,
+                ServiceType.Hotel, null, quote.Total, clock.UtcNow, ct);
             var booking = new NewBooking(customerId, null, ServiceType.Hotel, quote,
-                BookingSnapshots.Hotel(quoteRow, hotel, quote), Contact: contact);
+                BookingSnapshots.Hotel(quoteRow, hotel, quote), Contact: contact, Discount: promo?.Discount ?? 0);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
+            await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
             await session.InsertHotelDetailAsync(itemId, hotel, offerId, ct);
             await session.InsertPassengersAsync(itemId,
@@ -89,9 +98,12 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             if (quoteRow.IsDeal) await TakeAllotmentSeatsAsync(session, quoteRow.OfferId, quote.Quantity, ct);
             // Only a deal gets a hold deadline; that deadline is what marks the order as holding allotment seats.
             DateTime? holdUntil = quoteRow.IsDeal ? clock.UtcNow + options.Value.DealHold : null;
+            var promo = await PromotionApplier.CheckAsync(session, request.PromotionCode, customerId,
+                ServiceType.Flight, null, quote.Total, clock.UtcNow, ct);
             var booking = new NewBooking(customerId, null, ServiceType.Flight, quote,
-                BookingSnapshots.Flight(quoteRow, quote), holdUntil, contact);
+                BookingSnapshots.Flight(quoteRow, quote), holdUntil, contact, promo?.Discount ?? 0);
             bookingId = await session.InsertBookingAsync(booking, clock.Today, ct);
+            await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
             await session.InsertFlightDetailAsync(itemId, quoteRow, ct);
             await session.InsertPassengersAsync(itemId, flight.Passengers, ct);

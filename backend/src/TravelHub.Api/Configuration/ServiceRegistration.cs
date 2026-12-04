@@ -17,6 +17,7 @@ using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
 using TravelHub.Api.Features.Admin.Hotels;
+using TravelHub.Api.Features.Admin.Promotions;
 using TravelHub.Api.Features.Admin.Staff;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
@@ -27,6 +28,7 @@ using TravelHub.Api.Features.Flights;
 using TravelHub.Api.Features.Health;
 using TravelHub.Api.Features.Hotels;
 using TravelHub.Api.Features.Payments;
+using TravelHub.Api.Features.Promotions;
 using TravelHub.Api.Features.ServiceRequests;
 using TravelHub.Api.Features.Tickets;
 using TravelHub.Api.Features.Tours;
@@ -64,6 +66,7 @@ public static class ServiceRegistration
         services.AddSingleton<SePayPaymentGateway>();
         services.AddSingleton<SimulatedPaymentGateway>();
         services.AddScoped<BookingPaymentService>();
+        services.AddScoped<PromotionService>();
         services.AddScoped<BookingEmailNotifier>();
         services.AddHostedService<TourHoldExpiryJob>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
@@ -100,6 +103,7 @@ public static class ServiceRegistration
         services.AddScoped<AdminCustomerRepository>().AddScoped<AdminCustomerService>();
         services.AddScoped<PaidCancellationService>().AddScoped<RefundQueueRepository>()
             .AddScoped<RefundQueueService>();
+        services.AddScoped<AdminPromotionRepository>().AddScoped<AdminPromotionService>();
         services.AddScoped<AdminFlightDealRepository>().AddScoped<AdminFlightDealWriter>()
             .AddScoped<AdminFlightDealService>();
         services.AddScoped<ManifestRepository>().AddScoped<ManifestService>();
@@ -133,6 +137,7 @@ public static class ServiceRegistration
         app.MapBranchEndpoints();
         app.MapAuthEndpoints();
         app.MapBookingEndpoints();
+        app.MapPromotionEndpoints();
         app.MapVnPayEndpoints();
         app.MapSePayEndpoints();
         app.MapAdminEndpoints();

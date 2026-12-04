@@ -17,6 +17,7 @@ using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
 using TravelHub.Api.Features.Admin.Hotels;
+using TravelHub.Api.Features.Admin.Promotions;
 using TravelHub.Api.Features.Admin.Staff;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
@@ -67,6 +68,8 @@ public sealed class AdminEndpointAuthorizationTests
     private static readonly SaveTourRequest Tour = new("SH-TEST-01", "Tour kiểm thử", "1", null, HcmBranchId, 3, 2,
         1_000_000m, null);
     private static readonly DepartureTermsInput Terms = new("1", HcmBranchId, 20, 10, 1_000_000m, null);
+    private static readonly SavePromotionRequest Promotion = new("TET2027", "Tết 2027", "percent", 10m, null, null,
+        new DateOnly(2027, 1, 1), new DateOnly(2027, 2, 28), 100, 1, "active", ["tour"], null);
     private static readonly SaveHotelRequest Hotel = new("Khách sạn kiểm thử", "1", null, null, 4, null);
     private static readonly SaveRoomTypeRequest Room = new("Phòng đôi", 2, null);
     private static readonly SaveHotelOfferRequest Offer =
@@ -194,6 +197,14 @@ public sealed class AdminEndpointAuthorizationTests
                 .LockAsync(a, "1", new CustomerLockRequest("Gian lận thanh toán"), Ct)),
             ["POST /api/admin/customers/{id}/unlock"] = (Need.Admin, (s, a) => Get<AdminCustomerService>(s)
                 .UnlockAsync(a, "1", new CustomerLockRequest(null), Ct)),
+            ["GET /api/admin/promotions"] = (Need.NationwideView, (s, a) => Get<AdminPromotionService>(s)
+                .ListAsync(a, new AdminPromotionQuery(null, null, null, null), Ct)),
+            ["GET /api/admin/promotions/{id}"] = (Need.NationwideView,
+                (s, a) => Get<AdminPromotionService>(s).GetAsync(a, "1", Ct)),
+            ["POST /api/admin/promotions"] = (Need.NationwideManage,
+                (s, a) => Get<AdminPromotionService>(s).CreateAsync(a, Promotion, Ct)),
+            ["PUT /api/admin/promotions/{id}"] = (Need.NationwideManage,
+                (s, a) => Get<AdminPromotionService>(s).UpdateAsync(a, "1", Promotion, Ct)),
             ["GET /api/admin/staff"] = (Need.Admin, (s, a) => Get<StaffService>(s).ListAsync(a, Ct)),
             ["POST /api/admin/staff/assignments"] = (Need.Admin, (s, a) => Get<StaffService>(s).AssignAsync(a,
                 new AssignStaffRequest("nv@example.invalid", RoleCodes.Staff, RoleScopes.Global, null, null), Ct)),
