@@ -12,6 +12,7 @@ using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Admin.Bookings;
 using TravelHub.Api.Features.Admin.CheckIn;
 using TravelHub.Api.Features.Admin.Context;
+using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
@@ -181,6 +182,14 @@ public sealed class AdminEndpointAuthorizationTests
                 (s, a) => Get<AdminFlightDealService>(s).SetFeaturedAsync(a, "1", new FlightFeaturedRequest(true), Ct)),
             ["POST /api/admin/flight-offers/{id}/status"] = (Need.NationwideManage, (s, a) =>
                 Get<AdminFlightDealService>(s).SetStatusAsync(a, "1", new FlightOfferStatusRequest("disabled"), Ct)),
+            ["GET /api/admin/customers"] = (Need.Operator, (s, a) => Get<AdminCustomerService>(s).ListAsync(a,
+                new AdminCustomerQuery(null, null, null, null, null), Ct)),
+            ["GET /api/admin/customers/{id}"] = (Need.Operator,
+                (s, a) => Get<AdminCustomerService>(s).GetAsync(a, "1", Ct)),
+            ["POST /api/admin/customers/{id}/lock"] = (Need.Admin, (s, a) => Get<AdminCustomerService>(s)
+                .LockAsync(a, "1", new CustomerLockRequest("Gian lận thanh toán"), Ct)),
+            ["POST /api/admin/customers/{id}/unlock"] = (Need.Admin, (s, a) => Get<AdminCustomerService>(s)
+                .UnlockAsync(a, "1", new CustomerLockRequest(null), Ct)),
             ["GET /api/admin/staff"] = (Need.Admin, (s, a) => Get<StaffService>(s).ListAsync(a, Ct)),
             ["POST /api/admin/staff/assignments"] = (Need.Admin, (s, a) => Get<StaffService>(s).AssignAsync(a,
                 new AssignStaffRequest("nv@example.invalid", RoleCodes.Staff, RoleScopes.Global, null, null), Ct)),

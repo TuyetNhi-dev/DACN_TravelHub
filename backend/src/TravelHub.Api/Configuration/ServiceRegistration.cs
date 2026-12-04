@@ -12,6 +12,7 @@ using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Admin.Bookings;
 using TravelHub.Api.Features.Admin.CheckIn;
 using TravelHub.Api.Features.Admin.Context;
+using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
@@ -93,6 +94,7 @@ public static class ServiceRegistration
         services.AddScoped<AdminTourRepository>().AddScoped<AdminTourWriter>().AddScoped<AdminTourService>();
         services.AddScoped<AdminDepartureRepository>().AddScoped<AdminDepartureService>();
         services.AddScoped<AdminHotelRepository>().AddScoped<AdminHotelWriter>().AddScoped<AdminHotelService>();
+        services.AddScoped<AdminCustomerRepository>().AddScoped<AdminCustomerService>();
         services.AddScoped<AdminFlightDealRepository>().AddScoped<AdminFlightDealWriter>()
             .AddScoped<AdminFlightDealService>();
         services.AddScoped<ManifestRepository>().AddScoped<ManifestService>();

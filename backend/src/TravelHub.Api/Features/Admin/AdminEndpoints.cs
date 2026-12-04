@@ -1,5 +1,6 @@
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Features.Admin.Bookings;
+using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
 
@@ -37,7 +38,32 @@ public static class AdminEndpoints
         group.MapPost("/{id}/notes", async (string id, BookingNoteRequest request, HttpContext http,
             BookingActivityService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingActivityDto>(
                 await service.AddNoteAsync(http.GetRequiredAccount(), id, request, ct))));
+        MapCustomers(app);
     }
+
+    /// <summary>Customer list and profile (every operator, inside their scope); lock and unlock (admins).</summary>
+    private static void MapCustomers(IEndpointRouteBuilder app)
+    {
+        var customers = app.MapGroup("/api/admin/customers").WithTags("Admin")
+            .RequireAuthorization().AddEndpointFilter<AntiforgeryFilter>();
+        customers.MapGet("/", async ([AsParameters] AdminCustomerQuery query, HttpContext http,
+            AdminCustomerService service, CancellationToken ct) =>
+        {
+            var (rows, total) = await service.ListAsync(http.GetRequiredAccount(), query, ct);
+            return Results.Ok(ListResponse<AdminCustomerSummaryDto>.Paged(rows, total));
+        });
+        customers.MapGet("/{id}", async (string id, HttpContext http, AdminCustomerService service,
+            CancellationToken ct) => Customer(await service.GetAsync(http.GetRequiredAccount(), id, ct)));
+        customers.MapPost("/{id}/lock", async (string id, CustomerLockRequest request, HttpContext http,
+            AdminCustomerService service, CancellationToken ct) =>
+            Customer(await service.LockAsync(http.GetRequiredAccount(), id, request, ct)));
+        customers.MapPost("/{id}/unlock", async (string id, CustomerLockRequest request, HttpContext http,
+            AdminCustomerService service, CancellationToken ct) =>
+            Customer(await service.UnlockAsync(http.GetRequiredAccount(), id, request, ct)));
+    }
+
+    private static IResult Customer(AdminCustomerDetailDto customer) =>
+        Results.Ok(new ItemResponse<AdminCustomerDetailDto>(customer));
 
     private static IResult Item(BookingDetailDto booking) => Results.Ok(new ItemResponse<BookingDetailDto>(booking));
 }

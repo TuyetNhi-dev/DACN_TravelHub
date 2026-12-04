@@ -10,8 +10,10 @@ public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtota
     BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
+/// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
 public sealed record StaffBookingFilter(string? ItemStatus, string? ServiceType, ScopeSet Scope,
-    DateTime? FromUtc = null, DateTime? ToUtc = null, ulong? BranchId = null, string? Query = null);
+    DateTime? FromUtc = null, DateTime? ToUtc = null, ulong? BranchId = null, string? Query = null,
+    ulong? CustomerId = null);
 
 public sealed class BookingRepository(MySqlConnectionFactory connections)
 {
@@ -75,6 +77,7 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         SqlFilter.AddIfPresent(sql, command, "b.created_at >= @from", "@from", filter.FromUtc);
         SqlFilter.AddIfPresent(sql, command, "b.created_at < @to", "@to", filter.ToUtc);
         SqlFilter.AddIfPresent(sql, command, "b.selling_branch_id = @branchId", "@branchId", filter.BranchId);
+        SqlFilter.AddIfPresent(sql, command, "b.customer_id = @customerId", "@customerId", filter.CustomerId);
         if (filter.Query is not null)
         {
             sql.Append(" AND (b.booking_code = @code OR u.full_name LIKE @like OR u.email LIKE @like"

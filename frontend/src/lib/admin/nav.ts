@@ -38,7 +38,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     title: "Khách hàng",
-    items: [{ href: "/admin/service-requests", label: "Yêu cầu dịch vụ", icon: "mail", badge: true }],
+    items: [
+      { href: "/admin/customers", label: "Khách hàng", icon: "users" },
+      { href: "/admin/service-requests", label: "Yêu cầu dịch vụ", icon: "mail", badge: true },
+    ],
   },
   {
     title: "Hệ thống",
@@ -77,6 +80,7 @@ const DETAIL_LABELS: { pattern: RegExp; label: string }[] = [
   { pattern: /^\/admin\/departures\/[^/]+\/manifest$/, label: "Danh sách đoàn" },
   { pattern: /^\/admin\/bookings\/[^/]+$/, label: "Chi tiết đơn" },
   { pattern: /^\/admin\/service-requests\/[^/]+$/, label: "Chi tiết yêu cầu" },
+  { pattern: /^\/admin\/customers\/[^/]+$/, label: "Hồ sơ khách hàng" },
 ];
 
 /** "Quản trị › Tour › Sửa tour": the section links back to its list, the current page is plain text. */
