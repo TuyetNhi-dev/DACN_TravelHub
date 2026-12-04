@@ -17,6 +17,7 @@ public sealed partial class BookingPaymentService(
     VietnamClock clock,
     ILogger<BookingPaymentService> logger,
     VnPayPaymentGateway vnPayGateway,
+    SePayPaymentGateway sePayGateway,
     BookingEmailNotifier emails)
 {
     public const string HoldExpiredCode = "hold_expired";
@@ -99,6 +100,51 @@ public sealed partial class BookingPaymentService(
         var result = vnPayGateway.CreatePaymentUrl(urlRequest);
         logger.LogInformation("VNPAY payment URL created for booking {BookingId}", bookingId);
         return PayBookingResponse.Redirect(result.RedirectUrl!);
+    }
+
+    public async Task<PayBookingResponse> InitiateSePayAsync(ulong customerId, string rawId,
+        CancellationToken ct)
+    {
+        var detail = await bookings.GetForCustomerAsync(customerId, rawId, ct);
+        if (!detail.CanPay)
+            throw ApiException.Conflict("Đơn không ở trạng thái chờ thanh toán hoặc đã hết hạn giữ chỗ.");
+        var fields = sePayGateway.CreateCheckoutFields(detail.Code, (long)detail.Total,
+            $"Thanh toan don {detail.Code}");
+        return PayBookingResponse.FormPost(sePayGateway.CheckoutUrl, fields);
+    }
+
+    public async Task<bool> HandleSePayIpnAsync(SePayIpnRequest request, CancellationToken ct)
+    {
+        // Other notices (voids, unpaid states) are acknowledged so SePay stops resending them.
+        if (!request.IsPaidInVnd) return true;
+        var bookingId = await repository.FindIdByCodeAsync(request.InvoiceNumber, ct);
+        if (bookingId is null) return false;
+        await using var session = await repository.BeginWriteAsync(ct);
+        var item = await session.LockItemAsync(bookingId.Value, ct);
+        if (item is null) return false;
+        var existing = await session.FindPaymentStatusByKeyAsync(request.TransactionId, ct);
+        var outcome = VnPayConfirmDecision.Evaluate(item, request.Amount, existing is not null);
+        if (outcome == VnPayConfirmOutcome.Confirm)
+        {
+            await session.TryInsertGatewayPaymentAsync(bookingId.Value, item.Total, request.TransactionId,
+                request.TransactionId, PaymentStatus.Succeeded, request.Metadata(), clock.UtcNow, ct,
+                PaymentProvider.SePay);
+            await BookingLifecycle.TransitionAsync(session, item, BookingItemStatus.Confirmed, null, ct);
+            await session.CommitAsync(ct);
+            await emails.SendPaymentReceivedAsync(bookingId.Value, ct);
+            logger.LogInformation("SePay booking {BookingId} confirmed", bookingId);
+            return true;
+        }
+        // Money for an order the expiry job already cancelled: queue a full refund, once per transaction.
+        if (outcome == VnPayConfirmOutcome.RefundNeeded
+            && await session.TryInsertGatewayPaymentAsync(bookingId.Value, request.Amount, request.TransactionId,
+                request.TransactionId, PaymentStatus.RefundNeeded, request.Metadata(), clock.UtcNow, ct,
+                PaymentProvider.SePay))
+            await session.InsertLateRefundAsync(item.ItemId, request.TransactionId, ct);
+        await session.CommitAsync(ct);
+        if (outcome is VnPayConfirmOutcome.RefundNeeded or VnPayConfirmOutcome.AlreadyProcessed) return true;
+        logger.LogWarning("SePay IPN rejected for booking {BookingId} with outcome {Outcome}", bookingId, outcome);
+        return false;
     }
 
     /// <summary>

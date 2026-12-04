@@ -28,6 +28,24 @@ export async function startVnPayPayment(bookingId: string): Promise<string> {
   return itemEnvelope(value, decodeRedirectUrl, RESOURCE);
 }
 
+export async function startSePayPayment(bookingId: string): Promise<{ url: string; fields: Record<string, string> }> {
+  const value = await apiPost(`/api/bookings/${encodeURIComponent(bookingId)}/pay/sepay`);
+  const data = itemEnvelope(value, row => {
+    const url = str(row, "redirectUrl", RESOURCE);
+    const rawFields = row.formFields;
+    if (str(row, "type", RESOURCE) !== "form_post" || !url.startsWith("https://pay-sandbox.sepay.vn/")) {
+      return invalid(RESOURCE);
+    }
+    if (!rawFields || typeof rawFields !== "object" || Array.isArray(rawFields)) return invalid(RESOURCE);
+    const fields = Object.fromEntries(Object.entries(rawFields).map(([key, field]) => {
+      if (typeof field !== "string") return invalid(RESOURCE);
+      return [key, field];
+    }));
+    return { url, fields };
+  }, RESOURCE);
+  return data;
+}
+
 /** Forwards VNPAY's signed return parameters; the server verifies them and confirms the order. */
 export async function verifyVnPayReturn(query: string, signal?: AbortSignal): Promise<VnPayReturnResult> {
   return itemEnvelope(await apiGet(`/api/payments/vnpay/return?${query}`, signal), decodeReturn, RESOURCE);

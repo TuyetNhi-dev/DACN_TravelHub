@@ -56,10 +56,12 @@ public static class ServiceRegistration
         services.Configure<TicketOptions>(config.GetSection(TicketOptions.SectionName));
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
-        // Payments: gateways are stateless. Missing Vnpay secrets are allowed at startup; VnPayPaymentGateway
-        // reports "chưa cấu hình" when called, and simulated payment keeps working.
+        // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment
+        // keeps working and each real gateway reports its own configuration error when called.
         services.Configure<VnPayOptions>(config.GetSection(VnPayOptions.SectionName));
+        services.Configure<SePayOptions>(config.GetSection(SePayOptions.SectionName));
         services.AddSingleton<VnPayPaymentGateway>();
+        services.AddSingleton<SePayPaymentGateway>();
         services.AddSingleton<SimulatedPaymentGateway>();
         services.AddScoped<BookingPaymentService>();
         services.AddScoped<BookingEmailNotifier>();
@@ -132,6 +134,7 @@ public static class ServiceRegistration
         app.MapAuthEndpoints();
         app.MapBookingEndpoints();
         app.MapVnPayEndpoints();
+        app.MapSePayEndpoints();
         app.MapAdminEndpoints();
         app.MapAdminCatalogEndpoints();
         app.MapAdminSystemEndpoints();

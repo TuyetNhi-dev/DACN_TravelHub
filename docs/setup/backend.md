@@ -25,6 +25,7 @@ dotnet user-secrets set "<Khóa>" "<giá trị>"
 | `Email:*` | [email.md](email.md) |
 | `Google:ClientId` | [google-sign-in.md](google-sign-in.md) |
 | `Vnpay:*` | [vnpay.md](vnpay.md) |
+| `SePay:*` | [sepay.md](sepay.md) |
 | `Ai:GeminiApiKey` | [ai-assistant.md](ai-assistant.md) |
 | `Ticket:SigningKey` | Khóa ký mã QR vé điện tử (HMAC-SHA256), tối thiểu 32 ký tự ngẫu nhiên, xem bên dưới |
 

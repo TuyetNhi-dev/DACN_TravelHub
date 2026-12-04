@@ -1,0 +1,18 @@
+namespace TravelHub.Api.Configuration;
+
+public sealed class SePayOptions
+{
+    public const string SectionName = "SePay";
+
+    public string MerchantId { get; init; } = "";
+    public string MerchantSecretKey { get; init; } = "";
+    public string IpNSecretKey { get; init; } = "";
+    public string CheckoutUrl { get; init; } = "https://pay-sandbox.sepay.vn/v1/checkout/init";
+    public string SuccessUrl { get; init; } = "http://localhost:3000/payment/result?provider=sepay";
+    public string ErrorUrl { get; init; } = "http://localhost:3000/payment/result?provider=sepay&status=failed";
+    public string CancelUrl { get; init; } = "http://localhost:3000/payment/result?provider=sepay&status=cancelled";
+
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(MerchantId)
+        && !string.IsNullOrWhiteSpace(MerchantSecretKey)
+        && !string.IsNullOrWhiteSpace(IpNSecretKey);
+}

@@ -55,6 +55,7 @@ public static class PaymentProvider
 {
     public const string Simulated = "simulated";
     public const string VnPay = "vnpay";
+    public const string SePay = "sepay";
     public const string SimulatedTransactionPrefix = "SIM-";
 }
 

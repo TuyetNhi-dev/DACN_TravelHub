@@ -433,7 +433,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     /// </summary>
     public async Task<bool> TryInsertGatewayPaymentAsync(ulong bookingId, decimal amount,
         string idempotencyKey, string providerTransactionId, string status,
-        IDictionary<string, string>? gatewayMeta, DateTime nowUtc, CancellationToken ct)
+        IDictionary<string, string>? gatewayMeta, DateTime nowUtc, CancellationToken ct,
+        string provider = PaymentProvider.VnPay)
     {
         await using var command = Command("""
             INSERT INTO payments (booking_id, provider, provider_transaction_id, idempotency_key,
@@ -441,7 +442,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             VALUES (@booking, @provider, @txnNo, @key, @amount, 'VND', @meta, @status, @paidAt)
             """);
         command.Parameters.AddWithValue("@booking", bookingId);
-        command.Parameters.AddWithValue("@provider", PaymentProvider.VnPay);
+        command.Parameters.AddWithValue("@provider", provider);
         command.Parameters.AddWithValue("@txnNo", providerTransactionId);
         command.Parameters.AddWithValue("@key", idempotencyKey);
         command.Parameters.AddWithValue("@amount", amount);

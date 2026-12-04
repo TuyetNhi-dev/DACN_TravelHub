@@ -2,11 +2,12 @@
 
 import { useRef, useState } from "react";
 import { ApiError } from "@/lib/api-client";
+import { postForm } from "@/lib/booking/post-form";
 import { HOLD_EXPIRED, payBooking } from "@/services/bookings";
-import { startVnPayPayment } from "@/services/payments";
+import { startSePayPayment, startVnPayPayment } from "@/services/payments";
 import type { BookingDetail } from "@/types/booking";
 
-/** Simulated payment (inline) and VNPAY (redirect) for one order, sharing one busy flag and error message. */
+/** Simulated payment (inline), VNPAY and SePay (leave the site) for one order, sharing one busy flag and error. */
 export function useBookingPayment(bookingId: string, onChanged: (booking: BookingDetail) => void,
   onReload: () => void) {
   const [busy, setBusy] = useState(false);
@@ -30,17 +31,23 @@ export function useBookingPayment(bookingId: string, onChanged: (booking: Bookin
     }
   }
 
-  async function payWithVnPay() {
+  /** Both gateways leave the site; the order is settled by the gateway's signed callback, not by this page. */
+  async function leaveFor(gateway: string, go: () => Promise<void>) {
     setBusy(true);
     setError("");
     try {
-      // Leaves the site; the order is settled when VNPAY sends the customer back to /payment/result.
-      window.location.assign(await startVnPayPayment(bookingId));
+      await go();
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : "Không thể mở VNPAY. Vui lòng thử lại.");
+      setError(failure instanceof ApiError ? failure.message : `Không thể mở ${gateway}. Vui lòng thử lại.`);
       setBusy(false);
     }
   }
 
-  return { busy, error, paySimulated, payWithVnPay };
+  const payWithVnPay = () => leaveFor("VNPAY", async () => window.location.assign(await startVnPayPayment(bookingId)));
+  const payWithSePay = () => leaveFor("SePay", async () => {
+    const checkout = await startSePayPayment(bookingId);
+    postForm(checkout.url, checkout.fields);
+  });
+
+  return { busy, error, paySimulated, payWithVnPay, payWithSePay };
 }

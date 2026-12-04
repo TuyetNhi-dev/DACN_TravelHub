@@ -56,6 +56,8 @@ Quy ước chung:
 | POST | `/api/bookings/hotels`, `/api/bookings/flights` | Báo giá, đơn chờ đối tác (vé deal thì giữ ghế) |
 | GET | `/api/bookings/me`, `/api/bookings/{id}` | Đơn của chính khách |
 | POST | `/api/bookings/{id}/pay` | Thanh toán mô phỏng; hết hạn giữ chỗ trả 409 |
+| POST | `/api/bookings/{id}/pay/sepay` | Tạo bộ trường checkout SePay sandbox đã ký; khách gửi form để mở QR |
+| POST | `/api/payments/sepay/ipn` | IPN SePay; xác thực `X-Secret-Key`, xác nhận đơn idempotent |
 | POST | `/api/bookings/{id}/cancel` | Hủy đơn |
 | GET | `/api/bookings/{id}/ticket` | Vé điện tử của đơn tour đã thanh toán (QR không chứa thông tin cá nhân); đơn chưa thanh toán trả 409, đơn của người khác hoặc không phải tour trả 404, chưa cấu hình `Ticket:SigningKey` trả 503 |
 | GET | `/api/cart` | Giỏ hàng của tài khoản |
