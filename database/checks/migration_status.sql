@@ -140,6 +140,14 @@ FROM (
     (SELECT COUNT(*) FROM information_schema.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bookings'
         AND COLUMN_NAME IN ('contact_name', 'contact_phone', 'contact_email'))
+
+  UNION ALL
+  SELECT '021_promotion_conditions', 21, 4,
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND ((TABLE_NAME = 'promotions'
+              AND COLUMN_NAME IN ('min_order_total', 'max_discount_amount', 'per_customer_limit'))
+          OR (TABLE_NAME = 'promotion_redemptions' AND COLUMN_NAME = 'released_at')))
 ) AS checks
 ORDER BY sort_order;
 

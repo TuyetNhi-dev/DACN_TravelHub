@@ -103,6 +103,8 @@ export interface TourBookingRequest {
   infantCount: number;
   passengers: PassengerInput[];
   contact: BookingContactInput | null;
+  /** Mã giảm giá checked with "Áp dụng"; the server checks it again. */
+  promotionCode?: string | null;
 }
 
 export interface HotelBookingRequest {
@@ -113,10 +115,12 @@ export interface HotelBookingRequest {
   guestCount: number;
   leadGuestName: string;
   contact: BookingContactInput | null;
+  promotionCode?: string | null;
 }
 
 export interface FlightBookingRequest {
   offerId: string;
   passengers: PassengerInput[];
   contact: BookingContactInput | null;
+  promotionCode?: string | null;
 }

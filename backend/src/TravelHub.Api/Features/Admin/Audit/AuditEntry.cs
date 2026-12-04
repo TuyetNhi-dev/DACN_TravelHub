@@ -19,9 +19,11 @@ public static class AuditEntities
     public const string User = "user";
     public const string Hotel = "hotel";
     public const string FlightOffer = "flight_offer";
+    public const string Promotion = "promotion";
 
     public static readonly IReadOnlySet<string> All =
-        new HashSet<string> { Tour, Departure, Booking, ServiceRequest, StaffAssignment, User, Hotel, FlightOffer };
+        new HashSet<string> { Tour, Departure, Booking, ServiceRequest, StaffAssignment, User, Hotel, FlightOffer,
+        Promotion };
 }
 
 public static class AuditActions
@@ -61,6 +63,8 @@ public static class AuditActions
     public const string FlightAllotment = "flight_offer.allotment";
     public const string FlightFeatured = "flight_offer.featured";
     public const string FlightStatus = "flight_offer.status";
+    public const string PromotionCreate = "promotion.create";
+    public const string PromotionUpdate = "promotion.update";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>
     {
@@ -69,6 +73,7 @@ public static class AuditActions
         BookingCancel, BookingNote, BookingRefund, BookingCheckIn, BookingCheckInUndo, RequestStatus, RequestNote,
         RequestAssign, StaffAssign, StaffRevoke, UserLock, UserUnlock, HotelCreate, HotelUpdate, RoomTypeCreate,
         RoomTypeUpdate, HotelOfferCreate, HotelOfferUpdate, FlightAllotment, FlightFeatured, FlightStatus,
+        PromotionCreate, PromotionUpdate,
     };
 }
 

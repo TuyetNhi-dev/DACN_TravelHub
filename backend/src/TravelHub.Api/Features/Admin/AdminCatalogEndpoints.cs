@@ -5,6 +5,7 @@ using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
 using TravelHub.Api.Features.Admin.Hotels;
+using TravelHub.Api.Features.Admin.Promotions;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
 
@@ -31,6 +32,7 @@ public static class AdminCatalogEndpoints
         MapDepartures(admin.MapGroup("/departures"));
         MapHotels(admin.MapGroup("/hotels"));
         MapFlightOffers(admin.MapGroup("/flight-offers"));
+        MapPromotions(admin.MapGroup("/promotions"));
     }
 
     private static void MapTours(RouteGroupBuilder tours)
@@ -127,6 +129,20 @@ public static class AdminCatalogEndpoints
         offers.MapPost("/{id}/status", async (string id, FlightOfferStatusRequest request, HttpContext http,
             AdminFlightDealService service, CancellationToken ct) =>
             Item(await service.SetStatusAsync(http.GetRequiredAccount(), id, request, ct)));
+    }
+
+    private static void MapPromotions(RouteGroupBuilder promotions)
+    {
+        promotions.MapGet("/", async ([AsParameters] AdminPromotionQuery query, HttpContext http,
+            AdminPromotionService service, CancellationToken ct) =>
+            Paged(await service.ListAsync(http.GetRequiredAccount(), query, ct)));
+        promotions.MapGet("/{id}", async (string id, HttpContext http, AdminPromotionService service,
+            CancellationToken ct) => Item(await service.GetAsync(http.GetRequiredAccount(), id, ct)));
+        promotions.MapPost("/", async (SavePromotionRequest request, HttpContext http, AdminPromotionService service,
+            CancellationToken ct) => Item(await service.CreateAsync(http.GetRequiredAccount(), request, ct)));
+        promotions.MapPut("/{id}", async (string id, SavePromotionRequest request, HttpContext http,
+            AdminPromotionService service, CancellationToken ct) =>
+            Item(await service.UpdateAsync(http.GetRequiredAccount(), id, request, ct)));
     }
 
     private static void MapCheckIn(RouteGroupBuilder departures)

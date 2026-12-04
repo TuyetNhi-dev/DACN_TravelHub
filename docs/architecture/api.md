@@ -56,6 +56,7 @@ Quy ước chung:
 | POST | `/api/bookings/hotels`, `/api/bookings/flights` | Báo giá, đơn chờ đối tác (vé deal thì giữ ghế) |
 | GET | `/api/bookings/me`, `/api/bookings/{id}` | Đơn của chính khách |
 | POST | `/api/bookings/{id}/pay` | Thanh toán mô phỏng; hết hạn giữ chỗ trả 409 |
+| GET | `/api/promotions/check` | Đã đăng nhập, giới hạn tần suất như tạo đơn. `code`, `serviceType`, `tourId`, `amount` (tổng tiền trang đang hiện). Trả `{ code, discount, message }`: chỉ để xem trước, không giữ lượt |
 | POST | `/api/bookings/{id}/pay/sepay` | Tạo bộ trường checkout SePay sandbox đã ký; khách gửi form để mở QR |
 | POST | `/api/payments/sepay/ipn` | IPN SePay; xác thực `X-Secret-Key`, xác nhận đơn idempotent |
 | POST | `/api/bookings/{id}/cancel` | Hủy đơn |
@@ -107,6 +108,19 @@ Khách sạn và đơn vé không thuộc chi nhánh nào, nên chỉ nhân viê
 | GET | `/api/admin/flight-offers` | Báo giá chuyến chưa khởi hành: `originId`, `destinationId`, `departFrom`, `departTo` (ngày Việt Nam), `cabin`, `kind` (`deal`/`quote`) |
 | PUT | `/api/admin/flight-offers/{id}/allotment` | `{ allotmentSeats }` 1–500, `null` để gỡ deal. Không nhỏ hơn số ghế đã bán hoặc đang giữ; chỉ gỡ khi chưa bán ghế nào; chuyến đã bay: 409. Không sửa giá |
 | POST | `/api/admin/flight-offers/{id}/featured`, `/status` | Ghim nổi bật; `active`/`disabled` (tắt thì khách không tìm và đặt được nữa) |
+
+Tạo đơn (`POST /api/bookings/tours|hotels|flights`) nhận thêm `promotionCode` (không bắt buộc). Máy chủ khóa dòng mã,
+kiểm tra trạng thái, thời hạn, tổng lượt, số lần mỗi khách, dịch vụ/tour áp dụng và đơn tối thiểu, tính số giảm (mã % có
+trần) sao cho đơn còn ít nhất 10.000 ₫, rồi ghi `bookings.discount_total` và `promotion_redemptions` trong cùng
+transaction. Mã sai trả 400 ở trường `promotionCode`. Đơn chưa thanh toán bị đóng (hết hạn, hủy, đối tác từ chối) trả lại
+lượt đúng một lần; đơn đã thanh toán giữ lượt.
+
+## Mã giảm giá (phạm vi toàn quốc)
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/promotions`, `/api/admin/promotions/{id}` | Nhân viên toàn quốc. `q`, `status`, `page` |
+| POST, PUT | `/api/admin/promotions`, `/api/admin/promotions/{id}` | BRANCH_MANAGER/ADMIN toàn quốc. Mã 4–30 chữ in hoa/số (trùng 409); `%` 1–100 có `maxDiscountAmount`, hoặc số tiền; `startDate`–`endDate` theo ngày Việt Nam; `quota` không nhỏ hơn số lượt đã dùng (409); `serviceTypes`, `tourCodes` (mã tour không có: 400). Không xóa, chỉ tạm dừng/kết thúc. Ghi `audit_logs` (`promotion`) |
 
 ## Khách hàng
 

@@ -65,8 +65,8 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
         <aside id={BOOKING_PANEL_ID} className="detail-booking" aria-label="Đặt tour" tabIndex={-1}>
           <span className="kicker">ĐẶT TOUR</span>
           <h2>Chọn lịch &amp; số khách</h2>
-          <TourBookingPanel departures={departures} departureId={departureId} onDepartureChange={setDepartureId}
-            initialCounts={prefill} />
+          <TourBookingPanel tourId={tour.id} departures={departures} departureId={departureId}
+            onDepartureChange={setDepartureId} initialCounts={prefill} />
         </aside>
       </div>
       <TourMobileBookBar price={tour.basePrice} targetId={BOOKING_PANEL_ID} />

@@ -30,6 +30,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/departures", label: "Lịch khởi hành", icon: "calendar" },
       { href: "/admin/hotels", label: "Khách sạn", icon: "hotel", allowed: c => c.viewNationwide },
       { href: "/admin/flight-deals", label: "Vé máy bay deal", icon: "plane", allowed: c => c.viewNationwide },
+      { href: "/admin/promotions", label: "Mã giảm giá", icon: "star", allowed: c => c.viewNationwide },
     ],
   },
   {

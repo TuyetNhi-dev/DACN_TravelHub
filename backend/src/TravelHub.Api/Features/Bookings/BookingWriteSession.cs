@@ -10,7 +10,8 @@ namespace TravelHub.Api.Features.Bookings;
 /// One MySQL transaction for creating or changing an order. Disposing without <see cref="CommitAsync"/>
 /// rolls everything back, including any seats reserved earlier in the same session.
 /// </summary>
-public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransaction transaction) : IAsyncDisposable
+public sealed partial class BookingWriteSession(MySqlConnection connection, MySqlTransaction transaction)
+    : IAsyncDisposable
 {
     private const int DuplicateKeyError = 1062;
     private const int MaxCodeAttempts = 3;
@@ -85,7 +86,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     {
         await using var command = Command("""
             SELECT t.title, t.code, d.operating_branch_id, l.name AS departure_from, d.departure_date,
-                d.return_date, d.adult_price, d.child_price, d.infant_price, d.is_non_refundable
+                d.return_date, d.adult_price, d.child_price, d.infant_price, d.is_non_refundable, d.tour_id
             FROM tour_departures d
             JOIN tours t ON t.id = d.tour_id
             JOIN locations l ON l.id = d.departure_location_id
@@ -95,7 +96,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         return await command.ReadSingleAsync(r => new TourPricingRow(r.GetString("title"), r.GetString("code"),
                 r.GetUInt64("operating_branch_id"), r.GetString("departure_from"), r.GetDateOnly("departure_date"),
                 r.GetDateOnly("return_date"), r.GetDecimal("adult_price"), r.GetNullableDecimal("child_price"),
-                r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable")), ct)
+                r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable"), r.GetUInt64("tour_id")), ct)
             ?? throw new InvalidOperationException("Reserved departure disappeared inside the transaction.");
     }
 
@@ -482,8 +483,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         await using var command = Command("""
             INSERT INTO bookings (booking_code, customer_id, selling_branch_id, contact_name, contact_phone,
                 contact_email, status, currency, subtotal, discount_total, total, hold_expires_at)
-            VALUES (@code, @customer, @branch, @contactName, @contactPhone, @contactEmail, @status, 'VND', @total, 0,
-                @total, @holdExpiresAt)
+            VALUES (@code, @customer, @branch, @contactName, @contactPhone, @contactEmail, @status, 'VND', @subtotal,
+                @discount, @total, @holdExpiresAt)
             """);
         command.Parameters.AddWithValue("@code", code);
         command.Parameters.AddWithValue("@customer", booking.CustomerId);
@@ -492,7 +493,9 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         command.Parameters.AddWithValue("@contactPhone", booking.Contact?.Phone);
         command.Parameters.AddWithValue("@contactEmail", booking.Contact?.Email);
         command.Parameters.AddWithValue("@status", BookingStatus.Pending);
-        command.Parameters.AddWithValue("@total", booking.Quote.Total);
+        command.Parameters.AddWithValue("@subtotal", booking.Quote.Total);
+        command.Parameters.AddWithValue("@discount", booking.Discount);
+        command.Parameters.AddWithValue("@total", booking.Quote.Total - booking.Discount);
         command.Parameters.AddWithValue("@holdExpiresAt", booking.HoldExpiresAt);
         await command.ExecuteNonQueryAsync(ct);
         return (ulong)command.LastInsertedId;

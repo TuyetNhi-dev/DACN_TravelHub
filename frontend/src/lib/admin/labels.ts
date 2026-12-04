@@ -50,6 +50,7 @@ export const AUDIT_ENTITIES: { value: string; label: string }[] = [
   { value: "booking", label: "Đơn đặt chỗ" }, { value: "service_request", label: "Yêu cầu dịch vụ" },
   { value: "staff_assignment", label: "Phân quyền" }, { value: "user", label: "Tài khoản" },
   { value: "hotel", label: "Khách sạn" }, { value: "flight_offer", label: "Vé máy bay" },
+  { value: "promotion", label: "Mã giảm giá" },
 ];
 
 /** AuditActions on the server, grouped the way the filter shows them. */
@@ -77,6 +78,7 @@ export const AUDIT_ACTIONS: { value: string; label: string }[] = [
   { value: "flight_offer.allotment", label: "Đổi quỹ ghế deal" },
   { value: "flight_offer.featured", label: "Ghim vé nổi bật" },
   { value: "flight_offer.status", label: "Bật/tắt báo giá vé" },
+  { value: "promotion.create", label: "Tạo mã giảm giá" }, { value: "promotion.update", label: "Sửa mã giảm giá" },
 ];
 
 export function actionLabel(code: string): string {

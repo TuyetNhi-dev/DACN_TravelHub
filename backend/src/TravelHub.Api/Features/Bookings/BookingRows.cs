@@ -4,7 +4,7 @@ public sealed record DepartureState(string Status, DateOnly DepartureDate, int C
 
 public sealed record TourPricingRow(string TourTitle, string TourCode, ulong OperatingBranchId,
     string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate, decimal AdultPrice, decimal? ChildPrice,
-    decimal? InfantPrice, bool NonRefundable);
+    decimal? InfantPrice, bool NonRefundable, ulong TourId = 0);
 
 public sealed record HotelQuoteRow(string RoomTypeName, string HotelName, string City, int MaxGuests,
     ulong? OfferId, decimal? NightlyPrice, string? Terms, bool NonRefundable);
@@ -19,8 +19,9 @@ public sealed record FlightQuoteRow(ulong FlightId, ulong OfferId, string Flight
 }
 
 /// <summary>HoldExpiresAt (UTC) is set for seat holds only (tours, flight deals): when unpaid seats go back.</summary>
+/// <param name="Discount">Taken off Quote.Total by a mã giảm giá; the order total is what the customer pays.</param>
 public sealed record NewBooking(ulong CustomerId, ulong? SellingBranchId, string ServiceType, PriceQuote Quote,
-    BookingSnapshot Snapshot, DateTime? HoldExpiresAt = null, BookingContactDto? Contact = null)
+    BookingSnapshot Snapshot, DateTime? HoldExpiresAt = null, BookingContactDto? Contact = null, decimal Discount = 0)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
 }

@@ -191,5 +191,6 @@ có sẵn nhưng chưa dùng), xuất PDF, thông báo email cho nhân viên.
 | Tiền về sau khi đơn đã hủy | Tự tạo khoản hoàn 100% đang chờ (VNPAY và SePay) |
 | Hoàn tiền | Trang "Hoàn tiền" theo phạm vi; dashboard đếm khoản chờ hoàn. Chuyển tiền thật vẫn làm tay trên cổng thanh toán |
 | Email | Báo hủy (mọi kiểu hủy) và báo đã hoàn tiền; lý do nội bộ của nhân viên không gửi khách |
+| Mã giảm giá | Nhân viên toàn quốc xem, BRANCH_MANAGER/ADMIN toàn quốc tạo/sửa. Áp cho tour (có thể từng tour), khách sạn, vé; mỗi đơn một mã. Có đơn tối thiểu, trần giảm, tổng lượt, số lần mỗi khách (migration 021). Trả lượt khi đơn chưa thanh toán bị đóng |
 
-Không cần migration mới cho các phần trên. API chi tiết: [api.md](api.md).
+Các phần trên không cần migration, trừ mã giảm giá (021). API chi tiết: [api.md](api.md).
