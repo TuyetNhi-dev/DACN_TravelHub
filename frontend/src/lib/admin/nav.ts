@@ -28,6 +28,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { href: "/admin/tours", label: "Tour", icon: "map" },
       { href: "/admin/departures", label: "Lịch khởi hành", icon: "calendar" },
+      { href: "/admin/hotels", label: "Khách sạn", icon: "hotel", allowed: c => c.viewNationwide },
+      { href: "/admin/flight-deals", label: "Vé máy bay deal", icon: "plane", allowed: c => c.viewNationwide },
     ],
   },
   {
@@ -70,6 +72,8 @@ export interface Crumb {
 const DETAIL_LABELS: { pattern: RegExp; label: string }[] = [
   { pattern: /^\/admin\/tours\/new$/, label: "Thêm tour" },
   { pattern: /^\/admin\/tours\/[^/]+$/, label: "Sửa tour" },
+  { pattern: /^\/admin\/hotels\/new$/, label: "Thêm khách sạn" },
+  { pattern: /^\/admin\/hotels\/[^/]+$/, label: "Sửa khách sạn" },
   { pattern: /^\/admin\/departures\/[^/]+\/manifest$/, label: "Danh sách đoàn" },
   { pattern: /^\/admin\/bookings\/[^/]+$/, label: "Chi tiết đơn" },
   { pattern: /^\/admin\/service-requests\/[^/]+$/, label: "Chi tiết yêu cầu" },

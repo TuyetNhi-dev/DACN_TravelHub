@@ -3,12 +3,16 @@ using TravelHub.Api.Features.Admin.CheckIn;
 using TravelHub.Api.Features.Admin.Context;
 using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.Admin.Departures;
+using TravelHub.Api.Features.Admin.FlightDeals;
+using TravelHub.Api.Features.Admin.Hotels;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
 
 namespace TravelHub.Api.Features.Admin;
 
-/// <summary>Context, dashboard, tours, departures and group lists. Thin: services check access and scope.</summary>
+/// <summary>
+/// Context, dashboard, tours, departures, group lists, hotels and flight deals. Thin: services check access.
+/// </summary>
 public static class AdminCatalogEndpoints
 {
     public static void MapAdminCatalogEndpoints(this IEndpointRouteBuilder app)
@@ -25,6 +29,8 @@ public static class AdminCatalogEndpoints
 
         MapTours(admin.MapGroup("/tours"));
         MapDepartures(admin.MapGroup("/departures"));
+        MapHotels(admin.MapGroup("/hotels"));
+        MapFlightOffers(admin.MapGroup("/flight-offers"));
     }
 
     private static void MapTours(RouteGroupBuilder tours)
@@ -79,6 +85,48 @@ public static class AdminCatalogEndpoints
             return Results.File(content, ManifestExcel.ContentType, fileName);
         });
         MapCheckIn(departures);
+    }
+
+    private static void MapHotels(RouteGroupBuilder hotels)
+    {
+        hotels.MapGet("/", async ([AsParameters] AdminHotelQuery query, HttpContext http, AdminHotelService service,
+            CancellationToken ct) => Paged(await service.ListAsync(http.GetRequiredAccount(), query, ct)));
+        hotels.MapGet("/{id}", async (string id, HttpContext http, AdminHotelService service, CancellationToken ct) =>
+            Item(await service.GetAsync(http.GetRequiredAccount(), id, ct)));
+        hotels.MapPost("/", async (SaveHotelRequest request, HttpContext http, AdminHotelService service,
+            CancellationToken ct) => Item(await service.CreateAsync(http.GetRequiredAccount(), request, ct)));
+        hotels.MapPut("/{id}", async (string id, SaveHotelRequest request, HttpContext http,
+            AdminHotelService service, CancellationToken ct) =>
+            Item(await service.UpdateAsync(http.GetRequiredAccount(), id, request, ct)));
+        hotels.MapPost("/{id}/room-types", async (string id, SaveRoomTypeRequest request, HttpContext http,
+            AdminHotelService service, CancellationToken ct) =>
+            Item(await service.CreateRoomTypeAsync(http.GetRequiredAccount(), id, request, ct)));
+        hotels.MapPut("/{id}/room-types/{roomTypeId}", async (string id, string roomTypeId,
+            SaveRoomTypeRequest request, HttpContext http, AdminHotelService service, CancellationToken ct) =>
+            Item(await service.UpdateRoomTypeAsync(http.GetRequiredAccount(), id, roomTypeId, request, ct)));
+        hotels.MapPost("/{id}/room-types/{roomTypeId}/offers", async (string id, string roomTypeId,
+            SaveHotelOfferRequest request, HttpContext http, AdminHotelService service, CancellationToken ct) =>
+            Item(await service.CreateOfferAsync(http.GetRequiredAccount(), id, roomTypeId, request, ct)));
+        hotels.MapPut("/{id}/room-types/{roomTypeId}/offers/{offerId}", async (string id, string roomTypeId,
+            string offerId, SaveHotelOfferRequest request, HttpContext http, AdminHotelService service,
+            CancellationToken ct) => Item(await service.UpdateOfferAsync(http.GetRequiredAccount(), id, roomTypeId,
+            offerId, request, ct)));
+    }
+
+    private static void MapFlightOffers(RouteGroupBuilder offers)
+    {
+        offers.MapGet("/", async ([AsParameters] AdminFlightOfferQuery query, HttpContext http,
+            AdminFlightDealService service, CancellationToken ct) =>
+            Paged(await service.ListAsync(http.GetRequiredAccount(), query, ct)));
+        offers.MapPut("/{id}/allotment", async (string id, FlightAllotmentRequest request, HttpContext http,
+            AdminFlightDealService service, CancellationToken ct) =>
+            Item(await service.SetAllotmentAsync(http.GetRequiredAccount(), id, request, ct)));
+        offers.MapPost("/{id}/featured", async (string id, FlightFeaturedRequest request, HttpContext http,
+            AdminFlightDealService service, CancellationToken ct) =>
+            Item(await service.SetFeaturedAsync(http.GetRequiredAccount(), id, request, ct)));
+        offers.MapPost("/{id}/status", async (string id, FlightOfferStatusRequest request, HttpContext http,
+            AdminFlightDealService service, CancellationToken ct) =>
+            Item(await service.SetStatusAsync(http.GetRequiredAccount(), id, request, ct)));
     }
 
     private static void MapCheckIn(RouteGroupBuilder departures)

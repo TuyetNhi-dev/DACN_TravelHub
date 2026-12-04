@@ -39,4 +39,7 @@ public sealed record AdminAccess(ulong UserId, bool IsAdmin, ScopeSet View, Scop
     public bool CanManageCatalog => !Manage.IsEmpty;
     public bool CanViewAudit => !Manage.IsEmpty;
     public bool CanManageStaff => IsAdmin;
+    // Hotels and flight deals belong to no branch, so only a nationwide scope covers them.
+    public bool CanViewNationwide => View.IsGlobal;
+    public bool CanManageNationwide => Manage.IsGlobal;
 }

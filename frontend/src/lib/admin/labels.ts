@@ -49,6 +49,7 @@ export const AUDIT_ENTITIES: { value: string; label: string }[] = [
   { value: "tour", label: "Tour" }, { value: "departure", label: "Lịch khởi hành" },
   { value: "booking", label: "Đơn đặt chỗ" }, { value: "service_request", label: "Yêu cầu dịch vụ" },
   { value: "staff_assignment", label: "Phân quyền" }, { value: "user", label: "Tài khoản" },
+  { value: "hotel", label: "Khách sạn" }, { value: "flight_offer", label: "Vé máy bay" },
 ];
 
 /** AuditActions on the server, grouped the way the filter shows them. */
@@ -69,6 +70,13 @@ export const AUDIT_ACTIONS: { value: string; label: string }[] = [
   { value: "service_request.assign", label: "Nhận/trả yêu cầu" }, { value: "staff.assign", label: "Gán vai trò" },
   { value: "staff.revoke", label: "Gỡ vai trò" }, { value: "user.lock", label: "Khóa tài khoản" },
   { value: "user.unlock", label: "Mở khóa tài khoản" },
+  { value: "hotel.create", label: "Tạo khách sạn" }, { value: "hotel.update", label: "Sửa khách sạn" },
+  { value: "hotel.room_type_create", label: "Thêm loại phòng" },
+  { value: "hotel.room_type_update", label: "Sửa loại phòng" },
+  { value: "hotel.offer_create", label: "Thêm giá phòng" }, { value: "hotel.offer_update", label: "Sửa giá phòng" },
+  { value: "flight_offer.allotment", label: "Đổi quỹ ghế deal" },
+  { value: "flight_offer.featured", label: "Ghim vé nổi bật" },
+  { value: "flight_offer.status", label: "Bật/tắt báo giá vé" },
 ];
 
 export function actionLabel(code: string): string {

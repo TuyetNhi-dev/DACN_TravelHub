@@ -17,9 +17,11 @@ public static class AuditEntities
     public const string ServiceRequest = "service_request";
     public const string StaffAssignment = "staff_assignment";
     public const string User = "user";
+    public const string Hotel = "hotel";
+    public const string FlightOffer = "flight_offer";
 
     public static readonly IReadOnlySet<string> All =
-        new HashSet<string> { Tour, Departure, Booking, ServiceRequest, StaffAssignment, User };
+        new HashSet<string> { Tour, Departure, Booking, ServiceRequest, StaffAssignment, User, Hotel, FlightOffer };
 }
 
 public static class AuditActions
@@ -50,13 +52,23 @@ public static class AuditActions
     public const string StaffRevoke = "staff.revoke";
     public const string UserLock = "user.lock";
     public const string UserUnlock = "user.unlock";
+    public const string HotelCreate = "hotel.create";
+    public const string HotelUpdate = "hotel.update";
+    public const string RoomTypeCreate = "hotel.room_type_create";
+    public const string RoomTypeUpdate = "hotel.room_type_update";
+    public const string HotelOfferCreate = "hotel.offer_create";
+    public const string HotelOfferUpdate = "hotel.offer_update";
+    public const string FlightAllotment = "flight_offer.allotment";
+    public const string FlightFeatured = "flight_offer.featured";
+    public const string FlightStatus = "flight_offer.status";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>
     {
         TourCreate, TourUpdate, TourStatus, TourClone, TourImages, TourItinerary, TourInclusions, DepartureCreate,
         DepartureBulkCreate, DepartureUpdate, DepartureStatus, BookingConfirm, BookingReject, BookingComplete,
         BookingCancel, BookingNote, BookingRefund, BookingCheckIn, BookingCheckInUndo, RequestStatus, RequestNote,
-        RequestAssign, StaffAssign, StaffRevoke, UserLock, UserUnlock,
+        RequestAssign, StaffAssign, StaffRevoke, UserLock, UserUnlock, HotelCreate, HotelUpdate, RoomTypeCreate,
+        RoomTypeUpdate, HotelOfferCreate, HotelOfferUpdate, FlightAllotment, FlightFeatured, FlightStatus,
     };
 }
 

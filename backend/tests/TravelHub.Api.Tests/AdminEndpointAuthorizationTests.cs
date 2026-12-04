@@ -14,6 +14,8 @@ using TravelHub.Api.Features.Admin.CheckIn;
 using TravelHub.Api.Features.Admin.Context;
 using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.Admin.Departures;
+using TravelHub.Api.Features.Admin.FlightDeals;
+using TravelHub.Api.Features.Admin.Hotels;
 using TravelHub.Api.Features.Admin.Staff;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
@@ -28,7 +30,7 @@ namespace TravelHub.Api.Tests;
 /// </summary>
 public sealed class AdminEndpointAuthorizationTests
 {
-    public enum Need { Operator, Manager, Audit, Admin }
+    public enum Need { Operator, Manager, Audit, Admin, NationwideView, NationwideManage }
 
     private delegate Task Call(IServiceProvider services, Account account);
 
@@ -50,6 +52,10 @@ public sealed class AdminEndpointAuthorizationTests
     private static readonly Account ManagerA =
         Person("13", new(RoleCodes.BranchManager, RoleScopes.Branch, null, HcmBranchId));
     private static readonly Account Admin = Person("14", new(RoleCodes.Admin, RoleScopes.Global, null, null));
+    private static readonly Account NationwideStaff =
+        Person("15", new(RoleCodes.Staff, RoleScopes.Global, null, null));
+    private static readonly Account NationwideManager =
+        Person("16", new(RoleCodes.BranchManager, RoleScopes.Global, null, null));
 
     private static Account Person(string id, RoleAssignmentDto role) =>
         new(new AuthUserDto(id, "Người thử " + id, $"u{id}@example.invalid", null, [role]), "hash", null,
@@ -60,6 +66,10 @@ public sealed class AdminEndpointAuthorizationTests
     private static readonly SaveTourRequest Tour = new("SH-TEST-01", "Tour kiểm thử", "1", null, HcmBranchId, 3, 2,
         1_000_000m, null);
     private static readonly DepartureTermsInput Terms = new("1", HcmBranchId, 20, 10, 1_000_000m, null);
+    private static readonly SaveHotelRequest Hotel = new("Khách sạn kiểm thử", "1", null, null, 4, null);
+    private static readonly SaveRoomTypeRequest Room = new("Phòng đôi", 2, null);
+    private static readonly SaveHotelOfferRequest Offer =
+        new(new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 31), 1_200_000m, null, false, null);
 
     /// <summary>Method + route as ASP.NET Core registers it, and the least role the endpoint must demand.</summary>
     private static readonly IReadOnlyDictionary<string, (Need Need, Call Call)> Cases =
@@ -147,6 +157,30 @@ public sealed class AdminEndpointAuthorizationTests
                 new AuditLogQuery(null, null, null, null, null, null, null), Ct)),
             ["GET /api/admin/audit-logs/actors"] = (Need.Audit,
                 (s, a) => Get<AuditLogService>(s).ActorsAsync(a, null, Ct)),
+            ["GET /api/admin/hotels"] = (Need.NationwideView, (s, a) => Get<AdminHotelService>(s).ListAsync(a,
+                new AdminHotelQuery(null, null, null, null), Ct)),
+            ["GET /api/admin/hotels/{id}"] = (Need.NationwideView,
+                (s, a) => Get<AdminHotelService>(s).GetAsync(a, "1", Ct)),
+            ["POST /api/admin/hotels"] = (Need.NationwideManage,
+                (s, a) => Get<AdminHotelService>(s).CreateAsync(a, Hotel, Ct)),
+            ["PUT /api/admin/hotels/{id}"] = (Need.NationwideManage,
+                (s, a) => Get<AdminHotelService>(s).UpdateAsync(a, "1", Hotel, Ct)),
+            ["POST /api/admin/hotels/{id}/room-types"] = (Need.NationwideManage,
+                (s, a) => Get<AdminHotelService>(s).CreateRoomTypeAsync(a, "1", Room, Ct)),
+            ["PUT /api/admin/hotels/{id}/room-types/{roomTypeId}"] = (Need.NationwideManage,
+                (s, a) => Get<AdminHotelService>(s).UpdateRoomTypeAsync(a, "1", "1", Room, Ct)),
+            ["POST /api/admin/hotels/{id}/room-types/{roomTypeId}/offers"] = (Need.NationwideManage,
+                (s, a) => Get<AdminHotelService>(s).CreateOfferAsync(a, "1", "1", Offer, Ct)),
+            ["PUT /api/admin/hotels/{id}/room-types/{roomTypeId}/offers/{offerId}"] = (Need.NationwideManage,
+                (s, a) => Get<AdminHotelService>(s).UpdateOfferAsync(a, "1", "1", "1", Offer, Ct)),
+            ["GET /api/admin/flight-offers"] = (Need.NationwideView, (s, a) => Get<AdminFlightDealService>(s)
+                .ListAsync(a, new AdminFlightOfferQuery(null, null, null, null, null, null, null, null), Ct)),
+            ["PUT /api/admin/flight-offers/{id}/allotment"] = (Need.NationwideManage,
+                (s, a) => Get<AdminFlightDealService>(s).SetAllotmentAsync(a, "1", new FlightAllotmentRequest(20), Ct)),
+            ["POST /api/admin/flight-offers/{id}/featured"] = (Need.NationwideManage,
+                (s, a) => Get<AdminFlightDealService>(s).SetFeaturedAsync(a, "1", new FlightFeaturedRequest(true), Ct)),
+            ["POST /api/admin/flight-offers/{id}/status"] = (Need.NationwideManage, (s, a) =>
+                Get<AdminFlightDealService>(s).SetStatusAsync(a, "1", new FlightOfferStatusRequest("disabled"), Ct)),
             ["GET /api/admin/staff"] = (Need.Admin, (s, a) => Get<StaffService>(s).ListAsync(a, Ct)),
             ["POST /api/admin/staff/assignments"] = (Need.Admin, (s, a) => Get<StaffService>(s).AssignAsync(a,
                 new AssignStaffRequest("nv@example.invalid", RoleCodes.Staff, RoleScopes.Global, null, null), Ct)),
@@ -191,9 +225,10 @@ public sealed class AdminEndpointAuthorizationTests
 
     [Theory]
     [MemberData(nameof(Routes))]
-    public async Task Branch_managers_are_refused_only_on_admin_routes(string route)
+    public async Task Branch_managers_are_refused_on_admin_and_nationwide_hotel_routes(string route)
     {
-        if (Cases[route].Need == Need.Admin) await AssertForbidden(route, ManagerA);
+        if (Cases[route].Need is Need.Admin or Need.NationwideView or Need.NationwideManage)
+            await AssertForbidden(route, ManagerA);
         else await AssertAllowedRole(ManagerA, Cases[route].Need);
     }
 
@@ -201,6 +236,16 @@ public sealed class AdminEndpointAuthorizationTests
     [MemberData(nameof(Routes))]
     public async Task Admins_pass_the_role_check_of_every_route(string route) =>
         await AssertAllowedRole(Admin, Cases[route].Need);
+
+    [Theory]
+    [MemberData(nameof(Routes))]
+    public async Task Nationwide_staff_read_hotels_but_only_nationwide_managers_change_them(string route)
+    {
+        var need = Cases[route].Need;
+        if (need == Need.NationwideManage) await AssertForbidden(route, NationwideStaff);
+        if (need == Need.NationwideView) await AssertAllowedRole(NationwideStaff, need);
+        if (need is Need.NationwideView or Need.NationwideManage) await AssertAllowedRole(NationwideManager, need);
+    }
 
     [Fact]
     public async Task Staff_of_branch_A_cannot_ask_for_branch_B_on_any_list()
@@ -268,6 +313,8 @@ public sealed class AdminEndpointAuthorizationTests
             Need.Operator => await access.RequireAsync(account, Ct),
             Need.Manager => await access.RequireManagerAsync(account, Ct),
             Need.Admin => await access.RequireAdminAsync(account, Ct),
+            Need.NationwideView => await access.RequireNationwideViewerAsync(account, Ct),
+            Need.NationwideManage => await access.RequireNationwideManagerAsync(account, Ct),
             _ => await access.RequireAsync(account, Ct),
         };
         if (need == Need.Audit) Assert.True(granted.CanViewAudit);

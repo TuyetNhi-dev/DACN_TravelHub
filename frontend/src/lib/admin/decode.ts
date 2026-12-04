@@ -25,7 +25,8 @@ export function decodeContext(row: Row): AdminContext {
     }), R),
     capabilities: {
       manageCatalog: bool(caps, "manageCatalog", R), viewAudit: bool(caps, "viewAudit", R),
-      manageStaff: bool(caps, "manageStaff", R),
+      manageStaff: bool(caps, "manageStaff", R), viewNationwide: bool(caps, "viewNationwide", R),
+      manageNationwide: bool(caps, "manageNationwide", R),
     },
   };
 }
@@ -40,7 +41,7 @@ export function decodeLookups(row: Row): AdminLookups {
   return {
     destinations: list(row.destinations, lookup, R), departureLocations: list(row.departureLocations, lookup, R),
     categories: list(row.categories, lookup, R), regions: list(row.regions, lookup, R),
-    branches: list(row.branches, branch, R),
+    branches: list(row.branches, branch, R), airports: list(row.airports, lookup, R),
   };
 }
 
