@@ -27,7 +27,7 @@ export function AdminAuditPage() {
 
   if (!allowed) return <ErrorState error={new ApiError("Bạn không có quyền xem nhật ký thao tác.", FORBIDDEN)} />;
   return <main id="main-content" className="sh-page adm-page">
-    <header className="sh-page-head"><span className="kicker">QUẢN TRỊ · HỆ THỐNG</span>
+    <header className="sh-page-head">
       <h1>Nhật ký thao tác</h1><p>Tra cứu các thay đổi đã được ghi nhận trong phạm vi đang chọn.</p>
     </header>
     <AuditFilters filter={filter} actors={actors.state.status === "ready" ? actors.state.data : []} onChange={update} />

@@ -23,7 +23,6 @@ export function ServiceRequestsAdminPage() {
   return (
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head">
-        <span className="kicker">QUẢN TRỊ · DỊCH VỤ CỘNG THÊM</span>
         <h1>Yêu cầu tư vấn</h1>
         <p>
           Yêu cầu gửi từ các trang dịch vụ cộng thêm. Liên hệ khách trong 24 giờ và cập nhật trạng thái sau mỗi

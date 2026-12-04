@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useFocusFirstField } from "@/hooks/useFocusFirstField";
 import { useSectionSave } from "@/hooks/useSectionSave";
 import { roomFormFrom, toSaveRoomTypeInput, type RoomTypeForm } from "@/lib/admin/hotels";
 import { updateRoomType } from "@/services/admin-hotels";
@@ -63,6 +64,7 @@ interface RoomEditFormProps {
 function RoomEditForm({ hotelId, room, onSaved }: RoomEditFormProps) {
   const [form, setForm] = useState<RoomTypeForm>(() => roomFormFrom(room));
   const { busy, fieldErrors, message, save } = useSectionSave();
+  const formRef = useFocusFirstField<HTMLFormElement>();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,7 +73,8 @@ function RoomEditForm({ hotelId, room, onSaved }: RoomEditFormProps) {
   }
 
   return (
-    <form className="adm-fieldset" noValidate aria-busy={busy} aria-label={`Sửa loại phòng ${room.name}`}
+    <form ref={formRef} className="adm-fieldset" noValidate aria-busy={busy}
+      aria-label={`Sửa loại phòng ${room.name}`}
       onSubmit={event => void onSubmit(event)}>
       <RoomTypeFields idPrefix={`room-${room.id}`} form={form} errorOf={key => fieldErrors[key]?.[0]}
         onChange={(key, value) => setForm(current => ({ ...current, [key]: value }))} />

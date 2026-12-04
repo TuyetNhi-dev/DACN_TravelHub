@@ -4,8 +4,8 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import type { AdminRoomType } from "@/types/admin-hotel";
 
 // Header cells and the phone card labels (td[data-label]) share these names.
-const COLUMNS = ["Khoảng ngày", "Giá mỗi đêm", "Điều kiện", "Trạng thái"] as const;
-const [RANGE, PRICE, TERMS, STATUS] = COLUMNS;
+const COLUMNS = ["Khoảng ngày", "Giá mỗi đêm", "Điều kiện", "Trạng thái", "Thao tác"] as const;
+const [RANGE, PRICE, TERMS, STATUS, ACTIONS] = COLUMNS;
 
 interface HotelOffersTableProps {
   room: AdminRoomType;
@@ -22,8 +22,7 @@ export function HotelOffersTable({ room, canEdit, onEdit }: HotelOffersTableProp
         <caption className="sr-only">Giá hợp đồng của {room.name}</caption>
         <thead>
           <tr>
-            {COLUMNS.map(column => <th key={column}>{column}</th>)}
-            {canEdit && <th><span className="sr-only">Thao tác</span></th>}
+            {(canEdit ? COLUMNS : COLUMNS.slice(0, -1)).map(column => <th key={column}>{column}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -39,7 +38,7 @@ export function HotelOffersTable({ room, canEdit, onEdit }: HotelOffersTableProp
                 <Badge tone={OFFER_STATUS[offer.status].tone}>{OFFER_STATUS[offer.status].label}</Badge>
               </td>
               {canEdit && (
-                <td>
+                <td data-label={ACTIONS}>
                   <button type="button" className="btn btn-ghost btn-small" onClick={() => onEdit(offer.id)}
                     aria-label={`Sửa giá ${formatDate(offer.validFrom)} – ${formatDate(offer.validTo)}`}>
                     Sửa

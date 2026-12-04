@@ -21,7 +21,6 @@ export function AdminRefundsPage() {
   return (
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head">
-        <span className="kicker">QUẢN TRỊ · ĐƠN &amp; ĐIỀU HÀNH</span>
         <h1>Hoàn tiền</h1>
         <p>
           Khoản hoàn sau khi đơn đã thanh toán bị hủy. Khoản VNPAY được hoàn tay trên cổng VNPAY rồi ghi kết quả

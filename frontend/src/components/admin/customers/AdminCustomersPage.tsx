@@ -19,7 +19,6 @@ export function AdminCustomersPage() {
   return (
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head">
-        <span className="kicker">QUẢN TRỊ · KHÁCH HÀNG</span>
         <h1>Khách hàng</h1>
         <p>Khách có đơn do chi nhánh trong phạm vi đang chọn bán; phạm vi toàn quốc thấy mọi khách.</p>
       </div>

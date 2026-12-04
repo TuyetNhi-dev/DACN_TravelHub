@@ -23,7 +23,6 @@ export function AdminHotelsPage() {
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head adm-page-head">
         <div>
-          <span className="kicker">QUẢN TRỊ · SẢN PHẨM</span>
           <h1>Khách sạn</h1>
           <p>Giá hợp đồng với đối tác theo khoảng ngày. Đơn khách sạn luôn chờ đối tác xác nhận chỗ.</p>
         </div>

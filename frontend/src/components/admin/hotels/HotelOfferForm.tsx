@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useFocusFirstField } from "@/hooks/useFocusFirstField";
 import { useSectionSave } from "@/hooks/useSectionSave";
 import {
   EMPTY_OFFER_FORM, offerFormFrom, overlappingOffer, toSaveOfferInput, type OfferForm,
@@ -25,6 +26,7 @@ export function HotelOfferForm({ hotelId, room, offer, onSaved, onClose }: Hotel
   const [form, setForm] = useState<OfferForm>(() => (offer ? offerFormFrom(offer) : EMPTY_OFFER_FORM));
   const { busy, fieldErrors, message, save } = useSectionSave();
   const overlap = overlappingOffer(room.offers, form, offer?.id);
+  const formRef = useFocusFirstField<HTMLFormElement>();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,8 +36,8 @@ export function HotelOfferForm({ hotelId, room, offer, onSaved, onClose }: Hotel
   }
 
   return (
-    <form className="adm-fieldset" noValidate aria-busy={busy} onSubmit={event => void onSubmit(event)}
-      aria-label={offer ? `Sửa giá ${room.name}` : `Thêm giá ${room.name}`}>
+    <form ref={formRef} className="adm-fieldset" noValidate aria-busy={busy}
+      aria-label={offer ? `Sửa giá ${room.name}` : `Thêm giá ${room.name}`} onSubmit={event => void onSubmit(event)}>
       <HotelOfferFields idPrefix={`offer-${room.id}-${offer?.id ?? "new"}`} form={form}
         errorOf={key => fieldErrors[key]?.[0]}
         onChange={(key, value) => setForm(current => ({ ...current, [key]: value }))} />

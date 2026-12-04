@@ -27,7 +27,6 @@ export function AdminToursPage() {
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head adm-page-head">
         <div>
-          <span className="kicker">QUẢN TRỊ · SẢN PHẨM</span>
           <h1>Tour</h1>
           <p>Tour do các chi nhánh trong phạm vi đang chọn điều hành.</p>
         </div>

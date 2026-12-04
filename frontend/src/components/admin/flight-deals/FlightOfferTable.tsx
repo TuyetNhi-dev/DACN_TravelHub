@@ -5,31 +5,29 @@ import { formatCurrency, formatDateTime, formatTime } from "@/lib/format";
 import type { AdminFlightOffer } from "@/types/admin-flight";
 
 // Header cells and the phone card labels (td[data-label]) share these names.
-const COLUMNS = ["Chuyến bay", "Khởi hành", "Hạng", "Giá báo", "Quỹ ghế", "Trạng thái"] as const;
-const [FLIGHT, DEPART, CABIN, PRICE, SEATS, STATUS] = COLUMNS;
+const COLUMNS = ["Chuyến bay", "Khởi hành", "Hạng", "Giá báo", "Quỹ ghế", "Trạng thái", "Thao tác"] as const;
+const [FLIGHT, DEPART, CABIN, PRICE, SEATS, STATUS, ACTIONS] = COLUMNS;
 
 const cabinLabel = (value: string) => CABIN_CLASSES.find(cabin => cabin.value === value)?.label ?? value;
 
 interface FlightOfferTableProps {
   offers: AdminFlightOffer[];
-  selectedId: string | null;
   onSelect: (offerId: string) => void;
 }
 
-export function FlightOfferTable({ offers, selectedId, onSelect }: FlightOfferTableProps) {
+/** The "Thao tác" column only shows to those who may edit (nationwide managers); others just read. */
+export function FlightOfferTable({ offers, onSelect }: FlightOfferTableProps) {
+  const editable = offers.some(offer => offer.canEdit);
   return (
     <div className="sh-table-wrap">
       <table className="sh-table sh-table--cards">
         <caption className="sr-only">Danh sách vé máy bay</caption>
         <thead>
-          <tr>
-            {COLUMNS.map(column => <th key={column}>{column}</th>)}
-            <th><span className="sr-only">Thao tác</span></th>
-          </tr>
+          <tr>{(editable ? COLUMNS : COLUMNS.slice(0, -1)).map(column => <th key={column}>{column}</th>)}</tr>
         </thead>
         <tbody>
           {offers.map(offer => (
-            <FlightOfferRow key={offer.id} offer={offer} selected={offer.id === selectedId} onSelect={onSelect} />
+            <FlightOfferRow key={offer.id} offer={offer} onSelect={onSelect} />
           ))}
         </tbody>
       </table>
@@ -39,14 +37,13 @@ export function FlightOfferTable({ offers, selectedId, onSelect }: FlightOfferTa
 
 interface FlightOfferRowProps {
   offer: AdminFlightOffer;
-  selected: boolean;
   onSelect: (offerId: string) => void;
 }
 
-function FlightOfferRow({ offer, selected, onSelect }: FlightOfferRowProps) {
+function FlightOfferRow({ offer, onSelect }: FlightOfferRowProps) {
   const status = FLIGHT_OFFER_STATUS[offer.status];
   return (
-    <tr aria-selected={selected}>
+    <tr>
       <td data-label={FLIGHT}>
         {offer.originCode} → {offer.destinationCode}
         <small>{offer.airline} · {offer.flightNumber}</small>
@@ -61,12 +58,12 @@ function FlightOfferRow({ offer, selected, onSelect }: FlightOfferRowProps) {
         {offer.isFeatured && <Badge tone="brand">Nổi bật</Badge>}
       </td>
       <td data-label={STATUS}><Badge tone={status.tone}>{status.label}</Badge></td>
-      <td>
-        {offer.canEdit && (
+      {offer.canEdit && (
+        <td data-label={ACTIONS}>
           <button type="button" className="btn btn-ghost btn-small" onClick={() => onSelect(offer.id)}
             aria-label={`Sửa ${offer.flightNumber} ${formatDateTime(offer.departAt)}`}>Sửa</button>
-        )}
-      </td>
+        </td>
+      )}
     </tr>
   );
 }

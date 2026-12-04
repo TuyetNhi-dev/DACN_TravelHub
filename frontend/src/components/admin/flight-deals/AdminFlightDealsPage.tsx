@@ -23,7 +23,6 @@ export function AdminFlightDealsPage() {
   return (
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head">
-        <span className="kicker">QUẢN TRỊ · SẢN PHẨM</span>
         <h1>Vé máy bay deal</h1>
         <p>
           Vé deal là báo giá có quỹ ghế theo hợp đồng: khách thanh toán trong hạn giữ chỗ là xác nhận ngay. Báo giá
@@ -58,7 +57,7 @@ function FlightDealQueue() {
           <FlightDealPanel key={selected.id} offer={selected} onClose={() => setSelectedId(null)}
             onSaved={saved => replace(withOffer(state.data, saved))} />
         )}
-        <FlightOfferTable offers={state.data.items} selectedId={selectedId} onSelect={setSelectedId} />
+        <FlightOfferTable offers={state.data.items} onSelect={setSelectedId} />
         <Pagination page={filter.page} pageCount={flightOfferPageCount(state.data.total)} label="Trang danh sách vé"
           onChange={page => setFilter({ ...filter, page })} />
       </>
