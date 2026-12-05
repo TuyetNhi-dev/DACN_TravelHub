@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { parseGuestCart } from "@/lib/cart-rules";
-import { GUEST_CART_KEY, writeGuestCart } from "@/lib/guest-cart";
+import { parseGuestCart } from "@/lib/cart/rules";
+import { GUEST_CART_KEY, writeGuestCart } from "@/lib/cart/guest-cart";
 import type { GuestCartLine } from "@/types/cart";
 
 /** Same-tab writes do not fire "storage" (that event only reaches OTHER tabs), so we announce them ourselves. */

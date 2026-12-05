@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { FieldShell } from "@/components/services/ServiceFields";
-import { isAllowedImageUrl, MAX_ALT_TEXT, type ImageRow } from "@/lib/admin-tour-images";
-import { rowError } from "@/lib/admin-tour-content";
+import { isAllowedImageUrl, MAX_ALT_TEXT, type ImageRow } from "@/lib/admin/tour-images";
+import { rowError } from "@/lib/admin/tour-content";
 import type { FieldErrors } from "@/lib/api-client";
 
 interface ImageRowFieldsProps {

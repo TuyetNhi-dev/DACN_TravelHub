@@ -1,0 +1,39 @@
+# MySQL 8 on this machine instead of the shared cloud database (ROADMAP 10.3). Guide: docs/setup/database.md.
+# First: copy .env.example to .env and run database/local/make-certs.sh. Then: docker compose up -d.
+# The first start on an empty volume runs every migration and seed; `docker compose down -v` wipes it.
+services:
+  mysql:
+    image: mysql:8.4.3
+    container_name: saihanh-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LOCAL_DB_ROOT_PASSWORD:?Đặt LOCAL_DB_ROOT_PASSWORD trong .env}
+      MYSQL_DATABASE: ${LOCAL_DB_NAME:-saihanh_db}
+      MYSQL_USER: ${LOCAL_DB_USER:-saihanh_app}
+      MYSQL_PASSWORD: ${LOCAL_DB_PASSWORD:?Đặt LOCAL_DB_PASSWORD trong .env}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+      - --require-secure-transport=ON
+      - --ssl-ca=/certs/ca.pem
+      - --ssl-cert=/certs/server-cert.pem
+      - --ssl-key=/certs/server-key.pem
+    ports:
+      # Bound to this machine only; 3307 avoids clashing with a MySQL already installed on 3306.
+      - "127.0.0.1:${LOCAL_DB_PORT:-3307}:3306"
+    volumes:
+      - saihanh-mysql-data:/var/lib/mysql
+      - ./.local/mysql-certs:/certs:ro
+      - ./database/migrations:/saihanh/migrations:ro
+      - ./database/seeds:/saihanh/seeds:ro
+      - ./database/local/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  saihanh-mysql-data:

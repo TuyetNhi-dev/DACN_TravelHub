@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   AIRPORTS, CABIN_CLASSES, MAX_FLIGHT_PASSENGERS, flightSearchParams, validateFlightSearch,
-} from "@/lib/flight-search";
+} from "@/lib/flights/search";
 import { vietnamToday } from "@/lib/format";
 import type { CabinClass, FlightSearch } from "@/types/flight";
 
@@ -19,7 +19,7 @@ export function FlightSearchForm({ initial }: { initial: FlightSearch }) {
     event.preventDefault();
     const issue = validateFlightSearch(search);
     setError(issue ?? "");
-    if (!issue) router.push("/flights?" + flightSearchParams(search));
+    if (!issue) router.push("/ve-may-bay?" + flightSearchParams(search));
   }
 
   return (
@@ -30,35 +30,57 @@ export function FlightSearchForm({ initial }: { initial: FlightSearch }) {
       <button type="button" className="btn btn-outline sf-swap" aria-label="Đổi điểm đi và điểm đến"
         onClick={() => setSearch({ ...search, from: search.to, to: search.from })}>⇄</button>
       <AirportField id="sf-to" label="Điểm đến" value={search.to} onChange={to => setSearch({ ...search, to })} />
+      <TravelDateFields search={search} onChange={setSearch} />
+      <PartyFields search={search} onChange={setSearch} />
+      <button className="btn btn-primary" type="submit">Tìm chuyến bay</button>
+      {error && <p role="alert" className="sf-error sf-wide">{error}</p>}
+    </form>
+  );
+}
+
+interface SearchFieldsProps {
+  search: FlightSearch;
+  onChange: (search: FlightSearch) => void;
+}
+
+/** Flight date, and the return date once "khứ hồi" is picked. */
+function TravelDateFields({ search, onChange }: SearchFieldsProps) {
+  return (
+    <>
       <label>
         Ngày bay
         <input required type="date" min={vietnamToday()} value={search.date}
-          onChange={event => setSearch({ ...search, date: event.target.value })} />
+          onChange={event => onChange({ ...search, date: event.target.value })} />
       </label>
       {search.returnDate !== undefined && (
         <label>
           Ngày về
           <input required type="date" min={search.date || vietnamToday()} value={search.returnDate}
-            onChange={event => setSearch({ ...search, returnDate: event.target.value })} />
+            onChange={event => onChange({ ...search, returnDate: event.target.value })} />
         </label>
       )}
+    </>
+  );
+}
+
+function PartyFields({ search, onChange }: SearchFieldsProps) {
+  return (
+    <>
       <label>
         Hành khách
         <select value={search.passengers}
-          onChange={event => setSearch({ ...search, passengers: Number(event.target.value) })}>
+          onChange={event => onChange({ ...search, passengers: Number(event.target.value) })}>
           {PASSENGER_OPTIONS.map(count => <option key={count} value={count}>{count} hành khách</option>)}
         </select>
       </label>
       <label>
         Hạng vé
         <select value={search.cabin}
-          onChange={event => setSearch({ ...search, cabin: event.target.value as CabinClass })}>
+          onChange={event => onChange({ ...search, cabin: event.target.value as CabinClass })}>
           {CABIN_CLASSES.map(cabin => <option key={cabin.value} value={cabin.value}>{cabin.label}</option>)}
         </select>
       </label>
-      <button className="btn btn-primary" type="submit">Tìm chuyến bay</button>
-      {error && <p role="alert" className="sf-error sf-wide">{error}</p>}
-    </form>
+    </>
   );
 }
 

@@ -31,27 +31,37 @@ export function ServicesMenu({ pathname, onNavigate }: { pathname: string; onNav
       </button>
       <div id={panelId} className="svc-menu-panel" hidden={!open} onKeyDown={onPanelKeyDown}>
         <ul>
-          {EXTRA_SERVICES.map(service => {
-            const href = serviceHref(service.slug);
-            const current = isCurrentPath(pathname, href);
-            return (
-              <li key={service.slug}>
-                <Link href={href} data-menu-item="" className={`svc-menu-link${current ? " is-current" : ""}`}
-                  aria-current={current ? "page" : undefined}
-                  onClick={() => { close(false); onNavigate(); }}>
-                  <span className={`svc-tile svc-menu-tile svc-tone--${service.tone}`} aria-hidden="true">
-                    <Icon name={service.icon} size={20} />
-                  </span>
-                  <span className="svc-menu-text">
-                    <b>{service.name}</b>
-                    <small>{service.summary}</small>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
+          {EXTRA_SERVICES.map(service => (
+            <ServiceMenuItem key={service.slug} service={service} pathname={pathname}
+              onNavigate={() => { close(false); onNavigate(); }} />
+          ))}
         </ul>
       </div>
     </div>
+  );
+}
+
+interface ServiceMenuItemProps {
+  service: (typeof EXTRA_SERVICES)[number];
+  pathname: string;
+  onNavigate: () => void;
+}
+
+function ServiceMenuItem({ service, pathname, onNavigate }: ServiceMenuItemProps) {
+  const href = serviceHref(service.slug);
+  const current = isCurrentPath(pathname, href);
+  return (
+    <li>
+      <Link href={href} data-menu-item="" className={`svc-menu-link${current ? " is-current" : ""}`}
+        aria-current={current ? "page" : undefined} onClick={onNavigate}>
+        <span className={`svc-tile svc-menu-tile svc-tone--${service.tone}`} aria-hidden="true">
+          <Icon name={service.icon} size={20} />
+        </span>
+        <span className="svc-menu-text">
+          <b>{service.name}</b>
+          <small>{service.summary}</small>
+        </span>
+      </Link>
+    </li>
   );
 }

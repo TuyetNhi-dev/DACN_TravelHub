@@ -4,8 +4,9 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const SOURCE = 'src/lib/lunar-calendar.ts';
+const SOURCE = 'src/lib/calendar/lunar.ts';
 const lunar = loadTs(SOURCE);
+const canChi = loadTs('src/lib/calendar/can-chi.ts');
 const L = (day, month, year, leap = false) => ({ day, month, year, leap });
 
 test('Tết Nguyên Đán matches the published Vietnamese calendar', () => {
@@ -58,11 +59,11 @@ test('dates before Tết belong to the previous lunar year', () => {
 });
 
 test('can chi of the lunar year', () => {
-  assert.equal(lunar.yearCanChi(1984), 'Giáp Tý');
-  assert.equal(lunar.yearCanChi(2024), 'Giáp Thìn');
-  assert.equal(lunar.yearCanChi(2025), 'Ất Tỵ');
-  assert.equal(lunar.yearCanChi(2026), 'Bính Ngọ');
-  assert.equal(lunar.yearCanChi(2027), 'Đinh Mùi');
+  assert.equal(canChi.yearCanChi(1984), 'Giáp Tý');
+  assert.equal(canChi.yearCanChi(2024), 'Giáp Thìn');
+  assert.equal(canChi.yearCanChi(2025), 'Ất Tỵ');
+  assert.equal(canChi.yearCanChi(2026), 'Bính Ngọ');
+  assert.equal(canChi.yearCanChi(2027), 'Đinh Mùi');
 });
 
 test('solar → lunar → solar round-trips and months are 29 or 30 days, 1900–2100', () => {

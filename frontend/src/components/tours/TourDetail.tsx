@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "@/components/ui/Icon";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { tourDuration } from "@/lib/tour-display";
 import { getTour } from "@/services/tours";
 import type { CartChoice } from "@/types/cart";
 import type { TourDetail as Detail } from "@/types/tour";
 import { DepartureTable } from "./DepartureTable";
+import { TourBookingNotes } from "./TourBookingNotes";
 import { TourBookingPanel } from "./TourBookingPanel";
-import { TourDepartureCalendar } from "./TourDepartureCalendar";
 import { TourHeader } from "./TourHeader";
+import { TourHighlights } from "./TourHighlights";
 import { TourInclusions } from "./TourInclusions";
-import { TourMobileBookBar } from "./TourMobileBookBar";
+import { openBookingPanel, TourMobileBookBar } from "./TourMobileBookBar";
+import { TourRecommendations } from "./TourRecommendations";
 
 const BOOKING_PANEL_ID = "tour-booking";
 
@@ -24,7 +24,7 @@ export function TourDetail({ id, prefill = {} }: { id: string; prefill?: Partial
       {state.status === "loading" && <div className="container"><LoadingState label="Đang tải thông tin tour…" /></div>}
       {state.status === "error" && (
         <div className="container">
-          <ErrorState error={state.error} onRetry={retry} backHref="/tours" backLabel="Về danh sách tour" />
+          <ErrorState error={state.error} onRetry={retry} backHref="/tour" backLabel="Về danh sách tour" />
         </div>
       )}
       {state.status === "ready" && <TourDetailContent detail={state.data} prefill={prefill} />}
@@ -39,7 +39,7 @@ interface TourDetailContentProps {
 
 function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
   const { tour, itinerary, departures, images, inclusions } = detail;
-  // Shared by the departure calendar and the booking panel's dropdown so both always agree.
+  // Shared by the departure table and the booking panel's dropdown so both always agree.
   // A departure pre-filled from the cart is used only while it can still be booked.
   const [departureId, setDepartureId] = useState<string | null>(() =>
     departures.find(departure => departure.isBookable && departure.id === prefill.departureId)?.id
@@ -49,50 +49,47 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
       <TourHeader tour={tour} images={images} />
       <div className="container detail-layout">
         <article className="detail-content">
-          <div className="overview-strip">
-            <span><Icon name="clock" /><small>Thời lượng</small><b>{tourDuration(tour)}</b></span>
-            <span><Icon name="map" /><small>Khởi hành từ</small><b>{tour.departureFrom ?? "Đang cập nhật"}</b></span>
-            <span><Icon name="bus" /><small>Phương tiện</small><b>{tour.transport ?? "Đang cập nhật"}</b></span>
-          </div>
-          {tour.description && <section><h2>Điểm nổi bật</h2><p>{tour.description}</p></section>}
-          <section>
-            <h2>Lịch trình</h2>
-            {itinerary.length ? (
-              <ol className="sh-timeline">
-                {itinerary.map(day => (
-                  <li key={day.dayNumber}>
-                    <b>Ngày {day.dayNumber}</b>
-                    <div><h3>{day.title}</h3>{day.description && <p>{day.description}</p>}</div>
-                  </li>
-                ))}
-              </ol>
-            ) : <p>Lịch trình chi tiết đang được cập nhật.</p>}
-          </section>
+          <TourHighlights tour={tour} departures={departures} />
+          {tour.description && <section><h2>Giới thiệu hành trình</h2><p>{tour.description}</p></section>}
+          <TourItinerary itinerary={itinerary} />
           <TourInclusions inclusions={inclusions} />
           <section>
             <h2>Lịch khởi hành</h2>
-            {departures.length > 0 && (
-              <TourDepartureCalendar departures={departures} selectedId={departureId} onSelect={setDepartureId} />
-            )}
-            <DepartureTable departures={departures} />
+            <DepartureTable departures={departures} selectedId={departureId} onSelect={id => {
+              setDepartureId(id);
+              // On phones the panel sits below the table: bring it into view so the choice is visible.
+              openBookingPanel(BOOKING_PANEL_ID, true);
+            }} />
           </section>
-          <section>
-            <h2>Lưu ý khi đặt tour</h2>
-            <ul>
-              <li>Chỗ được giữ ngay khi đặt thành công; nhân viên liên hệ xác nhận trong giờ làm việc.</li>
-              <li>Bạn có thể tự hủy đơn khi đơn chưa được xác nhận và trước ngày khởi hành.</li>
-              <li>Giá trẻ em áp dụng theo từng lịch; nếu lịch chưa có giá trẻ em, áp dụng giá người lớn.</li>
-            </ul>
-          </section>
+          <TourBookingNotes />
         </article>
         <aside id={BOOKING_PANEL_ID} className="detail-booking" aria-label="Đặt tour" tabIndex={-1}>
           <span className="kicker">ĐẶT TOUR</span>
           <h2>Chọn lịch &amp; số khách</h2>
-          <TourBookingPanel departures={departures} departureId={departureId} onDepartureChange={setDepartureId}
-            initialCounts={{ adultCount: prefill.adultCount, childCount: prefill.childCount }} />
+          <TourBookingPanel tourId={tour.id} departures={departures} departureId={departureId}
+            onDepartureChange={setDepartureId} initialCounts={prefill} />
         </aside>
       </div>
+      <TourRecommendations tourId={tour.id} />
       <TourMobileBookBar price={tour.basePrice} targetId={BOOKING_PANEL_ID} />
     </>
+  );
+}
+
+function TourItinerary({ itinerary }: { itinerary: Detail["itinerary"] }) {
+  return (
+    <section>
+      <h2>Lịch trình</h2>
+      {itinerary.length ? (
+        <ol className="sh-timeline tour-timeline">
+          {itinerary.map(day => (
+            <li key={day.dayNumber}>
+              <b>Ngày {day.dayNumber}</b>
+              <div><h3>{day.title}</h3>{day.description && <p>{day.description}</p>}</div>
+            </li>
+          ))}
+        </ol>
+      ) : <p>Lịch trình chi tiết đang được cập nhật.</p>}
+    </section>
   );
 }

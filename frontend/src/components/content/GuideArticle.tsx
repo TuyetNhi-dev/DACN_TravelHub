@@ -18,7 +18,8 @@ export function GuideArticle({ guide }: { guide: TravelGuide }) {
           <p className="content-intro">{guide.summary}</p>
           {cover && (
             <figure className="guide-cover">
-              <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 900px) 100vw, 760px" />
+              <Image src={cover.src} alt={cover.alt} fill loading="eager" fetchPriority="high"
+                sizes="(max-width: 900px) 100vw, 760px" />
               {cover.illustrative && <figcaption>Ảnh minh họa</figcaption>}
             </figure>
           )}
@@ -28,23 +29,27 @@ export function GuideArticle({ guide }: { guide: TravelGuide }) {
           <ol>{guide.sections.map(s => <li key={s.id}><a href={`#${s.id}`}>{s.heading}</a></li>)}</ol>
         </nav>
         <article className="content-body">
-          {guide.sections.map(section => (
-            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`}>
-              <h2 id={`${section.id}-title`}>{section.heading}</h2>
-              {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-              {section.tips && (
-                <div className="guide-tips">
-                  <b>Mẹo nhỏ</b>
-                  <ul>{section.tips.map(tip => <li key={tip}>{tip}</li>)}</ul>
-                </div>
-              )}
-            </section>
-          ))}
+          {guide.sections.map(section => <GuideSection key={section.id} section={section} />)}
           <p className="content-notice" role="note">{PROJECT_NOTICE}</p>
           <GuideRelatedTours keywords={guide.relatedKeywords} />
           <Link className="btn btn-outline guide-back" href="/cam-nang">← Xem các bài cẩm nang khác</Link>
         </article>
       </div>
     </main>
+  );
+}
+
+function GuideSection({ section }: { section: TravelGuide["sections"][number] }) {
+  return (
+    <section id={section.id} aria-labelledby={`${section.id}-title`}>
+      <h2 id={`${section.id}-title`}>{section.heading}</h2>
+      {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      {section.tips && (
+        <div className="guide-tips">
+          <b>Mẹo nhỏ</b>
+          <ul>{section.tips.map(tip => <li key={tip}>{tip}</li>)}</ul>
+        </div>
+      )}
+    </section>
   );
 }

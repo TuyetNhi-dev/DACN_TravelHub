@@ -16,13 +16,18 @@ Quy ước chung:
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
 | GET | `/api/health/database` | Kiểm tra kết nối, trả tên database |
-| GET | `/api/tours` | Không tham số: toàn bộ tour đang bán (như trước). Lọc (tùy chọn): `q` (tên, mã, điểm đến; không phân biệt hoa thường, không dấu, kể cả đ/d; tối đa 100 ký tự), `destinationId`, `minDays`/`maxDays` (1–60), `dateFrom`/`dateTo` (có lịch còn đặt được trong khoảng), `maxPrice` (giá từ), `sort` (`price_asc`, `price_desc`; mặc định theo id), `region` (`NORTH`/`CENTRAL`/`SOUTH`, chỉ xếp tour của khu vực lên đầu, không lọc bỏ; `sort` theo giá được ưu tiên hơn). Phân trang offset `page`, `pageSize` (1–200); có phân trang thì `total` là số tour khớp bộ lọc. Sai tham số: 400 kèm lỗi theo trường |
+| GET | `/api/tours` | Không tham số: toàn bộ tour đang bán (như trước). Lọc (tùy chọn): `q` (tên, mã, điểm đến; không phân biệt hoa thường, không dấu, kể cả đ/d; tối đa 100 ký tự), `destinationId`, `minDays`/`maxDays` (1–60), `dateFrom`/`dateTo` (có lịch còn đặt được trong khoảng), `maxPrice` (giá từ), `sort` (`price_asc`, `price_desc`; mặc định theo id), `region` (`NORTH`/`CENTRAL`/`SOUTH`, chỉ xếp tour của khu vực lên đầu, không lọc bỏ; `sort` theo giá được ưu tiên hơn), `departureRegion` (`hcm`/`north`/`central`/`highlands`/`southeast`/`southwest`: bộ lọc "Khởi hành từ", giữ tour có lịch khởi hành từ một thành phố của vùng; nhóm thành phố giống `frontend/src/lib/tours/departure-region.ts`, xem `DepartureRegions.cs`). Phân trang offset `page`, `pageSize` (1–200); có phân trang thì `total` là số tour khớp bộ lọc. Sai tham số: 400 kèm lỗi theo trường |
 | GET | `/api/tours/destinations` | Điểm đến có tour đang bán: `id`, `name`, `tourCount`, xếp theo tên |
+| GET | `/api/tours/departure-days` | Lịch lọc ngày của `/tour`: `month` (`yyyy-MM`, bắt buộc, từ tháng trước tới 24 tháng tới; sai: 400) cùng mọi bộ lọc của `GET /api/tours` trừ `dateFrom`/`dateTo`, `sort`, `page`. Trả `{ data: [{ date, tourCount }] }`: số tour có lịch còn đặt được mỗi ngày, bằng đúng tổng danh sách sẽ hiện khi chọn ngày đó |
+| GET | `/api/tours/suggest` | Gợi ý khi gõ (8.2): `q` (không dấu, đ = d; dưới 2 ký tự trả rỗng, không lỗi; quá 100 ký tự: 400). Trả `{ data: { destinations: [{ id, name, tourCount }], tours: [{ id, code, title, destination, basePrice }] } }`, tối đa 5 điểm đến và 6 tour, cái bắt đầu bằng từ khóa xếp trước |
 | GET | `/api/tours/{id}` | Chi tiết, lịch khởi hành, ảnh, bao gồm/không bao gồm |
+| GET | `/api/tours/{id}/suggestions` | Gợi ý theo luật, không AI (9.3, xem [suggestions-9.3.md](suggestions-9.3.md)). Trả `{ data: { tours: [{ tour, reasons }], hotels: [{ hotel, reasons }], flights: [{ offer, reasons }] } }`: tối đa 4 tour tương tự, 3 khách sạn ở thành phố khởi hành đêm trước ngày đi, 3 vé bay tới thành phố khởi hành; `reasons` là câu tiếng Việt. Nhóm nào không có thì là mảng rỗng. Id sai: 400; tour không có hoặc không mở bán: 404 |
 | GET | `/api/tours/departures/upcoming` | `days` (mặc định 14, 1–30), `limit` (mặc định 8, 1–20). Lịch còn đặt được (open, sau hôm nay, còn chỗ), sớm nhất trước; có `availableSeats`, `adultPrice`, `daysUntilDeparture` tính theo giờ Việt Nam |
 | GET | `/api/tour-collections`, `/api/tour-collections/{slug}` | Bộ sưu tập tour theo mùa/chủ đề |
-| GET | `/api/hotels`, `/api/hotels/{id}` | Giá tham khảo, chờ xác nhận |
+| GET | `/api/hotels` | Giá hợp đồng, chờ xác nhận chỗ. Không tham số: mọi khách sạn đang hợp tác, giá tham khảo theo hôm nay (như trước). Lọc (tùy chọn, 9.2): `q` (tên, thành phố, địa chỉ; không dấu, đ = d; tối đa 100 ký tự), `checkIn` + `checkOut` (đi cùng nhau; từ hôm nay, 1–30 đêm), `rooms` (1–10, mặc định 1), `guests` (≥ số phòng, tối đa 40, mặc định 1 khách/phòng), `maxPrice`, `stars` (1–5), `sort` (`price_asc`, `price_desc`, `stars`; mặc định theo id). Có ngày ở: `referencePricePerNight` là giá rẻ nhất của báo giá phủ từ ngày nhận tới đêm cuối trên loại phòng chứa đủ khách (`max_guests × rooms ≥ guests`, cùng quy tắc khi đặt), khách sạn không có giá như vậy bị ẩn. Phân trang `page`, `pageSize` (1–100); `total` là số khách sạn khớp bộ lọc. Sai tham số: 400 |
+| GET | `/api/hotels/{id}` | Chi tiết và loại phòng. Tùy chọn `checkIn` + `checkOut`, `guests`, `rooms` (cùng giới hạn với `GET /api/hotels`): giá mỗi loại phòng là báo giá rẻ nhất phủ từ ngày nhận tới đêm cuối (không có thì `null`), giá "từ" của khách sạn tính như danh sách. Không có ngày ở: giá theo hôm nay. Sai tham số: 400 |
 | GET | `/api/flights` | `from`, `to`, `date`, `cabin` |
+| GET | `/api/flights/sandbox/search` | Duffel test mode only: `from`, `to`, `date`, optional `returnDate`, `cabin`, `passengers`; never creates bookings |
 | GET | `/api/flights/price-calendar` | `from`, `to`, `month`, `cabin` |
 | GET | `/api/flights/flexible` | `from`, `to`, `date`, `returnDate` |
 | GET | `/api/flights/deals` | Vé deal có quỹ ghế |
@@ -53,7 +58,12 @@ Quy ước chung:
 | POST | `/api/bookings/hotels`, `/api/bookings/flights` | Báo giá, đơn chờ đối tác (vé deal thì giữ ghế) |
 | GET | `/api/bookings/me`, `/api/bookings/{id}` | Đơn của chính khách |
 | POST | `/api/bookings/{id}/pay` | Thanh toán mô phỏng; hết hạn giữ chỗ trả 409 |
+| PUT | `/api/bookings/{id}/invoice` | Chủ đơn thêm/sửa thông tin hóa đơn VAT công ty `{ companyName, taxCode, address, email }` (mã số thuế 10 số hoặc 10 số kèm `-XXX`); gửi toàn trống để bỏ. Đã xuất hóa đơn: 409; đơn người khác: 404 |
+| GET | `/api/promotions/check` | Đã đăng nhập, giới hạn tần suất như tạo đơn. `code`, `serviceType`, `tourId`, `amount` (tổng tiền trang đang hiện). Trả `{ code, discount, message }`: chỉ để xem trước, không giữ lượt |
+| POST | `/api/bookings/{id}/pay/sepay` | Tạo bộ trường checkout SePay sandbox đã ký; khách gửi form để mở QR |
+| POST | `/api/payments/sepay/ipn` | IPN SePay; xác thực `X-Secret-Key`, xác nhận đơn idempotent |
 | POST | `/api/bookings/{id}/cancel` | Hủy đơn |
+| GET | `/api/bookings/{id}/ticket` | Vé điện tử của đơn tour đã thanh toán (QR không chứa thông tin cá nhân); đơn chưa thanh toán trả 409, đơn của người khác hoặc không phải tour trả 404, chưa cấu hình `Ticket:SigningKey` trả 503 |
 | GET | `/api/cart` | Giỏ hàng của tài khoản |
 | POST | `/api/cart/items`; DELETE `/api/cart/items/{id}` | Thêm/sửa, xóa dòng |
 | POST | `/api/cart/merge` | Gộp giỏ của khách vãng lai khi đăng nhập |
@@ -76,3 +86,68 @@ Quy ước chung:
 | GET | `/api/admin/bookings` | `status`, `serviceType` |
 | GET | `/api/admin/bookings/{id}` | |
 | POST | `/api/admin/bookings/{id}/confirm`, `/reject`, `/complete` | Xác nhận cần mã xác nhận của đối tác |
+| POST | `/api/admin/bookings/{id}/refunds/{refundId}/resolve` | Đóng khoản hoàn đang chờ của VNPAY hoặc SePay (BRANCH_MANAGER trong phạm vi quản lý, ADMIN; STAFF nhận 403). Body `{ outcome: "succeeded", providerRefundId }` (mã giao dịch hoàn trên cổng VNPAY, tối đa 160 ký tự, không trùng) hoặc `{ outcome: "failed", reason }` (tối đa 500 ký tự). Trạng thái cuối; đã xử lý hoặc mã trùng: 409. Ghi `audit_logs` (`booking.refund`), trả lại hoạt động của đơn; "đã hoàn" gửi email cho khách |
+| POST | `/api/admin/bookings/{id}/cancel` | Hủy đơn **chưa thanh toán** (mọi nhân viên trong phạm vi); ghế giữ được trả lại; gửi email báo hủy |
+| POST | `/api/admin/bookings/{id}/cancel-paid` | Hủy đơn **đã thanh toán** thay khách (BRANCH_MANAGER/ADMIN trong phạm vi; đơn khách sạn/vé cần phạm vi toàn quốc; STAFF 403). Body `{ refundAmount, reason }`: tour hoàn ít nhất theo bảng phí, tối đa 100%; khách sạn/vé 0 tới số đã trả; lý do 5–400 ký tự (nội bộ, không gửi khách). Chưa thanh toán hoặc đã tới ngày dùng dịch vụ: 409. Ghi `refunds` và `audit_logs`, gửi email báo hủy |
+| POST | `/api/admin/bookings/{id}/invoice` | Mọi nhân viên trong phạm vi ghi số hóa đơn VAT đã xuất trên phần mềm hóa đơn điện tử bên ngoài: `{ invoiceNumber }` (tối đa 50 ký tự). Chỉ đơn đã thanh toán và có yêu cầu hóa đơn, chưa ghi lần nào (409). Ghi `audit_logs` (`booking.invoice`). Danh sách `GET /api/admin/bookings?invoice=pending` lọc đơn chờ xuất hóa đơn |
+| GET | `/api/admin/refunds` | Hàng đợi hoàn tiền theo phạm vi (`scope`, `status`, `page`), khoản chờ hoàn xếp trước; `canResolve` cho biết người xem có đóng được khoản đó không |
+
+Hủy lịch khởi hành (`POST /api/admin/departures/{id}/status` với `cancelled`) đóng luôn mọi đơn của lịch trong cùng
+transaction: đơn giữ chỗ bị hủy, đơn đã thanh toán bị hủy và hoàn 100% (kể cả lịch giá ưu đãi), mỗi đơn một dòng
+audit và một email kèm lý do hủy. Lịch trả thêm `paidBookings`, `paidTotal` để màn hình báo trước số tiền phải hoàn.
+
+## Khách sạn và vé máy bay deal (phạm vi toàn quốc)
+
+Khách sạn và đơn vé không thuộc chi nhánh nào, nên chỉ nhân viên phạm vi toàn quốc xem (STAFF trở lên) và sửa
+(BRANCH_MANAGER/ADMIN); nhân viên chi nhánh/khu vực nhận 403. `GET /api/admin/context` trả `viewNationwide`,
+`manageNationwide`. Mọi thao tác ghi đều ghi `audit_logs` (`hotel`, `flight_offer`, không gắn chi nhánh).
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/hotels` | `q`, `status`, `page` |
+| GET | `/api/admin/hotels/{id}` | Kèm loại phòng và các khoảng giá |
+| POST, PUT | `/api/admin/hotels`, `/api/admin/hotels/{id}` | Tạo khách sạn tạo luôn đối tác `hotel` cùng tên; "ẩn" là `inactive` |
+| POST, PUT | `/api/admin/hotels/{id}/room-types`, `/room-types/{roomTypeId}` | Tên, số khách tối đa (1–20); không có số phòng; trùng tên 409 |
+| POST, PUT | `/api/admin/hotels/{id}/room-types/{roomTypeId}/offers`, `/offers/{offerId}` | Giá/đêm > 0, `validFrom ≤ validTo`, `active`/`disabled`. Các khoảng chưa tắt của một loại phòng không được chồng ngày (tính cả hai đầu): 409. Không xóa, chỉ tắt |
+| GET | `/api/admin/flight-offers` | Báo giá chuyến chưa khởi hành: `originId`, `destinationId`, `departFrom`, `departTo` (ngày Việt Nam), `cabin`, `kind` (`deal`/`quote`) |
+| PUT | `/api/admin/flight-offers/{id}/allotment` | `{ allotmentSeats }` 1–500, `null` để gỡ deal. Không nhỏ hơn số ghế đã bán hoặc đang giữ; chỉ gỡ khi chưa bán ghế nào; chuyến đã bay: 409. Không sửa giá |
+| POST | `/api/admin/flight-offers/{id}/featured`, `/status` | Ghim nổi bật; `active`/`disabled` (tắt thì khách không tìm và đặt được nữa) |
+
+Tạo đơn (`POST /api/bookings/tours|hotels|flights`) nhận thêm `invoice` (thông tin hóa đơn VAT công ty, không bắt buộc)
+và `promotionCode` (không bắt buộc). Máy chủ khóa dòng mã,
+kiểm tra trạng thái, thời hạn, tổng lượt, số lần mỗi khách, dịch vụ/tour áp dụng và đơn tối thiểu, tính số giảm (mã % có
+trần) sao cho đơn còn ít nhất 10.000 ₫, rồi ghi `bookings.discount_total` và `promotion_redemptions` trong cùng
+transaction. Mã sai trả 400 ở trường `promotionCode`. Đơn chưa thanh toán bị đóng (hết hạn, hủy, đối tác từ chối) trả lại
+lượt đúng một lần; đơn đã thanh toán giữ lượt.
+
+## Mã giảm giá (phạm vi toàn quốc)
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/promotions`, `/api/admin/promotions/{id}` | Nhân viên toàn quốc. `q`, `status`, `page` |
+| POST, PUT | `/api/admin/promotions`, `/api/admin/promotions/{id}` | BRANCH_MANAGER/ADMIN toàn quốc. Mã 4–30 chữ in hoa/số (trùng 409); `%` 1–100 có `maxDiscountAmount`, hoặc số tiền; `startDate`–`endDate` theo ngày Việt Nam; `quota` không nhỏ hơn số lượt đã dùng (409); `serviceTypes`, `tourCodes` (mã tour không có: 400). Không xóa, chỉ tạm dừng/kết thúc. Ghi `audit_logs` (`promotion`) |
+
+## Khách hàng
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/customers` | Mọi nhân viên: khách có ít nhất một đơn do chi nhánh trong phạm vi bán (toàn quốc: mọi khách). `scope`, `q` (tên, email, số điện thoại), `status`, `page` |
+| GET | `/api/admin/customers/{id}` | Hồ sơ và các đơn trong phạm vi xem; khách ngoài phạm vi 404 |
+| POST | `/api/admin/customers/{id}/lock`, `/unlock` | Chỉ ADMIN. `{ reason }` bắt buộc khi khóa (5–500 ký tự). Khóa không hủy đơn; phiên đăng nhập bị từ chối ở request kế tiếp. Sai trạng thái 409. Audit `user.lock`/`user.unlock` |
+
+## Trợ lý AI
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| POST | `/api/assistant/chat` | `{ message, history }`; khách vãng lai dùng được, cần header CSRF. Trả `{ reply, tours, sources }`: `tours` là `TourSummaryDto` từ tìm kiếm tour, `sources` là liên kết trang FAQ/chính sách/cẩm nang. Câu hỏi rỗng hoặc quá 500 ký tự trả 400, quá 6 câu/phút trả 429, chưa có khóa Gemini/Gemini lỗi/quá 15 giây trả 503 (`code: assistant_unavailable`). Xem [cài đặt](../setup/ai-assistant.md). |
+
+## Check-in đoàn (migration 017)
+
+Mọi nhân viên có phạm vi xem chi nhánh điều hành lịch được check-in; chỉ BRANCH_MANAGER/ADMIN của chi nhánh đó được hoàn tác. Check-in mở từ 1 ngày trước ngày đi tới ngày về, lịch không bị hủy hay đã kết thúc (ngoài khoảng đó trả 409). Mọi thao tác ghi đều ghi `audit_logs` trong cùng transaction, không ghi tên khách hay mã vé.
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/departures/{id}/check-in` | Đơn đã thanh toán của lịch, từng hành khách và trạng thái check-in |
+| POST | `/api/admin/departures/{id}/check-in/scan` | `{ payload }` từ mã QR; kiểm tra chữ ký, version, lịch, đơn đã thanh toán; chỉ đọc, trả đơn của vé. Chữ ký sai 400, vé không có 404, sai lịch/đã cấp lại/chưa thanh toán 409 |
+| POST | `/api/admin/departures/{id}/check-ins` | `{ passengerIds }`; khách đã check-in trả 409 và không ghi gì |
+| DELETE | `/api/admin/departures/{id}/check-ins/{passengerId}` | Hoàn tác (quản lý); khách chưa check-in trả 404 |

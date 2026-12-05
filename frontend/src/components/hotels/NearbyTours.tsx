@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { TourCard } from "@/components/home/TourCard";
 import { useResource } from "@/hooks/useResource";
-import { destinationHref, sameCity } from "@/lib/destinations";
+import { destinationHref, sameCity } from "@/lib/tours/destinations";
 import { getTours } from "@/services/tours";
 
 const MAX_TOURS = 3;

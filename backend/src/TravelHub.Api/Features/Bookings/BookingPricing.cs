@@ -5,11 +5,20 @@ public sealed record PriceQuote(IReadOnlyList<PriceLineDto> Lines, decimal Total
 /// <summary>Server-side price calculation. Totals sent by the browser are never trusted.</summary>
 public static class BookingPricing
 {
-    public static PriceQuote ForTour(decimal adultPrice, decimal? childPrice, int adults, int children)
+    /// <remarks>
+    /// Quantity counts seats (adults + children): it is stored in booking_items.quantity and is exactly what is
+    /// released when the hold ends, so infants (no seat) are priced but never counted there.
+    /// </remarks>
+    public static PriceQuote ForTour(decimal adultPrice, decimal? childPrice, int adults, int children,
+        decimal? infantPrice = null, int infants = 0)
     {
         var lines = new List<PriceLineDto> { Line("Người lớn", adults, adultPrice) };
         // Without a child fare on the departure, children pay the adult fare rather than an invented discount.
         if (children > 0) lines.Add(Line("Trẻ em", children, childPrice ?? adultPrice));
+        // No infant fare means the departure takes no infants; callers reject that before pricing.
+        if (infants > 0)
+            lines.Add(Line("Em bé", infants, infantPrice
+                ?? throw new InvalidOperationException("Infants priced on a departure without an infant fare.")));
         return new PriceQuote(lines, lines.Sum(line => line.Amount), adults + children, adultPrice);
     }
 

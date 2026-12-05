@@ -97,6 +97,29 @@ public sealed class FlightRepository(MySqlConnectionFactory connections)
         return await command.ReadAllAsync(ReadOffer, ct);
     }
 
+    /// <summary>
+    /// Sellable economy quotes landing in one city (any of its airports), leaving in [fromUtc, toUtc) from another
+    /// city. Deals first (confirmed on payment), then price; the caller keeps one per origin.
+    /// </summary>
+    public async Task<IReadOnlyList<FlightOfferDto>> ListArrivalsAsync(ulong cityId, DateTime fromUtc,
+        DateTime toUtc, DateTime nowUtc, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand(OfferSelect + """
+             AND destination.parent_id = @city AND COALESCE(origin.parent_id, origin.id) <> @city
+             AND o.cabin_class = @cabin AND f.depart_at >= @fromUtc AND f.depart_at < @toUtc
+            ORDER BY o.allotment_seats IS NULL, o.quoted_price, f.depart_at, o.id
+            LIMIT @limit
+            """, connection);
+        command.Parameters.AddWithValue("@now", nowUtc);
+        command.Parameters.AddWithValue("@city", cityId);
+        command.Parameters.AddWithValue("@cabin", CabinClass.Economy);
+        command.Parameters.AddWithValue("@fromUtc", fromUtc);
+        command.Parameters.AddWithValue("@toUtc", toUtc);
+        command.Parameters.AddWithValue("@limit", MaxResults);
+        return await command.ReadAllAsync(ReadOffer, ct);
+    }
+
     /// <summary>Lowest sellable quote per Vietnamese departure day in [rangeStartUtc, rangeEndUtc).</summary>
     public async Task<IReadOnlyList<FlightDayLowest>> LowestPricesByDayAsync(FlightRoute route,
         DateTime rangeStartUtc, DateTime rangeEndUtc, DateTime nowUtc, CancellationToken ct)

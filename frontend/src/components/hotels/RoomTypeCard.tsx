@@ -1,6 +1,7 @@
+import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 import { formatCurrency } from "@/lib/format";
-import { stayEstimate, stayNights } from "@/lib/hotel-stay";
+import { stayEstimate, stayNights } from "@/lib/hotels/stay";
 import type { RoomType, Stay } from "@/types/hotel";
 
 interface RoomTypeCardProps {
@@ -18,6 +19,7 @@ export function RoomTypeCard({ room, stay, onSelect }: RoomTypeCardProps) {
         <h3>{room.name}</h3>
         <p><Icon name="users" size={16} />Tối đa {room.maxGuests} khách / phòng</p>
         {room.description && <p className="sh-hotel-caption">{room.description}</p>}
+        {room.offerNonRefundable && <Badge tone="warning">Giá ưu đãi · Không hoàn hủy</Badge>}
         {room.offerTerms && (
           <details>
             <summary>Điều kiện từ đối tác</summary>
@@ -26,7 +28,7 @@ export function RoomTypeCard({ room, stay, onSelect }: RoomTypeCardProps) {
         )}
       </div>
       <div className="sh-hotel-room-price">
-        <small>Giá tham khảo / đêm</small>
+        <small>Giá hợp đồng / đêm</small>
         <strong>{formatCurrency(room.referencePricePerNight)}</strong>
         {estimate !== null && <p>{formatCurrency(estimate)} cho {nights} đêm × {stay.rooms} phòng</p>}
         {room.referencePricePerNight === null ? (

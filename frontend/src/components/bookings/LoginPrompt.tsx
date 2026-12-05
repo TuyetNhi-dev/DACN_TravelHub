@@ -14,7 +14,7 @@ export function LoginPrompt({ action }: { action: string }) {
       <p>Đơn đặt chỗ được lưu vào tài khoản để bạn theo dõi trạng thái và nhận xác nhận.</p>
       <div className="sh-state-actions">
         <Link className="btn btn-primary" href={loginHref(returnPath)}>Đăng nhập</Link>
-        <Link className="btn btn-outline" href="/register">Tạo tài khoản</Link>
+        <Link className="btn btn-outline" href="/dang-ky">Tạo tài khoản</Link>
       </div>
     </div>
   );

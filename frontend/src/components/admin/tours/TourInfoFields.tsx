@@ -1,8 +1,8 @@
 "use client";
 
 import { FieldShell } from "@/components/services/ServiceFields";
-import type { TourForm } from "@/lib/admin-forms";
-import { branchOptions } from "@/lib/admin-tours";
+import type { TourForm } from "@/lib/admin/forms";
+import { branchOptions } from "@/lib/admin/tours";
 import type { AdminLookups, Lookup } from "@/types/admin";
 
 interface TourInfoFieldsProps {

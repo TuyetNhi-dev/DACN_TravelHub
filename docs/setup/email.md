@@ -1,8 +1,10 @@
 # Gửi email OTP qua Gmail SMTP
 
 Email dùng cho mã OTP đăng ký (6 số, hiệu lực 10 phút, sai 5 lần thì mã bị hủy, gửi lại tối đa 1 lần/60 giây)
-và mã đặt lại mật khẩu. Đã đóng form đăng ký thì nhập mã tại `/verify-email`.
-Nếu chưa cấu hình email, backend vẫn chạy nhưng không gửi được mã.
+và mã đặt lại mật khẩu. Đã đóng form đăng ký thì nhập mã tại `/xac-thuc-email`.
+Email đơn hàng: một email khi tạo đơn tour (giữ chỗ, hạn thanh toán) và một email khi đơn thanh toán xong (mô phỏng
+hoặc VNPAY; đơn tour kèm liên kết vé điện tử). Gửi lỗi chỉ ghi log, đơn vẫn được lưu.
+Nếu chưa cấu hình email, backend vẫn chạy nhưng không gửi được mã hay email đơn hàng.
 
 ## 1. Tạo Mật khẩu ứng dụng Gmail
 

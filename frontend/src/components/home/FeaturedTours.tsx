@@ -7,8 +7,8 @@ import { Carousel } from "@/components/ui/Carousel";
 import { CardSkeletons } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateMessage";
 import { Tabs } from "@/components/ui/Tabs";
-import { filterByDeparture, regionLabel } from "@/lib/departure-region";
-import { destinationTabsFor, packageTours, type DestinationTabId } from "@/lib/destination-region";
+import { filterByDeparture, regionLabel } from "@/lib/tours/departure-region";
+import { destinationTabsFor, packageTours, type DestinationTabId } from "@/lib/tours/destination-region";
 import { useHomeTours } from "./HomeToursProvider";
 import { TourCard } from "./TourCard";
 

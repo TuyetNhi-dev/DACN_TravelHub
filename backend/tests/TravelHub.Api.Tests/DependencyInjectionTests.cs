@@ -78,7 +78,7 @@ public class DependencyInjectionTests
     public void Unconfigured_vnpay_reports_not_configured_instead_of_signing_with_an_empty_key()
     {
         var gateway = new VnPayPaymentGateway(Options.Create(new VnPayOptions()));
-        var request = new CreatePaymentUrlRequest("TH001", 1, 1_000_000, "Thanh toan tour TH001",
+        var request = new CreatePaymentUrlRequest("TH001", 1_000_000, "Thanh toan tour TH001",
             DateTime.UtcNow, DateTime.UtcNow.AddMinutes(10), "127.0.0.1");
 
         var error = Assert.Throws<ApiException>(() => gateway.CreatePaymentUrl(request));

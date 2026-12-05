@@ -26,7 +26,7 @@ export function AccountPanel() {
             <dd>{session.user.roles.map(role => roleLabel(role.code)).join(", ") || "Chưa được phân quyền"}</dd>
           </dl>
           <div className="sh-actions">
-            <Link className="btn btn-primary" href="/bookings">Đơn của tôi</Link>
+            <Link className="btn btn-primary" href="/don-hang">Đơn của tôi</Link>
             {isOperator(session.user) && <Link className="btn btn-outline" href="/admin/bookings">Quản trị đơn</Link>}
             {isOperator(session.user) && (
               <Link className="btn btn-outline" href="/admin/service-requests">Yêu cầu tư vấn</Link>

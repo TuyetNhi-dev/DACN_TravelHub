@@ -38,10 +38,7 @@ export function HeroBanner() {
     >
       <HeroBackdrop index={index} />
       <span key={`ghost-${slide.place}`} className="hero-ghost" aria-hidden="true">{slide.place}</span>
-      <svg className="hero-route" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-20 170 C 300 20, 760 10, 1220 90" />
-        <g className="hero-route-plane"><path d="M-12 -6 L14 0 L-12 6 L-6 0 Z" /></g>
-      </svg>
+      <HeroRoute />
 
       <div className="container hero-stage">
         <div className="hero-copy-col">
@@ -52,13 +49,29 @@ export function HeroBanner() {
             onTogglePause={() => setStopped(!stopped)} />
         </div>
         <div className="hero-side">
-          <div className="hero-glass">
-            <span className="deal-icon"><Icon name="ticket" /></span>
-            <span><b>Giữ chỗ tour tức thì</b><small>Khách sạn, vé máy bay ghi rõ giá tham khảo</small></span>
-          </div>
+          <HeroGlass />
           <HeroDeck index={index} onSelect={setIndex} />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Decorative flight path with a plane flying along it. */
+function HeroRoute() {
+  return (
+    <svg className="hero-route" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20 170 C 300 20, 760 10, 1220 90" />
+      <g className="hero-route-plane"><path d="M-12 -6 L14 0 L-12 6 L-6 0 Z" /></g>
+    </svg>
+  );
+}
+
+function HeroGlass() {
+  return (
+    <div className="hero-glass">
+      <span className="deal-icon"><Icon name="ticket" /></span>
+      <span><b>Giữ chỗ tour tức thì</b><small>Khách sạn, vé máy bay ghi rõ giá hợp đồng</small></span>
     </div>
   );
 }
@@ -69,7 +82,8 @@ function HeroBackdrop({ index }: { index: number }) {
       {heroSlides.map((item, i) => (
         // Decorative: the headline already names the destination.
         <Image key={item.place} src={getDestinationImages(item.place)[0].src} alt="" fill sizes="100vw"
-          priority={i === 0} className={i === index ? "is-active" : ""} />
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchPriority={i === 0 ? "high" : "auto"} className={i === index ? "is-active" : ""} />
       ))}
       <span className="hero-shade" />
     </div>
@@ -93,10 +107,10 @@ function HeroCopy({ slide }: { slide: HeroSlide }) {
       </h1>
       <p className="hero-desc">{slide.tagline}</p>
       <div className="hero-actions">
-        <Link className="btn btn-primary btn-large hero-shine" href={`/tours?q=${encodeURIComponent(slide.query)}`}>
+        <Link className="btn btn-primary btn-large hero-shine" href={`/tour?q=${encodeURIComponent(slide.query)}`}>
           Xem tour {slide.place} <Icon name="arrow" />
         </Link>
-        <Link className="btn btn-large hero-ghost-btn" href={`/hotels?q=${encodeURIComponent(slide.query)}`}>
+        <Link className="btn btn-large hero-ghost-btn" href={`/khach-san?q=${encodeURIComponent(slide.query)}`}>
           <Icon name="hotel" size={18} /> Khách sạn
         </Link>
       </div>

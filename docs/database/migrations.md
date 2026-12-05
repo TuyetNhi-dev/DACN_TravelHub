@@ -2,14 +2,15 @@
 
 Mọi thay đổi schema là file đánh số trong `database/migrations/`; dữ liệu mẫu nằm trong `database/seeds/`.
 **Người dùng tự chạy** các file này (MySQL Workbench hoặc `mysql` CLI); AI và script trong repo không ghi vào
-database. Chọn đúng database trước khi chạy (`USE <tên_db>;`), vì các file không gắn cứng tên database.
+database. Ngoại lệ duy nhất: MySQL trên máy bằng docker-compose tự chạy mọi migration và seed khi **bạn** khởi động
+nó lần đầu với volume rỗng (xem [cài đặt database](../setup/database.md)). Chọn đúng database trước khi chạy (`USE <tên_db>;`), vì các file không gắn cứng tên database.
 
 ## Database mới (rỗng)
 
 Chạy **tất cả migration theo số tăng dần, rồi tất cả seed theo số tăng dần**:
 
 ```
-migrations/001 → 002 → … → 015
+migrations/001 → 002 → … → 022
 seeds/001 → 002 → … → 010
 ```
 
@@ -51,6 +52,13 @@ còn thiếu, theo đúng thứ tự số.
 | 013_cart_items | Bảng `cart_items` (cần MySQL 8.0.19+) | 012 | Không |
 | 014_terms_consent_and_password_reset | `users.terms_accepted_at`; `email_verification_tokens.purpose` | 013 | Không |
 | 015_branch_operations_and_audit | `tour_departures.operating_branch_id`, `min_guests`; bảng `audit_logs`; index đơn theo chi nhánh ([đặc tả admin](../architecture/admin-spec.md)) | 014 | Không |
+| 016_departure_lifecycle_and_booking_notes | Trạng thái chuyến `guaranteed`/`in_progress`/`completed`, `tour_departures.cancel_reason`, `cancelled_at`; `tours.cancellation_policy`, `travel_notes`; bảng `booking_notes` | 015 | Không |
+| 017_tour_tickets_and_check_in | Bảng `tour_tickets` (mã vé ngẫu nhiên, version của QR) và `passenger_check_ins` (mỗi hành khách tối đa một dòng) cho vé điện tử và check-in đoàn | 016 | Không |
+| 018_tour_infants | `tour_departures.infant_price` (trống = không nhận em bé); `infant_count` trong `tour_booking_details` và `cart_items`, `cart_items.infant_price_seen`. Em bé không chiếm chỗ, tối đa 1 em bé/người lớn | 017 | Không |
+| 019_non_refundable_offers | `is_non_refundable` trên `tour_departures` (lịch ưu đãi, hủy không hoàn tiền) và `hotel_offers` (giá phòng không hoàn hủy) | 018 | Không |
+| 020_booking_contact | `bookings.contact_name`, `contact_phone`, `contact_email` cho đơn đặt hộ (trống = liên hệ chủ tài khoản) | 019 | Không |
+| 021_promotion_conditions | Mã giảm giá: `promotions.min_order_total`, `max_discount_amount`, `per_customer_limit`; `promotion_redemptions.released_at` (lượt được trả lại khi đơn chưa thanh toán bị đóng) | 020 | Không |
+| 022_booking_vat_invoice | Hóa đơn VAT doanh nghiệp trên `bookings`: `invoice_company_name`, `invoice_tax_code`, `invoice_address`, `invoice_email` (đủ cả nhóm hoặc trống), `invoice_number` + `invoice_issued_at` do nhân viên ghi khi đã xuất | 021 | Không |
 
 Mỗi migration ghi "Run AFTER" migration liền trước, nên luôn chạy đúng thứ tự số.
 
@@ -61,6 +69,9 @@ Mỗi migration ghi "Run AFTER" migration liền trước, nên luôn chạy đ�
 backend. Backend mới đọc `tour_departures.operating_branch_id` nên phải chạy 015 **trước** khi dùng bản backend
 này, kể cả trang tour công khai.
 
+Sau đó chạy **016** trước khi dùng trang quản trị mới: màn hình tour, lịch khởi hành và chi tiết đơn trong admin đọc
+`cancel_reason`, `cancellation_policy`, `travel_notes` và bảng `booking_notes`. Trang khách không cần 016.
+
 ## Seed (dữ liệu DEMO)
 
 Mọi dữ liệu seed là **mô phỏng** (khách sạn, giá, chuyến bay, chi nhánh đều có nhãn DEMO), không phải dữ liệu
@@ -69,10 +80,10 @@ Mọi dữ liệu seed là **mô phỏng** (khách sạn, giá, chuyến bay, ch
 | File | Nội dung | Phụ thuộc | Chạy lại? |
 |---|---|---|---|
 | 001_reference_data | 4 mã vai trò: CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN | Migration 001 (chạy sau 007) | Có |
-| 002_demo_catalog | 50 tour, lịch khởi hành, 100 khách sạn, 300 loại phòng, 200 chuyến bay, khu vực/chi nhánh | Migration 001, seed 001; danh mục rỗng | Không (ID cố định) |
+| 002_demo_catalog | 50 tour, lịch khởi hành, 100 khách sạn, 300 loại phòng, 200 chuyến bay, khu vực/chi nhánh | Migration 001–015, seed 001; danh mục rỗng | Không (ID cố định) |
 | 003_branch_locations | Tọa độ văn phòng của 4 chi nhánh demo | Seed 002, migration 004 | Có, nhưng đặt lại hotline cũ: chạy lại 009 sau đó |
 | 004_hotel_amenities | Tiện nghi và nội quy khách sạn demo | Seed 002, migration 005 | Có (xóa và tạo lại liên kết demo) |
-| 005_seasonal_tours | Bộ sưu tập và 20 tour theo mùa (SEA001–SEA020) | Seed 002, migration 006 | **Không** (dừng ở mã trùng) |
+| 005_seasonal_tours | Bộ sưu tập và 20 tour theo mùa (SEA001–SEA020) | Seed 002, migration 006 và 015 | **Không** (dừng ở mã trùng) |
 | 006_flight_price_calendar | Báo giá 8 tuyến × 2 chiều × 60 ngày tính từ ngày chạy | Seed 002 | Có (ID theo ngày) |
 | 007_flight_allotments | Quỹ ghế vé deal cho 15% báo giá rẻ nhất | Seed 006, migration 009, 010 | Có (chỉ đổi báo giá chưa có quỹ) |
 | 008_tour_images_and_inclusions | Ảnh tour và mục bao gồm/không bao gồm | Seed 002, 005 | Có (bỏ qua tour đã có ảnh/mục, giữ chỉnh sửa sau này) |
@@ -121,7 +132,7 @@ Hoặc mở file trong Workbench, chọn database rồi chạy. Kết quả mỗ
 | `một phần (x/y)` | Migration dừng giữa chừng. Kiểm tra kỹ trước khi chạy lại |
 | `không xác định` | Riêng 007: chỉ đổi dữ liệu, xem truy vấn tùy chọn cuối file (`SELECT code FROM roles`) |
 
-Script kiểm tra 002–015 (001 là nền, có thì mới chạy được các migration sau). Dấu hiệu dùng cho từng migration:
+Script kiểm tra 002–022 (001 là nền, có thì mới chạy được các migration sau). Dấu hiệu dùng cho từng migration:
 
 | Migration | Đối tượng được kiểm tra |
 |---|---|
@@ -139,6 +150,13 @@ Script kiểm tra 002–015 (001 là nền, có thì mới chạy được các 
 | 013 | Bảng `cart_items` |
 | 014 | Cột `users.terms_accepted_at`, `email_verification_tokens.purpose` |
 | 015 | Cột `tour_departures.operating_branch_id`, `min_guests`; bảng `audit_logs` |
+| 016 | Cột `tour_departures.cancel_reason`, `tours.cancellation_policy`, `tours.travel_notes`; bảng `booking_notes` |
+| 017 | Bảng `tour_tickets`, `passenger_check_ins` |
+| 018 | Cột `tour_departures.infant_price`, `tour_booking_details.infant_count`, `cart_items.infant_count`, `cart_items.infant_price_seen` |
+| 019 | Cột `is_non_refundable` trên `tour_departures` và `hotel_offers` |
+| 020 | Cột `bookings.contact_name`, `contact_phone`, `contact_email` |
+| 021 | Cột `promotions.min_order_total`, `max_discount_amount`, `per_customer_limit` và `promotion_redemptions.released_at` |
+| 022 | Sáu cột `bookings.invoice_*` (thông tin hóa đơn VAT, số và ngày xuất) |
 
 Kiểm tra seed: `SELECT COUNT(*) FROM tours;` (seed 002 và 005 cho 70 tour) và
 `SELECT code FROM roles ORDER BY code;` (seed 001 cho `ADMIN`, `CUSTOMER`, `STAFF`).

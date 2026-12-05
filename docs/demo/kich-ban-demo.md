@@ -1,0 +1,70 @@
+# Kịch bản demo: đặt tour trọn vẹn
+
+Mục tiêu: trong khoảng 10 phút, cho thấy luồng chính của SàiHành chạy thật từ tìm tour tới check-in, và giải thích
+vì sao không bán quá số chỗ. Demo mặc định dùng **thanh toán mô phỏng**, chạy được khi không có mạng.
+
+Bản nháp ngày 01/12/2026, dựa trên code hiện tại. **Chưa chạy thử trọn kịch bản trên database có đủ migration
+001–020**; chạy thử ít nhất một lần trước buổi bảo vệ và sửa lại tài liệu này nếu có bước khác đi.
+
+## 1. Chuẩn bị (làm khi còn mạng, trước buổi demo một ngày)
+
+| Việc | Vì sao |
+|---|---|
+| Database có đủ migration 001–020 và seed 001–010 (MySQL trên máy: [cài đặt database](../setup/database.md)) | Thiếu 018–020 thì trang đơn hàng lỗi; database trên cloud cần mạng |
+| `npm run build` rồi chạy bản build (`npm start`), không demo bằng `npm run dev` | Font được tải lúc build; bản build mở trang nhanh hơn |
+| Tạo sẵn **một tài khoản khách đã xác thực email**, có số điện thoại | Đăng ký cần mã OTP qua email, không có mạng thì không gửi được |
+| Tạo sẵn **một tài khoản nhân viên** (STAFF hoặc ADMIN) có phạm vi chứa lịch khởi hành sẽ demo | Bước check-in cần quyền nhân viên |
+| Chọn trước **một tour có lịch khởi hành còn chỗ**, còn ít nhất 3 ngày, có giá em bé | Dùng cho bước đặt tour, hủy có phí và em bé |
+| Đặt và thanh toán sẵn **một đơn tour khác** | Dùng cho bước hủy đơn có phí, không phải chờ lúc demo |
+| Mở sẵn 2 cửa sổ trình duyệt: khách (thường) và nhân viên (ẩn danh) | Không phải đăng xuất, đăng nhập giữa chừng |
+
+## 2. Kịch bản chính
+
+| # | Màn hình | Thao tác | Nói gì / cần thấy |
+|---|---|---|---|
+| 1 | `/` | Bấm nút "Khởi hành" trên header (popup "Bạn muốn khởi hành từ đâu?" chỉ tự mở ở lần đầu vào trang), chọn khu vực | Tour của khu vực được xếp lên trước; lựa chọn được nhớ lại |
+| 2 | `/tour` | Mở lịch "Ngày khởi hành", chọn một ngày | Mỗi ngày ghi số tour, có ngày âm và ngày lễ; lọc, sắp xếp, chia trang làm ở server |
+| 3 | `/tour/[id]` | Kéo xuống bảng "Lịch khởi hành", bấm "Chọn" | Ngày âm, "Dịp …" khi trùng lễ, giá người lớn/trẻ em/em bé, số chỗ còn |
+| 4 | Khung "Đặt tour" | Chọn 2 người lớn + 1 em bé (nhập ngày sinh); tích "Tôi đặt hộ người khác" và nhập tên, số điện thoại; bấm **"Giữ chỗ ngay"** | Đơn được tạo, chỗ bị trừ ngay; đồng hồ đếm ngược thời gian giữ chỗ (mặc định 10 phút) |
+| 5 | `/don-hang/[id]` | Bấm **"Thanh toán (mô phỏng)"** | Đơn sang "đã xác nhận"; có thời gian thanh toán |
+| 6 | `/don-hang/[id]/ve` | Bấm "Xem vé điện tử" | Vé có mã QR cho từng đơn |
+| 7 | Cửa sổ nhân viên: `/admin/departures/[id]/check-in` | Nhập mã vé, bấm **"Kiểm tra vé"** | Khách được đánh dấu đã check-in; thanh tiến độ tăng |
+| 8 | `/admin/departures/[id]/manifest` | Mở danh sách đoàn | Đơn đặt hộ hiện tên và số điện thoại người liên hệ |
+| 9 | Cửa sổ khách: đơn đã thanh toán sẵn ở bước chuẩn bị | Bấm **"Hủy đơn"**, xem rồi bấm "Đồng ý hủy" | Trước khi xác nhận đã hiện phí hủy theo số ngày còn lại (bảng "Mẫu A") và số tiền hoàn; tiền hoàn do nhân viên xử lý thủ công |
+
+Câu chốt: khách sạn và vé máy bay là **báo giá của đối tác**, không giữ chỗ; đơn chờ nhân viên xác nhận với đối tác
+rồi khách mới thanh toán. Chỉ tour và vé deal (quỹ ghế của SàiHành) giữ chỗ ngay.
+
+## 3. Khi được hỏi về kỹ thuật
+
+- **Không bán quá số chỗ:** giữ chỗ là một câu `UPDATE` có điều kiện "còn đủ chỗ" trong transaction; hai người đặt
+  chỗ cuối cùng cùng lúc thì một người nhận lỗi 409. Xem sơ đồ 3 trong [diagrams.md](../architecture/diagrams.md).
+- **Hết hạn giữ chỗ:** tác vụ nền `TourHoldExpiryJob` hủy đơn và trả chỗ đúng một lần; hạn được kiểm tra lại khi
+  thanh toán.
+- **Giá:** server tự tính lại từ database, không tin giá do trình duyệt gửi lên.
+- **VNPAY:** URL thanh toán ký HMAC-SHA512, kết quả kiểm chữ ký và chỉ xử lý một lần cho mỗi giao dịch.
+- **Phân quyền:** khách, nhân viên/quản lý chi nhánh (theo phạm vi), quản trị; mọi thao tác ghi trong admin có
+  nhật ký (`/admin/audit-logs`).
+
+## 4. Phần cần mạng (tránh khi demo không có mạng)
+
+| Phần | Khi mất mạng |
+|---|---|
+| Ảnh tour, khách sạn (Unsplash) | Ảnh không hiện, chỉ còn khung |
+| Bản đồ `/van-phong` (OpenStreetMap) | Bản đồ trống; danh sách văn phòng vẫn hiện |
+| Email giữ chỗ, xác nhận, OTP | Không gửi được; **đơn vẫn tạo và thanh toán bình thường**, backend chỉ ghi cảnh báo |
+| Đăng ký tài khoản mới | Không nhận được OTP, nên dùng tài khoản đã tạo sẵn |
+| "Thanh toán qua VNPAY" | Không mở được trang VNPAY; dùng thanh toán mô phỏng |
+| Đăng nhập Google, trợ lý AI | Không dùng được |
+| Database trên cloud | Không kết nối được (API trả 503); dùng MySQL trên máy |
+
+Nếu có mạng và muốn demo VNPAY sandbox: làm theo [vnpay.md](../setup/vnpay.md), thay bước 5 bằng "Thanh toán qua
+VNPAY".
+
+## 5. Dự phòng khi demo
+
+| Sự cố | Cách xử lý |
+|---|---|
+| Đơn hết hạn giữ chỗ trước khi kịp thanh toán | Nói rõ đây là tính năng (chỗ đã được trả lại), rồi đặt lại |
+| Lịch khởi hành hết chỗ | Chọn lịch khác trong bảng; nên chuẩn bị sẵn 2 lịch |
+| Trang báo lỗi kết nối | Kiểm tra backend (`/api/health/database`) và MySQL đang chạy |

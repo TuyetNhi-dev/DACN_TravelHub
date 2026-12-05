@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
-import { useResource } from "@/hooks/useResource";
-import { DEPARTURES_HREF, departurePageCount } from "@/lib/admin-departures";
-import { DEPARTURE_STATUS } from "@/lib/admin-labels";
+import { useResource, type Resource } from "@/hooks/useResource";
+import { DEPARTURES_HREF, departurePageCount } from "@/lib/admin/departures";
+import { DEPARTURE_STATUS } from "@/lib/admin/labels";
 import { getAdminDepartures, getAdminLookups, type DepartureFilter } from "@/services/admin-catalog";
-import type { AdminDeparture, DepartureStatus } from "@/types/admin";
+import type { Paged } from "@/types/admin";
+import type { AdminDeparture, DepartureStatus } from "@/types/admin-catalog";
 import { useAdmin } from "../shell/AdminProvider";
 import { DepartureEditPanel } from "./DepartureEditPanel";
 import { DepartureTable } from "./DepartureTable";
@@ -20,7 +21,6 @@ export function AdminDeparturesPage({ initialTourId }: { initialTourId: string }
   return (
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head">
-        <span className="kicker">QUẢN TRỊ · SẢN PHẨM</span>
         <h1>Lịch khởi hành</h1>
         <p>Lịch do các chi nhánh trong phạm vi đang chọn điều hành. Thêm lịch mới trong trang sửa tour.</p>
       </div>
@@ -32,7 +32,7 @@ export function AdminDeparturesPage({ initialTourId }: { initialTourId: string }
 function DepartureQueue({ initialTourId }: { initialTourId: string }) {
   const { scope } = useAdmin();
   const [filter, setFilter] = useState<DepartureFilter>(
-    { tourId: initialTourId, from: "", to: "", status: "", page: 1 });
+    { tourId: initialTourId, from: "", to: "", status: "", branchId: "", page: 1 });
   const [editing, setEditing] = useState<AdminDeparture | null>(null);
   const list = useResource(`admin-departures:${scope}:${JSON.stringify(filter)}`,
     signal => getAdminDepartures(filter, scope, signal));
@@ -47,7 +47,8 @@ function DepartureQueue({ initialTourId }: { initialTourId: string }) {
 
   return (
     <>
-      <DepartureFilters filter={filter} onChange={change} onRefresh={list.retry} />
+      <DepartureFilters filter={filter} onChange={change} onRefresh={list.retry}
+        branches={lookups.state.status === "ready" ? lookups.state.data.branches : []} />
       {editing && lookups.state.status === "error" && (
         <ErrorState error={lookups.state.error} onRetry={lookups.retry} />
       )}
@@ -55,18 +56,30 @@ function DepartureQueue({ initialTourId }: { initialTourId: string }) {
         <DepartureEditPanel key={editing.id} departure={editing} lookups={lookups.state.data}
           onSaved={next => { saved(next); setEditing(next); }} onClose={() => setEditing(null)} />
       )}
-      {list.state.status === "loading" && <LoadingState label="Đang tải lịch khởi hành…" />}
-      {list.state.status === "error" && <ErrorState error={list.state.error} onRetry={list.retry} />}
-      {list.state.status === "ready" && list.state.data.items.length === 0 && (
-        <EmptyState title="Không có lịch khởi hành phù hợp bộ lọc" />
-      )}
-      {list.state.status === "ready" && list.state.data.items.length > 0 && (
-        <>
-          <DepartureTable departures={list.state.data.items} onEdit={setEditing} onChanged={saved} />
-          <Pagination page={filter.page} pageCount={departurePageCount(list.state.data.total)}
-            label="Trang lịch khởi hành" onChange={page => setFilter(current => ({ ...current, page }))} />
-        </>
-      )}
+      <DepartureResults state={list.state} retry={list.retry} page={filter.page} onEdit={setEditing}
+        onChanged={saved} onPageChange={page => setFilter(current => ({ ...current, page }))} />
+    </>
+  );
+}
+
+interface DepartureResultsProps {
+  state: Resource<Paged<AdminDeparture>>;
+  retry: () => void;
+  page: number;
+  onEdit: (departure: AdminDeparture) => void;
+  onChanged: (departure: AdminDeparture) => void;
+  onPageChange: (page: number) => void;
+}
+
+function DepartureResults({ state, retry, page, onEdit, onChanged, onPageChange }: DepartureResultsProps) {
+  if (state.status === "loading") return <LoadingState label="Đang tải lịch khởi hành…" />;
+  if (state.status === "error") return <ErrorState error={state.error} onRetry={retry} />;
+  if (state.data.items.length === 0) return <EmptyState title="Không có lịch khởi hành phù hợp bộ lọc" />;
+  return (
+    <>
+      <DepartureTable departures={state.data.items} onEdit={onEdit} onChanged={onChanged} />
+      <Pagination page={page} pageCount={departurePageCount(state.data.total)} label="Trang lịch khởi hành"
+        onChange={onPageChange} />
     </>
   );
 }
@@ -75,15 +88,21 @@ interface FiltersProps {
   filter: DepartureFilter;
   onChange: (patch: Partial<DepartureFilter>) => void;
   onRefresh: () => void;
+  branches: { id: string; name: string }[];
 }
 
-function DepartureFilters({ filter, onChange, onRefresh }: FiltersProps) {
+function DepartureFilters({ filter, onChange, onRefresh, branches }: FiltersProps) {
   return (
     <div className="sh-toolbar" role="search" aria-label="Lọc lịch khởi hành">
       <label className="sh-field">
         Từ ngày
         <input type="date" value={filter.from} onChange={event => onChange({ from: event.target.value })} />
       </label>
+      <label className="sh-field">Chi nhánh<select value={filter.branchId}
+        onChange={event => onChange({ branchId: event.target.value })}>
+        <option value="">Tất cả trong phạm vi</option>{branches.map(branch =>
+          <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+      </select></label>
       <label className="sh-field">
         Đến ngày
         <input type="date" value={filter.to} onChange={event => onChange({ to: event.target.value })} />

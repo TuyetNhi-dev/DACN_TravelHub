@@ -9,7 +9,7 @@ namespace TravelHub.Api.Features.Admin.Access;
 /// Entry point of every /api/admin service: turns the signed-in account into an <see cref="AdminAccess"/> and
 /// refuses with 403 before any data is read. Scoped, so the branch list is loaded at most once per request.
 /// </summary>
-public sealed class AdminAccessService(OrganizationRepository organization)
+public sealed class AdminAccessService(IBranchDirectory organization)
 {
     private const string NotOperator = "Bạn không có quyền truy cập trang quản trị.";
     private IReadOnlyList<BranchRef>? branches;
@@ -37,6 +37,20 @@ public sealed class AdminAccessService(OrganizationRepository organization)
     {
         var access = await RequireAsync(account, ct);
         return access.IsAdmin ? access : throw ApiException.Forbidden("Chỉ quản trị viên được thực hiện thao tác này.");
+    }
+
+    public async Task<AdminAccess> RequireNationwideViewerAsync(Account account, CancellationToken ct)
+    {
+        var access = await RequireAsync(account, ct);
+        return access.CanViewNationwide ? access
+            : throw ApiException.Forbidden("Chỉ nhân viên phạm vi toàn quốc được xem mục này.");
+    }
+
+    public async Task<AdminAccess> RequireNationwideManagerAsync(Account account, CancellationToken ct)
+    {
+        var access = await RequireAsync(account, ct);
+        return access.CanManageNationwide ? access
+            : throw ApiException.Forbidden("Chỉ quản lý hoặc quản trị viên phạm vi toàn quốc được sửa mục này.");
     }
 
     public async Task<(AdminAccess Access, ScopeSet Scope)> SelectAsync(Account account, string? scope,

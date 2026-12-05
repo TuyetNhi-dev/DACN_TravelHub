@@ -60,7 +60,7 @@ function CredentialsForm({ mode, busy, error, notice, onSubmit }: CredentialsFor
           ? <Button type="submit" className="auth-submit" loading={busy}>Gửi mã OTP</Button>
           : (
             <div className="auth-actions">
-              <Link className="btn btn-outline auth-actions-secondary" href="/register">Đăng ký ngay</Link>
+              <Link className="btn btn-outline auth-actions-secondary" href="/dang-ky">Đăng ký ngay</Link>
               <Button type="submit" className="auth-submit" loading={busy}>Đăng nhập</Button>
             </div>
           )}
@@ -68,7 +68,7 @@ function CredentialsForm({ mode, busy, error, notice, onSubmit }: CredentialsFor
       {isRegister && (
         <div className="auth-switch">
           <span>Đã có tài khoản?</span>
-          <Link className="btn btn-outline auth-switch-btn" href="/login">Đăng nhập</Link>
+          <Link className="btn btn-outline auth-switch-btn" href="/dang-nhap">Đăng nhập</Link>
         </div>
       )}
       <GoogleButton text={isRegister ? "signup_with" : "continue_with"} />

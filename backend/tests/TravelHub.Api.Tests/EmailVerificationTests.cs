@@ -50,7 +50,7 @@ public sealed class EmailVerificationTests
         var message = VerificationEmail.Build("an@example.com", "<b>An</b>", "004211", "https://saihanh.test/");
         Assert.Contains("004211", message.Subject);
         Assert.Contains("004211", message.TextBody);
-        Assert.Contains("https://saihanh.test/verify-email", message.TextBody);
+        Assert.Contains("https://saihanh.test/xac-thuc-email", message.TextBody);
         Assert.DoesNotContain("<b>An</b>", message.HtmlBody);
         Assert.Contains("&lt;b&gt;An&lt;/b&gt;", message.HtmlBody);
     }

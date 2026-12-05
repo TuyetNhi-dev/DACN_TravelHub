@@ -18,7 +18,7 @@ export function CartEmpty() {
       </svg>
       <h2 id="cart-empty-title">Bạn chưa thêm tour nào vào giỏ</h2>
       <p>Lưu các tour bạn thích để so sánh lịch khởi hành và giá, rồi đặt khi đã sẵn sàng.</p>
-      <Link className="btn btn-primary" href="/tours">Khám phá tour</Link>
+      <Link className="btn btn-primary" href="/tour">Khám phá tour</Link>
     </section>
   );
 }

@@ -1,14 +1,15 @@
 namespace TravelHub.Api.Features.Cart;
 
 /// <summary>POST /api/cart/items: add a departure or change its head count.</summary>
-public sealed record SaveCartItemRequest(string? DepartureId, int AdultCount, int ChildCount);
+public sealed record SaveCartItemRequest(string? DepartureId, int AdultCount, int ChildCount, int InfantCount = 0);
 
 /// <summary>
 /// One line of a guest cart (browser storage). Prices seen are only used to warn about price changes on the
 /// guest's own screen; they are never stored or charged.
 /// </summary>
+/// <remarks>Lines saved before infants existed have no infant fields and read as no infants.</remarks>
 public sealed record GuestCartItem(string? DepartureId, int AdultCount, int ChildCount, decimal? AdultPriceSeen,
-    decimal? ChildPriceSeen, DateTimeOffset? UpdatedAt);
+    decimal? ChildPriceSeen, DateTimeOffset? UpdatedAt, int InfantCount = 0, decimal? InfantPriceSeen = null);
 
 public sealed record GuestCartRequest(IReadOnlyList<GuestCartItem>? Items);
 
@@ -34,7 +35,11 @@ public sealed record CartItemDto(
     int AvailableSeats,
     string Status,
     decimal Subtotal,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    int InfantCount,
+    /// <summary>Null when the departure takes no infants.</summary>
+    decimal? InfantPrice,
+    decimal? InfantPriceSeen);
 
 public sealed record CartDto(IReadOnlyList<CartItemDto> Items, decimal EstimatedTotal, int MaxItems);
 
@@ -58,20 +63,22 @@ public sealed record CartDepartureRow(
     int ReservedSeats,
     decimal AdultPrice,
     decimal? ChildPrice,
-    string Status);
+    string Status,
+    decimal? InfantPrice = null);
 
 /// <summary>Raw cart_items row.</summary>
 public sealed record CartItemRow(string Id, ulong DepartureId, int AdultCount, int ChildCount, decimal AdultPriceSeen,
-    decimal? ChildPriceSeen, DateTime UpdatedAt);
+    decimal? ChildPriceSeen, DateTime UpdatedAt, int InfantCount = 0, decimal? InfantPriceSeen = null);
 
-/// <summary>A validated choice: departure id and head count.</summary>
-public sealed record CartChoice(ulong DepartureId, int AdultCount, int ChildCount);
+/// <summary>A validated choice: departure id and head count. Infants take no seat.</summary>
+public sealed record CartChoice(ulong DepartureId, int AdultCount, int ChildCount, int InfantCount = 0);
 
 /// <summary>
 /// One row to write. Prices are the departure's prices read by the server at that moment (never the browser's);
 /// UpdatedAt is the guest's own time when merging, otherwise null (= now).
 /// </summary>
-public sealed record CartSave(CartChoice Choice, decimal AdultPrice, decimal? ChildPrice, DateTime? UpdatedAt);
+public sealed record CartSave(CartChoice Choice, decimal AdultPrice, decimal? ChildPrice, DateTime? UpdatedAt,
+    decimal? InfantPrice = null);
 
 public static class CartItemStatus
 {

@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { addDays, stayParams } from "@/lib/hotel-stay";
-import { airportCode, flightSearchParams } from "@/lib/flight-search";
+import { addDays, stayParams } from "@/lib/hotels/stay";
+import { airportCode, flightSearchParams } from "@/lib/flights/search";
 import { vietnamToday } from "@/lib/format";
 
 type Tab = "tour" | "hotel" | "flight";
@@ -17,8 +17,8 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 
 const HINTS: Record<Tab, string> = {
   tour: "Tour trọn gói giữ chỗ ngay khi đặt.",
-  hotel: "Giá phòng là giá tham khảo từ đối tác, chờ xác nhận khi đặt.",
-  flight: "Giá vé là giá tham khảo từ đối tác, chờ xác nhận khi đặt.",
+  hotel: "Giá phòng là giá hợp đồng với đối tác, chờ xác nhận còn phòng khi đặt.",
+  flight: "Giá vé là giá hợp đồng với đối tác, chờ xác nhận còn chỗ khi đặt.",
 };
 
 /** Hands the search to the matching listing page, where filtering happens against the API. */
@@ -81,15 +81,15 @@ function targetUrl(tab: Tab, destination: string, origin: string, date: string):
     const params = new URLSearchParams();
     if (destination) params.set("q", destination);
     if (date) params.set("date", date);
-    return "/tours?" + params;
+    return "/tour?" + params;
   }
   if (tab === "hotel") {
     const checkIn = date || addDays(vietnamToday(), 1);
     const params = stayParams({ checkIn, checkOut: addDays(checkIn, 1), guests: 2, rooms: 1 });
     if (destination) params.set("q", destination);
-    return "/hotels?" + params;
+    return "/khach-san?" + params;
   }
-  return "/flights?" + flightSearchParams({
+  return "/ve-may-bay?" + flightSearchParams({
     from: airportCode(origin) || origin, to: airportCode(destination) || destination,
     date: date || vietnamToday(), passengers: 1, cabin: "economy",
   });

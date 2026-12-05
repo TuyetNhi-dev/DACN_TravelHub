@@ -7,16 +7,17 @@ using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
+using TravelHub.Api.Features.Bookings;
 using A = TravelHub.Api.Features.Admin.Audit.AuditActions;
 
 namespace TravelHub.Api.Features.Admin.Departures;
 
 public sealed record AdminDepartureQuery(string? Scope, string? TourId, DateOnly? From, DateOnly? To,
-    string? Status, int? Page, int? PageSize);
+    string? Status, int? Page, int? PageSize, string? BranchId = null);
 
 /// <summary>Departure calendar. Changes need a branch manager or admin of the branch running the departure.</summary>
 public sealed class AdminDepartureService(AdminAccessService accessService, AdminDepartureRepository repository,
-    VietnamClock clock)
+    DepartureCancellation cancellation, VietnamClock clock)
 {
     public const int DefaultPageSize = 30;
     private const int MissingReference = 1452;
@@ -28,13 +29,16 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var (access, scope) = await accessService.SelectAsync(account, query.Scope, ct);
         var errors = new ValidationErrors();
         errors.AddIf(query.TourId is not null && !ResourceId.TryParse(query.TourId, out _), "tourId", "Mã tour sai.");
+        errors.AddIf(query.BranchId is not null && !ResourceId.TryParse(query.BranchId, out _), "branchId",
+            "Mã chi nhánh sai.");
         errors.AddIf(query.Status is not null && !DepartureStatus.All.Contains(query.Status), "status",
             "Trạng thái lọc không hợp lệ.");
         errors.ThrowIfAny();
         ulong? tourId = query.TourId is null ? null : ResourceId.Parse(query.TourId, "tourId");
         var size = Math.Clamp(query.PageSize ?? DefaultPageSize, 1, 100);
+        ulong? branchId = query.BranchId is null ? null : ResourceId.Parse(query.BranchId, "branchId");
         var (rows, total) = await repository.ListAsync(new AdminDepartureFilter(tourId, query.From, query.To,
-            query.Status), scope, (Math.Max(1, query.Page ?? 1) - 1) * size, size, ct);
+            query.Status, branchId), scope, (Math.Max(1, query.Page ?? 1) - 1) * size, size, ct);
         return (rows.Select(r => r.Departure with { CanEdit = access.Manage.Covers(r.BranchId) }).ToList(), total);
     }
 
@@ -64,9 +68,10 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var (access, current) = await ManagedAsync(account, rawId, ct);
         var errors = new ValidationErrors();
         var terms = DepartureRules.Terms(new DepartureTermsInput(current.DepartureLocationId,
-            request.OperatingBranchId, request.Capacity, request.MinGuests, request.AdultPrice, request.ChildPrice),
-            errors);
+            request.OperatingBranchId, request.Capacity, request.MinGuests, request.AdultPrice, request.ChildPrice,
+            request.InfantPrice, request.IsNonRefundable), errors);
         errors.ThrowIfAny();
+        DepartureRules.EnsureCapacityCoversReserved(terms.Capacity, current.ReservedSeats);
         if (Id(current.BranchId) != terms.OperatingBranchId)
             await accessService.RequireManagedBranchAsync(access, terms.OperatingBranchId, ct);
         var audit = await accessService.AuditAsync(access, A.DepartureUpdate, AuditEntities.Departure, current.Id,
@@ -81,17 +86,30 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         CancellationToken ct)
     {
         var (access, current) = await ManagedAsync(account, rawId, ct);
-        var status = DepartureRules.Status(request.Status);
-        if (current.Status == DepartureStatus.Cancelled)
-            throw ApiException.Conflict("Lịch đã hủy không mở lại được.");
-        if (status == DepartureStatus.Open && current.DepartureDate <= clock.Today)
-            throw ApiException.Conflict("Không mở bán lịch đã khởi hành.");
+        var status = request.Status ?? "";
+        var reason = DepartureRules.CheckTransition(current.Status, request.Status, current.DepartureDate,
+            current.ReturnDate, clock.Today, request.Reason);
+        var summary = $"{DepartureRules.Label(status)}: lịch {current.TourCode} ngày {Day(current.DepartureDate)}"
+            + (reason is null ? "" : $" ({current.ActiveBookings} đơn bị ảnh hưởng, {current.PaidBookings} đơn "
+                + $"được hoàn 100%). Lý do: {reason}");
         var audit = await accessService.AuditAsync(access, A.DepartureStatus, AuditEntities.Departure, current.Id,
-            Id(current.BranchId), $"{(status == DepartureStatus.Open ? "Mở" : "Đóng")} bán lịch {current.TourCode} "
-            + $"ngày {Day(current.DepartureDate)}", [new AuditChange("status", current.Status, status)], ct);
-        await repository.SetStatusAsync(Id(current.Id), status, audit, ct);
+            Id(current.BranchId), summary, [new AuditChange("status", current.Status, status)], ct);
+        // Both paths re-check the old status, so two staff acting at once cannot both move the departure.
+        var changed = reason is null
+            ? await repository.SetStatusAsync(Id(current.Id), current.Status, status, null, audit, ct)
+            : await cancellation.CancelAsync(Id(current.Id), current.Status, reason, audit,
+                (item, paid) => OrderAuditAsync(access, current, item, paid, ct), ct);
+        if (!changed) throw ApiException.Conflict("Lịch vừa được người khác cập nhật, hãy tải lại.");
         return await GetAsync(access, current.Id, ct);
     }
+
+    /// <summary>One row per order closed by a cancelled departure, under the branch that sold it.</summary>
+    private Task<AuditEntry> OrderAuditAsync(AdminAccess access, AdminDepartureDto departure, LockedItem item,
+        bool paid, CancellationToken ct) =>
+        accessService.AuditAsync(access, A.BookingCancel, AuditEntities.Booking, ResourceId.Format(item.BookingId),
+            item.SellingBranchId, $"Hủy đơn vì công ty hủy lịch {departure.TourCode} ngày "
+            + Day(departure.DepartureDate) + (paid ? $", hoàn 100% ({item.Total:0} đ)" : ", đơn chưa thanh toán"),
+            [new AuditChange("status", item.Status, BookingItemStatus.Cancelled)], ct);
 
     private async Task<BulkDeparturesResultDto> InsertAsync(Account account, string rawTourId,
         DepartureTermsInput input, ValidationErrors errors, Func<ValidationErrors, IReadOnlyList<DateOnly>> dates,
@@ -140,13 +158,15 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
     private static Dictionary<string, object?> Fields(AdminDepartureDto d) => new()
     {
         ["operatingBranchId"] = d.BranchId, ["capacity"] = d.Capacity, ["minGuests"] = d.MinGuests,
-        ["adultPrice"] = d.AdultPrice, ["childPrice"] = d.ChildPrice,
+        ["adultPrice"] = d.AdultPrice, ["childPrice"] = d.ChildPrice, ["infantPrice"] = d.InfantPrice,
+        ["isNonRefundable"] = d.IsNonRefundable,
     };
 
     private static Dictionary<string, object?> Fields(ValidDepartureTerms t) => new()
     {
         ["operatingBranchId"] = ResourceId.Format(t.OperatingBranchId), ["capacity"] = t.Capacity,
         ["minGuests"] = t.MinGuests, ["adultPrice"] = t.AdultPrice, ["childPrice"] = t.ChildPrice,
+        ["infantPrice"] = t.InfantPrice, ["isNonRefundable"] = t.IsNonRefundable,
     };
 
     private static string Day(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);

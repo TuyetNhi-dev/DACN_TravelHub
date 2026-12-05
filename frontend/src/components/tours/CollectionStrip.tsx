@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { collectionHref } from "@/lib/destinations";
+import { collectionHref } from "@/lib/tours/destinations";
 import { getDestinationImages } from "@/lib/media";
 import type { TourCollection } from "@/types/tour";
 
@@ -19,7 +19,7 @@ export function CollectionStrip({ collections, active, showAll = false }: Collec
   return (
     <nav className="collection-strip" aria-label="Tour theo mùa">
       {showAll && (
-        <Link href="/tours" className="collection-pill collection-pill--all"
+        <Link href="/tour" className="collection-pill collection-pill--all"
           aria-current={!active ? "page" : undefined}>
           Tất cả tour
         </Link>

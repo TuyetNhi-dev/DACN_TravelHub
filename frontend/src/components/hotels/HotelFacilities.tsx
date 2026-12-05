@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { groupAmenities, type AmenityCategory } from "@/lib/hotel-amenities";
+import { groupAmenities, type AmenityCategory } from "@/lib/hotels/amenities";
 import type { HotelAmenity } from "@/types/hotel";
 
 /** Presentation only: which icon heads each group. */

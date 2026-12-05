@@ -33,6 +33,9 @@ function decodeItem(row: Row): CartItem {
     status: status(row),
     subtotal: num(row, "subtotal", RESOURCE),
     updatedAt: str(row, "updatedAt", RESOURCE),
+    infantCount: num(row, "infantCount", RESOURCE),
+    infantPrice: optNum(row, "infantPrice", RESOURCE),
+    infantPriceSeen: optNum(row, "infantPriceSeen", RESOURCE),
   };
 }
 

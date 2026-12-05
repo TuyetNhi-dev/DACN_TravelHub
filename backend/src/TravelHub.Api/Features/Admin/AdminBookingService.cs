@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Options;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Common.Time;
+using TravelHub.Api.Configuration;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Auth;
@@ -10,24 +12,64 @@ namespace TravelHub.Api.Features.Admin;
 
 public sealed record ConfirmBookingRequest(string? SupplierConfirmationCode);
 
+/// <param name="From">First Vietnamese day the order was placed on (inclusive).</param>
+/// <param name="To">Last Vietnamese day the order was placed on (inclusive).</param>
+/// <param name="Q">Exact booking code, or part of the customer's name, email or phone.</param>
+/// <param name="Invoice">"pending": paid orders whose company invoice is still to be issued.</param>
+public sealed record AdminBookingQuery(string? Status, string? ServiceType, string? Scope, DateOnly? From = null,
+    DateOnly? To = null, string? BranchId = null, string? Q = null, string? Invoice = null);
+
 /// <summary>
 /// Operator back-office for orders. Every operator handles the orders sold by a branch of their scope; orders
 /// without a branch (online hotels and flights) belong to the global scope only. Out-of-scope orders answer 404.
 /// </summary>
 public sealed class AdminBookingService(BookingRepository repository, AdminAccessService accessService,
-    VietnamClock clock, ILogger<AdminBookingService> logger)
+    VietnamClock clock, IOptions<BookingOptions> options, BookingEmailNotifier emails,
+    ILogger<AdminBookingService> logger)
 {
-    public async Task<IReadOnlyList<BookingSummaryDto>> ListAsync(Account operatorAccount, string? itemStatus,
-        string? serviceType, string? scope, CancellationToken ct)
+    public const int MaxSearchLength = 100;
+    public const string InvoicePendingFilter = "pending";
+
+    public async Task<IReadOnlyList<BookingSummaryDto>> ListAsync(Account operatorAccount, AdminBookingQuery query,
+        CancellationToken ct)
     {
-        var (_, selected) = await accessService.SelectAsync(operatorAccount, scope, ct);
+        var (_, selected) = await accessService.SelectAsync(operatorAccount, query.Scope, ct);
         var errors = new ValidationErrors();
-        errors.AddIf(itemStatus is not null && !BookingItemStatus.All.Contains(itemStatus), "status",
+        errors.AddIf(query.Status is not null && !BookingItemStatus.All.Contains(query.Status), "status",
             "Trạng thái lọc không hợp lệ.");
-        errors.AddIf(serviceType is not null && !ServiceType.All.Contains(serviceType), "serviceType",
+        errors.AddIf(query.ServiceType is not null && !ServiceType.All.Contains(query.ServiceType), "serviceType",
             "Loại dịch vụ không hợp lệ.");
+        errors.AddIf(query.From > query.To, "to", "Ngày kết thúc phải từ ngày bắt đầu trở đi.");
+        errors.AddIf(query.BranchId is not null && !ResourceId.TryParse(query.BranchId, out _), "branchId",
+            "Mã chi nhánh sai.");
+        errors.AddIf(query.Q?.Length > MaxSearchLength, "q", $"Từ khóa tối đa {MaxSearchLength} ký tự.");
+        errors.AddIf(query.Invoice is not (null or InvoicePendingFilter), "invoice", "Bộ lọc hóa đơn không hợp lệ.");
         errors.ThrowIfAny();
-        return await repository.ListForStaffAsync(new StaffBookingFilter(itemStatus, serviceType, selected), ct);
+        var text = string.IsNullOrWhiteSpace(query.Q) ? null : query.Q.Trim();
+        return await repository.ListForStaffAsync(new StaffBookingFilter(query.Status, query.ServiceType, selected,
+            query.From is { } from ? VietnamClock.StartOfDayUtc(from) : null,
+            query.To is { } to ? VietnamClock.StartOfDayUtc(to.AddDays(1)) : null,
+            query.BranchId is null ? null : ResourceId.Parse(query.BranchId, "branchId"), text,
+            InvoicePending: query.Invoice == InvoicePendingFilter), ct);
+    }
+
+    /// <summary>
+    /// Staff withdraw an order that is not paid yet (held seats go back exactly once). Paid orders need the refund
+    /// process, which this version does not run, so they are refused here.
+    /// </summary>
+    public async Task<BookingDetailDto> CancelAsync(Account operatorAccount, string rawId, CancellationToken ct)
+    {
+        var detail = await ChangeAsync(operatorAccount, rawId, AuditActions.BookingCancel, "Hủy đơn",
+            async (session, item) =>
+        {
+            if (!BookingItemStatus.Open.Contains(item.Status))
+                throw ApiException.Conflict("Chỉ hủy được đơn chưa thanh toán. Đơn đã thanh toán cần xử lý hoàn tiền.");
+            await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
+            return BookingItemStatus.Cancelled;
+        }, ct);
+        // Unpaid, so nothing is owed back.
+        await emails.SendCancelledAsync(ResourceId.Parse(rawId, "id"), null, null, ct);
+        return detail;
     }
 
     public async Task<BookingDetailDto> GetAsync(Account operatorAccount, string rawId, CancellationToken ct)
@@ -35,7 +77,18 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
         var access = await accessService.RequireAsync(operatorAccount, ct);
         var row = await repository.FindDetailAsync(ResourceId.Parse(rawId, "id"), ct);
         if (row is null || !access.View.Covers(row.SellingBranchId)) throw NotFound();
-        return BookingMapper.ToDetail(row, canCancel: false, canPay: false, includeCustomer: true);
+        return BookingMapper.ToDetail(row, canCancel: false, canPay: false, includeCustomer: true, PaidTourQuote(row));
+    }
+
+    /// <summary>The fee-table refund staff start from when cancelling a paid tour that has not left yet.</summary>
+    private CancellationQuoteDto? PaidTourQuote(BookingDetailRow row)
+    {
+        var summary = row.Summary;
+        var today = clock.Today;
+        return BookingLifecycle.CustomerCanCancelPaid(summary.ServiceType, summary.ItemStatus, summary.StartDate, today)
+            ? CancellationPolicy.Quote(summary.Total, summary.StartDate!.Value, today,
+                row.Snapshot?.NonRefundable ?? false, options.Value.EffectiveCancellationTiers)
+            : null;
     }
 
     public Task<BookingDetailDto> ConfirmAsync(Account operatorAccount, string rawId,

@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const lib = loadTs('src/lib/hotel-amenities.ts');
-const places = loadTs('src/lib/destinations.ts', { '@/lib/format': format });
+const lib = loadTs('src/lib/hotels/amenities.ts');
+const places = loadTs('src/lib/tours/destinations.ts', { '@/lib/format': format });
 const amenity = (code, category, isHighlight = false) => ({ code, name: code, category, isHighlight, isPaid: false });
 
 test('groups follow the page order, skip empty groups and collect unknown categories last', () => {
@@ -41,7 +41,7 @@ test('places match without accents or the TP. prefix', () => {
 
 test('destination slugs round-trip to the API name', () => {
   assert.equal(places.destinationSlug('TP. Hồ Chí Minh'), 'tp-ho-chi-minh');
-  assert.equal(places.destinationHref('Đà Lạt'), '/destinations/da-lat');
+  assert.equal(places.destinationHref('Đà Lạt'), '/diem-den/da-lat');
   const names = ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng'];
   assert.equal(places.placeName('tp-ho-chi-minh', names), 'TP. Hồ Chí Minh');
   assert.equal(places.placeName('ho-chi-minh', names), 'TP. Hồ Chí Minh');

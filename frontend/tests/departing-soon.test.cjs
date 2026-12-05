@@ -7,7 +7,11 @@ class ApiError extends Error {}
 const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } });
 const service = get => loadTs('src/services/tours.ts', { '@/lib/api-client': { apiGet: get }, '@/lib/decode': decode });
 const format = loadTs('src/lib/format.ts');
-const display = loadTs('src/lib/tour-display.ts', { '@/lib/format': format, '@/lib/media': {} });
+const lunar = loadTs('src/lib/calendar/lunar.ts');
+const holidays = loadTs('src/lib/calendar/vn-holidays.ts', { '@/lib/calendar/lunar': lunar });
+const display = loadTs('src/lib/tours/display.ts', {
+  '@/lib/format': format, '@/lib/media': {}, '@/lib/calendar/vn-holidays': holidays, '@/lib/calendar/lunar': lunar,
+});
 
 const departure = {
   departureId: '11', tourId: '5', tourCode: 'T-005', tourTitle: 'Hạ Long 2N1Đ', destination: 'Hạ Long',
@@ -33,7 +37,7 @@ test('a departure without a seat count is a contract error, not "Còn undefined 
 test('labels count days from the server value and link to the chosen departure', () => {
   assert.equal(display.departsInLabel(1), 'Khởi hành ngày mai');
   assert.equal(display.departsInLabel(5), 'Khởi hành sau 5 ngày');
-  assert.equal(display.departureHref('5', '11'), '/tours/5?departure=11');
+  assert.equal(display.departureHref('5', '11'), '/tour/5?departure=11');
   assert.equal(display.isFewSeats(5), true);
   assert.equal(display.isFewSeats(6), false);
 });

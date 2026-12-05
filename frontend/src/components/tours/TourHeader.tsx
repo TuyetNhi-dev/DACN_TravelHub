@@ -11,7 +11,7 @@ export function TourHeader({ tour, images }: { tour: TourSummary; images: TourIm
   return (
     <>
       <div className="container detail-breadcrumb">
-        <Breadcrumb items={[{ label: "Tour du lịch", href: "/tours" }, { label: tour.code }]} />
+        <Breadcrumb items={[{ label: "Tour du lịch", href: "/tour" }, { label: tour.code }]} />
       </div>
       <div className="container detail-title">
         <div>

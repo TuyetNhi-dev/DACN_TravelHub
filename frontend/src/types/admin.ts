@@ -10,6 +10,9 @@ export interface AdminCapabilities {
   manageCatalog: boolean;
   viewAudit: boolean;
   manageStaff: boolean;
+  /** Hotels and flight deals belong to no branch: only a nationwide scope sees (managers: edits) them. */
+  viewNationwide: boolean;
+  manageNationwide: boolean;
 }
 
 export interface AdminContext {
@@ -38,6 +41,8 @@ export interface AdminLookups {
   categories: Lookup[];
   regions: Lookup[];
   branches: BranchLookup[];
+  /** Name shown as "Hà Nội (HAN)"; id is the airport location id the flight filters take. */
+  airports: Lookup[];
 }
 
 export interface UpcomingDeparture {
@@ -59,139 +64,33 @@ export interface RegionRevenue {
   revenue: number;
 }
 
+/** One month of the revenue chart; month is "yyyy-mm" in Vietnamese time. */
+export interface MonthRevenue {
+  month: string;
+  regions: RegionRevenue[];
+}
+
+export interface DashboardTodo {
+  overduePendingItems: number;
+  newServiceRequests: number;
+  departuresBelowMinimum: number;
+  /** Refunds still to be made on the VNPAY portal. */
+  pendingRefunds: number;
+}
+
 export interface Dashboard {
   ordersToday: number;
   revenueThisMonth: number;
+  revenueLastMonth: number | null;
+  /** Null when last month had no revenue to compare with. */
+  revenueChangePercent: number | null;
   pendingItems: number;
+  /** Seats sold / offered on departures of the next 30 days; null when nothing is on sale. */
+  occupancyPercent: number | null;
   upcoming: UpcomingDeparture[];
   revenueByRegion: RegionRevenue[];
-}
-
-export type TourStatus = "draft" | "published" | "paused" | "archived";
-
-export interface AdminTourSummary {
-  id: string;
-  code: string;
-  title: string;
-  destination: string;
-  branchId: string;
-  branchName: string;
-  status: TourStatus;
-  durationDays: number;
-  durationNights: number;
-  basePrice: number;
-  upcomingDepartures: number;
-  imageCount: number;
-  canEdit: boolean;
-}
-
-export interface TourImageInput {
-  url: string;
-  altText: string | null;
-}
-
-export interface ItineraryDay {
-  dayNumber: number;
-  title: string;
-  description: string | null;
-}
-
-export type InclusionType = "hotel" | "flight" | "transport" | "meal" | "guide" | "ticket" | "other";
-
-export interface Inclusion {
-  serviceType: InclusionType;
-  description: string;
-  isIncluded: boolean;
-}
-
-export interface AdminTourDetail {
-  id: string;
-  code: string;
-  title: string;
-  destinationId: string;
-  categoryId: string | null;
-  branchId: string;
-  durationDays: number;
-  durationNights: number;
-  basePrice: number;
-  description: string | null;
-  status: TourStatus;
-  images: TourImageInput[];
-  itinerary: ItineraryDay[];
-  inclusions: Inclusion[];
-  canEdit: boolean;
-}
-
-export interface SaveTourInput {
-  code: string;
-  title: string;
-  destinationId: string;
-  categoryId: string | null;
-  operatingBranchId: string;
-  durationDays: number;
-  durationNights: number;
-  basePrice: number;
-  description: string | null;
-}
-
-export type DepartureStatus = "open" | "closed" | "cancelled";
-
-export interface AdminDeparture {
-  id: string;
-  tourId: string;
-  tourCode: string;
-  tourTitle: string;
-  branchId: string;
-  branchName: string;
-  departureLocationId: string;
-  departureFrom: string;
-  departureDate: string;
-  returnDate: string;
-  capacity: number;
-  reservedSeats: number;
-  minGuests: number;
-  adultPrice: number;
-  childPrice: number | null;
-  status: DepartureStatus;
-  canEdit: boolean;
-}
-
-export interface DepartureTerms {
-  departureLocationId: string;
-  operatingBranchId: string;
-  capacity: number;
-  minGuests: number;
-  adultPrice: number;
-  childPrice: number | null;
-}
-
-export interface BulkResult {
-  created: number;
-  skippedDates: string[];
-}
-
-export interface ManifestPassenger {
-  fullName: string;
-  type: string;
-  birthDate: string | null;
-}
-
-export interface ManifestBooking {
-  bookingId: string;
-  code: string;
-  status: string;
-  contactName: string;
-  contactPhone: string | null;
-  contactEmail: string;
-  adults: number;
-  children: number;
-  passengers: ManifestPassenger[];
-}
-
-export interface Manifest {
-  departure: AdminDeparture;
-  bookings: ManifestBooking[];
-  totalGuests: number;
+  revenueSeries: MonthRevenue[];
+  todo: DashboardTodo | null;
 }
 
 export interface AuditChange {
@@ -210,6 +109,7 @@ export interface AuditLog {
   branchName: string | null;
   summary: string;
   changes: AuditChange[];
+  actorId: string;
 }
 
 export interface StaffAssignment {
@@ -227,6 +127,7 @@ export interface StaffMember {
   fullName: string;
   email: string;
   assignments: StaffAssignment[];
+  accountStatus: "active" | "disabled" | "pending";
 }
 
 export interface AssignStaffInput {

@@ -16,7 +16,8 @@ public sealed class CartService(CartRepository repository, VietnamClock clock)
 
     public async Task<CartDto> SaveAsync(ulong userId, SaveCartItemRequest request, CancellationToken ct)
     {
-        var choice = CartRules.Validate(request.DepartureId, request.AdultCount, request.ChildCount);
+        var choice = CartRules.Validate(request.DepartureId, request.AdultCount, request.ChildCount,
+            request.InfantCount);
         var departure = (await repository.ListDeparturesAsync([choice.DepartureId], ct)).SingleOrDefault()
             ?? throw ApiException.NotFound("Lịch khởi hành không tồn tại.");
         EnsureCanAdd(departure, choice);
@@ -24,7 +25,8 @@ public sealed class CartService(CartRepository repository, VietnamClock clock)
         if (items.All(item => item.DepartureId != choice.DepartureId) && items.Count >= CartLimits.MaxItems)
             throw ApiException.Conflict(
                 $"Giỏ hàng đã đủ {CartLimits.MaxItems} món. Vui lòng xóa bớt hoặc đặt các món đang có.");
-        await repository.SaveAsync(userId, [new CartSave(choice, departure.AdultPrice, departure.ChildPrice, null)],
+        await repository.SaveAsync(userId,
+            [new CartSave(choice, departure.AdultPrice, departure.ChildPrice, null, departure.InfantPrice)],
             clock.UtcNow, ct);
         return await GetAsync(userId, ct);
     }
@@ -48,8 +50,9 @@ public sealed class CartService(CartRepository repository, VietnamClock clock)
             .Select(line =>
             {
                 var departure = departures[line.Choice.DepartureId];
-                return ToDto(null, departure, line.Choice, line.AdultPriceSeen ?? departure.AdultPrice,
-                    line.ChildPriceSeen ?? departure.ChildPrice, line.UpdatedAt, today);
+                return ToDto(null, departure, line.Choice, new SeenPrices(line.AdultPriceSeen ?? departure.AdultPrice,
+                    line.ChildPriceSeen ?? departure.ChildPrice, line.InfantPriceSeen ?? departure.InfantPrice),
+                    line.UpdatedAt, today);
             })
             .ToList();
         return Summarize(items);
@@ -67,8 +70,12 @@ public sealed class CartService(CartRepository repository, VietnamClock clock)
         var movable = guest.Where(line => departures.TryGetValue(line.Choice.DepartureId, out var departure)
             && CanAdd(departure, line.Choice, today)).ToList();
         var plan = CartRules.PlanMerge(await repository.ListItemsAsync(userId, ct), movable);
-        var saves = plan.ToSave.Select(line => new CartSave(line.Choice, departures[line.Choice.DepartureId].AdultPrice,
-            departures[line.Choice.DepartureId].ChildPrice, line.UpdatedAt)).ToList();
+        var saves = plan.ToSave.Select(line =>
+        {
+            var departure = departures[line.Choice.DepartureId];
+            return new CartSave(line.Choice, departure.AdultPrice, departure.ChildPrice, line.UpdatedAt,
+                departure.InfantPrice);
+        }).ToList();
         await repository.SaveAsync(userId, saves, clock.UtcNow, ct);
         var notMoved = guest.Count - movable.Count + plan.NotMoved;
         return new MergeCartResultDto(await GetAsync(userId, ct), notMoved);
@@ -81,8 +88,8 @@ public sealed class CartService(CartRepository repository, VietnamClock clock)
         // ON DELETE CASCADE removes lines of deleted departures, so every row normally has its departure.
         var items = rows.Where(row => departures.ContainsKey(row.DepartureId))
             .Select(row => ToDto(row.Id, departures[row.DepartureId],
-                new CartChoice(row.DepartureId, row.AdultCount, row.ChildCount), row.AdultPriceSeen,
-                row.ChildPriceSeen, row.UpdatedAt, today))
+                new CartChoice(row.DepartureId, row.AdultCount, row.ChildCount, row.InfantCount),
+                new SeenPrices(row.AdultPriceSeen, row.ChildPriceSeen, row.InfantPriceSeen), row.UpdatedAt, today))
             .ToList();
         return Summarize(items);
     }
@@ -96,11 +103,14 @@ public sealed class CartService(CartRepository repository, VietnamClock clock)
 
     private void EnsureCanAdd(CartDepartureRow departure, CartChoice choice)
     {
-        var status = CartRules.Status(departure, choice, departure.AdultPrice, departure.ChildPrice, clock.Today);
+        var status = CartRules.Status(departure, choice, departure.AdultPrice, departure.ChildPrice, clock.Today,
+            departure.InfantPrice);
         switch (status)
         {
             case CartItemStatus.Unavailable:
-                throw ApiException.Conflict("Lịch khởi hành này không còn nhận khách.");
+                throw ApiException.Conflict(choice.InfantCount > 0 && departure.InfantPrice is null
+                    ? "Lịch khởi hành này chưa nhận em bé."
+                    : "Lịch khởi hành này không còn nhận khách.");
             case CartItemStatus.SoldOut:
                 throw ApiException.Conflict("Lịch khởi hành này đã hết chỗ.");
             case CartItemStatus.NotEnoughSeats:
@@ -111,20 +121,25 @@ public sealed class CartService(CartRepository repository, VietnamClock clock)
 
     private static bool CanAdd(CartDepartureRow departure, CartChoice choice, DateOnly today) =>
         CartRules.CountsTowardsTotal(
-            CartRules.Status(departure, choice, departure.AdultPrice, departure.ChildPrice, today));
+            CartRules.Status(departure, choice, departure.AdultPrice, departure.ChildPrice, today,
+                departure.InfantPrice));
 
-    private static CartItemDto ToDto(string? id, CartDepartureRow departure, CartChoice choice, decimal adultSeen,
-        decimal? childSeen, DateTime updatedAt, DateOnly today)
+    /// <summary>Prices the customer saw when adding the line, compared with live ones for "giá đã thay đổi".</summary>
+    private sealed record SeenPrices(decimal Adult, decimal? Child, decimal? Infant);
+
+    private static CartItemDto ToDto(string? id, CartDepartureRow departure, CartChoice choice, SeenPrices seen,
+        DateTime updatedAt, DateOnly today)
     {
-        var status = CartRules.Status(departure, choice, adultSeen, childSeen, today);
+        var status = CartRules.Status(departure, choice, seen.Adult, seen.Child, today, seen.Infant);
         // Only https photos leave the API, same rule as the tour detail page.
         var cover = TourService.ToImages([new TourImageRow(departure.ImageUrl ?? "", departure.ImageAlt, 0)])
             .FirstOrDefault();
         return new CartItemDto(id, departure.DepartureId, departure.TourId, departure.TourCode, departure.TourTitle,
             departure.Destination, cover?.Url, cover?.Alt, departure.DepartureFrom, departure.DepartureDate,
             departure.ReturnDate, choice.AdultCount, choice.ChildCount, departure.AdultPrice,
-            departure.ChildPrice ?? departure.AdultPrice, adultSeen, childSeen, CartRules.AvailableSeats(departure),
-            status, CartRules.Subtotal(departure, choice), updatedAt);
+            departure.ChildPrice ?? departure.AdultPrice, seen.Adult, seen.Child, CartRules.AvailableSeats(departure),
+            status, CartRules.Subtotal(departure, choice), updatedAt, choice.InfantCount, departure.InfantPrice,
+            seen.Infant);
     }
 
     private static CartDto Summarize(IReadOnlyList<CartItemDto> items) => new(items,

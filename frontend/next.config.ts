@@ -13,6 +13,28 @@ const nextConfig: NextConfig = {
     // Every photo comes from src/lib/media.ts; only its hosts are allowed through the optimizer.
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" }],
   },
+  // Customer pages moved to Vietnamese paths (01/12/2026). Old links (emails, bookmarks) keep working through 301s;
+  // specific paths come before the general ones. /admin/* and /payment/result (registered with VNPAY) stay as is.
+  async redirects() {
+    return [
+      ["/hotels/:id/booking", "/khach-san/:id/dat-phong"],
+      ["/flights/deals", "/ve-may-bay/san-ve-re"],
+      ["/flights/booking", "/ve-may-bay/dat-ve"],
+      ["/ve-may-bay/booking", "/ve-may-bay/dat-ve"],
+      ["/tours/:path*", "/tour/:path*"],
+      ["/hotels/:path*", "/khach-san/:path*"],
+      ["/flights/:path*", "/ve-may-bay/:path*"],
+      ["/bookings/:path*", "/don-hang/:path*"],
+      ["/destinations/:path*", "/diem-den/:path*"],
+      ["/branches", "/van-phong"],
+      ["/account", "/tai-khoan"],
+      ["/login", "/dang-nhap"],
+      ["/register", "/dang-ky"],
+      ["/verify-email", "/xac-thuc-email"],
+      ["/privacy", "/chinh-sach-rieng-tu"],
+      ["/terms", "/dieu-khoan"],
+    ].map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async rewrites() {
     // Same-origin proxy: session and CSRF cookies stay first-party and SameSite=Strict keeps working.
     const api = (process.env.API_BASE_URL || DEFAULT_API_URL).replace(/\/$/, "");

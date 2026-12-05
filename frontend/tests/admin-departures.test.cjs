@@ -4,22 +4,31 @@ const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
-const forms = loadTs('src/lib/admin-forms.ts');
-const lib = loadTs('src/lib/admin-departures.ts', { '@/lib/admin-forms': forms, '@/lib/format': format });
+const forms = loadTs('src/lib/admin/forms.ts');
+const lib = loadTs('src/lib/admin/departures.ts', { '@/lib/admin/forms': forms, '@/lib/format': format });
 
 const departure = (changes = {}) => ({
   id: '11', tourId: '5', tourCode: 'SH-MB-003', tourTitle: 'Hạ Long', branchId: '1', branchName: 'Hà Nội',
   departureLocationId: '8', departureFrom: 'Hà Nội', departureDate: '2026-12-05', returnDate: '2026-12-06',
-  capacity: 20, reservedSeats: 4, minGuests: 6, adultPrice: 4590000, childPrice: null, status: 'open', canEdit: true,
+  capacity: 20, reservedSeats: 4, minGuests: 6, adultPrice: 4590000, childPrice: null, infantPrice: null,
+  isNonRefundable: false, status: 'open', canEdit: true,
   ...changes,
 });
 
-test('status toggle mirrors the server: close open, reopen only a future closed one, never a cancelled one', () => {
+test('status actions mirror DepartureStatus.Next and the date checks of DepartureRules.CheckTransition', () => {
   const today = '2026-11-30';
-  assert.equal(lib.statusToggleFor(departure(), today).status, 'closed');
-  assert.equal(lib.statusToggleFor(departure({ status: 'closed' }), today).status, 'open');
-  assert.equal(lib.statusToggleFor(departure({ status: 'closed', departureDate: '2026-11-30' }), today), null);
-  assert.equal(lib.statusToggleFor(departure({ status: 'cancelled' }), today), null);
+  const statuses = changes => plain(lib.departureActions(departure(changes), today)).map(action => action.status);
+  assert.deepEqual(statuses({}), ['closed', 'guaranteed', 'cancelled']);
+  assert.deepEqual(statuses({ status: 'closed' }), ['open', 'guaranteed', 'cancelled']);
+  assert.deepEqual(statuses({ status: 'closed', departureDate: today }), ['guaranteed', 'cancelled']);
+  assert.deepEqual(statuses({ status: 'guaranteed' }), ['cancelled']);
+  assert.deepEqual(statuses({ status: 'guaranteed', departureDate: today }), ['in_progress', 'cancelled']);
+  assert.deepEqual(statuses({ status: 'in_progress', departureDate: '2026-11-29' }), []);
+  assert.deepEqual(statuses({ status: 'in_progress', departureDate: '2026-11-29', returnDate: today }), ['completed']);
+  assert.deepEqual(statuses({ status: 'completed' }), []);
+  assert.deepEqual(statuses({ status: 'cancelled' }), []);
+  const needsReason = plain(lib.departureActions(departure(), today)).filter(action => action.needsReason);
+  assert.deepEqual(needsReason.map(action => action.status), ['cancelled']);
 });
 
 test('seat summary flags a group still below its minimum size', () => {
@@ -30,9 +39,15 @@ test('seat summary flags a group still below its minimum size', () => {
 test('edit form round-trips a departure and the update leaves out the departure point', () => {
   const form = lib.termsFormFrom(departure());
   assert.equal(form.childPrice, '');
+  assert.equal(form.infantPrice, '');
   assert.deepEqual(plain(lib.toUpdateTerms({ ...form, capacity: '25', childPrice: '3.440.000' })), {
     operatingBranchId: '1', capacity: 25, minGuests: 6, adultPrice: 4590000, childPrice: 3440000,
+    infantPrice: null, isNonRefundable: false,
   });
+  // The "giá ưu đãi" checkbox survives the round trip.
+  assert.equal(lib.toUpdateTerms(lib.termsFormFrom(departure({ isNonRefundable: true }))).isNonRefundable, true);
+  // An empty infant price means "no infants", never 0; a typed 0 is a real free fare.
+  assert.equal(lib.toUpdateTerms({ ...form, infantPrice: '0' }).infantPrice, 0);
 });
 
 test('a new departure starts from the tour branch and base price', () => {
@@ -43,13 +58,19 @@ test('a new departure starts from the tour branch and base price', () => {
 });
 
 test('manifest summary counts guests and explains seats held outside the listed orders', () => {
-  const booking = { adults: 2, children: 1, passengers: [] };
-  const manifest = { departure: departure({ reservedSeats: 7, minGuests: 6 }), bookings: [booking], totalGuests: 3 };
-  assert.deepEqual(plain(lib.manifestSummary(manifest)),
-    { guests: 3, bookings: 1, belowMinimum: false, heldOutsideList: 4 });
+  const paid = { adults: 2, children: 1, infants: 1, status: 'confirmed', passengers: [] };
+  const holding = { adults: 1, children: 0, infants: 0, status: 'pending', passengers: [] };
+  const manifest = {
+    departure: departure({ reservedSeats: 7, minGuests: 6 }), bookings: [paid, holding], totalGuests: 4,
+  };
+  assert.deepEqual(plain(lib.manifestSummary(manifest)), {
+    guests: 4, adults: 3, children: 1, infants: 1, bookings: 2, paidBookings: 1, belowMinimum: false,
+    heldOutsideList: 3,
+  });
   const empty = { departure: departure({ reservedSeats: 0 }), bookings: [], totalGuests: 0 };
-  assert.deepEqual(plain(lib.manifestSummary(empty)),
-    { guests: 0, bookings: 0, belowMinimum: true, heldOutsideList: 0 });
+  assert.deepEqual(plain(lib.manifestSummary(empty)), {
+    guests: 0, adults: 0, children: 0, infants: 0, bookings: 0, paidBookings: 0, belowMinimum: true, heldOutsideList: 0,
+  });
   assert.equal(lib.manifestHref('11'), '/admin/departures/11/manifest');
 });
 

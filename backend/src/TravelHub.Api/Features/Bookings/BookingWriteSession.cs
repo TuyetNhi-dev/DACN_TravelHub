@@ -10,7 +10,8 @@ namespace TravelHub.Api.Features.Bookings;
 /// One MySQL transaction for creating or changing an order. Disposing without <see cref="CommitAsync"/>
 /// rolls everything back, including any seats reserved earlier in the same session.
 /// </summary>
-public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransaction transaction) : IAsyncDisposable
+public sealed partial class BookingWriteSession(MySqlConnection connection, MySqlTransaction transaction)
+    : IAsyncDisposable
 {
     private const int DuplicateKeyError = 1062;
     private const int MaxCodeAttempts = 3;
@@ -41,6 +42,37 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             throw new InvalidOperationException("Reserved seat counter is lower than the seats being released.");
     }
 
+    /// <summary>
+    /// Cancels the departure itself, compare-and-set on its old status. Taken before any order of it is locked,
+    /// the same order a new booking takes the two rows in.
+    /// </summary>
+    public async Task<bool> CancelDepartureAsync(ulong departureId, string fromStatus, string toStatus, string reason,
+        CancellationToken ct)
+    {
+        await using var command = Command("""
+            UPDATE tour_departures SET status = @to, cancel_reason = @reason, cancelled_at = UTC_TIMESTAMP(6)
+            WHERE id = @id AND status = @from
+            """);
+        command.Parameters.AddWithValue("@to", toStatus);
+        command.Parameters.AddWithValue("@reason", reason);
+        command.Parameters.AddWithValue("@id", departureId);
+        command.Parameters.AddWithValue("@from", fromStatus);
+        return await command.ExecuteNonQueryAsync(ct) == 1;
+    }
+
+    /// <summary>Orders of a departure still holding seats: unpaid holds and paid, confirmed orders.</summary>
+    public async Task<IReadOnlyList<ulong>> ListLiveDepartureBookingsAsync(ulong departureId, CancellationToken ct)
+    {
+        await using var command = Command("""
+            SELECT i.booking_id FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
+            WHERE td.tour_departure_id = @id AND i.status IN (@pending, @confirmed) ORDER BY i.booking_id
+            """);
+        command.Parameters.AddWithValue("@id", departureId);
+        command.Parameters.AddWithValue("@pending", BookingItemStatus.Pending);
+        command.Parameters.AddWithValue("@confirmed", BookingItemStatus.Confirmed);
+        return await command.ReadAllAsync(r => r.GetUInt64("booking_id"), ct);
+    }
+
     public async Task<DepartureState?> FindDepartureStateAsync(ulong departureId, CancellationToken ct)
     {
         await using var command = Command(
@@ -54,7 +86,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     {
         await using var command = Command("""
             SELECT t.title, t.code, d.operating_branch_id, l.name AS departure_from, d.departure_date,
-                d.return_date, d.adult_price, d.child_price
+                d.return_date, d.adult_price, d.child_price, d.infant_price, d.is_non_refundable, d.tour_id
             FROM tour_departures d
             JOIN tours t ON t.id = d.tour_id
             JOIN locations l ON l.id = d.departure_location_id
@@ -63,7 +95,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         command.Parameters.AddWithValue("@id", departureId);
         return await command.ReadSingleAsync(r => new TourPricingRow(r.GetString("title"), r.GetString("code"),
                 r.GetUInt64("operating_branch_id"), r.GetString("departure_from"), r.GetDateOnly("departure_date"),
-                r.GetDateOnly("return_date"), r.GetDecimal("adult_price"), r.GetNullableDecimal("child_price")), ct)
+                r.GetDateOnly("return_date"), r.GetDecimal("adult_price"), r.GetNullableDecimal("child_price"),
+                r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable"), r.GetUInt64("tour_id")), ct)
             ?? throw new InvalidOperationException("Reserved departure disappeared inside the transaction.");
     }
 
@@ -73,7 +106,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     {
         await using var command = Command("""
             SELECT r.name AS room_name, h.name AS hotel_name, l.name AS city, r.max_guests,
-                o.id AS offer_id, o.nightly_price, o.terms
+                o.id AS offer_id, o.nightly_price, o.terms, o.is_non_refundable
             FROM room_types r
             JOIN hotels h ON h.id = r.hotel_id AND h.status = 'active'
             JOIN locations l ON l.id = h.location_id
@@ -90,7 +123,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         return await command.ReadSingleAsync(r => new HotelQuoteRow(r.GetString("room_name"),
             r.GetString("hotel_name"), r.GetString("city"), r.GetInt32("max_guests"),
             r.IsDBNull(r.GetOrdinal("offer_id")) ? null : r.GetUInt64("offer_id"),
-            r.GetNullableDecimal("nightly_price"), r.GetNullableString("terms")), ct);
+            r.GetNullableDecimal("nightly_price"), r.GetNullableString("terms"),
+            !r.IsDBNull(r.GetOrdinal("is_non_refundable")) && r.GetBoolean("is_non_refundable")), ct);
     }
 
     public async Task<FlightQuoteRow?> FindSellableFlightQuoteAsync(ulong offerId, DateTime nowUtc,
@@ -155,13 +189,15 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     public async Task InsertTourDetailAsync(ulong itemId, ValidTourRequest tour, CancellationToken ct)
     {
         await using var command = Command("""
-            INSERT INTO tour_booking_details (booking_item_id, tour_departure_id, adult_count, child_count)
-            VALUES (@item, @departure, @adults, @children)
+            INSERT INTO tour_booking_details (booking_item_id, tour_departure_id, adult_count, child_count,
+                infant_count)
+            VALUES (@item, @departure, @adults, @children, @infants)
             """);
         command.Parameters.AddWithValue("@item", itemId);
         command.Parameters.AddWithValue("@departure", tour.DepartureId);
         command.Parameters.AddWithValue("@adults", tour.Adults);
         command.Parameters.AddWithValue("@children", tour.Children);
+        command.Parameters.AddWithValue("@infants", tour.Infants);
         await command.ExecuteNonQueryAsync(ct);
     }
 
@@ -250,6 +286,51 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
         }
     }
 
+    /// <summary>
+    /// Records the refund against the order's successful payment, in the cancelling transaction. VNPAY refunds stay
+    /// pending until staff refund on the VNPAY portal; nothing is sent to VNPAY from here.
+    /// </summary>
+    public async Task InsertRefundAsync(ulong bookingId, ulong itemId, decimal amount, string reason,
+        CancellationToken ct)
+    {
+        await using var command = Command("""
+            INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status)
+            SELECT p.id, @item, @amount, @reason, IF(p.provider = @simulated, @succeeded, @pending)
+            FROM payments p WHERE p.booking_id = @booking AND p.status = @paid
+            ORDER BY p.id DESC LIMIT 1
+            """);
+        command.Parameters.AddWithValue("@item", itemId);
+        command.Parameters.AddWithValue("@amount", amount);
+        command.Parameters.AddWithValue("@reason", reason);
+        command.Parameters.AddWithValue("@simulated", PaymentProvider.Simulated);
+        command.Parameters.AddWithValue("@succeeded", RefundStatus.Succeeded);
+        command.Parameters.AddWithValue("@pending", RefundStatus.Pending);
+        command.Parameters.AddWithValue("@booking", bookingId);
+        command.Parameters.AddWithValue("@paid", PaymentStatus.Succeeded);
+        // A confirmed tour always has its payment; without one the cancellation must not commit.
+        if (await command.ExecuteNonQueryAsync(ct) != 1)
+            throw new InvalidOperationException($"Confirmed booking {bookingId} has no successful payment to refund.");
+    }
+
+    /// <summary>
+    /// Money VNPAY collected for an order that was already cancelled: the whole payment is owed back, so it joins
+    /// the refund queue as pending (staff refund it on the VNPAY portal).
+    /// </summary>
+    public async Task InsertLateRefundAsync(ulong itemId, string idempotencyKey, CancellationToken ct)
+    {
+        await using var command = Command("""
+            INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status)
+            SELECT p.id, @item, p.amount, @reason, @pending FROM payments p
+            WHERE p.idempotency_key = @key AND p.status = @refundNeeded
+            """);
+        command.Parameters.AddWithValue("@item", itemId);
+        command.Parameters.AddWithValue("@reason", RefundReasons.LatePayment);
+        command.Parameters.AddWithValue("@pending", RefundStatus.Pending);
+        command.Parameters.AddWithValue("@key", idempotencyKey);
+        command.Parameters.AddWithValue("@refundNeeded", PaymentStatus.RefundNeeded);
+        await command.ExecuteNonQueryAsync(ct);
+    }
+
     public async Task<LockedItem?> LockItemAsync(ulong bookingId, CancellationToken ct)
     {
         await using var command = Command("""
@@ -335,15 +416,15 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     }
 
     /// <summary>
-    /// Returns true when ANY payment row (any status) exists for this idempotency key.
+    /// Status of the payment row (any status) for this idempotency key, or null when none exists.
     /// Used for VNPAY idempotency: a failed or refund_needed row also stops re-processing.
     /// </summary>
-    public async Task<bool> HasPaymentByKeyAsync(string idempotencyKey, CancellationToken ct)
+    public async Task<string?> FindPaymentStatusByKeyAsync(string idempotencyKey, CancellationToken ct)
     {
         await using var command = Command(
-            "SELECT COUNT(*) FROM payments WHERE idempotency_key = @key");
+            "SELECT status FROM payments WHERE idempotency_key = @key LIMIT 1");
         command.Parameters.AddWithValue("@key", idempotencyKey);
-        return Convert.ToInt64(await command.ExecuteScalarAsync(ct)) > 0;
+        return await command.ExecuteScalarAsync(ct) as string;
     }
 
     /// <summary>
@@ -353,7 +434,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     /// </summary>
     public async Task<bool> TryInsertGatewayPaymentAsync(ulong bookingId, decimal amount,
         string idempotencyKey, string providerTransactionId, string status,
-        IDictionary<string, string>? gatewayMeta, DateTime nowUtc, CancellationToken ct)
+        IDictionary<string, string>? gatewayMeta, DateTime nowUtc, CancellationToken ct,
+        string provider = PaymentProvider.VnPay)
     {
         await using var command = Command("""
             INSERT INTO payments (booking_id, provider, provider_transaction_id, idempotency_key,
@@ -361,7 +443,7 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             VALUES (@booking, @provider, @txnNo, @key, @amount, 'VND', @meta, @status, @paidAt)
             """);
         command.Parameters.AddWithValue("@booking", bookingId);
-        command.Parameters.AddWithValue("@provider", PaymentProvider.VnPay);
+        command.Parameters.AddWithValue("@provider", provider);
         command.Parameters.AddWithValue("@txnNo", providerTransactionId);
         command.Parameters.AddWithValue("@key", idempotencyKey);
         command.Parameters.AddWithValue("@amount", amount);
@@ -399,15 +481,27 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
     private async Task<ulong> InsertBookingRowAsync(NewBooking booking, string code, CancellationToken ct)
     {
         await using var command = Command("""
-            INSERT INTO bookings (booking_code, customer_id, selling_branch_id, status, currency, subtotal,
-                discount_total, total, hold_expires_at)
-            VALUES (@code, @customer, @branch, @status, 'VND', @total, 0, @total, @holdExpiresAt)
+            INSERT INTO bookings (booking_code, customer_id, selling_branch_id, contact_name, contact_phone,
+                contact_email, invoice_company_name, invoice_tax_code, invoice_address, invoice_email, status,
+                currency, subtotal, discount_total, total, hold_expires_at)
+            VALUES (@code, @customer, @branch, @contactName, @contactPhone, @contactEmail, @invoiceName,
+                @invoiceTaxCode, @invoiceAddress, @invoiceEmail, @status, 'VND', @subtotal, @discount, @total,
+                @holdExpiresAt)
             """);
         command.Parameters.AddWithValue("@code", code);
         command.Parameters.AddWithValue("@customer", booking.CustomerId);
         command.Parameters.AddWithValue("@branch", booking.SellingBranchId);
+        command.Parameters.AddWithValue("@contactName", booking.Contact?.FullName);
+        command.Parameters.AddWithValue("@contactPhone", booking.Contact?.Phone);
+        command.Parameters.AddWithValue("@contactEmail", booking.Contact?.Email);
+        command.Parameters.AddWithValue("@invoiceName", booking.Invoice?.CompanyName);
+        command.Parameters.AddWithValue("@invoiceTaxCode", booking.Invoice?.TaxCode);
+        command.Parameters.AddWithValue("@invoiceAddress", booking.Invoice?.Address);
+        command.Parameters.AddWithValue("@invoiceEmail", booking.Invoice?.Email);
         command.Parameters.AddWithValue("@status", BookingStatus.Pending);
-        command.Parameters.AddWithValue("@total", booking.Quote.Total);
+        command.Parameters.AddWithValue("@subtotal", booking.Quote.Total);
+        command.Parameters.AddWithValue("@discount", booking.Discount);
+        command.Parameters.AddWithValue("@total", booking.Quote.Total - booking.Discount);
         command.Parameters.AddWithValue("@holdExpiresAt", booking.HoldExpiresAt);
         await command.ExecuteNonQueryAsync(ct);
         return (ulong)command.LastInsertedId;
@@ -431,7 +525,8 @@ public sealed class BookingWriteSession(MySqlConnection connection, MySqlTransac
             r.IsDBNull(r.GetOrdinal("tour_departure_id")) ? null : r.GetUInt64("tour_departure_id"),
             r.GetInt32("quantity"), snapshot?.StartDate, snapshot?.EndDate,
             r.GetNullableUtcDateTime("hold_expires_at"), r.GetDecimal("total"),
-            r.IsDBNull(r.GetOrdinal("flight_offer_id")) ? null : r.GetUInt64("flight_offer_id"));
+            r.IsDBNull(r.GetOrdinal("flight_offer_id")) ? null : r.GetUInt64("flight_offer_id"),
+            snapshot?.NonRefundable ?? false);
     }
 }
 

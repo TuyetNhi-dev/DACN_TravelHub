@@ -1,8 +1,11 @@
 # Đặc tả admin lõi (nhiều chi nhánh)
 
-Trạng thái: **chờ duyệt**. Khi được duyệt, tài liệu này thay thế phần phân quyền của
-[quyết định 002](decisions/002-three-roles.md) và câu "không thêm vai trò hay phạm vi chi nhánh/khu vực" trong
-`AGENTS.md` (sẽ cập nhật cả hai).
+Trạng thái: **đã duyệt** (24/11/2026, [quyết định 003](decisions/003-branch-scopes.md)). Thay phần phân quyền của
+[quyết định 002](decisions/002-three-roles.md); `AGENTS.md` đã cập nhật. Q1 chọn ClosedXML.
+
+Bổ sung khi duyệt (migration 016): vòng đời chuyến mở bán → chốt đoàn → đang đi → hoàn thành / hủy (hủy cần lý do),
+tab "Chính sách" của tour, ghi chú nội bộ và lịch sử trạng thái của đơn, nhân viên hủy đơn chưa thanh toán, khóa/mở
+tài khoản nhân viên, dashboard doanh thu 6 tháng và tỉ lệ lấp đầy 30 ngày.
 
 ## 1. Hiện trạng dùng lại được
 
@@ -165,12 +168,30 @@ phím, không thêm thư viện. Mọi trang có trạng thái đang tải, rỗ
 | Q1 | Xuất Excel | **.xlsx thật**, tự ghi định dạng OpenXML tối giản bằng `System.IO.Compression` (không thêm thư viện). Phương án khác: CSV UTF-8 có BOM, hoặc thêm NuGet ClosedXML |
 | Q2 | Đơn khách sạn/vé không có chi nhánh | Chỉ nhân viên phạm vi toàn quốc thấy và xử lý |
 | Q3 | Yêu cầu dịch vụ | Giữ là hàng đợi chung, mọi nhân viên thấy |
-| Q4 | Khách chọn khu vực | Popup giữ 6 lựa chọn, ánh xạ về 3 khu vực (Tây Nguyên → Trung; TP.HCM, Đông Nam Bộ, Tây Nam Bộ → Nam); `/tours` và trang chủ **xếp ưu tiên** thay vì lọc bỏ như hiện nay |
+| Q4 | Khách chọn khu vực | Popup giữ 6 lựa chọn, ánh xạ về 3 khu vực (Tây Nguyên → Trung; TP.HCM, Đông Nam Bộ, Tây Nam Bộ → Nam); `/tour` và trang chủ **xếp ưu tiên** thay vì lọc bỏ như hiện nay |
 | Q5 | Số khách tối thiểu | Mặc định 10, sửa được từng lịch |
 | Q6 | Trang Nhân viên & phân quyền | Làm (cần để gán phạm vi mà không phải sửa database tay) |
 | Q7 | Nhân viên hiện có | Giữ nguyên STAFF/ADMIN `global` từ migration 007 |
 
 ## 9. Ngoài phạm vi lần này
 
-Tải ảnh lên máy chủ, quản lý khách sạn/vé, khuyến mãi, phân quyền chi tiết theo từng permission (bảng `permissions`
+Tải ảnh lên máy chủ, ảnh/tiện nghi/nội quy khách sạn trong admin, sửa giá vé máy bay, khuyến mãi, phân quyền chi tiết theo từng permission (bảng `permissions`
 có sẵn nhưng chưa dùng), xuất PDF, thông báo email cho nhân viên.
+
+## 10. Bổ sung tháng 12/2026 (đã chốt)
+
+| Chủ đề | Quyết định |
+|---|---|
+| Khách sạn, vé máy bay deal | Không thuộc chi nhánh nào: chỉ phạm vi toàn quốc xem (STAFF trở lên) và sửa (BRANCH_MANAGER/ADMIN); còn lại 403 |
+| Khách sạn | Không có số phòng. Giá theo khoảng ngày (`hotel_offers`), giá > 0, khoảng ngày chưa tắt của một loại phòng không chồng nhau; tắt thay vì xóa |
+| Vé deal | Quỹ ghế, ghim nổi bật, bật/tắt báo giá; không sửa giá, không tạo chuyến bay. Quỹ ghế không nhỏ hơn số ghế đã bán hoặc đang giữ |
+| Khách hàng | Xem theo phạm vi đơn (khách có đơn do chi nhánh trong phạm vi bán; toàn quốc thấy mọi khách). Khóa/mở chỉ ADMIN, khóa bắt buộc lý do |
+| Công ty hủy lịch | Hủy luôn mọi đơn của lịch, hoàn 100% đơn đã thanh toán (kể cả giá ưu đãi) |
+| Nhân viên hủy đơn đã thanh toán | BRANCH_MANAGER/ADMIN. Tour hoàn ít nhất theo bảng phí, chỉ được tăng (miễn phí cho khách); khách sạn/vé 0 tới số đã trả; luôn có lý do |
+| Tiền về sau khi đơn đã hủy | Tự tạo khoản hoàn 100% đang chờ (VNPAY và SePay) |
+| Hoàn tiền | Trang "Hoàn tiền" theo phạm vi; dashboard đếm khoản chờ hoàn. Chuyển tiền thật vẫn làm tay trên cổng thanh toán |
+| Email | Báo hủy (mọi kiểu hủy) và báo đã hoàn tiền; lý do nội bộ của nhân viên không gửi khách |
+| Mã giảm giá | Nhân viên toàn quốc xem, BRANCH_MANAGER/ADMIN toàn quốc tạo/sửa. Áp cho tour (có thể từng tour), khách sạn, vé; mỗi đơn một mã. Có đơn tối thiểu, trần giảm, tổng lượt, số lần mỗi khách (migration 021). Trả lượt khi đơn chưa thanh toán bị đóng |
+| Hóa đơn VAT | Chỉ doanh nghiệp. Khách nhập lúc đặt hoặc trên trang đơn, sửa được tới khi xuất. Nhân viên ghi số hóa đơn (đơn đã thanh toán), có bộ lọc "Chờ xuất hóa đơn" (migration 022). Không tự xuất hóa đơn điện tử |
+
+Các phần trên không cần migration, trừ mã giảm giá (021) và hóa đơn VAT (022). API chi tiết: [api.md](api.md).

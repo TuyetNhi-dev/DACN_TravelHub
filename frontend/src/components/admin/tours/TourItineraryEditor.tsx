@@ -6,10 +6,10 @@ import { useListEditor } from "@/hooks/useListEditor";
 import { useSectionSave } from "@/hooks/useSectionSave";
 import {
   dayRowsFrom, EMPTY_DAY, itineraryWarning, MAX_DAY_TEXT, MAX_ITINERARY_DAYS, rowError, toItinerary, type DayRow,
-} from "@/lib/admin-tour-content";
+} from "@/lib/admin/tour-content";
 import type { FieldErrors } from "@/lib/api-client";
 import { saveItinerary } from "@/services/admin-catalog";
-import type { AdminTourDetail } from "@/types/admin";
+import type { AdminTourDetail } from "@/types/admin-catalog";
 import { RowControls } from "./RowControls";
 import { SectionMessage } from "./SectionMessage";
 

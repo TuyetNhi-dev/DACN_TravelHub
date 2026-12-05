@@ -9,11 +9,22 @@
 .fd-tab{padding:9px 18px;border-radius:999px;font-size:max(13px, var(--text-min));font-weight:600;color:var(--ink);text-decoration:none}
 .fd-tab.is-active{background:var(--blue);color:#fff}
 .fd-tab:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.fsb-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:end}
+.fsb-results{display:grid;gap:16px;margin-top:26px}
+.fsb-results h2{margin:4px 0}
+.fsb-offer{display:grid;gap:18px}
+.fsb-price{text-align:right}
+.fsb-price strong{color:var(--blue);font-size:22px}
+.fsb-slice{border-top:1px solid var(--line);padding-top:10px}
+.fsb-slice h3{margin-bottom:8px}
+.fsb-slice p{margin:8px 0}
+@media(max-width:760px){.fsb-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.fsb-form{grid-template-columns:1fr}.fsb-price{text-align:left}}
 /* Deal / partner-quote badges, shared by search results, booking and deals. */
 .fd-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fd-pill{font-size:max(11px, var(--text-min));font-weight:600;border-radius:999px;padding:3px 9px;
   background:var(--blue-soft);color:var(--blue)}
 .fd-pill.is-instant{background:var(--green);color:#fff}
 .fd-pill.is-pending{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
-.fd-pill.is-low{background:var(--accent-warm);color:#fff}
+.fd-pill.is-low{background:var(--sun-soft);color:var(--sun-ink)}
 .fd-shortage{margin:0;font-size:max(12px, var(--text-min));color:var(--accent-warm);font-weight:600}

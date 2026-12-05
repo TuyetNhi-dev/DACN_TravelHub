@@ -8,7 +8,9 @@ public static class BookingSnapshots
     private const string TourTerms =
         "Chỗ được giữ cho đơn này. Nhân viên SàiHành sẽ liên hệ để xác nhận và hướng dẫn thanh toán.";
     private const string SupplierTerms =
-        "Giá tham khảo từ đối tác, chưa phải xác nhận. SàiHành sẽ báo lại khi đối tác xác nhận còn chỗ.";
+        "Giá hợp đồng với đối tác. Đơn chưa được xác nhận: SàiHành sẽ báo lại khi đối tác xác nhận còn chỗ.";
+
+    private const string NonRefundableTerms = "Giá ưu đãi: hủy đơn không được hoàn tiền.";
 
     private static readonly Dictionary<string, string> CabinLabels = new()
     {
@@ -24,7 +26,8 @@ public static class BookingSnapshots
         tour.DepartureDate,
         tour.ReturnDate,
         quote.Lines,
-        TourTerms);
+        tour.NonRefundable ? TourTerms + " " + NonRefundableTerms : TourTerms,
+        tour.NonRefundable);
 
     public static BookingSnapshot Hotel(HotelQuoteRow hotel, ValidHotelRequest request, PriceQuote quote) => new(
         hotel.HotelName,
@@ -32,7 +35,8 @@ public static class BookingSnapshots
         request.CheckIn,
         request.CheckOut,
         quote.Lines,
-        JoinTerms(hotel.Terms));
+        hotel.NonRefundable ? JoinTerms(hotel.Terms) + " " + NonRefundableTerms : JoinTerms(hotel.Terms),
+        hotel.NonRefundable);
 
     public static BookingSnapshot Flight(FlightQuoteRow flight, PriceQuote quote) => new(
         $"{flight.OriginCity} ({flight.OriginCode}) → {flight.DestinationCity} ({flight.DestinationCode})",

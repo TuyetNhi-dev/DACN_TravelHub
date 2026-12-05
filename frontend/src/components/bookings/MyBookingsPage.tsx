@@ -14,7 +14,7 @@ export function MyBookingsPage() {
   return (
     <main id="main-content" className="container sh-page">
       <div className="sh-page-head">
-        <Breadcrumb items={[{ label: "Tài khoản", href: "/account" }, { label: "Đơn của tôi" }]} />
+        <Breadcrumb items={[{ label: "Tài khoản", href: "/tai-khoan" }, { label: "Đơn của tôi" }]} />
         <h1>Đơn của tôi</h1>
         <p>Theo dõi trạng thái giữ chỗ tour và các yêu cầu khách sạn, vé máy bay đang chờ đối tác xác nhận.</p>
       </div>
@@ -24,16 +24,16 @@ export function MyBookingsPage() {
         <EmptyState title="Bạn chưa có đơn nào">
           <p>Bắt đầu hành trình với tour trọn gói, khách sạn hoặc vé máy bay.</p>
           <div className="sh-state-actions">
-            <Link className="btn btn-primary" href="/tours">Xem tour</Link>
-            <Link className="btn btn-outline" href="/hotels">Tìm khách sạn</Link>
-            <Link className="btn btn-outline" href="/flights">Tìm vé máy bay</Link>
+            <Link className="btn btn-primary" href="/tour">Xem tour</Link>
+            <Link className="btn btn-outline" href="/khach-san">Tìm khách sạn</Link>
+            <Link className="btn btn-outline" href="/ve-may-bay">Tìm vé máy bay</Link>
           </div>
         </EmptyState>
       )}
       {state.status === "ready" && state.data.length > 0 && (
         <ul className="sh-booking-list">
           {state.data.map(booking => (
-            <BookingListItem key={booking.id} booking={booking} href={`/bookings/${encodeURIComponent(booking.id)}`} />
+            <BookingListItem key={booking.id} booking={booking} href={`/don-hang/${encodeURIComponent(booking.id)}`} />
           ))}
         </ul>
       )}

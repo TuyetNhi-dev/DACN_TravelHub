@@ -5,12 +5,14 @@ import { useState } from "react";
 import { SectionMessage, type SectionMessageValue } from "@/components/admin/tours/SectionMessage";
 import { Badge } from "@/components/ui/Badge";
 import { ApiError } from "@/lib/api-client";
-import { manifestHref, seatSummary, statusToggleFor, type StatusToggle } from "@/lib/admin-departures";
-import { DEPARTURE_STATUS } from "@/lib/admin-labels";
-import { tourEditHref } from "@/lib/admin-tours";
+import {
+  departureCancelWarning, manifestHref, seatSummary, statusToggleFor, type StatusToggle,
+} from "@/lib/admin/departures";
+import { DEPARTURE_STATUS } from "@/lib/admin/labels";
+import { tourEditHref } from "@/lib/admin/tours";
 import { formatCurrency, formatDate, vietnamToday } from "@/lib/format";
 import { setDepartureStatus } from "@/services/admin-catalog";
-import type { AdminDeparture } from "@/types/admin";
+import type { AdminDeparture } from "@/types/admin-catalog";
 
 interface TableProps {
   departures: AdminDeparture[];
@@ -28,10 +30,12 @@ export function DepartureTable({ departures, onEdit, onChanged }: TableProps) {
   const today = vietnamToday();
 
   async function toggle(departure: AdminDeparture, action: StatusToggle) {
+    const reason = action.needsReason ? cancellationReason(departure) : null;
+    if (action.needsReason && !reason) return;
     setBusyId(departure.id);
     setMessage(null);
     try {
-      onChanged(await setDepartureStatus(departure.id, action.status));
+      onChanged(await setDepartureStatus(departure.id, action.status, reason));
       setMessage({ kind: "success", text: `${action.label} lịch ${formatDate(departure.departureDate)}.` });
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
@@ -50,7 +54,7 @@ export function DepartureTable({ departures, onEdit, onChanged }: TableProps) {
           <thead><tr>{COLUMNS.map(column => <th key={column}>{column}</th>)}</tr></thead>
           <tbody>
             {departures.map(departure => (
-              <DepartureRow key={departure.id} departure={departure} toggle={statusToggleFor(departure, today)}
+              <DepartureRow key={departure.id} departure={departure} actions={statusToggleFor(departure, today)}
                 busy={busyId === departure.id} onEdit={onEdit} onToggle={action => void toggle(departure, action)} />
             ))}
           </tbody>
@@ -60,15 +64,20 @@ export function DepartureTable({ departures, onEdit, onChanged }: TableProps) {
   );
 }
 
+function cancellationReason(departure: AdminDeparture): string | null {
+  if (!window.confirm(departureCancelWarning(departure))) return null;
+  return window.prompt("Nhập lý do hủy chuyến:")?.trim() || null;
+}
+
 interface RowProps {
   departure: AdminDeparture;
-  toggle: StatusToggle | null;
+  actions: StatusToggle[];
   busy: boolean;
   onEdit: (departure: AdminDeparture) => void;
   onToggle: (action: StatusToggle) => void;
 }
 
-function DepartureRow({ departure, toggle, busy, onEdit, onToggle }: RowProps) {
+function DepartureRow({ departure, actions, busy, onEdit, onToggle }: RowProps) {
   const seats = seatSummary(departure);
   const status = DEPARTURE_STATUS[departure.status];
   return (
@@ -85,10 +94,7 @@ function DepartureRow({ departure, toggle, busy, onEdit, onToggle }: RowProps) {
         {seats.text}
         {seats.belowMinimum && <small className="adm-warn">Chưa đủ {departure.minGuests} khách tối thiểu</small>}
       </td>
-      <td data-label={PRICE}>
-        {formatCurrency(departure.adultPrice)}
-        <small>Trẻ em: {formatCurrency(departure.childPrice ?? departure.adultPrice)}</small>
-      </td>
+      <td data-label={PRICE}><DeparturePrices departure={departure} /></td>
       <td data-label={STATUS}><Badge tone={status.tone}>{status.label}</Badge></td>
       <td data-label={ACTIONS}>
         <div className="adm-actions">
@@ -96,13 +102,23 @@ function DepartureRow({ departure, toggle, busy, onEdit, onToggle }: RowProps) {
           {departure.canEdit && (
             <button type="button" className="btn btn-outline btn-small" onClick={() => onEdit(departure)}>Sửa</button>
           )}
-          {departure.canEdit && toggle && (
-            <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => onToggle(toggle)}>
-              {busy ? "Đang lưu…" : toggle.label}
-            </button>
-          )}
+          {departure.canEdit && actions.map(action => <button key={action.status} type="button"
+            className={action.status === "cancelled" ? "btn btn-ghost btn-small adm-action-danger" :
+              "btn btn-ghost btn-small"}
+            disabled={busy} onClick={() => onToggle(action)}>{busy ? "Đang lưu…" : action.label}</button>)}
         </div>
       </td>
     </tr>
+  );
+}
+
+function DeparturePrices({ departure }: { departure: AdminDeparture }) {
+  return (
+    <>
+      {formatCurrency(departure.adultPrice)}
+      <small>Trẻ em: {formatCurrency(departure.childPrice ?? departure.adultPrice)}</small>
+      <small>Em bé: {departure.infantPrice === null ? "không nhận" : formatCurrency(departure.infantPrice)}</small>
+      {departure.isNonRefundable && <small className="adm-warn">Giá ưu đãi · hủy không hoàn tiền</small>}
+    </>
   );
 }

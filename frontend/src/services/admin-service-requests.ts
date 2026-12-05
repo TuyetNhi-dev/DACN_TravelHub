@@ -2,7 +2,7 @@ import { apiGet, apiPost } from "@/lib/api-client";
 import {
   invalid, isRecord, itemEnvelope, list, num, optStr, pagedListEnvelope, str, type Row,
 } from "@/lib/decode";
-import { apiQuery, type AdminRequestFilter } from "@/lib/service-request-admin";
+import { apiQuery, type AdminRequestFilter } from "@/lib/admin/service-requests";
 import type {
   ServiceRequestDetail, ServiceRequestNote, ServiceRequestStatus, ServiceRequestSummary,
 } from "@/types/service-request";

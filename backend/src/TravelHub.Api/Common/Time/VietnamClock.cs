@@ -15,6 +15,9 @@ public sealed class VietnamClock(TimeProvider timeProvider)
     public static DateOnly ToVietnamDate(DateTime utc) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), VietnamZone));
 
+    public static DateTime ToVietnamTime(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), VietnamZone);
+
     /// <summary>UTC instant at which the given Vietnamese calendar day starts.</summary>
     public static DateTime StartOfDayUtc(DateOnly day) =>
         TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(TimeOnly.MinValue), VietnamZone);
