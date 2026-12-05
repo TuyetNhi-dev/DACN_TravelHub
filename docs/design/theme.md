@@ -175,7 +175,7 @@ Thêm file mới vào `globals.css` thì đặt **trước** `mobile.css`. Khôn
 | `home-`, `hero-` | Trang chủ | `svc-` | Dịch vụ cộng thêm |
 | `cart-` | Giỏ hàng | `ticket-` | Vé điện tử |
 | `checkin-` | Check-in đoàn | `content-`, `help-` | Trang nội dung, trợ giúp |
-| `branch-` | Văn phòng, bản đồ | | |
+| `branch-` | Văn phòng, bản đồ | `tsg-` | Gợi ý dưới trang chi tiết tour (9.3) |
 
 Khu vực mới thì chọn tiền tố chưa có trong bảng và thêm vào đây. Trạng thái dùng tiền tố `is-` (`is-active`,
 `is-selected`), biến thể dùng `--` (`cart-item--price_changed`).
