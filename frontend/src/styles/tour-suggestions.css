@@ -1,0 +1,48 @@
+/* "Gợi ý cho chuyến đi này" under the tour page (TourRecommendations, ROADMAP 9.3). Prefix tsg-. */
+.tsg { margin-top: 48px; }
+.tsg > h2 { margin: 0 0 20px; font-size: 26px; line-height: 1.35; }
+.tsg-group { margin-top: 24px; }
+.tsg-group h3 { margin: 0 0 14px; font-size: 19px; }
+.tsg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tsg-item { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tsg-item > .ui-card, .tsg-item > article { flex: 1; }
+.tsg-reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: max(13px, var(--text-min));
+  line-height: 1.5;
+}
+.tsg-reasons li::before { content: "✓ "; color: var(--blue); font-weight: 700; }
+.tsg-travel {
+  margin-top: 36px;
+  padding: 20px 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.tsg-travel-title {
+  margin: 0;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: max(13px, var(--text-min));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tsg-travel .tsg-group:first-of-type { margin-top: 12px; }
+
+@media (max-width: 640px) {
+  .tsg > h2 { font-size: 22px; }
+  .tsg-travel { padding: 16px 14px 20px; }
+}

@@ -189,6 +189,20 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         return await command.ReadSingleAsync(ReadSummary, ct);
     }
 
+    /// <summary>Published tours among <paramref name="ids"/>, unordered (the caller orders them).</summary>
+    public async Task<IReadOnlyList<TourSummaryDto>> ListPublishedByIdsAsync(IReadOnlyList<ulong> ids, DateOnly today,
+        CancellationToken ct)
+    {
+        if (ids.Count == 0) return [];
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand { Connection = connection };
+        var names = ids.Select((_, i) => "@tour" + i).ToList();
+        command.CommandText = SummarySelect + " AND t.id IN (" + string.Join(", ", names) + ")";
+        for (var i = 0; i < ids.Count; i++) command.Parameters.AddWithValue(names[i], ids[i]);
+        command.Parameters.AddWithValue("@today", today);
+        return await command.ReadAllAsync(ReadSummary, ct);
+    }
+
     public async Task<IReadOnlyList<ItineraryDayDto>> ListItineraryAsync(ulong tourId, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);

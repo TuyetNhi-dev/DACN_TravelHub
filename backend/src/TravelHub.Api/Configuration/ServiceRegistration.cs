@@ -29,6 +29,7 @@ using TravelHub.Api.Features.Health;
 using TravelHub.Api.Features.Hotels;
 using TravelHub.Api.Features.Payments;
 using TravelHub.Api.Features.Promotions;
+using TravelHub.Api.Features.Recommendations;
 using TravelHub.Api.Features.ServiceRequests;
 using TravelHub.Api.Features.Tickets;
 using TravelHub.Api.Features.Tours;
@@ -51,6 +52,7 @@ public static class ServiceRegistration
         services.AddScoped<TourCollectionRepository>().AddScoped<TourCollectionService>();
         services.AddScoped<HotelRepository>().AddScoped<HotelService>();
         services.AddScoped<FlightRepository>().AddScoped<FlightService>();
+        services.AddScoped<TourRecommendationRepository>().AddScoped<TourRecommendationService>();
         services.AddScoped<BranchRepository>().AddScoped<BranchService>();
         services.Configure<EmailOptions>(config.GetSection("Email"));
         services.Configure<BookingOptions>(config.GetSection(BookingOptions.SectionName));
@@ -135,6 +137,7 @@ public static class ServiceRegistration
         app.MapTourEndpoints();
         app.MapHotelEndpoints();
         app.MapFlightEndpoints();
+        app.MapTourRecommendationEndpoints();
         app.MapBranchEndpoints();
         app.MapAuthEndpoints();
         app.MapBookingEndpoints();
