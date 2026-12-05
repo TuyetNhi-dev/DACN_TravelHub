@@ -10,6 +10,7 @@ using TravelHub.Api.Features.Assistant;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Cart;
+using TravelHub.Api.Features.Flights;
 using TravelHub.Api.Features.ServiceRequests;
 
 namespace TravelHub.Api.Configuration;
@@ -21,6 +22,7 @@ public static class SecurityRegistration
     private const int ServiceRequestsPerWindow = 5;
     // The guest cart page asks for live prices on every visit; generous, but still a cap per client IP.
     private const int CartQuotesPerMinute = 60;
+    private const int SandboxFlightSearchesPerMinute = 8;
     // Each chat turn may cost up to four model calls on a shared free-tier quota.
     public const int AssistantChatsPerMinute = 6;
     private static readonly TimeSpan ServiceRequestWindow = TimeSpan.FromMinutes(10);
@@ -94,6 +96,8 @@ public static class SecurityRegistration
             ClientIp(context), ServiceRequestsPerWindow, ServiceRequestWindow));
         options.AddPolicy(CartEndpoints.QuoteRateLimitPolicy,
             context => FixedWindow(ClientIp(context), CartQuotesPerMinute));
+        options.AddPolicy(FlightEndpoints.SandboxRateLimitPolicy,
+            context => FixedWindow(ClientIp(context), SandboxFlightSearchesPerMinute));
         options.AddPolicy(AssistantEndpoints.RateLimitPolicy, AssistantPartition);
     }
 

@@ -3,11 +3,12 @@ import Link from "next/link";
 const TABS = [
   { key: "search", label: "Tìm chuyến bay", href: "/ve-may-bay" },
   { key: "deals", label: "Săn vé rẻ", href: "/ve-may-bay/san-ve-re" },
+  { key: "sandbox", label: "Thử API sandbox", href: "/ve-may-bay/sandbox" },
 ] as const;
 
 export type FlightTab = (typeof TABS)[number]["key"];
 
-/** Both flight pages live under "Vé máy bay"; these tabs switch between searching and the deals list. */
+/** Flight search modes and the partner deal list share this navigation. */
 export function FlightTabs({ current }: { current: FlightTab }) {
   return (
     <nav className="fd-tabs" aria-label="Vé máy bay">

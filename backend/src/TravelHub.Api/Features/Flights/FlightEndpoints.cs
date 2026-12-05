@@ -1,9 +1,12 @@
 using TravelHub.Api.Common.Http;
+using TravelHub.Api.Common.Time;
 
 namespace TravelHub.Api.Features.Flights;
 
 public static class FlightEndpoints
 {
+    public const string SandboxRateLimitPolicy = "FlightSandboxSearch";
+
     public static void MapFlightEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/flights", async (string? from, string? to, DateOnly? date, string? cabin,
@@ -12,6 +15,15 @@ public static class FlightEndpoints
             var rows = await service.SearchAsync(new FlightSearchQuery(from, to, date, cabin), ct);
             return Results.Ok(ListResponse<FlightOfferDto>.From(rows));
         }).WithTags("Flights");
+
+        app.MapGet("/api/flights/sandbox/search", async (string? from, string? to, DateOnly? date,
+            DateOnly? returnDate, string? cabin, int? passengers, DuffelSandboxService service,
+            VietnamClock clock, CancellationToken ct) =>
+        {
+            var query = new DuffelSandboxSearchQuery(from, to, date, returnDate, cabin, passengers ?? 1);
+            var result = await service.SearchAsync(query, clock.Today, ct);
+            return Results.Ok(new ItemResponse<DuffelSandboxSearchResponse>(result));
+        }).WithTags("Flights").RequireRateLimiting(SandboxRateLimitPolicy);
 
         app.MapGet("/api/flights/price-calendar", async (string? from, string? to, string? month, string? cabin,
             FlightService service, CancellationToken ct) =>
