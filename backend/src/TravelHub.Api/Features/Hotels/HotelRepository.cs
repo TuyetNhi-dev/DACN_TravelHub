@@ -46,6 +46,26 @@ public sealed class HotelRepository(MySqlConnectionFactory connections)
         return await command.ReadAllAsync(ReadSummary, ct);
     }
 
+    /// <summary>
+    /// Active hotels of one city with a contract price for <paramref name="window"/>; a hotel without one has
+    /// nothing to book that night. Higher stars first, then price.
+    /// </summary>
+    public async Task<IReadOnlyList<HotelSummaryDto>> ListPricedInCityAsync(ulong cityId, HotelStayWindow window,
+        int limit, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand("SELECT * FROM (" + SummarySelect + """
+             AND h.location_id = @city) hits
+            WHERE hits.reference_price IS NOT NULL
+            ORDER BY hits.star_rating IS NULL, hits.star_rating DESC, hits.reference_price, hits.id
+            LIMIT @limit
+            """, connection);
+        AddWindow(command, window);
+        command.Parameters.AddWithValue("@city", cityId);
+        command.Parameters.AddWithValue("@limit", limit);
+        return await command.ReadAllAsync(ReadSummary, ct);
+    }
+
     public async Task<HotelSummaryDto?> FindActiveAsync(ulong id, HotelStayWindow window, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);

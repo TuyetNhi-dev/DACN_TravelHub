@@ -17,7 +17,7 @@ import { TOUR_CARD_SIZES } from "./TourCard";
 const SKELETON_COUNT = 4;
 
 /** Same slide width and 4:3 photo as the tour cards, so every home carousel lines up. */
-function HotelTile({ hotel }: { hotel: HotelSummary }) {
+export function HotelTile({ hotel }: { hotel: HotelSummary }) {
   return (
     <Card className="hotel-tile">
       <MediaFrame image={getHotelImages(hotel)[0]} sizes={TOUR_CARD_SIZES} />

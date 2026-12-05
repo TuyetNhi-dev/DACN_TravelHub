@@ -13,6 +13,7 @@ import { TourHeader } from "./TourHeader";
 import { TourHighlights } from "./TourHighlights";
 import { TourInclusions } from "./TourInclusions";
 import { openBookingPanel, TourMobileBookBar } from "./TourMobileBookBar";
+import { TourRecommendations } from "./TourRecommendations";
 
 const BOOKING_PANEL_ID = "tour-booking";
 
@@ -69,6 +70,7 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
             onDepartureChange={setDepartureId} initialCounts={prefill} />
         </aside>
       </div>
+      <TourRecommendations tourId={tour.id} />
       <TourMobileBookBar price={tour.basePrice} targetId={BOOKING_PANEL_ID} />
     </>
   );
