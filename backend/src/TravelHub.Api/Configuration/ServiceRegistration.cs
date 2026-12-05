@@ -52,6 +52,12 @@ public static class ServiceRegistration
         services.AddScoped<TourCollectionRepository>().AddScoped<TourCollectionService>();
         services.AddScoped<HotelRepository>().AddScoped<HotelService>();
         services.AddScoped<FlightRepository>().AddScoped<FlightService>();
+        services.Configure<DuffelSandboxOptions>(config.GetSection(DuffelSandboxOptions.SectionName));
+        services.AddHttpClient<DuffelSandboxService>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.duffel.com/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
         services.AddScoped<TourRecommendationRepository>().AddScoped<TourRecommendationService>();
         services.AddScoped<BranchRepository>().AddScoped<BranchService>();
         services.Configure<EmailOptions>(config.GetSection("Email"));

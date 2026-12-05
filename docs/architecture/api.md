@@ -27,6 +27,7 @@ Quy ước chung:
 | GET | `/api/hotels` | Giá hợp đồng, chờ xác nhận chỗ. Không tham số: mọi khách sạn đang hợp tác, giá tham khảo theo hôm nay (như trước). Lọc (tùy chọn, 9.2): `q` (tên, thành phố, địa chỉ; không dấu, đ = d; tối đa 100 ký tự), `checkIn` + `checkOut` (đi cùng nhau; từ hôm nay, 1–30 đêm), `rooms` (1–10, mặc định 1), `guests` (≥ số phòng, tối đa 40, mặc định 1 khách/phòng), `maxPrice`, `stars` (1–5), `sort` (`price_asc`, `price_desc`, `stars`; mặc định theo id). Có ngày ở: `referencePricePerNight` là giá rẻ nhất của báo giá phủ từ ngày nhận tới đêm cuối trên loại phòng chứa đủ khách (`max_guests × rooms ≥ guests`, cùng quy tắc khi đặt), khách sạn không có giá như vậy bị ẩn. Phân trang `page`, `pageSize` (1–100); `total` là số khách sạn khớp bộ lọc. Sai tham số: 400 |
 | GET | `/api/hotels/{id}` | Chi tiết và loại phòng. Tùy chọn `checkIn` + `checkOut`, `guests`, `rooms` (cùng giới hạn với `GET /api/hotels`): giá mỗi loại phòng là báo giá rẻ nhất phủ từ ngày nhận tới đêm cuối (không có thì `null`), giá "từ" của khách sạn tính như danh sách. Không có ngày ở: giá theo hôm nay. Sai tham số: 400 |
 | GET | `/api/flights` | `from`, `to`, `date`, `cabin` |
+| GET | `/api/flights/sandbox/search` | Duffel test mode only: `from`, `to`, `date`, optional `returnDate`, `cabin`, `passengers`; never creates bookings |
 | GET | `/api/flights/price-calendar` | `from`, `to`, `month`, `cabin` |
 | GET | `/api/flights/flexible` | `from`, `to`, `date`, `returnDate` |
 | GET | `/api/flights/deals` | Vé deal có quỹ ghế |
