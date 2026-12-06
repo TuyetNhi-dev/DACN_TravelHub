@@ -70,7 +70,8 @@ public sealed class TourSearchTests
             TourSort.Default, null));
         Assert.DoesNotContain("OR 1=1", sql);
         Assert.Contains("COLLATE utf8mb4_0900_ai_ci", sql);
-        Assert.Equal(@"%x' OR 1=1 -- 100\%%", command.Parameters["@text"].Value);
+        // Spaces are dropped on both sides of the match (SqlText.ContainsIgnoringSpaces).
+        Assert.Equal(@"%x'OR1=1--100\%%", command.Parameters["@text"].Value);
     }
 
     [Fact]

@@ -119,12 +119,12 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             SELECT l.id, l.name, COUNT(*) AS tour_count
             FROM tours t JOIN locations l ON l.id = t.destination_id
             WHERE t.status = 'published'
-              AND REPLACE(LOWER(l.name), 'đ', 'd') COLLATE utf8mb4_0900_ai_ci LIKE @text
+              AND REPLACE(REPLACE(LOWER(l.name), 'đ', 'd'), ' ', '') COLLATE utf8mb4_0900_ai_ci LIKE @text
             GROUP BY l.id, l.name
             ORDER BY REPLACE(LOWER(l.name), 'đ', 'd') COLLATE utf8mb4_0900_ai_ci LIKE @prefix DESC, l.name
             LIMIT @limit
             """, connection);
-        command.Parameters.AddWithValue("@text", SqlText.Contains(text));
+        command.Parameters.AddWithValue("@text", SqlText.ContainsIgnoringSpaces(text));
         command.Parameters.AddWithValue("@prefix", SqlText.StartsWith(text));
         command.Parameters.AddWithValue("@limit", limit);
         return await command.ReadAllAsync(reader => new TourDestinationDto(
@@ -146,7 +146,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             ORDER BY REPLACE(LOWER(t.title), 'đ', 'd') COLLATE utf8mb4_0900_ai_ci LIKE @prefix DESC, t.id
             LIMIT @limit
             """, connection);
-        command.Parameters.AddWithValue("@text", SqlText.Contains(text));
+        command.Parameters.AddWithValue("@text", SqlText.ContainsIgnoringSpaces(text));
         command.Parameters.AddWithValue("@prefix", SqlText.StartsWith(text));
         command.Parameters.AddWithValue("@limit", limit);
         return await command.ReadAllAsync(reader => new TourSuggestionDto(reader.GetId("id"),
@@ -262,7 +262,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
               AND d.capacity - d.reserved_seats >= @seats
             """);
         SqlFilter.AddIfPresent(sql, command, TourSearchSql.TextMatch, "@text",
-            text is null ? null : SqlText.Contains(text));
+            text is null ? null : SqlText.ContainsIgnoringSpaces(text));
         command.CommandText = sql.Append(" ORDER BY d.departure_date, d.id").ToString();
         command.Parameters.AddWithValue("@today", today);
         command.Parameters.AddWithValue("@seats", seats);
