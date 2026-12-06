@@ -46,8 +46,8 @@
 .adm-metric small[data-trend="down"] { color: var(--blue-dark); }
 .adm-metric a:hover strong { color: var(--blue); }
 .adm-chart-wrap { min-width: 0; }
-.adm-chart { display: block; width: 100%; min-width: 520px; max-height: 300px; overflow: visible; }
-.adm-chart-wrap { overflow-x: auto; }
+/* RevenueChart draws the viewBox at the measured width: the chart always fits, no sideways scroll. */
+.adm-chart { display: block; width: 100%; overflow: visible; }
 .adm-chart-grid { stroke: var(--line); stroke-dasharray: 3 5; }
 .adm-chart-axis { fill: var(--muted); font-size: 11px; }
 .adm-chart-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 0; padding: 0; list-style: none; }
