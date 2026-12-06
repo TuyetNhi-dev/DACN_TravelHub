@@ -6,6 +6,8 @@
 --   - 4 khách demo: demo01…demo04@saihanh.example (tên miền dành riêng, không thuộc ai), tên "Khách Demo 0N",
 --     số điện thoại đầu 0123 (đầu số đã ngừng dùng). Mật khẩu chung KHÔNG ghi ở đây; file chỉ chứa hash PBKDF2
 --     tạo bằng PasswordHasher của ASP.NET Core (210.000 vòng, như AuthOptions.PasswordHashIterations).
+--   - 2 nhân viên chi nhánh HN (cùng mật khẩu demo): nhanvien.hn@saihanh.example (STAFF),
+--     quanly.hn@saihanh.example (BRANCH_MANAGER). Chỉ tạo khi chưa có; reset KHÔNG xóa vì audit_logs trỏ tới họ.
 --   - 3 mã giảm giá: DEMOGIAM10 (10%, tối đa 300.000 ₫), DEMO500K (giảm 500.000 ₫), DEMOFLASH15 (đã hết hạn).
 --   - 9 đơn DEMO-0001…0009:
 --       0001 Đà Lạt, đã thanh toán            0002 Phú Quốc, đã thanh toán, dùng DEMOGIAM10
@@ -230,6 +232,24 @@ VALUES ('demo04@saihanh.example', @password_hash, 'Khách Demo 04', '0123 000 00
 SET @u4 = LAST_INSERT_ID();
 INSERT INTO user_role_assignments (user_id, role_id, scope, is_active)
 SELECT u.id, r.id, 'self', 1 FROM users u JOIN roles r ON r.code = 'CUSTOMER' WHERE u.id IN (@u1, @u2, @u3, @u4);
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Demo staff of branch HN: one STAFF, one BRANCH_MANAGER. Created only when missing and kept by
+-- 000_reset_demo.sql, because audit_logs (never deleted) points at whoever acted.
+-- ---------------------------------------------------------------------------------------------------------------
+INSERT INTO users (email, password_hash, full_name, phone, status, terms_accepted_at)
+SELECT staff.email, @password_hash, staff.full_name, staff.phone, 'active', @now
+FROM (SELECT 'nhanvien.hn@saihanh.example' AS email, 'Nhân viên Demo HN' AS full_name, '0123 000 101' AS phone
+      UNION ALL SELECT 'quanly.hn@saihanh.example', 'Quản lý Demo HN', '0123 000 102') staff
+WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.email = staff.email);
+INSERT INTO user_role_assignments (user_id, role_id, scope, branch_id, is_active)
+SELECT u.id, r.id, 'branch', b.id, 1
+FROM (SELECT 'nhanvien.hn@saihanh.example' AS email, 'STAFF' AS role
+      UNION ALL SELECT 'quanly.hn@saihanh.example', 'BRANCH_MANAGER') staff
+JOIN users u ON u.email = staff.email
+JOIN roles r ON r.code = staff.role
+JOIN branches b ON b.code = 'HN'
+WHERE NOT EXISTS (SELECT 1 FROM user_role_assignments a WHERE a.user_id = u.id AND a.role_id = r.id);
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- Promotions, each valid for every tour (a promotion_targets row with no target_id).

@@ -107,7 +107,7 @@ Không nằm trong chuỗi 001–010 và **không** chạy tự động. Dùng t
 
 | File | Nội dung |
 |---|---|
-| `001_demo_operations.sql` | 4 khách demo `demo01…demo04@saihanh.example`, 3 mã giảm giá `DEMOGIAM10`, `DEMO500K`, `DEMOFLASH15` (đã hết hạn), 9 đơn `DEMO-0001…0009`: đã thanh toán, có mã giảm giá, hủy vì quá hạn giữ chỗ, hủy và đã hoàn tiền, 3 đơn cùng chuyến Hạ Long – Cát Bà khởi hành **ngày mai** để demo check-in, 1 đơn khách sạn và 1 đơn vé máy bay chờ đối tác xác nhận |
+| `001_demo_operations.sql` | 4 khách demo `demo01…demo04@saihanh.example`, 2 nhân viên chi nhánh HN `nhanvien.hn@` (STAFF) và `quanly.hn@saihanh.example` (BRANCH_MANAGER; reset không xóa, chạy lại không tạo trùng), 3 mã giảm giá `DEMOGIAM10`, `DEMO500K`, `DEMOFLASH15` (đã hết hạn), 9 đơn `DEMO-0001…0009`: đã thanh toán, có mã giảm giá, hủy vì quá hạn giữ chỗ, hủy và đã hoàn tiền, 3 đơn cùng chuyến Hạ Long – Cát Bà khởi hành **ngày mai** để demo check-in, 1 đơn khách sạn và 1 đơn vé máy bay chờ đối tác xác nhận |
 | `000_reset_demo.sql` | Xóa đúng dữ liệu trên (đơn `DEMO-`, tài khoản `demo…@saihanh.example` và đơn của họ, 3 mã giảm giá, lịch khởi hành có dấu `[DEMO]`), trả lại số chỗ đơn demo giữ trên lịch thật; giữ nguyên `audit_logs` |
 
 - Cả hai file dừng nếu `DATABASE()` không phải `saihanh_db`; seed dừng nếu đã có dữ liệu demo. Mỗi file chạy trong

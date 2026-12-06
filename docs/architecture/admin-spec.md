@@ -76,6 +76,8 @@ Một đối tượng thuộc phạm vi khi:
 | Nhật ký thao tác | — | Phạm vi mình | Toàn quốc |
 | Nhân viên & phân quyền | — | — | ✓ |
 
+Bảng đầy đủ theo code (5 tác nhân, kể cả khách vãng lai) và kết quả chạy thật: [role-matrix.md](role-matrix.md).
+
 Tạo tour mới hoặc chuyển chi nhánh điều hành: chi nhánh đích phải thuộc phạm vi người làm.
 
 **Kiểm tra ở backend:** mọi endpoint `/api/admin/*` đi qua một `AdminScope` (thay `StaffScope`) dựng từ phân quyền
