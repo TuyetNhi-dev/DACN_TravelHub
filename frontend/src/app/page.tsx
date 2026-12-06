@@ -9,6 +9,7 @@ import { HomeHolidayBreaks } from "@/components/home/HomeHolidayBreaks";
 import { HomeSearch } from "@/components/home/HomeSearch";
 import { HomeStorySections } from "@/components/home/HomeStorySections";
 import { HomeToursProvider } from "@/components/home/HomeToursProvider";
+import { HomeBudgetPlanner } from "@/components/home/HomeBudgetPlanner";
 import { HomeTripPlanner } from "@/components/home/HomeTripPlanner";
 import { HotelHighlights } from "@/components/home/HotelHighlights";
 import { TourNeeds } from "@/components/home/TourNeeds";
@@ -28,6 +29,7 @@ export default function Home() {
         <div className="container search-wrap" id="home-search"><HomeSearch /></div>
       </section>
       <HomeTripPlanner />
+      <HomeBudgetPlanner />
       <HomeCollections />
 
       <HomeToursProvider>

@@ -48,7 +48,7 @@ public static class ServiceRegistration
         services.AddSingleton<VietnamClock>();
         services.AddScoped<AntiforgeryFilter>();
 
-        services.AddScoped<TourRepository>().AddScoped<TourService>();
+        services.AddScoped<TourRepository>().AddScoped<TourService>().AddScoped<TourBudgetService>();
         services.AddScoped<TourCollectionRepository>().AddScoped<TourCollectionService>();
         services.AddScoped<HotelRepository>().AddScoped<HotelService>();
         services.AddScoped<FlightRepository>().AddScoped<FlightService>();

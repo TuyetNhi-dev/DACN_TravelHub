@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Time;
+using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Tours;
 using static TravelHub.Api.Features.Assistant.ToolArguments;
 
@@ -21,6 +22,7 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
     public const string ListDepartures = "list_departures";
     public const string HolidayBreaks = "holiday_breaks";
     public const string SimilarTours = "similar_tours";
+    public const string BudgetTours = "budget_tours";
     public const int MaxDepartures = 8;
     public const int MaxDetailLines = 8;
     public const int MaxDescription = 500;
@@ -48,6 +50,7 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
                 ListDepartures => await DeparturesAsync(call.Arguments, findings, ct),
                 HolidayBreaks => Holidays(call.Arguments, findings),
                 SimilarTours => await SimilarAsync(call.Arguments, findings, ct),
+                BudgetTours => await BudgetAsync(call.Arguments, findings, ct),
                 _ => Refuse(call.Name),
             };
         }
@@ -212,6 +215,37 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
     }
 
     private static string Iso(DateOnly date) => date.ToString(IsoDate, CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The same ranking as GET /api/tours/budget. Totals and dates come from it, so the model may quote them; cards
+    /// show the chosen departure.
+    /// </summary>
+    private async Task<JsonElement> BudgetAsync(JsonElement args, AssistantFindings findings, CancellationToken ct)
+    {
+        var budget = Price(args, "budget") ?? throw new ToolArgumentException("Thiếu budget (tổng ngân sách VND).");
+        var query = new TourBudgetQuery(Number(budget), Count(args, "adults"), Count(args, "children"),
+            Count(args, "infants"), Text(args, "departureRegion"), Text(args, "month"), Text(args, "destination"));
+        var result = await catalog.BudgetAsync(query, ct);
+        findings.AddTours(result.Fits.Concat(result.Stretch).Select(item => item.Tour));
+        object Item(BudgetTourDto item) => new
+        {
+            item.Tour.Id, item.Tour.Title, item.Tour.Destination, item.Tour.DurationDays,
+            departureDate = Iso(item.DepartureDate), item.Total, item.Difference, item.Reason,
+        };
+        return JsonSerializer.SerializeToElement(new
+        {
+            party = result.Party, budget = result.Budget,
+            fits = result.Fits.Select(Item), stretch = result.Stretch.Select(Item),
+            note = result.Fits.Count + result.Stretch.Count == 0
+                ? "Không có tour phù hợp ngân sách; gợi ý tăng ngân sách hoặc bỏ lọc tháng."
+                : "fits: vừa ngân sách; stretch: vượt tối đa 10%. Tổng chưa trừ mã giảm giá.",
+        }, Json);
+    }
+
+    private static string? Count(JsonElement args, string name) =>
+        Int(args, name, 0, BookingLimits.MaxTourTravelers)?.ToString(CultureInfo.InvariantCulture);
+
+    private static string Number(decimal value) => value.ToString("0", CultureInfo.InvariantCulture);
 
     private static JsonElement NotOnSale() => Error("Tour không tồn tại hoặc đã ngừng mở bán.");
 

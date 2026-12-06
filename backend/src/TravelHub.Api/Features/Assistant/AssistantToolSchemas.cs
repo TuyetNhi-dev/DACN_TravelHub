@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Assistant;
@@ -72,6 +73,32 @@ public static class AssistantToolSchemas
                     },
                 },
             })),
+        new(AssistantToolbox.BudgetTours,
+            "Gợi ý tour theo TỔNG ngân sách của cả nhóm: tính tổng tiền đúng như khi đặt (người lớn, trẻ em, em bé), "
+            + "trả về tour vừa ngân sách và tour vượt tối đa 10%, kèm tổng dự kiến và tiền dư.",
+            Schema(new
+            {
+                type = "object",
+                properties = new Dictionary<string, object>
+                {
+                    ["budget"] = new
+                    {
+                        type = "number", description = "Tổng ngân sách cả nhóm, VND (10 triệu = 10000000).",
+                    },
+                    ["adults"] = Count("Số người lớn, mặc định 1. Khách chỉ nói \"N người\" thì adults = N."),
+                    ["children"] = Count("Số trẻ em, chỉ khi khách nói rõ có trẻ em hoặc bé; không tự đoán."),
+                    ["infants"] = Count("Số em bé dưới 2 tuổi (tối đa bằng số người lớn)."),
+                    ["departureRegion"] = new
+                    {
+                        type = "string", @enum = RegionCodes,
+                        description = "Nơi khởi hành, cùng mã như search_tours. Bỏ trống nếu khách không nói.",
+                    },
+                    ["month"] = Text("Tháng khởi hành, dạng YYYY-MM. Bỏ trống nếu khách không nói."),
+                    ["destination"] = Text(
+                        "Điểm đến hoặc tên tour, ví dụ \"Đà Lạt\". Bỏ trống nếu khách không nói."),
+                },
+                required = new[] { "budget" },
+            })),
         new(AssistantToolbox.SimilarTours,
             "Gợi ý tour tương tự một tour (cùng điểm đến, bộ sưu tập, tháng khởi hành, thời lượng).",
             TourIdSchema()),
@@ -86,6 +113,9 @@ public static class AssistantToolSchemas
         foreach (var (name, schema) in extra ?? []) properties[name] = schema;
         return Schema(new { type = "object", properties, required = new[] { "tourId" } });
     }
+
+    private static object Count(string description) =>
+        new { type = "integer", minimum = 0, maximum = BookingLimits.MaxTourTravelers, description };
 
     private static object Text(string description) => new { type = "string", description };
 
