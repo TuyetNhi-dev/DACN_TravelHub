@@ -32,7 +32,8 @@
 .site-footer-payment-logos { display: grid; gap: 8px; width: max-content; max-width: 100%; }
 .site-footer-payment-logo { display: flex; justify-content: center; padding: 6px 10px; border-radius: 8px;
   background: #fff; }
-.site-footer-payment-logo img { display: block; width: auto; height: auto; }
+/* Sized by the width/height attributes (28 px high) so the lazy logos reserve their box before loading. */
+.site-footer-payment-logo img { display: block; }
 .site-footer-grid .site-footer-payment-methods { font-size: max(13px, var(--text-min)); white-space: nowrap; }
 .site-footer-grid .site-footer-payment small { margin-top: -8px; font-size: max(12px, var(--text-min)); opacity: .8; }
 
