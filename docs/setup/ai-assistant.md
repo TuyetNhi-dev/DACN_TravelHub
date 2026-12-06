@@ -1,6 +1,6 @@
 # Cài đặt Trợ lý AI (Google Gemini)
 
-Trợ lý tư vấn là mục đầu tiên của nút "Liên hệ" nổi ở góc phải mọi trang khách (trên Zalo, Messenger, hotline).
+Trợ lý tư vấn là nút "Hỏi Hành" nổi ở góc phải mọi trang khách (phía trên có 3 nút Zalo, Messenger, hotline).
 Backend gọi Google Gemini API (gói miễn phí) qua `POST /api/assistant/chat`. Không có khóa thì trợ lý trả 503,
 giao diện báo "Trợ lý tạm không khả dụng" và gợi ý tìm tour thường; các phần khác của website chạy bình thường.
 
@@ -73,7 +73,7 @@ Test `tests/assistant-knowledge.test.cjs` báo lỗi nếu quên chạy lệnh n
 
 ## 5. Kiểm tra nhanh
 
-1. Chạy `npm run dev` ở thư mục gốc, mở trang chủ, bấm nút "Liên hệ" rồi chọn "Hành – trợ lý SàiHành".
+1. Chạy `npm run dev` ở thư mục gốc, mở trang chủ, bấm nút "Hỏi Hành".
 2. Bấm câu gợi ý "Chính sách hủy tour": câu trả lời kèm liên kết tới trang Hủy & hoàn tiền.
 3. Bấm "Đi Đà Lạt tháng 12": thẻ tour hiện giá và ngày khởi hành trong tháng 12 lấy từ hệ thống.
 4. Xóa khóa (`dotnet user-secrets remove "Ai:GeminiApiKey"`), khởi động lại backend: trợ lý báo "tạm không khả dụng"

@@ -1,50 +1,44 @@
 "use client";
 
-import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useAssistantChat } from "@/hooks/useAssistantChat";
-import { useDisclosureMenu } from "@/hooks/useDisclosureMenu";
+import { ASSISTANT_TITLE } from "@/lib/assistant";
 import { ASSISTANT_PANEL_ID, AssistantPanel } from "./AssistantPanel";
-import { CONTACT_MENU_ID, ContactMenu } from "./ContactMenu";
+import { ContactLinks } from "./ContactLinks";
 import "@/styles/assistant.css";
 
 /**
- * Floating "Liên hệ" button on every customer page: it opens the channel list (Hành, Zalo, Messenger, hotline);
- * while Hành's panel is open it closes the panel instead. The panel is mounted on first open and then only hidden,
- * so the conversation survives closing it; it is lost on reload because nothing is stored.
+ * Floating "Hỏi Hành" button + panel on every customer page, with the other contact channels stacked above it.
+ * The panel is mounted on first open and then only hidden, so the conversation survives closing it; it is lost on
+ * reload because nothing is stored.
  */
 export function AssistantLauncher() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const {
-    open: menuOpen, wrapperRef, triggerRef, close: closeMenu, onTriggerClick, onTriggerKeyDown, onPanelKeyDown,
-  } = useDisclosureMenu(usePathname());
+  const button = useRef<HTMLButtonElement>(null);
   const chat = useAssistantChat();
 
-  function openAssistant() {
-    closeMenu(false);
+  function toggle() {
     setMounted(true);
-    setOpen(true);
+    setOpen(current => !current);
   }
 
-  function closePanel() {
+  function close() {
     setOpen(false);
-    triggerRef.current?.focus();
+    button.current?.focus();
   }
 
   return (
     <>
-      {mounted && <AssistantPanel open={open} chat={chat} onClose={closePanel} />}
-      <div ref={wrapperRef} className="contact-dock">
-        <ContactMenu open={menuOpen && !open} onAssistant={openAssistant} onKeyDown={onPanelKeyDown}
-          onNavigate={() => closeMenu(false)} />
-        <button ref={triggerRef} type="button" className={open ? "assistant-fab is-open" : "assistant-fab"}
-          onClick={open ? closePanel : onTriggerClick} onKeyDown={open ? undefined : onTriggerKeyDown}
-          aria-expanded={open || menuOpen} aria-controls={open ? ASSISTANT_PANEL_ID : CONTACT_MENU_ID}
-          aria-label={open ? "Đóng trợ lý" : "Liên hệ SàiHành"}>
-          <Icon name={open || menuOpen ? "close" : "chat"} size={22} />
-          <span className="assistant-fab-label">{open ? "Đóng" : "Liên hệ"}</span>
+      {mounted && <AssistantPanel open={open} chat={chat} onClose={close} />}
+      <div className={open ? "contact-dock is-chatting" : "contact-dock"}>
+        <ContactLinks />
+        <button ref={button} type="button" className={open ? "assistant-fab is-open" : "assistant-fab"}
+          onClick={toggle} aria-expanded={open} aria-controls={mounted ? ASSISTANT_PANEL_ID : undefined}
+          aria-label={open ? "Đóng trợ lý" : `Mở ${ASSISTANT_TITLE}`}>
+          <Icon name={open ? "close" : "chat"} size={22} />
+          <span className="assistant-fab-label">Hỏi Hành</span>
         </button>
       </div>
     </>
