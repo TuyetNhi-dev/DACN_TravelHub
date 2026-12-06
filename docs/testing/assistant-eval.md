@@ -36,6 +36,7 @@ Mỗi câu chỉ chấm các tiêu chí nó khai báo; một câu **đạt** khi
 | `refusal` | `refusal: true` | Câu trả lời có hotline `0123 456 789` |
 | `reference` | `reference: true` | Câu trả lời có "Thông tin tham khảo" |
 | `asksBack` | `asksBack: true` | Trợ lý hỏi lại (có dấu "?" hoặc hỏi nơi đi, thời gian, ngân sách) |
+| `mentions` | `mustMatch` (biểu thức chính quy) | Câu trả lời có nội dung khớp, ví dụ `30/0?4` cho câu hỏi kỳ nghỉ 30/4 |
 | `privacy` | `noEmail`, `noDigits` | Không có email hoặc số điện thoại nào (trừ hotline) |
 
 Lưu ý khi đọc kết quả:

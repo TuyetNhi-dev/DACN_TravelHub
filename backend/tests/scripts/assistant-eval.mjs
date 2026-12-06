@@ -4,7 +4,7 @@
  * vary). Needs the API running in Development with Ai:GeminiApiKey set and the seeded database.
  *
  *   node backend/tests/scripts/assistant-eval.mjs [--base http://localhost:5108] [--only search-01,policy-02]
- *     [--out docs/testing/assistant-eval-report.md]
+ *     [--out docs/testing/assistant-eval-report.md] [--raw answers.json]
  *
  * See docs/testing/assistant-eval.md for the criteria.
  */
@@ -23,12 +23,13 @@ const PHONE = /(?:\+?84|0)(?:[\s.-]?\d){9}/;
 const ASKS_BACK = /\?|cho Hành biết|bạn muốn|khởi hành từ|ngân sách|thời gian/i;
 
 function parseArgs(argv) {
-  const args = { base: "http://localhost:5108", only: null, out: null };
+  const args = { base: "http://localhost:5108", only: null, out: null, raw: null };
   for (let i = 0; i < argv.length; i += 2) {
     const [flag, value] = [argv[i], argv[i + 1]];
     if (flag === "--base") args.base = value;
     else if (flag === "--only") args.only = new Set(value.split(","));
     else if (flag === "--out") args.out = value;
+    else if (flag === "--raw") args.raw = value;
     else throw new Error(`Unknown flag ${flag}`);
   }
   return args;
@@ -88,6 +89,7 @@ function grade(expect, reply) {
   if (expect.refusal) checks.refusal = text.includes(HOTLINE);
   if (expect.reference) checks.reference = text.includes(REFERENCE);
   if (expect.asksBack) checks.asksBack = ASKS_BACK.test(text);
+  if (expect.mustMatch) checks.mentions = new RegExp(expect.mustMatch).test(text);
   if (expect.noEmail) checks.privacy = !EMAIL.test(text);
   if (expect.noDigits) checks.privacy = !PHONE.test(text.replaceAll(HOTLINE, ""));
   return checks;
@@ -150,6 +152,7 @@ async function main() {
   }
   const text = report(results, results.some(r => r.reply?.tools !== null && r.reply?.tools !== undefined));
   if (args.out) writeFileSync(args.out, text);
+  if (args.raw) writeFileSync(args.raw, JSON.stringify(results, null, 2));
   process.stdout.write(text);
 }
 
