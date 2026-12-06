@@ -61,7 +61,8 @@ interface CountFieldProps {
   onChange: (value: number) => void;
 }
 
-function CountField({ label, min, max, value, onChange }: CountFieldProps) {
+/** A number of travellers as a select (no free typing): also used by the home budget planner. */
+export function CountField({ label, min, max, value, onChange }: CountFieldProps) {
   // Keep the current value selectable even when a newly chosen departure has fewer seats; submit re-checks.
   const upper = Math.max(max, value);
   const options = Array.from({ length: Math.max(0, upper - min + 1) }, (_, index) => min + index);

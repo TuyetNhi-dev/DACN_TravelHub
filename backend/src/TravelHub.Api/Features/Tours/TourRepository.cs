@@ -242,6 +242,32 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
     }
 
     /// <summary>
+    /// Open departures of published tours after today with at least <paramref name="seats"/> seats left (the
+    /// <see cref="TourService.IsBookable"/> rule), for the budget search; the remaining checks are TourBudgetRules.
+    /// </summary>
+    public async Task<IReadOnlyList<BudgetDepartureRow>> ListBudgetDeparturesAsync(DateOnly today, int seats,
+        CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand("""
+            SELECT d.tour_id, d.id, d.departure_date, l.name AS city, d.capacity - d.reserved_seats AS seats_left,
+                t.duration_days, d.adult_price, d.child_price, d.infant_price
+            FROM tour_departures d
+            JOIN tours t ON t.id = d.tour_id
+            JOIN locations l ON l.id = d.departure_location_id
+            WHERE t.status = 'published' AND d.status = 'open' AND d.departure_date > @today
+              AND d.capacity - d.reserved_seats >= @seats
+            ORDER BY d.departure_date, d.id
+            """, connection);
+        command.Parameters.AddWithValue("@today", today);
+        command.Parameters.AddWithValue("@seats", seats);
+        return await command.ReadAllAsync(reader => new BudgetDepartureRow(reader.GetUInt64("tour_id"),
+            reader.GetId("id"), reader.GetDateOnly("departure_date"), reader.GetString("city"),
+            reader.GetInt32("seats_left"), reader.GetInt32("duration_days"), reader.GetDecimal("adult_price"),
+            reader.GetNullableDecimal("child_price"), reader.GetNullableDecimal("infant_price")), ct);
+    }
+
+    /// <summary>
     /// Seats left on the bookable departures (same rule as <see cref="TourService.IsBookable"/>) of the given tours,
     /// soonest first: the assistant's tour cards show the seats of the date they display.
     /// </summary>

@@ -1,0 +1,65 @@
+/* Home "Đi đâu với ngân sách của bạn?". Colours from tokens.css (both themes). */
+
+.budget-planner { padding-block: 32px 8px; display: grid; gap: 24px; }
+.budget-planner-card { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 32px;
+  align-items: start; padding: 28px; background: var(--panel); border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.budget-planner-head { display: grid; gap: 8px; }
+.budget-planner-head h2 { margin: 0; font-size: var(--text-h3); }
+.budget-planner-head p { margin: 0; color: var(--muted); font-size: var(--text-small); }
+
+.budget-form { display: grid; gap: 16px; min-width: 0; }
+.budget-amount { display: grid; gap: 8px; }
+.budget-amount > label { font-size: 14px; font-weight: 600; color: var(--text-control); }
+.budget-amount-box { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px;
+  border: 1px solid var(--line-strong); border-radius: 10px; background: var(--canvas); }
+.budget-amount-box:focus-within { outline: 3px solid var(--blue-soft); border-color: var(--blue); }
+.budget-amount-box input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
+  font: inherit; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; outline: none; }
+.budget-amount-box span { color: var(--muted); font-weight: 700; }
+/* --blue-dark has no dark-theme value: mixed with --ink it stays readable on both backgrounds. */
+.budget-amount-box:has(input[aria-invalid]) { border-color: color-mix(in srgb, var(--blue-dark) 70%, var(--ink)); }
+.budget-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.budget-quick button { min-height: 40px; min-width: 64px; padding: 0 14px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill); background: var(--panel); color: var(--ink); font: inherit; font-weight: 600;
+  cursor: pointer; }
+.budget-quick button:hover { border-color: var(--blue); }
+.budget-quick button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand);
+  color: var(--on-brand); }
+.budget-quick button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.budget-hint { margin: 0; color: var(--muted); font-size: var(--text-caption); }
+.budget-hint.is-error { color: color-mix(in srgb, var(--blue-dark) 70%, var(--ink)); font-weight: 600; }
+.budget-party, .budget-filters { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.budget-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.budget-form > .btn { justify-self: start; min-width: 180px; }
+
+.budget-results { display: grid; gap: 28px; }
+.budget-group { display: grid; gap: 12px; }
+.budget-group h3 { margin: 0; font-size: var(--text-h4); }
+.budget-group h3 span { color: var(--muted); font-weight: 500; }
+.budget-group-note, .budget-fine { margin: 0; color: var(--muted); font-size: var(--text-caption); }
+.budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-6);
+  margin: 0; padding: 0; list-style: none; }
+.budget-grid > li { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+.budget-grid .ui-card { height: 100%; }
+.budget-line { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--radius-md);
+  background: var(--surface); border: 1px solid var(--line); }
+.budget-line-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0;
+  font-variant-numeric: tabular-nums; }
+.budget-line-total > span:first-child { color: var(--muted); font-size: var(--text-caption); }
+.budget-line-total strong { color: var(--ink); font-size: 18px; }
+.budget-diff { margin-left: auto; font-size: var(--text-caption); font-weight: 700; }
+/* Mixed with --ink: plain --green is under 4.5:1 for small text on the light surface. */
+.budget-diff.is-left { color: color-mix(in srgb, var(--green) 65%, var(--ink)); }
+.budget-diff.is-over { color: var(--sun-ink); }
+.budget-line-meta { margin: 0; color: var(--text-secondary); font-size: var(--text-caption); }
+.budget-empty-hints { margin: 8px 0 0; padding-left: 18px; text-align: left; }
+
+@media (max-width: 900px) {
+  .budget-planner-card { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+}
+@media (max-width: 520px) {
+  .budget-party { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .budget-filters { grid-template-columns: 1fr; }
+  .budget-form > .btn { justify-self: stretch; }
+}

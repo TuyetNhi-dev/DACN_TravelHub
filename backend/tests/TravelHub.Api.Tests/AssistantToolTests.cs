@@ -171,6 +171,42 @@ public sealed class AssistantToolTests
     }
 
     [Fact]
+    public async Task Budget_tool_uses_the_budget_search_and_shows_the_chosen_departure_as_a_card()
+    {
+        var catalog = new FakeCatalog([]);
+        var tour = Tour("7", 1m) with { UpcomingDepartureDates = [new(2026, 12, 26)] };
+        catalog.Budget = new TourBudgetDto(10_000_000, "2 người lớn + 1 em bé",
+            [new BudgetTourDto(tour, "55", new(2026, 12, 26), 9_500_000, 500_000,
+                "Tổng dự kiến 9.500.000 ₫ cho 2 người lớn + 1 em bé · còn dư 500.000 ₫ · khởi hành 26/12")], []);
+        catalog.Seats.Add(new DepartureSeatsRow("7", new(2026, 12, 26), 4));
+        var (service, model) = Build(catalog, Call(AssistantToolbox.BudgetTours,
+            new { budget = 10_000_000, adults = 2, infants = 1, departureRegion = "hcm" }));
+
+        var reply = await service.ChatAsync(new("2 người lớn 1 bé, 10 triệu đi đâu?", null), CancellationToken.None);
+
+        Assert.Equal(new TourBudgetQuery("10000000", "2", null, "1", "hcm", null),
+            Assert.Single(catalog.BudgetQueries));
+        var fit = Assert.Single(LastResult(model).GetProperty("fits").EnumerateArray());
+        Assert.Equal(9_500_000m, fit.GetProperty("total").GetDecimal());
+        Assert.Contains("còn dư 500.000", fit.GetProperty("reason").GetString());
+        var card = Assert.Single(reply.Tours);
+        Assert.Equal((new DateOnly(2026, 12, 26), 4), (card.NextDepartureDate!.Value, card.AvailableSeats!.Value));
+    }
+
+    [Theory]
+    [InlineData("""{"adults":2}""")]
+    [InlineData("""{"budget":10000000,"adults":1,"infants":2}""")]
+    [InlineData("""{"budget":100000,"adults":1}""")]
+    public async Task Budget_tool_refuses_a_missing_budget_or_an_impossible_party(string args)
+    {
+        var call = new AiToolCall(AssistantToolbox.BudgetTours, JsonDocument.Parse(args).RootElement.Clone(), null);
+        var (service, model) = Build(new FakeCatalog([]), call);
+        var reply = await service.ChatAsync(new("Ngân sách?", null), CancellationToken.None);
+        Assert.True(LastResult(model).TryGetProperty("error", out _), args);
+        Assert.Empty(reply.Tours);
+    }
+
+    [Fact]
     public async Task Search_results_carry_the_tour_id_for_follow_up_tools()
     {
         var (service, model) = Build(new FakeCatalog([Tour("7", 1m)]),

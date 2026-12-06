@@ -88,6 +88,17 @@ internal sealed class FakeCatalog(IReadOnlyList<TourSummaryDto> tours) : ITourCa
         return Task.FromResult(Similar.GetValueOrDefault(tourId) ?? []);
     }
 
+    public List<TourBudgetQuery> BudgetQueries { get; } = [];
+    public TourBudgetDto Budget { get; set; } = new(0, "", [], []);
+
+    public Task<TourBudgetDto> BudgetAsync(TourBudgetQuery query, CancellationToken ct)
+    {
+        BudgetQueries.Add(query);
+        // Same validation as the real service, so bad arguments become a tool error.
+        TourBudgetRules.Validate(query, AssistantFakes.Today);
+        return Task.FromResult(Budget);
+    }
+
     public Task<IReadOnlyList<DepartureSeatsRow>> SeatsAsync(IReadOnlyList<string> tourIds, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<DepartureSeatsRow>>(Seats.Where(s => tourIds.Contains(s.TourId)).ToList());
 }
