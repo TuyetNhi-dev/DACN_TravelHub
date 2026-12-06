@@ -139,7 +139,7 @@ lượt đúng một lần; đơn đã thanh toán giữ lượt.
 
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
-| POST | `/api/assistant/chat` | `{ message, history }`; khách vãng lai dùng được, cần header CSRF. Trả `{ reply, tours, sources }`: `tours` là `TourSummaryDto` từ tìm kiếm tour, `sources` là liên kết trang FAQ/chính sách/cẩm nang. Câu hỏi rỗng hoặc quá 500 ký tự trả 400, quá 6 câu/phút trả 429, chưa có khóa Gemini/Gemini lỗi/quá 15 giây trả 503 (`code: assistant_unavailable`). Xem [cài đặt](../setup/ai-assistant.md). |
+| POST | `/api/assistant/chat` | `{ message, history }`; khách vãng lai dùng được, cần header CSRF. Trả `{ reply, tours, sources, followUps }`: `tours` là `{ tour, nextDepartureDate, availableSeats }` (`tour` là `TourSummaryDto` từ các công cụ tour, ngày và số chỗ của lịch đặt được gần nhất), `sources` là liên kết trang FAQ/chính sách/cẩm nang/kỳ nghỉ, `followUps` là 2–3 câu hỏi tiếp. Ở Development có thêm header `X-Assistant-Tools` (tên công cụ đã gọi, cho bộ đánh giá). Câu hỏi rỗng hoặc quá 500 ký tự trả 400, quá 6 câu/phút trả 429, chưa có khóa Gemini/Gemini lỗi/quá 15 giây trả 503 (`code: assistant_unavailable`). Xem [cài đặt](../setup/ai-assistant.md). |
 
 ## Check-in đoàn (migration 017)
 

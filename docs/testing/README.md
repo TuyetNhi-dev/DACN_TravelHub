@@ -62,3 +62,7 @@ sáng và tối ([theme](../design/theme.md)). Với mỗi trang:
 3. Đặt tour rồi để quá hạn → tác vụ nền hủy đơn, số chỗ trả lại đúng một lần.
 4. Đặt khách sạn/vé → nhân viên xác nhận trong `/admin/bookings` → khách thanh toán.
 5. Gửi yêu cầu dịch vụ không đăng nhập → nhân viên xử lý trong `/admin/service-requests`.
+
+## Trợ lý AI (chạy tay)
+
+Bộ 40 câu đánh giá Trợ lý Hành với Gemini thật, không chạy trong CI: [assistant-eval.md](assistant-eval.md).
