@@ -6,7 +6,7 @@ export type IconName =
   | "wifi" | "bed" | "bath" | "utensils" | "bell" | "waves" | "car" | "briefcase" | "accessibility" | "leaf"
   | "passport" | "cart" | "code" | "mail" | "compass" | "alert" | "lock" | "book" | "quote" | "sun"
   | "grid" | "logout" | "list" | "printer" | "download" | "panel" | "history" | "camera" | "scan" | "chat"
-  | "trash" | "expand" | "shrink";
+  | "trash" | "expand" | "shrink" | "phone";
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -43,6 +43,9 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     cart: <><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4" /><circle cx="9.5" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></>,
     menu: <path d="M4 7h16M4 12h16M4 17h16" />,
     close: <path d="M6 6l12 12M18 6 6 18" />,
+    phone: <path d={"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2"
+      + " 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3"
+      + "a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"} />,
     minus: <path d="M5 12h14" />,
     plus: <path d="M12 5v14M5 12h14" />,
     chevron: <path d="m9 18 6-6-6-6" />,
