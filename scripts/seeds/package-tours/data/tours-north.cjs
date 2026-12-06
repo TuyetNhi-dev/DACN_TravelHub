@@ -261,7 +261,8 @@ module.exports = [
     code: 'SH-MB-017', branch: 'HCM', tier: 'TC', transport: ['may-bay'], days: 4, nights: 3, dest: 'city-sa-pa',
     dow: 5,
     title: 'Hà Nội – Sa Pa – Fansipan 4 ngày 3 đêm',
-    photos: ['hanoi', 'sapa'],
+    // Sa Pa first: the cover is the first set's photo, and the tour is sold as a Sa Pa – Fansipan trip.
+    photos: ['sapa', 'hanoi'],
     highlights: 'Lăng Bác, phố cổ Hà Nội, bản Cát Cát, cáp treo Fansipan',
     itinerary: [
       ['TP. Hồ Chí Minh – Hà Nội – Sa Pa',
