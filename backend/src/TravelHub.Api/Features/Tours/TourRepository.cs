@@ -241,6 +241,59 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             reader.GetString("description"), reader.GetBoolean("is_included")), ct);
     }
 
+    /// <summary>
+    /// Open departures of published tours after today with at least <paramref name="seats"/> seats left (the
+    /// <see cref="TourService.IsBookable"/> rule), for the budget search; the remaining checks are TourBudgetRules.
+    /// <paramref name="text"/> narrows to a destination or tour name with the public search's match.
+    /// </summary>
+    public async Task<IReadOnlyList<BudgetDepartureRow>> ListBudgetDeparturesAsync(DateOnly today, int seats,
+        string? text, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand { Connection = connection };
+        var sql = new StringBuilder("""
+            SELECT d.tour_id, d.id, d.departure_date, l.name AS city, d.capacity - d.reserved_seats AS seats_left,
+                t.duration_days, d.adult_price, d.child_price, d.infant_price
+            FROM tour_departures d
+            JOIN tours t ON t.id = d.tour_id
+            JOIN locations destination ON destination.id = t.destination_id
+            JOIN locations l ON l.id = d.departure_location_id
+            WHERE t.status = 'published' AND d.status = 'open' AND d.departure_date > @today
+              AND d.capacity - d.reserved_seats >= @seats
+            """);
+        SqlFilter.AddIfPresent(sql, command, TourSearchSql.TextMatch, "@text",
+            text is null ? null : SqlText.Contains(text));
+        command.CommandText = sql.Append(" ORDER BY d.departure_date, d.id").ToString();
+        command.Parameters.AddWithValue("@today", today);
+        command.Parameters.AddWithValue("@seats", seats);
+        return await command.ReadAllAsync(reader => new BudgetDepartureRow(reader.GetUInt64("tour_id"),
+            reader.GetId("id"), reader.GetDateOnly("departure_date"), reader.GetString("city"),
+            reader.GetInt32("seats_left"), reader.GetInt32("duration_days"), reader.GetDecimal("adult_price"),
+            reader.GetNullableDecimal("child_price"), reader.GetNullableDecimal("infant_price")), ct);
+    }
+
+    /// <summary>
+    /// Seats left on the bookable departures (same rule as <see cref="TourService.IsBookable"/>) of the given tours,
+    /// soonest first: the assistant's tour cards show the seats of the date they display.
+    /// </summary>
+    public async Task<IReadOnlyList<DepartureSeatsRow>> ListBookableSeatsAsync(IReadOnlyList<ulong> tourIds,
+        DateOnly today, CancellationToken ct)
+    {
+        if (tourIds.Count == 0) return [];
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand { Connection = connection };
+        var names = tourIds.Select((_, i) => "@tour" + i).ToList();
+        command.CommandText = """
+            SELECT d.tour_id, d.departure_date, d.capacity - d.reserved_seats AS seats_left
+            FROM tour_departures d
+            WHERE d.status = 'open' AND d.departure_date > @today AND d.reserved_seats < d.capacity
+            """ + " AND d.tour_id IN (" + string.Join(", ", names) + ") ORDER BY d.departure_date, d.id";
+        for (var i = 0; i < tourIds.Count; i++) command.Parameters.AddWithValue(names[i], tourIds[i]);
+        command.Parameters.AddWithValue("@today", today);
+        return await command.ReadAllAsync(reader => new DepartureSeatsRow(
+            reader.GetId("tour_id"), reader.GetDateOnly("departure_date"), reader.GetInt32("seats_left")), ct);
+    }
+
     /// <summary>Departures from today on, excluding cancelled ones, which customers never need to see.</summary>
     public async Task<IReadOnlyList<TourDepartureRow>> ListUpcomingDeparturesAsync(
         ulong tourId, DateOnly today, CancellationToken ct)

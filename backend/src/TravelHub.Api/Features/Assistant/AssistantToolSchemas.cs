@@ -1,9 +1,10 @@
 using System.Text.Json;
+using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Assistant;
 
-/// <summary>JSON schemas of the two allowed tools, as the model sees them (OpenAPI-style lower-case types).</summary>
+/// <summary>JSON schemas of the allowed tools, as the model sees them (OpenAPI-style lower-case types).</summary>
 public static class AssistantToolSchemas
 {
     /// <summary>Same codes as the departure picker of the site (DepartureRegions).</summary>
@@ -46,7 +47,75 @@ public static class AssistantToolSchemas
                 properties = new Dictionary<string, object> { ["topic"] = Text("Chủ đề cần tra, ví dụ \"hủy tour\".") },
                 required = new[] { "topic" },
             })),
+        new(AssistantToolbox.GetTourDetail,
+            "Chi tiết một tour SàiHành: lịch trình, giá từ, dịch vụ bao gồm và không bao gồm. Dùng khi khách hỏi về "
+            + "một tour cụ thể đã có trong kết quả trước.",
+            TourIdSchema()),
+        new(AssistantToolbox.ListDepartures,
+            "Các ngày khởi hành còn chỗ của một tour: ngày đi, ngày về, nơi khởi hành, số chỗ còn, giá người lớn và "
+            + "trẻ em.",
+            TourIdSchema(new Dictionary<string, object>
+            {
+                ["month"] = Text("Chỉ lấy lịch trong tháng này, dạng YYYY-MM. Bỏ trống để lấy các ngày gần nhất."),
+            })),
+        new(AssistantToolbox.HolidayBreaks,
+            "Các kỳ nghỉ lễ sắp tới ở Việt Nam (ngày nghỉ theo luật cộng cuối tuần) và ngày nên xin nghỉ thêm để "
+            + "nối dài kỳ nghỉ.",
+            Schema(new
+            {
+                type = "object",
+                properties = new Dictionary<string, object>
+                {
+                    ["months"] = new
+                    {
+                        type = "integer", minimum = 1, maximum = AssistantHolidays.MaxMonths,
+                        description = "Số tháng tới cần xem, mặc định 12. Phải đủ để tới tháng khách hỏi.",
+                    },
+                },
+            })),
+        new(AssistantToolbox.BudgetTours,
+            "Gợi ý tour theo TỔNG ngân sách của cả nhóm: tính tổng tiền đúng như khi đặt (người lớn, trẻ em, em bé), "
+            + "trả về tour vừa ngân sách và tour vượt tối đa 10%, kèm tổng dự kiến và tiền dư.",
+            Schema(new
+            {
+                type = "object",
+                properties = new Dictionary<string, object>
+                {
+                    ["budget"] = new
+                    {
+                        type = "number", description = "Tổng ngân sách cả nhóm, VND (10 triệu = 10000000).",
+                    },
+                    ["adults"] = Count("Số người lớn, mặc định 1. Khách chỉ nói \"N người\" thì adults = N."),
+                    ["children"] = Count("Số trẻ em, chỉ khi khách nói rõ có trẻ em hoặc bé; không tự đoán."),
+                    ["infants"] = Count("Số em bé dưới 2 tuổi (tối đa bằng số người lớn)."),
+                    ["departureRegion"] = new
+                    {
+                        type = "string", @enum = RegionCodes,
+                        description = "Nơi khởi hành, cùng mã như search_tours. Bỏ trống nếu khách không nói.",
+                    },
+                    ["month"] = Text("Tháng khởi hành, dạng YYYY-MM. Bỏ trống nếu khách không nói."),
+                    ["destination"] = Text(
+                        "Điểm đến hoặc tên tour, ví dụ \"Đà Lạt\". Bỏ trống nếu khách không nói."),
+                },
+                required = new[] { "budget" },
+            })),
+        new(AssistantToolbox.SimilarTours,
+            "Gợi ý tour tương tự một tour (cùng điểm đến, bộ sưu tập, tháng khởi hành, thời lượng).",
+            TourIdSchema()),
     ];
+
+    private static JsonElement TourIdSchema(Dictionary<string, object>? extra = null)
+    {
+        var properties = new Dictionary<string, object>
+        {
+            ["tourId"] = Text("Mã số tour (trường id) lấy từ kết quả search_tours hoặc từ thẻ tour đã hiển thị."),
+        };
+        foreach (var (name, schema) in extra ?? []) properties[name] = schema;
+        return Schema(new { type = "object", properties, required = new[] { "tourId" } });
+    }
+
+    private static object Count(string description) =>
+        new { type = "integer", minimum = 0, maximum = BookingLimits.MaxTourTravelers, description };
 
     private static object Text(string description) => new { type = "string", description };
 

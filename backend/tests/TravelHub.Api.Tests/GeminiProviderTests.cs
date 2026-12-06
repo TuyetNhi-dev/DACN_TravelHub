@@ -37,7 +37,7 @@ public sealed class GeminiProviderTests
         Assert.Equal("Quy tắc", system.GetProperty("text").GetString());
         var names = body.GetProperty("tools")[0].GetProperty("functionDeclarations").EnumerateArray()
             .Select(d => d.GetProperty("name").GetString());
-        Assert.Equal([AssistantToolbox.SearchTours, AssistantToolbox.GetPolicy], names);
+        Assert.Equal(AssistantToolbox.Definitions.Select(d => d.Name), names);
         var contents = body.GetProperty("contents");
         Assert.Equal(3, contents.GetArrayLength());
         Assert.Equal("sig-abc", contents[1].GetProperty("parts")[0].GetProperty("thoughtSignature").GetString());

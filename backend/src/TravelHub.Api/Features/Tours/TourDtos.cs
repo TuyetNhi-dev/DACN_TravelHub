@@ -121,3 +121,6 @@ public static class DepartureStatus
     public const string Closed = "closed";
     public const string Cancelled = "cancelled";
 }
+
+/// <summary>Seats left on one bookable departure, keyed by tour (API id form).</summary>
+public sealed record DepartureSeatsRow(string TourId, DateOnly DepartureDate, int SeatsLeft);

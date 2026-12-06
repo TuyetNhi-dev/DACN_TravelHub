@@ -27,6 +27,9 @@ public static class TourEndpoints
         group.MapGet("/departures/upcoming", async (int? days, int? limit, TourService service,
             CancellationToken ct) =>
             Results.Ok(ListResponse<UpcomingDepartureDto>.From(await service.ListDepartingSoonAsync(days, limit, ct))));
+        group.MapGet("/budget", async ([AsParameters] TourBudgetQuery query, TourBudgetService service,
+                CancellationToken ct) =>
+            Results.Ok(new ItemResponse<TourBudgetDto>(await service.SuggestAsync(query, ct))));
         group.MapGet("/{id}", async (string id, TourService service, CancellationToken ct) =>
             Results.Ok(new ItemResponse<TourDetailDto>(await service.GetAsync(id, ct))));
 

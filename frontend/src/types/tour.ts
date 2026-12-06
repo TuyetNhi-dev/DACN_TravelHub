@@ -124,3 +124,26 @@ export interface TourCollectionDetail {
   collection: TourCollection;
   tours: TourSummary[];
 }
+
+/** Mirrors BudgetTourDto: the departure chosen for a tour and what the party would pay (no promotion). */
+export interface BudgetTour {
+  /** Its upcomingDepartureDates holds only the chosen date, so the card matches the total. */
+  tour: TourSummary;
+  departureId: string;
+  departureDate: string;
+  total: number;
+  /** Budget − total: what is left, negative when over budget. */
+  difference: number;
+  reason: string;
+}
+
+/** Mirrors TourBudgetDto (GET /api/tours/budget). */
+export interface TourBudget {
+  budget: number;
+  /** "2 người lớn + 1 trẻ em". */
+  party: string;
+  /** "Vừa ngân sách", at most 8. */
+  fits: BudgetTour[];
+  /** "Thêm chút nữa": at most 10% over, at most 3. */
+  stretch: BudgetTour[];
+}

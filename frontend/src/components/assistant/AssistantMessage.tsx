@@ -1,24 +1,41 @@
 import Link from "next/link";
+import { Carousel } from "@/components/ui/Carousel";
 import { Icon } from "@/components/ui/Icon";
+import { ASSISTANT_NAME } from "@/lib/assistant";
+import { formatTime } from "@/lib/format";
 import type { AssistantLine } from "@/types/assistant";
+import { AssistantAvatar } from "./AssistantAvatar";
+import { AssistantText } from "./AssistantText";
 import { AssistantTourCard } from "./AssistantTourCard";
 
-/** One bubble. The model's text is rendered as plain text (never HTML), cards and links from the API. */
+function SentAt({ sentAt }: { sentAt: string }) {
+  return <time className="assistant-time" dateTime={sentAt}>{formatTime(sentAt)}</time>;
+}
+
+/** One bubble. The model's text is rendered as React text (never HTML), cards and links from the API. */
 export function AssistantMessage({ line, onNavigate }: { line: AssistantLine; onNavigate: () => void }) {
   if (line.role === "user") {
-    return <li className="assistant-line is-user"><p className="assistant-bubble">{line.text}</p></li>;
+    return (
+      <li className="assistant-line is-user">
+        <p className="assistant-bubble"><span className="sr-only">Bạn: </span>{line.text}</p>
+        <SentAt sentAt={line.sentAt} />
+      </li>
+    );
   }
   return (
     <li className="assistant-line is-assistant">
-      <span className="assistant-avatar" aria-hidden="true"><Icon name="compass" size={16} /></span>
+      <AssistantAvatar />
       <div className="assistant-reply">
-        <p className="assistant-bubble"><span className="sr-only">Trợ lý: </span>{line.text}</p>
+        <div className="assistant-bubble">
+          <span className="sr-only">{ASSISTANT_NAME}: </span><AssistantText text={line.text} />
+        </div>
+        <SentAt sentAt={line.sentAt} />
         {line.tours.length > 0 && (
           <>
-            <ul className="assistant-tours" aria-label="Tour gợi ý">
-              {line.tours.map(tour => <AssistantTourCard key={tour.id} tour={tour} onOpen={onNavigate} />)}
-            </ul>
-            <p className="assistant-fine">Giá và lịch trên thẻ lấy trực tiếp từ hệ thống SàiHành.</p>
+            <Carousel label="Tour Hành gợi ý">
+              {line.tours.map(card => <AssistantTourCard key={card.tour.id} card={card} onOpen={onNavigate} />)}
+            </Carousel>
+            <p className="assistant-fine">Giá, lịch và số chỗ trên thẻ lấy trực tiếp từ hệ thống SàiHành.</p>
           </>
         )}
         {line.sources.length > 0 && (

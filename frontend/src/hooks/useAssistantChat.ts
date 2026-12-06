@@ -37,7 +37,8 @@ export function useAssistantChat() {
     if (!canSend(text) || sending) return false;
     const question = text.trim();
     const history = buildHistory(lines);
-    const asked: AssistantLine = { id: nextId.current++, role: "user", text: question, tours: [], sources: [] };
+    const asked: AssistantLine = { id: nextId.current++, role: "user", text: question,
+      sentAt: new Date().toISOString(), tours: [], sources: [], followUps: [] };
     setLines(current => [...current, asked]);
     setFailure(null);
     setSending(true);
@@ -45,7 +46,7 @@ export function useAssistantChat() {
     try {
       const reply = await askAssistant(question, history, pending.current.signal);
       setLines(current => [...current, { id: nextId.current++, role: "assistant", text: reply.reply,
-        tours: reply.tours, sources: reply.sources }]);
+        sentAt: new Date().toISOString(), tours: reply.tours, sources: reply.sources, followUps: reply.followUps }]);
       return true;
     } catch (caught) {
       if (pending.current?.signal.aborted) return false;

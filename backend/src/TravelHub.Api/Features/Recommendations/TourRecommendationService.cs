@@ -16,16 +16,30 @@ public sealed class TourRecommendationService(
 {
     public async Task<TourRecommendationsDto> GetAsync(string rawId, CancellationToken ct)
     {
-        var id = ResourceId.Parse(rawId, "id");
-        var today = clock.Today;
-        var catalogue = await profiles.ListProfilesAsync(today, ct);
-        var anchor = catalogue.FirstOrDefault(p => p.Id == id)
-            ?? throw ApiException.NotFound("Tour không tồn tại hoặc đã ngừng mở bán.");
+        var (anchor, catalogue, today) = await AnchorAsync(rawId, ct);
         var similar = await SimilarToursAsync(anchor, catalogue, today, ct);
         // Hotels and flights lead up to the next departure; a tour with none has nothing to plan around.
         if (anchor.Departures.Count == 0) return new TourRecommendationsDto(similar, [], []);
         var next = anchor.Departures[0];
         return new TourRecommendationsDto(similar, await HotelsAsync(next, ct), await FlightsAsync(next, ct));
+    }
+
+    /// <summary>Only the similar tours, without the hotel and flight lookups (the assistant's similar_tours).</summary>
+    public async Task<IReadOnlyList<RecommendedTourDto>> SimilarAsync(string rawId, CancellationToken ct)
+    {
+        var (anchor, catalogue, today) = await AnchorAsync(rawId, ct);
+        return await SimilarToursAsync(anchor, catalogue, today, ct);
+    }
+
+    private async Task<(TourProfile Anchor, IReadOnlyList<TourProfile> Catalogue, DateOnly Today)> AnchorAsync(
+        string rawId, CancellationToken ct)
+    {
+        var id = ResourceId.Parse(rawId, "id");
+        var today = clock.Today;
+        var catalogue = await profiles.ListProfilesAsync(today, ct);
+        var anchor = catalogue.FirstOrDefault(p => p.Id == id)
+            ?? throw ApiException.NotFound("Tour không tồn tại hoặc đã ngừng mở bán.");
+        return (anchor, catalogue, today);
     }
 
     private async Task<IReadOnlyList<RecommendedTourDto>> SimilarToursAsync(TourProfile anchor,

@@ -1,0 +1,426 @@
+{
+  "source": "frontend/src/lib/calendar/holiday-breaks.ts",
+  "breaks": [
+    {
+      "start": "2026-01-01",
+      "end": "2026-01-01",
+      "days": 1,
+      "holidayNames": [
+        "Tết Dương lịch"
+      ],
+      "scheduleNote": null,
+      "bridge": {
+        "leaveDate": "2026-01-02",
+        "start": "2026-01-01",
+        "end": "2026-01-04",
+        "days": 4
+      }
+    },
+    {
+      "start": "2026-02-14",
+      "end": "2026-02-19",
+      "days": 6,
+      "holidayNames": [
+        "Tết Nguyên Đán"
+      ],
+      "scheduleNote": "Luật quy định nghỉ Tết 5 ngày; lịch nghỉ cụ thể (ngày thứ 5, hoán đổi, nghỉ bù) do Thủ tướng công bố hằng năm.",
+      "bridge": {
+        "leaveDate": "2026-02-20",
+        "start": "2026-02-14",
+        "end": "2026-02-22",
+        "days": 9
+      }
+    },
+    {
+      "start": "2026-04-25",
+      "end": "2026-04-26",
+      "days": 2,
+      "holidayNames": [
+        "Giỗ Tổ Hùng Vương"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2026-04-30",
+      "end": "2026-05-03",
+      "days": 4,
+      "holidayNames": [
+        "Ngày Giải phóng miền Nam, thống nhất đất nước",
+        "Ngày Quốc tế Lao động"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2026-09-02",
+      "end": "2026-09-02",
+      "days": 1,
+      "holidayNames": [
+        "Quốc khánh"
+      ],
+      "scheduleNote": "Nghỉ 2 ngày: 2/9 và 1 ngày liền kề trước hoặc sau (1/9 hoặc 3/9) do Thủ tướng công bố hằng năm.",
+      "bridge": null
+    },
+    {
+      "start": "2026-11-24",
+      "end": "2026-11-24",
+      "days": 1,
+      "holidayNames": [
+        "Ngày Văn hóa Việt Nam"
+      ],
+      "scheduleNote": null,
+      "bridge": {
+        "leaveDate": "2026-11-23",
+        "start": "2026-11-21",
+        "end": "2026-11-24",
+        "days": 4
+      }
+    },
+    {
+      "start": "2027-01-01",
+      "end": "2027-01-03",
+      "days": 3,
+      "holidayNames": [
+        "Tết Dương lịch"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2027-02-05",
+      "end": "2027-02-08",
+      "days": 4,
+      "holidayNames": [
+        "Tết Nguyên Đán"
+      ],
+      "scheduleNote": "Luật quy định nghỉ Tết 5 ngày; lịch nghỉ cụ thể (ngày thứ 5, hoán đổi, nghỉ bù) do Thủ tướng công bố hằng năm.",
+      "bridge": null
+    },
+    {
+      "start": "2027-04-16",
+      "end": "2027-04-18",
+      "days": 3,
+      "holidayNames": [
+        "Giỗ Tổ Hùng Vương"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2027-04-30",
+      "end": "2027-05-02",
+      "days": 3,
+      "holidayNames": [
+        "Ngày Giải phóng miền Nam, thống nhất đất nước",
+        "Ngày Quốc tế Lao động"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2027-09-02",
+      "end": "2027-09-02",
+      "days": 1,
+      "holidayNames": [
+        "Quốc khánh"
+      ],
+      "scheduleNote": "Nghỉ 2 ngày: 2/9 và 1 ngày liền kề trước hoặc sau (1/9 hoặc 3/9) do Thủ tướng công bố hằng năm.",
+      "bridge": {
+        "leaveDate": "2027-09-03",
+        "start": "2027-09-02",
+        "end": "2027-09-05",
+        "days": 4
+      }
+    },
+    {
+      "start": "2027-11-24",
+      "end": "2027-11-24",
+      "days": 1,
+      "holidayNames": [
+        "Ngày Văn hóa Việt Nam"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2028-01-01",
+      "end": "2028-01-02",
+      "days": 2,
+      "holidayNames": [
+        "Tết Dương lịch"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2028-01-25",
+      "end": "2028-01-30",
+      "days": 6,
+      "holidayNames": [
+        "Tết Nguyên Đán"
+      ],
+      "scheduleNote": "Luật quy định nghỉ Tết 5 ngày; lịch nghỉ cụ thể (ngày thứ 5, hoán đổi, nghỉ bù) do Thủ tướng công bố hằng năm.",
+      "bridge": {
+        "leaveDate": "2028-01-24",
+        "start": "2028-01-22",
+        "end": "2028-01-30",
+        "days": 9
+      }
+    },
+    {
+      "start": "2028-04-04",
+      "end": "2028-04-04",
+      "days": 1,
+      "holidayNames": [
+        "Giỗ Tổ Hùng Vương"
+      ],
+      "scheduleNote": null,
+      "bridge": {
+        "leaveDate": "2028-04-03",
+        "start": "2028-04-01",
+        "end": "2028-04-04",
+        "days": 4
+      }
+    },
+    {
+      "start": "2028-04-29",
+      "end": "2028-05-01",
+      "days": 3,
+      "holidayNames": [
+        "Ngày Giải phóng miền Nam, thống nhất đất nước",
+        "Ngày Quốc tế Lao động"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2028-09-02",
+      "end": "2028-09-03",
+      "days": 2,
+      "holidayNames": [
+        "Quốc khánh"
+      ],
+      "scheduleNote": "Nghỉ 2 ngày: 2/9 và 1 ngày liền kề trước hoặc sau (1/9 hoặc 3/9) do Thủ tướng công bố hằng năm.",
+      "bridge": null
+    },
+    {
+      "start": "2028-11-24",
+      "end": "2028-11-26",
+      "days": 3,
+      "holidayNames": [
+        "Ngày Văn hóa Việt Nam"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2028-12-30",
+      "end": "2029-01-01",
+      "days": 3,
+      "holidayNames": [
+        "Tết Dương lịch"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2029-02-10",
+      "end": "2029-02-15",
+      "days": 6,
+      "holidayNames": [
+        "Tết Nguyên Đán"
+      ],
+      "scheduleNote": "Luật quy định nghỉ Tết 5 ngày; lịch nghỉ cụ thể (ngày thứ 5, hoán đổi, nghỉ bù) do Thủ tướng công bố hằng năm.",
+      "bridge": {
+        "leaveDate": "2029-02-16",
+        "start": "2029-02-10",
+        "end": "2029-02-18",
+        "days": 9
+      }
+    },
+    {
+      "start": "2029-04-21",
+      "end": "2029-04-23",
+      "days": 3,
+      "holidayNames": [
+        "Giỗ Tổ Hùng Vương"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2029-04-28",
+      "end": "2029-05-01",
+      "days": 4,
+      "holidayNames": [
+        "Ngày Giải phóng miền Nam, thống nhất đất nước",
+        "Ngày Quốc tế Lao động"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2029-09-01",
+      "end": "2029-09-02",
+      "days": 2,
+      "holidayNames": [
+        "Quốc khánh"
+      ],
+      "scheduleNote": "Nghỉ 2 ngày: 2/9 và 1 ngày liền kề trước hoặc sau (1/9 hoặc 3/9) do Thủ tướng công bố hằng năm.",
+      "bridge": null
+    },
+    {
+      "start": "2029-11-24",
+      "end": "2029-11-25",
+      "days": 2,
+      "holidayNames": [
+        "Ngày Văn hóa Việt Nam"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2030-01-01",
+      "end": "2030-01-01",
+      "days": 1,
+      "holidayNames": [
+        "Tết Dương lịch"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2030-02-01",
+      "end": "2030-02-04",
+      "days": 4,
+      "holidayNames": [
+        "Tết Nguyên Đán"
+      ],
+      "scheduleNote": "Luật quy định nghỉ Tết 5 ngày; lịch nghỉ cụ thể (ngày thứ 5, hoán đổi, nghỉ bù) do Thủ tướng công bố hằng năm.",
+      "bridge": null
+    },
+    {
+      "start": "2030-04-12",
+      "end": "2030-04-14",
+      "days": 3,
+      "holidayNames": [
+        "Giỗ Tổ Hùng Vương"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2030-04-30",
+      "end": "2030-05-01",
+      "days": 2,
+      "holidayNames": [
+        "Ngày Giải phóng miền Nam, thống nhất đất nước",
+        "Ngày Quốc tế Lao động"
+      ],
+      "scheduleNote": null,
+      "bridge": {
+        "leaveDate": "2030-04-29",
+        "start": "2030-04-27",
+        "end": "2030-05-01",
+        "days": 5
+      }
+    },
+    {
+      "start": "2030-08-31",
+      "end": "2030-09-02",
+      "days": 3,
+      "holidayNames": [
+        "Quốc khánh"
+      ],
+      "scheduleNote": "Nghỉ 2 ngày: 2/9 và 1 ngày liền kề trước hoặc sau (1/9 hoặc 3/9) do Thủ tướng công bố hằng năm.",
+      "bridge": null
+    },
+    {
+      "start": "2030-11-23",
+      "end": "2030-11-24",
+      "days": 2,
+      "holidayNames": [
+        "Ngày Văn hóa Việt Nam"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2031-01-01",
+      "end": "2031-01-01",
+      "days": 1,
+      "holidayNames": [
+        "Tết Dương lịch"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    },
+    {
+      "start": "2031-01-22",
+      "end": "2031-01-26",
+      "days": 5,
+      "holidayNames": [
+        "Tết Nguyên Đán"
+      ],
+      "scheduleNote": "Luật quy định nghỉ Tết 5 ngày; lịch nghỉ cụ thể (ngày thứ 5, hoán đổi, nghỉ bù) do Thủ tướng công bố hằng năm.",
+      "bridge": null
+    },
+    {
+      "start": "2031-04-01",
+      "end": "2031-04-01",
+      "days": 1,
+      "holidayNames": [
+        "Giỗ Tổ Hùng Vương"
+      ],
+      "scheduleNote": null,
+      "bridge": {
+        "leaveDate": "2031-03-31",
+        "start": "2031-03-29",
+        "end": "2031-04-01",
+        "days": 4
+      }
+    },
+    {
+      "start": "2031-04-30",
+      "end": "2031-05-01",
+      "days": 2,
+      "holidayNames": [
+        "Ngày Giải phóng miền Nam, thống nhất đất nước",
+        "Ngày Quốc tế Lao động"
+      ],
+      "scheduleNote": null,
+      "bridge": {
+        "leaveDate": "2031-05-02",
+        "start": "2031-04-30",
+        "end": "2031-05-04",
+        "days": 5
+      }
+    },
+    {
+      "start": "2031-09-02",
+      "end": "2031-09-02",
+      "days": 1,
+      "holidayNames": [
+        "Quốc khánh"
+      ],
+      "scheduleNote": "Nghỉ 2 ngày: 2/9 và 1 ngày liền kề trước hoặc sau (1/9 hoặc 3/9) do Thủ tướng công bố hằng năm.",
+      "bridge": {
+        "leaveDate": "2031-09-01",
+        "start": "2031-08-30",
+        "end": "2031-09-02",
+        "days": 4
+      }
+    },
+    {
+      "start": "2031-11-22",
+      "end": "2031-11-24",
+      "days": 3,
+      "holidayNames": [
+        "Ngày Văn hóa Việt Nam"
+      ],
+      "scheduleNote": null,
+      "bridge": null
+    }
+  ]
+}

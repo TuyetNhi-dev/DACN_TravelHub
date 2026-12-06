@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useAssistantChat } from "@/hooks/useAssistantChat";
+import { ASSISTANT_TITLE } from "@/lib/assistant";
 import { ASSISTANT_PANEL_ID, AssistantPanel } from "./AssistantPanel";
 import "@/styles/assistant.css";
 
@@ -31,9 +32,9 @@ export function AssistantLauncher() {
       {mounted && <AssistantPanel open={open} chat={chat} onClose={close} />}
       <button ref={button} type="button" className={open ? "assistant-fab is-open" : "assistant-fab"} onClick={toggle}
         aria-expanded={open} aria-controls={mounted ? ASSISTANT_PANEL_ID : undefined}
-        aria-label={open ? "Đóng trợ lý" : "Mở trợ lý tư vấn"}>
+        aria-label={open ? "Đóng trợ lý" : `Mở ${ASSISTANT_TITLE}`}>
         <Icon name={open ? "close" : "chat"} size={22} />
-        <span className="assistant-fab-label">Trợ lý</span>
+        <span className="assistant-fab-label">Hỏi Hành</span>
       </button>
     </>
   );

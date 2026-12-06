@@ -41,12 +41,20 @@ Các khóa không bí mật, có mặc định (chỉ đặt khi cần đổi):
 
 - Khóa gửi qua header `x-goog-api-key`, không nằm trong URL nên không lọt vào log. Log chỉ ghi mã HTTP và trạng thái
   lỗi của Google, không ghi nội dung câu hỏi hay khóa.
-- Model chỉ được gọi 2 công cụ: `search_tours` (cùng bộ lọc với trang `/tour`) và `get_policy` (FAQ, chính sách,
-  cẩm nang). Công cụ khác bị từ chối, không chạy.
-- Thẻ tour hiển thị từ dữ liệu hệ thống (DTO), không từ chữ model viết. Model không nhận giá và ngày khởi hành nên
-  không lặp lại được; nó được dặn mời khách xem thẻ.
+- Trợ lý tên "Hành". Model chỉ được gọi 6 công cụ: `search_tours` (cùng bộ lọc với trang `/tour`), `get_policy`
+  (FAQ, chính sách, cẩm nang), `get_tour_detail` và `list_departures` (như trang chi tiết tour), `similar_tours`
+  (gợi ý 9.3) và `holiday_breaks` (dữ liệu trang `/ky-nghi`). Công cụ khác bị từ chối, không chạy. Không công cụ nào
+  đọc tài khoản, đơn hàng hay thông tin khách.
+- Thẻ tour (ảnh, ngày khởi hành gần nhất, giá, số chỗ còn) hiển thị từ dữ liệu hệ thống, không từ chữ model viết.
+  `search_tours` không trả giá và ngày cho model; giá, ngày, số chỗ chỉ đến từ `get_tour_detail`/`list_departures`.
+- Câu du lịch chung (thời tiết, món ăn, đồ mang theo) được trả lời bằng kiến thức của model, luôn kèm câu "Thông tin
+  tham khảo, bạn nên kiểm tra lại trước chuyến đi." Câu ngoài du lịch, hỏi thông tin khách khác, nhờ đặt chỗ hoặc
+  thanh toán thay: từ chối và đưa hotline.
+- Sau mỗi câu trả lời có 2–3 nút "hỏi tiếp" do backend sinh theo quy tắc (`AssistantFollowUps`), không gọi model thêm.
 - Tối đa 3 vòng gọi công cụ, cả lượt có hạn 15 giây; câu hỏi tối đa 500 ký tự; mỗi người dùng (hoặc mỗi IP với khách
-  vãng lai) tối đa 6 câu mỗi phút. Không lưu lịch sử chat trên server; trình duyệt gửi lại vài dòng gần nhất.
+  vãng lai) tối đa 6 câu mỗi phút. Không lưu lịch sử chat trên server; trình duyệt gửi lại tối đa 6 dòng gần nhất
+  (tổng ≤ 4000 ký tự, kèm mã số các thẻ tour đã hiện để hỏi tiếp được).
+- Chất lượng câu trả lời: bộ 40 câu và script chạy tay ở [assistant-eval.md](../testing/assistant-eval.md).
 
 ## 4. Cập nhật nội dung tri thức
 
@@ -57,7 +65,9 @@ xong, chạy trong `frontend/`:
 npm run export:assistant-knowledge
 ```
 
-Lệnh ghi lại `backend/src/TravelHub.Api/Features/Assistant/assistant-knowledge.json` (nhúng vào backend khi build).
+Lệnh ghi lại `backend/src/TravelHub.Api/Features/Assistant/assistant-knowledge.json` và `assistant-holidays.json`
+(kỳ nghỉ lễ 2026–2031 tính bằng cùng lib với trang `/ky-nghi`), cả hai nhúng vào backend khi build. Chạy lại khi sửa
+lịch ngày lễ, và mở rộng năm trong `frontend/scripts/assistant-holidays.cjs` trước 2031.
 Test `tests/assistant-knowledge.test.cjs` báo lỗi nếu quên chạy lệnh này.
 
 ## 5. Kiểm tra nhanh

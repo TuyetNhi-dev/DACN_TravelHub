@@ -30,9 +30,12 @@ Hướng dẫn: [docs/setup/ai-assistant.md](../setup/ai-assistant.md).
 
 - Backend `Features/Assistant/`: `IAiProvider` + adapter `GeminiProvider`; `AssistantService` cho tối đa 3 vòng
   công cụ rồi một lần gọi cuối không công cụ, hạn 15 giây cả lượt; lỗi, thiếu khóa hay quá hạn trả 503.
-- Công cụ: `search_tours` (qua `TourService`, cùng bộ lọc `/tour`) và `get_policy` (kho tri thức xuất từ
-  `frontend/src/data` bằng `npm run export:assistant-knowledge`). Công cụ khác bị từ chối không chạy.
-- Model không nhận giá và ngày; thẻ tour render từ `TourSummaryDto`. Email, số điện thoại trong câu hỏi bị che trước
+- Công cụ: `search_tours` (qua `TourService`, cùng bộ lọc `/tour`), `get_policy` (kho tri thức xuất từ
+  `frontend/src/data` bằng `npm run export:assistant-knowledge`), `get_tour_detail`, `list_departures`,
+  `similar_tours` (dùng lại `TourRecommendationService`) và `holiday_breaks` (JSON xuất từ lib `/ky-nghi`). Công cụ
+  khác bị từ chối không chạy.
+- `search_tours` không đưa giá và ngày cho model; thẻ tour render từ `AssistantTourCardDto` (tour + ngày gần nhất +
+  số chỗ còn đọc sau lượt). Email, số điện thoại trong câu hỏi bị che trước
   khi gửi; không đọc tài khoản hay đơn. Rate limit 6 câu/phút theo người dùng hoặc IP; câu hỏi ≤ 500 ký tự.
 - Giao diện: nút "Trợ lý" nổi góc phải mọi trang khách, panel góc phải (desktop) hoặc toàn màn hình (điện thoại),
   3 câu gợi ý, trạng thái đang trả lời/lỗi/không khả dụng (kèm liên kết tìm tour thường).

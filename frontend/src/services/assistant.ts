@@ -1,15 +1,24 @@
 import { apiPost } from "@/lib/api-client";
-import { itemEnvelope, list, str, type Row } from "@/lib/decode";
+import { invalid, isRecord, itemEnvelope, list, optIsoDate, optNum, str, type Row } from "@/lib/decode";
 import { decodeTour } from "@/services/tours";
-import type { AssistantHistoryItem, AssistantReply } from "@/types/assistant";
+import type { AssistantHistoryItem, AssistantReply, AssistantTourCard } from "@/types/assistant";
 
 const RESOURCE = "trợ lý";
+
+function decodeCard(row: Row): AssistantTourCard {
+  return {
+    tour: isRecord(row.tour) ? decodeTour(row.tour) : invalid(RESOURCE),
+    nextDepartureDate: optIsoDate(row, "nextDepartureDate", RESOURCE),
+    availableSeats: optNum(row, "availableSeats", RESOURCE),
+  };
+}
 
 function decodeReply(row: Row): AssistantReply {
   return {
     reply: str(row, "reply", RESOURCE),
-    tours: list(row.tours, decodeTour, RESOURCE),
+    tours: list(row.tours, decodeCard, RESOURCE),
     sources: list(row.sources, s => ({ title: str(s, "title", RESOURCE), url: str(s, "url", RESOURCE) }), RESOURCE),
+    followUps: Array.isArray(row.followUps) ? row.followUps.filter(item => typeof item === "string") : [],
   };
 }
 

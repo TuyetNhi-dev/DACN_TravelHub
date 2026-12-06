@@ -48,7 +48,7 @@ public static class ServiceRegistration
         services.AddSingleton<VietnamClock>();
         services.AddScoped<AntiforgeryFilter>();
 
-        services.AddScoped<TourRepository>().AddScoped<TourService>();
+        services.AddScoped<TourRepository>().AddScoped<TourService>().AddScoped<TourBudgetService>();
         services.AddScoped<TourCollectionRepository>().AddScoped<TourCollectionService>();
         services.AddScoped<HotelRepository>().AddScoped<HotelService>();
         services.AddScoped<FlightRepository>().AddScoped<FlightService>();
@@ -134,6 +134,7 @@ public static class ServiceRegistration
             client.Timeout = AssistantRules.Timeout + TimeSpan.FromSeconds(5);
         });
         services.AddSingleton(_ => AssistantKnowledge.LoadEmbedded());
+        services.AddSingleton(_ => AssistantHolidays.LoadEmbedded());
         services.AddScoped<ITourCatalog, TourCatalog>().AddScoped<AssistantToolbox>().AddScoped<AssistantService>();
     }
 
