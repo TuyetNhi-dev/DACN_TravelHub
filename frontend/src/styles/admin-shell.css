@@ -53,7 +53,9 @@
 .adm-chart-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 0; padding: 0; list-style: none; }
 .adm-chart-legend li { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); font-size: 13px; }
 .adm-chart-legend span { width: 10px; height: 10px; border-radius: 3px; }
-.adm-dashboard-columns { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 16px; }
+/* align-items: start: the to-do panel keeps its own height instead of stretching to the departures list. */
+.adm-dashboard-columns { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 16px;
+  align-items: start; }
 .adm-todo-list, .adm-upcoming-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .adm-todo-list a, .adm-upcoming-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--text-secondary); }
