@@ -47,3 +47,10 @@ test('date chips show the first dates and count the rest', () => {
   assert.deepEqual(plain(lib.departureChips(dates, 4)), { shown: dates, hidden: 0 });
   assert.equal(lib.shortDate('2027-01-06'), '06/01');
 });
+
+test('the departure region dialog opens by itself only on the home page and the tour list', () => {
+  for (const path of ['/', '/tour', '/tour/']) assert.equal(departure.promptsForRegion(path), true, path);
+  for (const path of ['/tour/1', '/dang-nhap', '/admin', '/khach-san']) {
+    assert.equal(departure.promptsForRegion(path), false, path);
+  }
+});

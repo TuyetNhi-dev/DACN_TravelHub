@@ -2,7 +2,10 @@
 import {
   createContext, useContext, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject,
 } from "react";
-import { DEPARTURE_STORAGE_KEY, regionLabel, regions, validRegion, type Region } from "@/lib/tours/departure-region";
+import { usePathname } from "next/navigation";
+import {
+  DEPARTURE_STORAGE_KEY, promptsForRegion, regionLabel, regions, validRegion, type Region,
+} from "@/lib/tours/departure-region";
 import { Icon } from "@/components/ui/Icon";
 
 interface DepartureContextValue {
@@ -40,12 +43,20 @@ function restoreOverflow(previous: RefObject<string | null>) {
   previous.current = null;
 }
 
+/** The region saved by an earlier visit, or null when nothing (valid) is saved or storage is blocked. */
+function readSavedRegion(): Region | null {
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(DEPARTURE_STORAGE_KEY); } catch { /* Session still works. */ }
+  return validRegion(saved) ? saved : null;
+}
+
 /**
- * The chosen region, kept in localStorage when the browser allows it. The first visit (nothing saved) opens the
- * dialog; while it is open the page behind does not scroll.
+ * The chosen region, kept in localStorage when the browser allows it. Until a region has been chosen once, the
+ * dialog opens by itself on the pages it filters; while it is open the page behind does not scroll.
  */
 function useDepartureChoice() {
   const [region, setRegion] = useState<Region | null>(null);
+  const [needsChoice, setNeedsChoice] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const previousOverflow = useRef<string | null>(null);
   const sessionChoice = useRef<Region>("all");
@@ -59,6 +70,7 @@ function useDepartureChoice() {
   function choose(value: Region) {
     sessionChoice.current = value;
     setRegion(value);
+    setNeedsChoice(false);
     try { localStorage.setItem(DEPARTURE_STORAGE_KEY, value); setStorageWarning(false); }
     catch { setStorageWarning(true); }
     dialog.current?.close();
@@ -69,19 +81,26 @@ function useDepartureChoice() {
     // Hydrate from browser storage without changing the server's first-render markup.
     void Promise.resolve().then(() => {
       if (!active) return;
-      let saved: string | null = null;
-      try { saved = localStorage.getItem(DEPARTURE_STORAGE_KEY); } catch { /* Session still works. */ }
-      const value = validRegion(saved) ? saved : "all";
-      sessionChoice.current = value;
-      setRegion(value);
-      if (!validRegion(saved)) open();
+      const saved = readSavedRegion();
+      sessionChoice.current = saved ?? "all";
+      setRegion(saved ?? "all");
+      setNeedsChoice(saved === null);
     });
     return () => {
       active = false;
       restoreOverflow(previousOverflow);
     };
   }, []);
+  useFirstVisitPrompt(needsChoice, open);
   return { region, choose, open, dialog, sessionChoice, storageWarning };
+}
+
+/** Also covers arriving on a tour page first: the dialog waits until the visitor reaches the home page or list. */
+function useFirstVisitPrompt(needsChoice: boolean, open: () => void) {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (needsChoice && promptsForRegion(pathname)) open();
+  }, [needsChoice, pathname, open]);
 }
 
 interface DepartureDialogProps {

@@ -15,6 +15,11 @@ export const validRegion = (value: unknown): value is Region =>
 export const regionLabel = (region: Region) =>
   regions.find(item => item.id === region)?.label || "Tất cả điểm khởi hành";
 
+// Pages where choosing a departure region changes what is listed. A tour detail page or the checkout has nothing
+// to filter, so a first visit there must not be interrupted by the region dialog.
+const REGION_PROMPT_PATHS = new Set(["/", "/tour"]);
+export const promptsForRegion = (pathname: string) => REGION_PROMPT_PATHS.has(pathname.replace(/\/+$/, "") || "/");
+
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[.,-]/g, " ")
   .replace(/^(thanh pho|tinh|tp)\s*/, "").replace(/\s+/g, " ").trim();
