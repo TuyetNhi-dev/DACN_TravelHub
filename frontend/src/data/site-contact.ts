@@ -19,4 +19,11 @@ export const SITE_CONTACT = {
   githubUrl: "https://github.com/TuyetNhi-dev/DACN_TravelHub",
   /** Where the hotline button leads: the help page section that explains the simulated contact. */
   contactHref: "/tro-giup#lien-he",
+  /**
+   * Demo links of the floating "Liên hệ" button. SàiHành has no real Zalo Official Account or Facebook page, and a
+   * made-up zalo.me/m.me address could belong to a real person, so both lead to the simulated contact section.
+   * With real channels: https://zalo.me/<OA id> and https://m.me/<page>; they then open in a new tab.
+   */
+  zaloHref: "/tro-giup#lien-he",
+  messengerHref: "/tro-giup#lien-he",
 } as const;

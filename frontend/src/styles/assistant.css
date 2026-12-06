@@ -1,8 +1,11 @@
 /* Assistant: floating button + chat panel on customer pages. Colours from tokens.css (both themes).
    Layers: above the fixed bottom bars (40) and the header (50), below toasts (90). */
 
-.assistant-fab { position: fixed; z-index: 70; right: max(20px, env(safe-area-inset-right));
-  bottom: calc(20px + env(safe-area-inset-bottom)); min-height: 56px; display: inline-flex; align-items: center;
+/* The dock holds the floating button and the contact list above it, so both move together. */
+.contact-dock { position: fixed; z-index: 70; right: max(20px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end;
+  gap: 12px; }
+.assistant-fab { min-height: 56px; display: inline-flex; align-items: center;
   gap: 8px;
   padding: 0 20px 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--brand);
   color: var(--on-brand);
@@ -156,11 +159,30 @@
   font-size: var(--text-caption); }
 .assistant-count { margin-left: auto; order: 2; font-variant-numeric: tabular-nums; }
 
+/* ---------- Contact list above the floating button ---------- */
+.contact-menu { width: min(300px, calc(100vw - 40px)); padding: 8px; background: var(--panel);
+  border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  animation: assistant-in var(--duration-fast) var(--ease-out); }
+.contact-menu[hidden] { display: none; }
+.contact-menu ul { margin: 0; padding: 0; list-style: none; }
+.contact-item { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: inherit;
+  text-align: left; text-decoration: none; cursor: pointer; }
+.contact-item:hover { background: var(--line-subtle); }
+.contact-item:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.contact-item > span:last-child { display: grid; min-width: 0; }
+.contact-item strong { font-weight: var(--weight-bold); }
+.contact-item small { color: var(--muted); font-size: var(--text-caption); }
+.contact-badge { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%;
+  background: var(--surface); color: var(--ink); font-weight: var(--weight-bold); }
+.contact-item.is-assistant .contact-badge { background: var(--brand); color: var(--on-brand); }
+.contact-note { margin: 4px 10px 2px; color: var(--muted); font-size: var(--text-caption); }
+
 /* ---------- Bottom bars of the tour page and cart on phones: lift the button above them ---------- */
 @media (max-width: 700px) {
-  body:has(.mobile-book-bar) .assistant-fab { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  body:has(.mobile-book-bar) .contact-dock { bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
-@media (max-width: 767px) { body:has(.cart-summary) .assistant-fab { bottom: calc(150px + env(safe-area-inset-bottom));
+@media (max-width: 767px) { body:has(.cart-summary) .contact-dock { bottom: calc(150px + env(safe-area-inset-bottom));
   } }
 
 /* ---------- Phones: icon-only button, full-screen panel ---------- */
@@ -176,6 +198,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .assistant-panel, .assistant-typing i { animation: none; }
+  .contact-menu { animation: none; }
   .assistant-fab, .assistant-chips-list button, .assistant-chevron { transition: none; }
   .assistant-fab:hover { transform: none; }
 }
