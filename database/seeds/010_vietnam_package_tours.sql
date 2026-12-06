@@ -1078,11 +1078,11 @@ WHERE @tour IS NOT NULL;
 INSERT INTO tour_images (tour_id, image_url, alt_text, sort_order)
 SELECT @tour, v.image_url, v.alt_text, v.sort_order
 FROM (VALUES
-  ROW('https://images.unsplash.com/photo-1778809848221-effdbae7037d?auto=format&fit=crop&w=1920&q=80', 'Hà Nội: Phố cổ với cửa hàng và đèn lồng', 10),
-  ROW('https://images.unsplash.com/photo-1531737212413-667205e1cda7?auto=format&fit=crop&w=1920&q=80', 'Sa Pa: Núi đồi trùng điệp nhìn từ trên cao', 20),
-  ROW('https://images.unsplash.com/photo-1616438096679-620332ede3a2?auto=format&fit=crop&w=1920&q=80', 'Hà Nội: Người đội nón lá gánh hàng trên phố', 30),
-  ROW('https://images.unsplash.com/photo-1480996408299-fc0e830b5db1?auto=format&fit=crop&w=1920&q=80', 'Sa Pa: Núi xanh nhìn từ trên cao', 40),
-  ROW('https://images.unsplash.com/photo-1599708153386-62bf3f035c78?auto=format&fit=crop&w=1920&q=80', 'Hà Nội: Công trình kiến trúc cổ giữa hàng cây xanh', 50)
+  ROW('https://images.unsplash.com/photo-1531737212413-667205e1cda7?auto=format&fit=crop&w=1920&q=80', 'Sa Pa: Núi đồi trùng điệp nhìn từ trên cao', 10),
+  ROW('https://images.unsplash.com/photo-1778809848221-effdbae7037d?auto=format&fit=crop&w=1920&q=80', 'Hà Nội: Phố cổ với cửa hàng và đèn lồng', 20),
+  ROW('https://images.unsplash.com/photo-1480996408299-fc0e830b5db1?auto=format&fit=crop&w=1920&q=80', 'Sa Pa: Núi xanh nhìn từ trên cao', 30),
+  ROW('https://images.unsplash.com/photo-1616438096679-620332ede3a2?auto=format&fit=crop&w=1920&q=80', 'Hà Nội: Người đội nón lá gánh hàng trên phố', 40),
+  ROW('https://images.unsplash.com/photo-1698809807686-42a1f8e14ea3?auto=format&fit=crop&w=1920&q=80', 'Sa Pa: Cáp treo vượt trên biển mây', 50)
 ) AS v (image_url, alt_text, sort_order)
 WHERE @tour IS NOT NULL;
 

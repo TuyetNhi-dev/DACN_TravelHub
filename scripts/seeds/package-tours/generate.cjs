@@ -21,9 +21,9 @@ const tours = ['north', 'central', 'south'].flatMap(region => require(`./data/to
 function loadFrontend() {
   const { loadTs } = require(path.join(REPO, 'frontend/tests/load-ts.cjs'));
   const source = file => path.join(REPO, 'frontend/src', file);
-  const lunar = loadTs(source('lib/lunar-calendar.ts'));
+  const lunar = loadTs(source('lib/calendar/lunar.ts'));
   return {
-    holidays: loadTs(source('lib/vn-holidays.ts'), { '@/lib/lunar-calendar': lunar }),
+    holidays: loadTs(source('lib/calendar/vn-holidays.ts'), { '@/lib/calendar/lunar': lunar }),
     photoLibrary: loadTs(source('data/photo-library.ts')).photoLibrary,
   };
 }

@@ -85,6 +85,18 @@ Mọi ảnh trên website lấy từ [Unsplash](https://unsplash.com) theo [Gi�
 | room | Phòng ngủ hiện đại có nội thất gỗ và ánh sáng tự nhiên | Marcel Strauß | [unsplash.com/photos/CMHgRFDANH8](https://unsplash.com/photos/CMHgRFDANH8) |
 | room | Phòng ngủ giường lớn nhìn ra vườn | João Emanuel | [unsplash.com/photos/0ppqZpWTkXE](https://unsplash.com/photos/0ppqZpWTkXE) |
 
+## Ảnh bìa tour trong seed
+
+Seed 008 và 010 chỉ dùng ảnh trong bảng trên; ảnh đầu tiên (`sort_order` nhỏ nhất) là ảnh bìa. Thứ tự bộ ảnh của
+mỗi tour 010 khai báo ở trường `photos` trong `scripts/seeds/package-tours/data/tours-*.cjs`: bộ đứng đầu cho ảnh bìa.
+
+| Ngày | Tour | Thay đổi | Ảnh bìa mới |
+|---|---|---|---|
+| 06/12/2026 | SH-MB-017 Hà Nội – Sa Pa – Fansipan 4 ngày 3 đêm | Ảnh bìa cũ là phố cổ Hà Nội có đèn lồng (bộ `hanoi`), dễ nhầm với Hội An và không nói lên tour Sa Pa. Đổi thứ tự thành `['sapa', 'hanoi']`; bộ ảnh thêm "Cáp treo vượt trên biển mây" (Vivu Vietnam, [unsplash.com/photos/4yV0yDIOWis](https://unsplash.com/photos/4yV0yDIOWis)) | Sa Pa: Núi đồi trùng điệp nhìn từ trên cao, tác giả JB, [unsplash.com/photos/3VK6Urf2vE8](https://unsplash.com/photos/3VK6Urf2vE8) |
+
+DB đã chạy seed 010 trước ngày này không tự nhận thay đổi (seed bỏ qua tour đã có mã); cập nhật 5 dòng `tour_images`
+của SH-MB-017 cho khớp file seed.
+
 ## Logo đối tác thanh toán
 
 | File | Nội dung | Nguồn | Ngày tải |

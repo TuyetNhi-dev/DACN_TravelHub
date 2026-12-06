@@ -99,6 +99,40 @@ hành khách của các lịch đó ít hơn số chỗ đã giữ. Lịch đầ
 "Sắp khởi hành" trên trang chủ luôn có thẻ "Còn N chỗ" khi demo (89 lịch, đã mô phỏng cho từng ngày 23/11/2026
 – 20/02/2027 cùng dữ liệu seed 002 và 005).
 
+### Seed demo vận hành (`database/seeds/demo/`, chỉ DB local)
+
+Không nằm trong chuỗi 001–010 và **không** chạy tự động. Dùng trước buổi demo, sau khi đã có seed 001–010.
+
+**Sáng ngày demo: chạy `000_reset_demo.sql` rồi `001_demo_operations.sql`.**
+
+| File | Nội dung |
+|---|---|
+| `001_demo_operations.sql` | 4 khách demo `demo01…demo04@saihanh.example`, 3 mã giảm giá `DEMOGIAM10`, `DEMO500K`, `DEMOFLASH15` (đã hết hạn), 9 đơn `DEMO-0001…0009`: đã thanh toán, có mã giảm giá, hủy vì quá hạn giữ chỗ, hủy và đã hoàn tiền, 3 đơn cùng chuyến Hạ Long – Cát Bà khởi hành **ngày mai** để demo check-in, 1 đơn khách sạn và 1 đơn vé máy bay chờ đối tác xác nhận |
+| `000_reset_demo.sql` | Xóa đúng dữ liệu trên (đơn `DEMO-`, tài khoản `demo…@saihanh.example` và đơn của họ, 3 mã giảm giá, lịch khởi hành có dấu `[DEMO]`), trả lại số chỗ đơn demo giữ trên lịch thật; giữ nguyên `audit_logs` |
+
+- Cả hai file dừng nếu `DATABASE()` không phải `saihanh_db`; seed dừng nếu đã có dữ liệu demo. Mỗi file chạy trong
+  một transaction.
+- Mọi ngày tính tương đối theo **ngày Việt Nam lúc chạy** (không dùng `CURDATE()` vì MySQL chạy giờ UTC, trước 7 giờ
+  sáng vẫn là hôm qua): check-in = +1, Hội An (hủy quá hạn) = +20, khách sạn = +20…+22, Đà Lạt và Hạ Long (hoàn tiền,
+  phí 10%) = +25, Phú Quốc = +30, vé máy bay = chuyến báo giá thường đầu tiên từ +14.
+- Tour chưa có lịch đúng ngày đó thì seed **tạo lịch mới** (chép giá, nơi khởi hành, chi nhánh từ lịch gần nhất của
+  tour, sức chứa 20) và ghi `cancel_reason = '[DEMO] …'` làm dấu cho reset; đã có lịch thật đang mở thì dùng lịch
+  đó. Đừng đổi trạng thái lịch demo trong admin: thao tác đó xóa dấu, reset sẽ giữ lại lịch và in ra để xóa tay.
+- Vé máy bay lấy từ báo giá của seed 006 (60 ngày tính từ ngày chạy 006). Thiếu báo giá thì seed dừng: chạy lại 006
+  rồi 007.
+- Mật khẩu chung của khách demo không ghi trong repo; file chỉ có hash PBKDF2. Hỏi người giữ mật khẩu, hoặc tạo
+  hash mới bằng `PasswordHasher` (210.000 vòng) và thay `@password_hash`.
+- Không có đơn đang giữ chỗ: hạn giữ chỗ 10 phút, tạo trực tiếp trên web lúc demo.
+- Vé QR cần `Ticket:SigningKey` (xem [cài đặt backend](../setup/backend.md)); thiếu khóa thì trang vé báo
+  "Vé điện tử tạm thời chưa sẵn sàng".
+
+```bash
+docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' \
+  < database/seeds/demo/000_reset_demo.sql
+docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' \
+  < database/seeds/demo/001_demo_operations.sql
+```
+
 ### Sinh lại seed 010
 
 Không sửa tay file SQL. Dữ liệu tour nằm trong `scripts/seeds/package-tours/data/tours-*.cjs`; giá, mùa, ngày và sức
