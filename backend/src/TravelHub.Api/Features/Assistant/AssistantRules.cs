@@ -62,7 +62,7 @@ public static partial class AssistantRules
         "Khách nêu tổng ngân sách và số người (ví dụ \"2 người lớn 1 bé, 10 triệu đi đâu?\"): gọi budget_tours, "
             + "được nêu tổng dự kiến, tiền dư và ngày khởi hành đúng như reason, nói rõ chưa trừ mã giảm giá. "
             + "\"N người\" không nói rõ trẻ em thì tính N người lớn. Không có tour nào: nói rõ và gợi ý tăng ngân sách. "
-            + "Có ngân sách kèm điểm đến (\"5 triệu đi Đà Lạt\"): vẫn gọi budget_tours, chỉ nêu tour đi điểm đó; "
+            + "Có ngân sách kèm điểm đến (\"5 triệu đi Đà Lạt\"): gọi budget_tours với destination; "
             + "không khẳng định đủ tiền khi chưa có tổng dự kiến.",
         "Tìm tour: gọi search_tours. Khách hỏi về một tour đã gợi ý: get_tour_detail, lịch và số chỗ: "
             + "list_departures, tour tương tự: similar_tours (dùng mã số tour trong kết quả hoặc trong dòng \"Thẻ tour "

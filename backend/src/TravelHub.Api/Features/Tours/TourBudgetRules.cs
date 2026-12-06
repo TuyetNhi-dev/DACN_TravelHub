@@ -7,11 +7,12 @@ namespace TravelHub.Api.Features.Tours;
 /// <summary>Raw query of GET /api/tours/budget; strings so a bad value gets a Vietnamese 400, not a binding error.
 /// </summary>
 public sealed record TourBudgetQuery(string? Budget, string? Adults, string? Children, string? Infants,
-    string? Departure, string? Month);
+    string? Departure, string? Month, string? Q = null);
 
-/// <summary>A checked budget search. Month is the first day of the month, or null for any month.</summary>
+/// <summary>A checked budget search. Month is the first day of the month, or null for any month. Text is the
+/// normalized destination or tour name (as /api/tours "q"), or null.</summary>
 public sealed record TourBudgetSearch(decimal Budget, int Adults, int Children, int Infants, string? Region,
-    DateOnly? Month)
+    DateOnly? Month, string? Text = null)
 {
     /// <summary>Seats the party takes: infants sit with an adult (BookingPricing quantity).</summary>
     public int Seats => Adults + Children;
@@ -63,8 +64,12 @@ public static class TourBudgetRules
         errors.AddIf(!string.IsNullOrWhiteSpace(query.Month)
             && (month is null || month < firstMonth || month > firstMonth.AddMonths(MaxMonthsAhead)), "month",
             $"Tháng phải có dạng YYYY-MM, từ tháng này đến {MaxMonthsAhead} tháng tới.");
+        var text = string.IsNullOrWhiteSpace(query.Q) ? null : query.Q.Trim();
+        errors.AddIf(text?.Length > TourSearchRules.MaxQueryLength, "q",
+            $"Điểm đến tối đa {TourSearchRules.MaxQueryLength} ký tự.");
         errors.ThrowIfAny();
-        return new TourBudgetSearch(budget!.Value, adults!.Value, children!.Value, infants!.Value, region, month);
+        return new TourBudgetSearch(budget!.Value, adults!.Value, children!.Value, infants!.Value, region, month,
+            text is null ? null : SearchText.Normalize(text));
     }
 
     /// <summary>

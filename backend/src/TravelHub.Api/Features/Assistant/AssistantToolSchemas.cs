@@ -94,6 +94,8 @@ public static class AssistantToolSchemas
                         description = "Nơi khởi hành, cùng mã như search_tours. Bỏ trống nếu khách không nói.",
                     },
                     ["month"] = Text("Tháng khởi hành, dạng YYYY-MM. Bỏ trống nếu khách không nói."),
+                    ["destination"] = Text(
+                        "Điểm đến hoặc tên tour, ví dụ \"Đà Lạt\". Bỏ trống nếu khách không nói."),
                 },
                 required = new[] { "budget" },
             })),

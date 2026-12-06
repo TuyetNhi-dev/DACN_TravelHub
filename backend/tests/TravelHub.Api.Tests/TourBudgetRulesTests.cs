@@ -154,4 +154,17 @@ public sealed class TourBudgetRulesTests
         Assert.Equal((10_000_000m, 1, 0, 0, "hcm", new DateOnly(2027, 1, 1)),
             (search.Budget, search.Adults, search.Children, search.Infants, search.Region, search.Month));
     }
+
+    [Fact]
+    public void Destination_is_normalized_like_the_public_search_and_limited_in_length()
+    {
+        var search = TourBudgetRules.Validate(new TourBudgetQuery("10000000", "1", null, null, null, null, " Đà Lạt "),
+            Today);
+        Assert.Equal("da lat", search.Text);
+        Assert.Null(TourBudgetRules.Validate(new TourBudgetQuery("10000000", "1", null, null, null, null, " "), Today)
+            .Text);
+        var error = Assert.Throws<ApiValidationException>(() => TourBudgetRules.Validate(
+            new TourBudgetQuery("10000000", "1", null, null, null, null, new string('a', 101)), Today));
+        Assert.Equal(["q"], error.Errors.Keys);
+    }
 }

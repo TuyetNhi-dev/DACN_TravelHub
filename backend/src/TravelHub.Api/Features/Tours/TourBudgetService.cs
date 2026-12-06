@@ -19,7 +19,7 @@ public sealed class TourBudgetService(TourRepository repository, VietnamClock cl
     {
         var today = clock.Today;
         var search = TourBudgetRules.Validate(query, today);
-        var rows = await repository.ListBudgetDeparturesAsync(today, search.Seats, ct);
+        var rows = await repository.ListBudgetDeparturesAsync(today, search.Seats, search.Text, ct);
         var ranking = TourBudgetRules.Rank(rows, search, today);
         var ids = ranking.Fits.Concat(ranking.Stretch).Select(pick => pick.Departure.TourId).ToList();
         var tours = (await repository.ListPublishedByIdsAsync(ids, today, ct)).ToDictionary(tour => tour.Id);

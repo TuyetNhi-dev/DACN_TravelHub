@@ -244,21 +244,26 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
     /// <summary>
     /// Open departures of published tours after today with at least <paramref name="seats"/> seats left (the
     /// <see cref="TourService.IsBookable"/> rule), for the budget search; the remaining checks are TourBudgetRules.
+    /// <paramref name="text"/> narrows to a destination or tour name with the public search's match.
     /// </summary>
     public async Task<IReadOnlyList<BudgetDepartureRow>> ListBudgetDeparturesAsync(DateOnly today, int seats,
-        CancellationToken ct)
+        string? text, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
-        await using var command = new MySqlCommand("""
+        await using var command = new MySqlCommand { Connection = connection };
+        var sql = new StringBuilder("""
             SELECT d.tour_id, d.id, d.departure_date, l.name AS city, d.capacity - d.reserved_seats AS seats_left,
                 t.duration_days, d.adult_price, d.child_price, d.infant_price
             FROM tour_departures d
             JOIN tours t ON t.id = d.tour_id
+            JOIN locations destination ON destination.id = t.destination_id
             JOIN locations l ON l.id = d.departure_location_id
             WHERE t.status = 'published' AND d.status = 'open' AND d.departure_date > @today
               AND d.capacity - d.reserved_seats >= @seats
-            ORDER BY d.departure_date, d.id
-            """, connection);
+            """);
+        SqlFilter.AddIfPresent(sql, command, TourSearchSql.TextMatch, "@text",
+            text is null ? null : SqlText.Contains(text));
+        command.CommandText = sql.Append(" ORDER BY d.departure_date, d.id").ToString();
         command.Parameters.AddWithValue("@today", today);
         command.Parameters.AddWithValue("@seats", seats);
         return await command.ReadAllAsync(reader => new BudgetDepartureRow(reader.GetUInt64("tour_id"),

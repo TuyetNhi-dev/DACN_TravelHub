@@ -180,11 +180,11 @@ public sealed class AssistantToolTests
                 "Tổng dự kiến 9.500.000 ₫ cho 2 người lớn + 1 em bé · còn dư 500.000 ₫ · khởi hành 26/12")], []);
         catalog.Seats.Add(new DepartureSeatsRow("7", new(2026, 12, 26), 4));
         var (service, model) = Build(catalog, Call(AssistantToolbox.BudgetTours,
-            new { budget = 10_000_000, adults = 2, infants = 1, departureRegion = "hcm" }));
+            new { budget = 10_000_000, adults = 2, infants = 1, departureRegion = "hcm", destination = "Đà Lạt" }));
 
         var reply = await service.ChatAsync(new("2 người lớn 1 bé, 10 triệu đi đâu?", null), CancellationToken.None);
 
-        Assert.Equal(new TourBudgetQuery("10000000", "2", null, "1", "hcm", null),
+        Assert.Equal(new TourBudgetQuery("10000000", "2", null, "1", "hcm", null, "Đà Lạt"),
             Assert.Single(catalog.BudgetQueries));
         var fit = Assert.Single(LastResult(model).GetProperty("fits").EnumerateArray());
         Assert.Equal(9_500_000m, fit.GetProperty("total").GetDecimal());

@@ -224,7 +224,7 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
     {
         var budget = Price(args, "budget") ?? throw new ToolArgumentException("Thiếu budget (tổng ngân sách VND).");
         var query = new TourBudgetQuery(Number(budget), Count(args, "adults"), Count(args, "children"),
-            Count(args, "infants"), Text(args, "departureRegion"), Text(args, "month"));
+            Count(args, "infants"), Text(args, "departureRegion"), Text(args, "month"), Text(args, "destination"));
         var result = await catalog.BudgetAsync(query, ct);
         findings.AddTours(result.Fits.Concat(result.Stretch).Select(item => item.Tour));
         object Item(BudgetTourDto item) => new
