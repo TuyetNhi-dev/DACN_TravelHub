@@ -126,6 +126,16 @@ public sealed class AssistantToolTests
     }
 
     [Fact]
+    public async Task Holiday_breaks_default_to_a_year_so_april_is_seen_in_december()
+    {
+        var (service, model) = Build(new FakeCatalog([]), Call(AssistantToolbox.HolidayBreaks, new { }));
+        await service.ChatAsync(new("Nghỉ 30/4 năm sau?", null), CancellationToken.None);
+        Assert.Contains(LastResult(model).GetProperty("breaks").EnumerateArray(),
+            b => b.GetProperty("start").GetString()!.StartsWith("2027-04", StringComparison.Ordinal)
+                || b.GetProperty("end").GetString()!.StartsWith("2027-05", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Holiday_months_out_of_range_is_an_error()
     {
         var (service, model) = Build(new FakeCatalog([]), Call(AssistantToolbox.HolidayBreaks, new { months = 13 }));

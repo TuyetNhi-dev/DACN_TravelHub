@@ -24,7 +24,8 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
     public const int MaxDepartures = 8;
     public const int MaxDetailLines = 8;
     public const int MaxDescription = 500;
-    public const int DefaultHolidayMonths = 3;
+    /// <summary>A whole year by default: a question about 30/4 asked in December must still see April.</summary>
+    public const int DefaultHolidayMonths = AssistantHolidays.MaxMonths;
     private const int MaxLoggedName = 40;
     private const string IsoDate = "yyyy-MM-dd";
     // camelCase like the public API, so "id" in a result matches the tourId the schemas ask for.

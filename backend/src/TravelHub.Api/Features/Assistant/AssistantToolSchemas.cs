@@ -68,7 +68,7 @@ public static class AssistantToolSchemas
                     ["months"] = new
                     {
                         type = "integer", minimum = 1, maximum = AssistantHolidays.MaxMonths,
-                        description = "Số tháng tới cần xem, mặc định 3.",
+                        description = "Số tháng tới cần xem, mặc định 12. Phải đủ để tới tháng khách hỏi.",
                     },
                 },
             })),
