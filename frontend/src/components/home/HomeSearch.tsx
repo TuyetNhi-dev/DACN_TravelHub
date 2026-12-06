@@ -36,14 +36,7 @@ export function HomeSearch() {
 
   return (
     <div className="search-box">
-      <div className="search-tabs" role="group" aria-label="Loại dịch vụ">
-        {TABS.map(item => (
-          <button key={item.id} type="button" aria-pressed={tab === item.id}
-            className={tab === item.id ? "selected" : ""} onClick={() => setTab(item.id)}>
-            <Icon name={item.icon} size={18} />{item.label}
-          </button>
-        ))}
-      </div>
+      <SearchTabs tab={tab} onChange={setTab} />
       <form className="search-fields" role="search" aria-label="Tìm dịch vụ du lịch" onSubmit={search}>
         {tab === "flight" && (
           <SearchField icon="plane" label="Điểm đi">
@@ -62,6 +55,19 @@ export function HomeSearch() {
         <button className="search-submit" type="submit"><Icon name="search" /><span>Tìm kiếm</span></button>
       </form>
       <p className="search-message">{HINTS[tab]}</p>
+    </div>
+  );
+}
+
+function SearchTabs({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+  return (
+    <div className="search-tabs" role="group" aria-label="Loại dịch vụ">
+      {TABS.map(item => (
+        <button key={item.id} type="button" aria-pressed={tab === item.id}
+          className={tab === item.id ? "selected" : ""} onClick={() => onChange(item.id)}>
+          <Icon name={item.icon} size={18} />{item.label}
+        </button>
+      ))}
     </div>
   );
 }
