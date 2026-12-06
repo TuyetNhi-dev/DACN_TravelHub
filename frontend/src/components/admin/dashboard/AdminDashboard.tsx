@@ -12,6 +12,8 @@ import { RevenueChart } from "./RevenueChart";
 const MONEY_FORMAT = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND",
   maximumFractionDigits: 0 });
 const DATE_FORMAT = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
+// The dashboard shows the next few departures only; the full 14-day list lives on the departures page.
+const UPCOMING_LIMIT = 5;
 
 export function AdminDashboard() {
   const { scope, context } = useAdmin();
@@ -91,9 +93,9 @@ function DashboardQueues({ dashboard }: { dashboard: Dashboard }) {
 function UpcomingDepartures({ rows }: { rows: Dashboard["upcoming"] }) {
   return <section className="adm-panel" aria-labelledby="departures-title">
     <div className="adm-panel-head"><h2 id="departures-title">Chuyến sắp khởi hành</h2>
-      <Link href="/admin/departures">Xem lịch</Link></div>
+      <Link href="/admin/departures">Xem tất cả{rows.length > UPCOMING_LIMIT ? ` (${rows.length})` : ""}</Link></div>
     {rows.length === 0 ? <EmptyState title="Chưa có chuyến khởi hành trong 14 ngày tới." icon="calendar" /> :
-      <ul className="adm-upcoming-list">{rows.map(item => <li key={item.departureId}>
+      <ul className="adm-upcoming-list">{rows.slice(0, UPCOMING_LIMIT).map(item => <li key={item.departureId}>
         <div><strong>{item.tourTitle}</strong><span>
           {DATE_FORMAT.format(new Date(`${item.departureDate}T12:00:00`))} · {item.branchName}
         </span></div>
