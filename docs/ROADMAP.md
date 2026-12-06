@@ -25,6 +25,56 @@
 
 ---
 
+## Lộ trình tới khi chốt tính năng (hạn chót 20/12)
+
+Cập nhật 06/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
+
+**Mốc cố định**
+
+| Ngày | Mốc |
+|---|---|
+| 20/12/2026 | **CHỐT TÍNH NĂNG.** Sau ngày này không thêm tính năng, chỉ sửa lỗi và viết tài liệu |
+| 21/12/2026 | **Aiven hết hạn.** Cả nhóm phải chạy DB bằng Docker (10.3) trước ngày này |
+
+**Đã xong**
+
+| Việc | Ghi chú |
+|---|---|
+| Admin 5 phần | Xem [admin-spec.md](architecture/admin-spec.md) |
+| Mã giảm giá | PR #6 `feat/promotions` |
+| Hóa đơn VAT | PR #7 `feat/vat-invoice` |
+| SePay | Đã có code (`SePayPaymentGateway`, `SePayEndpoints`); chưa chạy thử sandbox thật (việc 6) |
+| Trợ lý Hành | Gemini + tool calling, bộ 40 câu đánh giá ([ai-assistant.md](setup/ai-assistant.md)) |
+| Gợi ý tour 9.3 | PR #8 `feat/tour-suggestions` |
+| Gợi ý tour theo ngân sách | Trang chủ, `GET /api/tours/budget`, tool `budget_tours` |
+| Seed demo | `database/seeds/demo/` (000 reset, 001 dữ liệu demo) |
+
+**Việc còn lại, theo thứ tự**
+
+| # | Việc | Ghi chú | Trạng thái |
+|---|---|---|---|
+| 1 | Merge các nhánh đang treo: `chore/demo-seed` → nhánh sửa giao diện admin → `feat/assistant-hanh` → `feat/budget-tours` | Đã vào `main` 06/12/2026, kèm `fix/ui-responsive-audit` và `fix/search-ignore-spaces` | ✅ Xong 06/12/2026 |
+| 2 | Phân vai trò: ma trận quyền chức năng × 5 tác nhân (Khách vãng lai, CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN) lấy từ code thật; tạo 2 tài khoản nhân viên demo (STAFF, BRANCH_MANAGER); kiểm tra từng vai trò | Khách vãng lai là người chưa đăng nhập, không phải vai trò trong DB. Đối chiếu với mục 3 của [admin-spec.md](architecture/admin-spec.md) và [ADR 003](architecture/decisions/003-branch-scopes.md); ghi chỗ nào code khác tài liệu | ✅ Xong 06/12/2026: [role-matrix.md](architecture/role-matrix.md); tài khoản `nhanvien.hn@`, `quanly.hn@saihanh.example` (chi nhánh HN) trong seed demo; cột ADMIN chưa chạy thật |
+| 3 | Nút liên hệ nổi: Trợ lý Hành, Zalo, Messenger, hotline | Link demo đặt trong `site-contact.ts`; không dùng tài khoản cá nhân thật | ⬜ |
+| 4 | Dự báo thời tiết trên trang tour + tool cho trợ lý | Open-Meteo; đọc điều khoản sử dụng trước khi code | ⬜ |
+| 5 | Sửa gửi email SMTP | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ⬜ |
+| 6 | Chạy thử 1 cổng thanh toán sandbox (VNPAY hoặc SePay) | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ⬜ |
+| 7 | Rà bảo mật (`/agent-skills:security-and-hardening`), sửa lỗi nặng | | ⬜ |
+| 8 | Ảnh cho tour còn thiếu; sửa lỗi từ đợt kiểm thử | | ⬜ |
+| 9 | Dự phòng: chỉ sửa lỗi, cập nhật tài liệu, chụp ảnh cho báo cáo | | ⬜ |
+
+**Phân công**
+
+| Người | Phần việc |
+|---|---|
+| Nhi | Admin và tính năng (các việc 1–8) |
+| Hải | Kiểm thử, test case, chương Kiểm thử |
+| Bảo | Use case, ERD, sơ đồ tuần tự, chương Phân tích – Thiết kế |
+
+**Ngoài phạm vi (ghi vào phần Hướng phát triển của báo cáo):** ảnh 360°, theo dõi giá vé, đa ngôn ngữ.
+
+---
+
 ## Tuần 6 — 16–22/11/2026
 
 **Chủ đề:** Hoàn thiện trang chi tiết tour · VNPAY hoàn chỉnh · Email xác nhận
@@ -79,7 +129,7 @@
 |---|---|---|---|
 | 9.1 | Hoàn thiện vé deal (tiếp từ commit c84bb70 wip): allotment, giữ ghế, giá theo hạng vé | `FlightEndpoints`, `BookingService`, deal seed | ✅ Rà 01/12/2026: đã có từ trước (migration 010, giữ ghế `Booking:DealHoldMinutes`, tác vụ nền trả ghế dùng chung `hold_expires_at`, mỗi báo giá có hạng vé riêng) |
 | 9.2 | Trang khách sạn: lọc theo thành phố, ngày check-in/out, loại phòng | `HotelEndpoints`, `hotels/page.tsx` | ✅ Đã code 01/12/2026: lọc, sắp xếp, phân trang ở server (`HotelSearchRules`, `HotelSearchSql`); có ngày ở thì giá theo đúng các đêm và ẩn khách sạn không có giá; "loại phòng" = đủ chỗ cho số khách/phòng (`max_guests`); 01/12/2026: trang chi tiết và trang đặt phòng cũng tính giá theo ngày ở (`GET /api/hotels/{id}?checkIn…`) |
-| 9.3 | Gợi ý tour/KS/vé kèm câu giải thích (không dùng AI — dựa trên tag, điểm đến, mùa) | `SuggestionService.cs`, `RecommendedSection.tsx` | ⬜ |
+| 9.3 | Gợi ý tour/KS/vé kèm câu giải thích (không dùng AI — dựa trên tag, điểm đến, mùa) | `SuggestionService.cs`, `RecommendedSection.tsx` | ✅ Xong (PR #8): gợi ý tour trên trang tour |
 
 ---
 
@@ -89,7 +139,7 @@
 
 | # | Việc | Ghi chú |
 |---|---|---|
-| 10.1 | Chatbot AI: tìm tour bằng câu tự nhiên, tư vấn chính sách, lên lịch trình từ dữ liệu thật | Chờ duyệt phạm vi và chọn nhà cung cấp; gọi API nội bộ qua interface provider. Xem [kế hoạch tính năng tạo dấu ấn](architecture/signature-features.md) |
+| 10.1 | Chatbot AI: tìm tour bằng câu tự nhiên, tư vấn chính sách, lên lịch trình từ dữ liệu thật | ✅ Xong 06/12/2026: trợ lý Hành (Gemini + tool calling), xem [ai-assistant.md](setup/ai-assistant.md) |
 | 10.2 | **Có thì tốt:** AI tóm tắt đánh giá tour (nếu có rating) | Chỉ làm sau chatbot bản đầu và khi có rating đủ tin cậy; xem [kế hoạch tính năng tạo dấu ấn](architecture/signature-features.md) |
 | 10.3 | docker-compose: MySQL 8 local thay cho Aiven | `docker-compose.yml`, `.env.example` — ✅ Đã code 01/12/2026: MySQL 8.4 trên `127.0.0.1:3307`, TLS bằng CA riêng của máy (`database/local/make-certs.sh`) để backend giữ `VerifyFull`; lần đầu tự chạy mọi migration + seed (`database/local/init-db.sh`). Hướng dẫn: `docs/setup/database.md` |
 | 10.4 | **Chuyển DB khỏi Aiven free tier trước 21/12** | Export → import MySQL local/cloud khác |
@@ -144,8 +194,7 @@ Các mục dưới đây không làm trước khi luồng tour cốt lõi ổn �
 | AI tóm tắt đánh giá tour (10.2) | Chỉ khi có đánh giá đủ tin cậy; không thay thế đánh giá gốc |
 | So sánh tour | Bổ sung sau luồng tìm kiếm/đặt tour; giới hạn số tour để giao diện dễ đọc |
 | Lịch tháng `/lich` | Lịch hiển thị ngày khởi hành; ưu tiên sau tính năng kỳ nghỉ thông minh |
-| Theo dõi giá vé | Migration 009 đã có bảng; cần hoàn thiện API, màn hình và job nền trước khi bật |
-| Gợi ý tour/khách sạn/vé không dùng AI (9.3) | Có thể thay bằng danh sách tour nổi bật tĩnh; khách sạn/vé vẫn là báo giá chờ xác nhận |
+| Theo dõi giá vé | Ngoài phạm vi trước 20/12 (Hướng phát triển). Migration 009 đã có bảng; cần hoàn thiện API, màn hình và job nền trước khi bật |
 
 ---
 
