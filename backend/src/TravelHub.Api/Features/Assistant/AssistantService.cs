@@ -51,12 +51,12 @@ public sealed class AssistantService(IAiProvider provider, AssistantToolbox tool
         {
             var turn = await provider.CompleteAsync(new AiRequest(prompt, messages, AssistantToolbox.Definitions), ct);
             messages.Add(new AiModelMessage(turn));
-            if (turn.ToolCalls.Count == 0) return Reply(turn.Text, findings);
+            if (turn.ToolCalls.Count == 0) return await ReplyAsync(turn.Text, chat.Message, findings, ct);
             await RunToolsAsync(turn.ToolCalls, messages, findings, ct);
         }
         // Out of tool rounds: one last call without tools, so the model has to answer with what it found.
         var final = await provider.CompleteAsync(new AiRequest(prompt, messages, []), ct);
-        return Reply(final.Text, findings);
+        return await ReplyAsync(final.Text, chat.Message, findings, ct);
     }
 
     private async Task RunToolsAsync(IReadOnlyList<AiToolCall> calls, List<AiMessage> messages,
@@ -72,7 +72,11 @@ public sealed class AssistantService(IAiProvider provider, AssistantToolbox tool
         }
     }
 
-    private static AssistantReplyDto Reply(string text, AssistantFindings findings) =>
-        new(string.IsNullOrWhiteSpace(text) ? FallbackReply : AssistantRules.PlainText(text), findings.Tours,
-            findings.Sources);
+    private async Task<AssistantReplyDto> ReplyAsync(string text, string question, AssistantFindings findings,
+        CancellationToken ct) =>
+        new(string.IsNullOrWhiteSpace(text) ? FallbackReply : AssistantRules.PlainText(text),
+            await toolbox.CardsAsync(findings, ct), findings.Sources, AssistantFollowUps.For(findings, question))
+        {
+            ToolsUsed = findings.Tools,
+        };
 }

@@ -241,6 +241,28 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             reader.GetString("description"), reader.GetBoolean("is_included")), ct);
     }
 
+    /// <summary>
+    /// Seats left on the bookable departures (same rule as <see cref="TourService.IsBookable"/>) of the given tours,
+    /// soonest first: the assistant's tour cards show the seats of the date they display.
+    /// </summary>
+    public async Task<IReadOnlyList<DepartureSeatsRow>> ListBookableSeatsAsync(IReadOnlyList<ulong> tourIds,
+        DateOnly today, CancellationToken ct)
+    {
+        if (tourIds.Count == 0) return [];
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand { Connection = connection };
+        var names = tourIds.Select((_, i) => "@tour" + i).ToList();
+        command.CommandText = """
+            SELECT d.tour_id, d.departure_date, d.capacity - d.reserved_seats AS seats_left
+            FROM tour_departures d
+            WHERE d.status = 'open' AND d.departure_date > @today AND d.reserved_seats < d.capacity
+            """ + " AND d.tour_id IN (" + string.Join(", ", names) + ") ORDER BY d.departure_date, d.id";
+        for (var i = 0; i < tourIds.Count; i++) command.Parameters.AddWithValue(names[i], tourIds[i]);
+        command.Parameters.AddWithValue("@today", today);
+        return await command.ReadAllAsync(reader => new DepartureSeatsRow(
+            reader.GetId("tour_id"), reader.GetDateOnly("departure_date"), reader.GetInt32("seats_left")), ct);
+    }
+
     /// <summary>Departures from today on, excluding cancelled ones, which customers never need to see.</summary>
     public async Task<IReadOnlyList<TourDepartureRow>> ListUpcomingDeparturesAsync(
         ulong tourId, DateOnly today, CancellationToken ct)

@@ -14,17 +14,15 @@ namespace TravelHub.Api.Tests;
 /// <summary>Assistant turns with a scripted model and an in-memory catalogue: no Gemini, no MySQL.</summary>
 public sealed class AssistantTests
 {
-    private static readonly AssistantKnowledge Knowledge = AssistantKnowledge.LoadEmbedded();
+    private static readonly AssistantKnowledge Knowledge = AssistantFakes.Knowledge;
 
-    private static TourSummaryDto Tour(string id, decimal price) => new(id, "T" + id, "Tour Đà Lạt " + id, "Đà Lạt",
-        "Hồ Chí Minh", 3, 2, "Xe", price, null, [new DateOnly(2026, 12, 20)], ["SOUTH"]);
+    private static TourSummaryDto Tour(string id, decimal price) => AssistantFakes.Tour(id, price);
 
-    private static AiToolCall Call(string name, object args, string? id = null) =>
-        new(name, JsonSerializer.SerializeToElement(args), id);
+    private static AiToolCall Call(string name, object args, string? id = null) => AssistantFakes.Call(name, args, id);
 
-    private static AiModelTurn Calls(params AiToolCall[] calls) => new("", calls, null);
+    private static AiModelTurn Calls(params AiToolCall[] calls) => AssistantFakes.Calls(calls);
 
-    private static AiModelTurn Text(string text) => new(text, [], null);
+    private static AiModelTurn Text(string text) => AssistantFakes.Text(text);
 
     private static (AssistantService Service, ScriptedProvider Model, FakeCatalog Catalog) Build(
         IEnumerable<Func<AiRequest, CancellationToken, Task<AiModelTurn>>> script,
@@ -33,14 +31,11 @@ public sealed class AssistantTests
     {
         var model = new ScriptedProvider(script, configured);
         var catalog = new FakeCatalog(tours ?? []);
-        var toolbox = new AssistantToolbox(catalog, Knowledge, NullLogger<AssistantToolbox>.Instance);
-        var service = new AssistantService(model, toolbox, new VietnamClock(TimeProvider.System),
-            NullLogger<AssistantService>.Instance, timeout);
-        return (service, model, catalog);
+        return (AssistantFakes.Service(model, catalog, timeout), model, catalog);
     }
 
     private static Func<AiRequest, CancellationToken, Task<AiModelTurn>> Returns(AiModelTurn turn) =>
-        (_, _) => Task.FromResult(turn);
+        AssistantFakes.Returns(turn);
 
     private static AssistantChatRequest Ask(string message, IReadOnlyList<AssistantHistoryItem>? history = null) =>
         new(message, history);
@@ -62,7 +57,7 @@ public sealed class AssistantTests
         Assert.Equal(("Đà Lạt", "hcm", 3, 5_000_000m, new DateOnly(2027, 2, 1)),
             (query.Q, query.DepartureRegion, query.MaxDays, query.MaxPrice, query.DateFrom));
         // Whatever the model writes, the card's price is the catalogue's.
-        Assert.Equal(4_290_000m, Assert.Single(reply.Tours).BasePrice);
+        Assert.Equal(4_290_000m, Assert.Single(reply.Tours).Tour.BasePrice);
         var result = Assert.IsType<AiToolResultMessage>(model.Requests[1].Messages[^1]);
         Assert.Equal("c1", result.Call.Id);
         Assert.DoesNotContain("4290000", result.Result.GetRawText());
@@ -292,33 +287,5 @@ public sealed class AssistantTests
         Assert.InRange(results.Count, 1, AssistantKnowledge.MaxResults);
         Assert.Contains(results, e => e.Url.StartsWith("/huy-va-hoan-tien#", StringComparison.Ordinal));
         Assert.Empty(Knowledge.Search("là và của"));
-    }
-
-    private sealed class ScriptedProvider(IEnumerable<Func<AiRequest, CancellationToken, Task<AiModelTurn>>> script,
-        bool configured) : IAiProvider
-    {
-        private readonly Queue<Func<AiRequest, CancellationToken, Task<AiModelTurn>>> steps = new(script);
-        public List<AiRequest> Requests { get; } = [];
-        public bool IsConfigured => configured;
-
-        public Task<AiModelTurn> CompleteAsync(AiRequest request, CancellationToken ct)
-        {
-            // Snapshot: the service keeps appending to the same list after this call.
-            Requests.Add(request with { Messages = request.Messages.ToList() });
-            return steps.Count > 0 ? steps.Dequeue()(request, ct) : Task.FromResult(Text("Hết kịch bản."));
-        }
-    }
-
-    /// <summary>Validates like TourService (same rules, 400 on a bad filter) and records every query.</summary>
-    private sealed class FakeCatalog(IReadOnlyList<TourSummaryDto> tours) : ITourCatalog
-    {
-        public List<TourSearchQuery> Queries { get; } = [];
-
-        public Task<IReadOnlyList<TourSummaryDto>> SearchAsync(TourSearchQuery query, CancellationToken ct)
-        {
-            Queries.Add(query);
-            TourSearchRules.Parse(query);
-            return Task.FromResult(tours);
-        }
     }
 }

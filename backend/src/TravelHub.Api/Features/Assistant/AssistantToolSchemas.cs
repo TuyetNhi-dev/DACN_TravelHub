@@ -3,7 +3,7 @@ using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Assistant;
 
-/// <summary>JSON schemas of the two allowed tools, as the model sees them (OpenAPI-style lower-case types).</summary>
+/// <summary>JSON schemas of the allowed tools, as the model sees them (OpenAPI-style lower-case types).</summary>
 public static class AssistantToolSchemas
 {
     /// <summary>Same codes as the departure picker of the site (DepartureRegions).</summary>
@@ -46,7 +46,46 @@ public static class AssistantToolSchemas
                 properties = new Dictionary<string, object> { ["topic"] = Text("Chủ đề cần tra, ví dụ \"hủy tour\".") },
                 required = new[] { "topic" },
             })),
+        new(AssistantToolbox.GetTourDetail,
+            "Chi tiết một tour SàiHành: lịch trình, giá từ, dịch vụ bao gồm và không bao gồm. Dùng khi khách hỏi về "
+            + "một tour cụ thể đã có trong kết quả trước.",
+            TourIdSchema()),
+        new(AssistantToolbox.ListDepartures,
+            "Các ngày khởi hành còn chỗ của một tour: ngày đi, ngày về, nơi khởi hành, số chỗ còn, giá người lớn và "
+            + "trẻ em.",
+            TourIdSchema(new Dictionary<string, object>
+            {
+                ["month"] = Text("Chỉ lấy lịch trong tháng này, dạng YYYY-MM. Bỏ trống để lấy các ngày gần nhất."),
+            })),
+        new(AssistantToolbox.HolidayBreaks,
+            "Các kỳ nghỉ lễ sắp tới ở Việt Nam (ngày nghỉ theo luật cộng cuối tuần) và ngày nên xin nghỉ thêm để "
+            + "nối dài kỳ nghỉ.",
+            Schema(new
+            {
+                type = "object",
+                properties = new Dictionary<string, object>
+                {
+                    ["months"] = new
+                    {
+                        type = "integer", minimum = 1, maximum = AssistantHolidays.MaxMonths,
+                        description = "Số tháng tới cần xem, mặc định 3.",
+                    },
+                },
+            })),
+        new(AssistantToolbox.SimilarTours,
+            "Gợi ý tour tương tự một tour (cùng điểm đến, bộ sưu tập, tháng khởi hành, thời lượng).",
+            TourIdSchema()),
     ];
+
+    private static JsonElement TourIdSchema(Dictionary<string, object>? extra = null)
+    {
+        var properties = new Dictionary<string, object>
+        {
+            ["tourId"] = Text("Mã số tour (trường id) lấy từ kết quả search_tours hoặc từ thẻ tour đã hiển thị."),
+        };
+        foreach (var (name, schema) in extra ?? []) properties[name] = schema;
+        return Schema(new { type = "object", properties, required = new[] { "tourId" } });
+    }
 
     private static object Text(string description) => new { type = "string", description };
 

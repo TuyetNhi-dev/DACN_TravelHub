@@ -17,3 +17,10 @@ test('every entry has a unique id, a site link and some text', () => {
   }
   assert.ok(entries.some(e => e.url === '/huy-va-hoan-tien#tu-huy'), 'cancellation policy is included');
 });
+
+test('backend holiday breaks match the /ky-nghi lib (run npm run export:assistant-knowledge)', () => {
+  const { buildHolidays, HOLIDAYS_OUTPUT } = require('../scripts/assistant-holidays.cjs');
+  const holidays = buildHolidays();
+  assert.equal(readFileSync(HOLIDAYS_OUTPUT, 'utf8').replace(/\r\n/g, '\n'), serialize(holidays));
+  assert.ok(holidays.breaks.some(b => b.holidayNames.includes('Tết Nguyên Đán') && b.start.startsWith('2027')));
+});

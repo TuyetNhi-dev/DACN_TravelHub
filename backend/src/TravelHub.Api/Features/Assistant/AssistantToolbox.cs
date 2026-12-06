@@ -1,53 +1,52 @@
 using System.Globalization;
 using System.Text.Json;
 using TravelHub.Api.Common.Errors;
+using TravelHub.Api.Common.Time;
 using TravelHub.Api.Features.Tours;
+using static TravelHub.Api.Features.Assistant.ToolArguments;
 
 namespace TravelHub.Api.Features.Assistant;
 
-/// <summary>What the tools found during one chat turn; the reply's cards and links come from here only.</summary>
-public sealed class AssistantFindings
-{
-    private readonly List<TourSummaryDto> tours = [];
-    private readonly List<AssistantSourceDto> sources = [];
-
-    public IReadOnlyList<TourSummaryDto> Tours => tours;
-    public IReadOnlyList<AssistantSourceDto> Sources => sources;
-
-    public void AddTours(IEnumerable<TourSummaryDto> found)
-    {
-        foreach (var tour in found)
-            if (tours.Count < AssistantRules.MaxTourCards && tours.All(t => t.Id != tour.Id)) tours.Add(tour);
-    }
-
-    public void AddSource(KnowledgeEntry entry)
-    {
-        if (sources.All(s => s.Url != entry.Url)) sources.Add(new AssistantSourceDto(entry.Title, entry.Url));
-    }
-}
-
 /// <summary>
-/// The tool allowlist. Anything else the model asks for is refused without running. Arguments are checked here,
-/// because the model is untrusted input; a bad argument goes back to the model as an error, not a 500.
+/// The tool allowlist. Anything else the model asks for is refused without running. Arguments are checked by
+/// <see cref="ToolArguments"/>; a bad argument goes back to the model as an error, not a 500. Only public catalogue
+/// data is read: no account, order or customer data is reachable from here.
 /// </summary>
-public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge knowledge,
-    ILogger<AssistantToolbox> logger)
+public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge knowledge, AssistantHolidays holidays,
+    VietnamClock clock, ILogger<AssistantToolbox> logger)
 {
     public const string SearchTours = "search_tours";
     public const string GetPolicy = "get_policy";
-    private const int MaxTextArgument = 100;
+    public const string GetTourDetail = "get_tour_detail";
+    public const string ListDepartures = "list_departures";
+    public const string HolidayBreaks = "holiday_breaks";
+    public const string SimilarTours = "similar_tours";
+    public const int MaxDepartures = 8;
+    public const int MaxDetailLines = 8;
+    public const int MaxDescription = 500;
+    public const int DefaultHolidayMonths = 3;
     private const int MaxLoggedName = 40;
+    private const string IsoDate = "yyyy-MM-dd";
+    // camelCase like the public API, so "id" in a result matches the tourId the schemas ask for.
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public static readonly IReadOnlyList<AiToolDefinition> Definitions = AssistantToolSchemas.All;
+    private static readonly HashSet<string> Allowed = Definitions.Select(d => d.Name).ToHashSet();
 
     public async Task<JsonElement> ExecuteAsync(AiToolCall call, AssistantFindings findings, CancellationToken ct)
     {
+        if (!Allowed.Contains(call.Name)) return Refuse(call.Name);
+        findings.AddTool(call.Name);
         try
         {
             return call.Name switch
             {
                 SearchTours => await SearchToursAsync(call.Arguments, findings, ct),
                 GetPolicy => FindPolicy(call.Arguments, findings),
+                GetTourDetail => await TourDetailAsync(call.Arguments, findings, ct),
+                ListDepartures => await DeparturesAsync(call.Arguments, findings, ct),
+                HolidayBreaks => Holidays(call.Arguments, findings),
+                SimilarTours => await SimilarAsync(call.Arguments, findings, ct),
                 _ => Refuse(call.Name),
             };
         }
@@ -61,18 +60,35 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
         }
     }
 
-    public static JsonElement Error(string message) => JsonSerializer.SerializeToElement(new { error = message });
+    public static JsonElement Error(string message) => JsonSerializer.SerializeToElement(new { error = message }, Json);
+
+    /// <summary>
+    /// The reply's cards: each shows its first listed departure and the seats left on it, read in one query after
+    /// the turn so the figures are current, never taken from the model.
+    /// </summary>
+    public async Task<IReadOnlyList<AssistantTourCardDto>> CardsAsync(AssistantFindings findings, CancellationToken ct)
+    {
+        if (findings.Tours.Count == 0) return [];
+        var seats = await catalog.SeatsAsync(findings.Tours.Select(t => t.Id).ToList(), ct);
+        return findings.Tours.Select(tour =>
+        {
+            DateOnly? next = tour.UpcomingDepartureDates.Count > 0 ? tour.UpcomingDepartureDates[0] : null;
+            var left = seats.Where(s => s.TourId == tour.Id && s.DepartureDate == next).Select(s => s.SeatsLeft)
+                .DefaultIfEmpty().Max();
+            return new AssistantTourCardDto(tour, next, left > 0 ? left : null);
+        }).ToList();
+    }
 
     private JsonElement Refuse(string name)
     {
         logger.LogWarning("Assistant model asked for a tool outside the allowlist: {Tool}",
             name.Length > MaxLoggedName ? name[..MaxLoggedName] : name);
-        return Error("Công cụ này không được phép. Chỉ dùng search_tours hoặc get_policy.");
+        return Error("Công cụ này không được phép. Chỉ dùng các công cụ đã khai báo.");
     }
 
     private async Task<JsonElement> SearchToursAsync(JsonElement args, AssistantFindings findings, CancellationToken ct)
     {
-        var query = new TourSearchQuery(Text(args, "query"), null, Int(args, "minDays"), Int(args, "maxDays"),
+        var query = new TourSearchQuery(Text(args, "query"), null, Days(args, "minDays"), Days(args, "maxDays"),
             Date(args, "dateFrom"), Date(args, "dateTo"), Price(args, "maxPrice"), null, null, 1,
             AssistantRules.ToursPerSearch, Text(args, "departureRegion"));
         var tours = InRange(await catalog.SearchAsync(query, ct), query.DateFrom, query.DateTo);
@@ -83,11 +99,11 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
             count = tours.Count,
             tours = tours.Select(t => new
             {
-                t.Code, t.Title, t.Destination, t.DepartureFrom, t.DurationDays, t.DurationNights,
+                t.Id, t.Code, t.Title, t.Destination, t.DepartureFrom, t.DurationDays, t.DurationNights,
                 hasOpenDepartures = t.UpcomingDepartureDates.Count > 0,
             }),
             note = tours.Count == 0 ? "Không có tour phù hợp." : "Các tour này được hiển thị cho khách dưới dạng thẻ.",
-        });
+        }, Json);
     }
 
     /// <summary>
@@ -110,58 +126,93 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
     {
         var topic = Text(args, "topic") ?? throw new ToolArgumentException("Thiếu topic.");
         var entries = knowledge.Search(topic);
-        foreach (var entry in entries) findings.AddSource(entry);
+        foreach (var entry in entries) findings.AddSource(entry.Title, entry.Url);
         return JsonSerializer.SerializeToElement(new
         {
             count = entries.Count,
             results = entries.Select(e =>
                 new { e.Title, e.Url, text = Clip(e.Text, AssistantKnowledge.MaxTextLength) }),
-        });
+        }, Json);
     }
 
-    private static string? Text(JsonElement args, string name)
+    private async Task<JsonElement> TourDetailAsync(JsonElement args, AssistantFindings findings, CancellationToken ct)
     {
-        if (!TryGet(args, name, out var value)) return null;
-        if (value.ValueKind != JsonValueKind.String) throw new ToolArgumentException($"{name} phải là chuỗi.");
-        var text = value.GetString()!.Trim();
-        if (text.Length > MaxTextArgument) throw new ToolArgumentException($"{name} tối đa {MaxTextArgument} ký tự.");
-        return text.Length == 0 ? null : text;
+        if (await catalog.FindAsync(TourId(args), ct) is not { } detail) return NotOnSale();
+        findings.AddTours([detail.Tour]);
+        var tour = detail.Tour;
+        return JsonSerializer.SerializeToElement(new
+        {
+            tour.Id, tour.Code, tour.Title, tour.Destination, tour.DepartureFrom, tour.DurationDays,
+            tour.DurationNights, tour.Transport, priceFrom = tour.BasePrice,
+            description = tour.Description is { } text ? Clip(text, MaxDescription) : null,
+            itinerary = detail.Itinerary.Take(MaxDetailLines).Select(day => $"Ngày {day.DayNumber}: {day.Title}"),
+            included = detail.Inclusions.Included.Take(MaxDetailLines),
+            excluded = detail.Inclusions.Excluded.Take(MaxDetailLines),
+            bookableDepartures = detail.Departures.Count(d => d.IsBookable),
+            note = "priceFrom là giá từ mỗi khách (VND); giá từng ngày xem bằng list_departures.",
+        }, Json);
     }
 
-    private static int? Int(JsonElement args, string name)
+    private async Task<JsonElement> DeparturesAsync(JsonElement args, AssistantFindings findings, CancellationToken ct)
     {
-        if (!TryGet(args, name, out var value)) return null;
-        // Models sometimes send whole numbers as 3.0; anything fractional is a mistake.
-        if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number) && number % 1 == 0
-            && number is >= 1 and <= TourSearchRules.MaxDays)
-            return (int)number;
-        throw new ToolArgumentException($"{name} phải là số ngày từ 1 đến {TourSearchRules.MaxDays}.");
+        var tourId = TourId(args);
+        var month = Month(args, "month");
+        if (await catalog.FindAsync(tourId, ct) is not { } detail) return NotOnSale();
+        var to = month?.AddMonths(1).AddDays(-1);
+        findings.AddTours(InRange([detail.Tour], month, to));
+        var departures = detail.Departures
+            .Where(d => d.IsBookable && (month is null || (d.DepartureDate >= month && d.DepartureDate <= to)))
+            .Take(MaxDepartures)
+            .Select(d => new
+            {
+                departureDate = Iso(d.DepartureDate), returnDate = Iso(d.ReturnDate),
+                d.DepartureFrom, d.AvailableSeats, d.AdultPrice, d.ChildPrice, d.IsNonRefundable,
+            }).ToList();
+        return JsonSerializer.SerializeToElement(new
+        {
+            tour = detail.Tour.Title, count = departures.Count, departures,
+            note = departures.Count == 0 ? "Không có lịch khởi hành còn chỗ trong khoảng này." : "Giá VND mỗi khách.",
+        }, Json);
     }
 
-    private static decimal? Price(JsonElement args, string name)
+    private JsonElement Holidays(JsonElement args, AssistantFindings findings)
     {
-        if (!TryGet(args, name, out var value)) return null;
-        if (value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out var price) && price > 0) return price;
-        throw new ToolArgumentException($"{name} phải là số tiền VND lớn hơn 0.");
+        var months = Int(args, "months", 1, AssistantHolidays.MaxMonths) ?? DefaultHolidayMonths;
+        var breaks = holidays.Upcoming(clock.Today, months);
+        findings.AddSource("Kỳ nghỉ lễ sắp tới", AssistantHolidays.PageUrl);
+        return JsonSerializer.SerializeToElement(new
+        {
+            count = breaks.Count,
+            breaks = breaks.Select(b => new
+            {
+                start = Iso(b.Start), end = Iso(b.End), b.Days, b.HolidayNames,
+                b.ScheduleNote,
+                bridge = b.Bridge is { } bridge
+                    ? new { leaveDate = Iso(bridge.LeaveDate), totalDays = bridge.Days }
+                    : null,
+            }),
+            note = "Chỉ tính ngày nghỉ theo luật và cuối tuần; lịch nghỉ bù do Chính phủ công bố hằng năm.",
+        }, Json);
     }
 
-    private static DateOnly? Date(JsonElement args, string name)
+    private async Task<JsonElement> SimilarAsync(JsonElement args, AssistantFindings findings, CancellationToken ct)
     {
-        if (Text(args, name) is not { } raw) return null;
-        var culture = CultureInfo.InvariantCulture;
-        return DateOnly.TryParseExact(raw, "yyyy-MM-dd", culture, DateTimeStyles.None, out var date)
-            ? date
-            : throw new ToolArgumentException($"{name} phải có dạng YYYY-MM-DD.");
+        var similar = await catalog.SimilarAsync(TourId(args), ct);
+        findings.AddTours(similar.Select(s => s.Tour));
+        return JsonSerializer.SerializeToElement(new
+        {
+            count = similar.Count,
+            tours = similar.Select(s => new
+            {
+                s.Tour.Id, s.Tour.Title, s.Tour.Destination, s.Tour.DurationDays, s.Reasons,
+            }),
+            note = similar.Count == 0 ? "Chưa có tour tương tự đang mở bán." : "Các tour này được hiển thị dạng thẻ.",
+        }, Json);
     }
 
-    private static bool TryGet(JsonElement args, string name, out JsonElement value)
-    {
-        value = default;
-        return args.ValueKind == JsonValueKind.Object && args.TryGetProperty(name, out value)
-            && value.ValueKind != JsonValueKind.Null;
-    }
+    private static string Iso(DateOnly date) => date.ToString(IsoDate, CultureInfo.InvariantCulture);
+
+    private static JsonElement NotOnSale() => Error("Tour không tồn tại hoặc đã ngừng mở bán.");
 
     private static string Clip(string text, int max) => text.Length <= max ? text : text[..(max - 1)] + "…";
-
-    private sealed class ToolArgumentException(string message) : Exception(message);
 }
