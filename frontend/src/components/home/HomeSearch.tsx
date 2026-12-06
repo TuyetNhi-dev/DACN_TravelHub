@@ -47,16 +47,17 @@ export function HomeSearch() {
       <form className="search-fields" role="search" aria-label="Tìm dịch vụ du lịch" onSubmit={search}>
         {tab === "flight" && (
           <SearchField icon="plane" label="Điểm đi">
-            <input value={origin} onChange={event => setOrigin(event.target.value)}
+            <input name="origin" value={origin} onChange={event => setOrigin(event.target.value)}
               placeholder="Thành phố hoặc mã sân bay" maxLength={100} />
           </SearchField>
         )}
         <SearchField icon="map" label={tab === "hotel" ? "Khách sạn hoặc thành phố" : "Bạn muốn đi đâu?"}>
-          <input value={destination} onChange={event => setDestination(event.target.value)}
+          <input name="destination" value={destination} onChange={event => setDestination(event.target.value)}
             placeholder={tab === "flight" ? "Ví dụ: Hà Nội hoặc HAN" : "Tên điểm đến…"} maxLength={200} />
         </SearchField>
         <SearchField icon="calendar" label={DATE_LABELS[tab]}>
-          <input type="date" min={vietnamToday()} value={date} onChange={event => setDate(event.target.value)} />
+          <input name="date" type="date" min={vietnamToday()} value={date}
+            onChange={event => setDate(event.target.value)} />
         </SearchField>
         <button className="search-submit" type="submit"><Icon name="search" /><span>Tìm kiếm</span></button>
       </form>

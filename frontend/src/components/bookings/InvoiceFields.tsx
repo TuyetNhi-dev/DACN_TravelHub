@@ -23,7 +23,7 @@ export function InvoiceFields({ form, onChange, idPrefix, errorOf }: InvoiceFiel
   return (
     <fieldset className="adm-fieldset">
       <label className="sh-check">
-        <input type="checkbox" checked={form.wanted}
+        <input name="invoiceWanted" type="checkbox" checked={form.wanted}
           onChange={event => onChange({ ...form, wanted: event.target.checked })} />
         Xuất hóa đơn VAT cho công ty
       </label>

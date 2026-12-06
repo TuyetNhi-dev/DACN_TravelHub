@@ -11,7 +11,7 @@ export function AdminScopePicker() {
   return (
     <label className="adm-scope sh-field">
       Phạm vi
-      <select value={scope} onChange={event => setScope(event.target.value)}>
+      <select name="scope" value={scope} onChange={event => setScope(event.target.value)}>
         {context.scopeOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </label>

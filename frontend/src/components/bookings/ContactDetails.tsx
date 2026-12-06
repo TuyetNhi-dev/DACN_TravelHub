@@ -33,7 +33,7 @@ export function ContactDetails({ contact, onContactChange }: ContactDetailsProps
         <div><dt>Điện thoại</dt><dd><ContactPhoneField key={phone ?? "none"} phone={phone} /></dd></div>
       </dl>
       <label className="sh-check">
-        <input type="checkbox" checked={contact.forOther}
+        <input name="forOther" type="checkbox" checked={contact.forOther}
           onChange={event => onContactChange({ ...contact, forOther: event.target.checked })} />
         Tôi đặt hộ người khác
       </label>
@@ -51,16 +51,18 @@ function OtherContactFields({ contact, onContactChange }: ContactDetailsProps) {
       <legend>Người liên hệ cho đơn này</legend>
       <label className="sh-field">
         Họ và tên
-        <input value={contact.fullName} onChange={field("fullName")} autoComplete="off" required minLength={2}
-          maxLength={160} />
+        <input name="contactFullName" value={contact.fullName} onChange={field("fullName")} autoComplete="off" required
+          minLength={2} maxLength={160} />
       </label>
       <label className="sh-field">
         Điện thoại <small>({VIETNAMESE_PHONE_HINT})</small>
-        <input type="tel" inputMode="tel" value={contact.phone} onChange={field("phone")} autoComplete="off" required />
+        <input name="contactPhone" type="tel" inputMode="tel" value={contact.phone} onChange={field("phone")}
+          autoComplete="off" required />
       </label>
       <label className="sh-field">
         Email <small>(không bắt buộc, để người này cũng nhận email xác nhận)</small>
-        <input type="email" value={contact.email} onChange={field("email")} autoComplete="off" maxLength={254} />
+        <input name="contactEmail" type="email" value={contact.email} onChange={field("email")} autoComplete="off"
+          maxLength={254} />
       </label>
     </fieldset>
   );

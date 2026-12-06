@@ -48,7 +48,7 @@ function HotelQueue() {
       <label className="sh-field">Tên khách sạn
         <input name="q" type="search" defaultValue={filter.query} maxLength={100} />
       </label>
-      <label className="sh-field">Trạng thái<select value={filter.status}
+      <label className="sh-field">Trạng thái<select name="status" value={filter.status}
         onChange={event => setFilter({ ...filter, status: event.target.value as HotelStatus | "", page: 1 })}>
         <option value="">Tất cả</option>{STATUS_FILTERS.map(([value, meta]) =>
           <option key={value} value={value}>{meta.label}</option>)}

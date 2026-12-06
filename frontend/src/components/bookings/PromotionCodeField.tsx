@@ -14,7 +14,7 @@ export function PromotionCodeField({ promo, idPrefix }: { promo: PromotionCodeSt
   return (
     <div>
       <label className="sh-field">Mã giảm giá
-        <input value={promo.input} maxLength={60} autoComplete="off" aria-describedby={statusId}
+        <input name="promotionCode" value={promo.input} maxLength={60} autoComplete="off" aria-describedby={statusId}
           onChange={event => promo.setInput(event.target.value)}
           onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); void promo.apply(); } }} />
       </label>

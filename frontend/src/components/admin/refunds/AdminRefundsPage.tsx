@@ -39,7 +39,7 @@ function RefundQueue() {
     signal => getRefundQueue(filter, scope, signal));
   return <>
     <div className="sh-toolbar" role="group" aria-label="Lọc hoàn tiền">
-      <label className="sh-field">Trạng thái<select value={filter.status}
+      <label className="sh-field">Trạng thái<select name="status" value={filter.status}
         onChange={event => setFilter({ status: event.target.value as RefundStatus | "", page: 1 })}>
         <option value="">Tất cả</option>{STATUS_FILTERS.map(([value, meta]) =>
           <option key={value} value={value}>{meta.label}</option>)}

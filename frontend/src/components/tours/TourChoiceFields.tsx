@@ -22,7 +22,7 @@ export function TourChoiceFields(props: TourChoiceFieldsProps) {
     <>
       <label className="sh-field">
         Ngày khởi hành
-        <select value={departure.id} onChange={event => onDepartureChange(event.target.value)}>
+        <select name="departureId" value={departure.id} onChange={event => onDepartureChange(event.target.value)}>
           {departures.map(item => (
             <option key={item.id} value={item.id}>
               {formatDate(item.departureDate)} · {item.departureFrom} · {seatLabel(item)}
@@ -31,12 +31,12 @@ export function TourChoiceFields(props: TourChoiceFieldsProps) {
         </select>
       </label>
       <div className="sh-form-grid">
-        <CountField label="Người lớn" min={1} max={maxTravelers - childCount} value={adultCount}
+        <CountField name="adultCount" label="Người lớn" min={1} max={maxTravelers - childCount} value={adultCount}
           onChange={value => onCountsChange({ ...counts, adultCount: value })} />
-        <CountField label="Trẻ em" min={0} max={maxTravelers - adultCount} value={childCount}
+        <CountField name="childCount" label="Trẻ em" min={0} max={maxTravelers - adultCount} value={childCount}
           onChange={value => onCountsChange({ ...counts, childCount: value })} />
         {departure.infantPrice !== null && (
-          <CountField label="Em bé (dưới 2 tuổi)" min={0} max={adultCount} value={infantCount}
+          <CountField name="infantCount" label="Em bé (dưới 2 tuổi)" min={0} max={adultCount} value={infantCount}
             onChange={value => onCountsChange({ ...counts, infantCount: value })} />
         )}
       </div>
@@ -54,6 +54,7 @@ export function TourChoiceFields(props: TourChoiceFieldsProps) {
 }
 
 interface CountFieldProps {
+  name: string;
   label: string;
   min: number;
   max: number;
@@ -62,14 +63,14 @@ interface CountFieldProps {
 }
 
 /** A number of travellers as a select (no free typing): also used by the home budget planner. */
-export function CountField({ label, min, max, value, onChange }: CountFieldProps) {
+export function CountField({ name, label, min, max, value, onChange }: CountFieldProps) {
   // Keep the current value selectable even when a newly chosen departure has fewer seats; submit re-checks.
   const upper = Math.max(max, value);
   const options = Array.from({ length: Math.max(0, upper - min + 1) }, (_, index) => min + index);
   return (
     <label className="sh-field">
       {label}
-      <select value={value} onChange={event => onChange(Number(event.target.value))}>
+      <select name={name} value={value} onChange={event => onChange(Number(event.target.value))}>
         {options.map(option => <option key={option} value={option}>{option}</option>)}
       </select>
     </label>

@@ -16,7 +16,7 @@ interface FlightOfferFiltersProps {
 /** Every change reloads at once; the server filters and pages, never this screen. */
 export function FlightOfferFilters({ filter, airports, onChange }: FlightOfferFiltersProps) {
   const airportSelect = (key: "originId" | "destinationId", label: string) => (
-    <label className="sh-field">{label}<select value={filter[key]}
+    <label className="sh-field">{label}<select name={key} value={filter[key]}
       onChange={event => onChange({ [key]: event.target.value })}>
       <option value="">Tất cả</option>
       {airports.map(airport => <option key={airport.id} value={airport.id}>{airport.name}</option>)}
@@ -27,18 +27,19 @@ export function FlightOfferFilters({ filter, airports, onChange }: FlightOfferFi
       {airportSelect("originId", "Điểm đi")}
       {airportSelect("destinationId", "Điểm đến")}
       <label className="sh-field">Bay từ ngày
-        <input type="date" value={filter.departFrom} onChange={event => onChange({ departFrom: event.target.value })} />
+        <input name="departFrom" type="date" value={filter.departFrom}
+          onChange={event => onChange({ departFrom: event.target.value })} />
       </label>
       <label className="sh-field">Đến ngày
-        <input type="date" value={filter.departTo} min={filter.departFrom || undefined}
+        <input name="departTo" type="date" value={filter.departTo} min={filter.departFrom || undefined}
           onChange={event => onChange({ departTo: event.target.value })} />
       </label>
-      <label className="sh-field">Hạng ghế<select value={filter.cabin}
+      <label className="sh-field">Hạng ghế<select name="cabin" value={filter.cabin}
         onChange={event => onChange({ cabin: event.target.value as CabinClass | "" })}>
         <option value="">Tất cả</option>
         {CABIN_CLASSES.map(cabin => <option key={cabin.value} value={cabin.value}>{cabin.label}</option>)}
       </select></label>
-      <label className="sh-field">Loại<select value={filter.kind}
+      <label className="sh-field">Loại<select name="kind" value={filter.kind}
         onChange={event => onChange({ kind: event.target.value as FlightOfferKind })}>
         {FLIGHT_OFFER_KINDS.map(kind => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
       </select></label>

@@ -60,11 +60,11 @@ export function BudgetPlannerForm({ form, loading, onChange, onSubmit }: BudgetP
 function PartyFields({ form, onChange }: { form: BudgetForm; onChange: (patch: Partial<BudgetForm>) => void }) {
   return (
     <div className="budget-party">
-      <CountField label="Người lớn" min={1} max={MAX_TRAVELERS - form.children} value={form.adults}
+      <CountField name="adults" label="Người lớn" min={1} max={MAX_TRAVELERS - form.children} value={form.adults}
         onChange={adults => onChange({ adults, infants: Math.min(form.infants, adults) })} />
-      <CountField label="Trẻ em" min={0} max={MAX_TRAVELERS - form.adults} value={form.children}
+      <CountField name="children" label="Trẻ em" min={0} max={MAX_TRAVELERS - form.adults} value={form.children}
         onChange={children => onChange({ children })} />
-      <CountField label="Em bé (dưới 2 tuổi)" min={0} max={form.adults} value={form.infants}
+      <CountField name="infants" label="Em bé (dưới 2 tuổi)" min={0} max={form.adults} value={form.infants}
         onChange={infants => onChange({ infants })} />
     </div>
   );

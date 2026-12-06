@@ -43,7 +43,7 @@ function CustomerQueue() {
       <label className="sh-field">Tên, email hoặc số điện thoại
         <input name="q" type="search" defaultValue={filter.q} maxLength={100} />
       </label>
-      <label className="sh-field">Tài khoản<select value={filter.status}
+      <label className="sh-field">Tài khoản<select name="status" value={filter.status}
         onChange={event => setFilter({ ...filter, status: event.target.value as AccountStatus | "", page: 1 })}>
         <option value="">Tất cả</option>{STATUS_FILTERS.map(([value, meta]) =>
           <option key={value} value={value}>{meta.label}</option>)}
