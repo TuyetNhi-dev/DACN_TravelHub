@@ -3,9 +3,12 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs, plain } = require('./load-ts.cjs');
 
-const assistant = loadTs('src/lib/assistant.ts');
+const format = loadTs('src/lib/format.ts');
+const assistant = loadTs('src/lib/assistant.ts', { '@/lib/format': format }, { Intl, Date });
 
-const line = (id, role, text) => ({ id, role, text, tours: [], sources: [] });
+const line = (id, role, text, extra = {}) => ({
+  id, role, text, sentAt: '2026-12-06T03:00:00Z', tours: [], sources: [], followUps: [], ...extra,
+});
 
 test('a question must have text and fit the server limit', () => {
   assert.equal(assistant.canSend(''), false);
@@ -39,4 +42,40 @@ test('the three suggested questions', () => {
   assert.deepEqual([...assistant.ASSISTANT_SUGGESTIONS], [
     'Tour Tết 3 ngày từ Sài Gòn dưới 5 triệu', 'Chính sách hủy tour', 'Đi Đà Lạt tháng 12',
   ]);
+});
+
+test('assistant lines sent back name the tour cards they showed, within the length limit', () => {
+  const card = (id, title) => ({ tour: { id, title }, nextDepartureDate: null, availableSeats: null });
+  const reply = line(1, 'assistant', 'x'.repeat(2000), { tours: [card('7', 'Tour Đà Lạt'), card('9', 'Tour Huế')] });
+  const [item] = plain(assistant.buildHistory([reply]));
+  assert.equal(item.text.length, 1500);
+  assert.ok(item.text.endsWith('Thẻ tour đã hiển thị: Tour Đà Lạt (mã số 7); Tour Huế (mã số 9)'));
+  assert.equal(plain(assistant.buildHistory([line(2, 'assistant', 'Chào bạn')]))[0].text, 'Chào bạn');
+});
+
+test('replies split into paragraphs, bullet lists and numbered steps', () => {
+  assert.deepEqual(plain(assistant.replyBlocks('Gợi ý:\n• Áo ấm\n- Ô dù\n\n1. Đặt tour\n2) Thanh toán\nHết.')), [
+    { kind: 'paragraph', text: 'Gợi ý:' },
+    { kind: 'bullets', items: ['Áo ấm', 'Ô dù'] },
+    { kind: 'steps', items: ['Đặt tour', 'Thanh toán'] },
+    { kind: 'paragraph', text: 'Hết.' },
+  ]);
+  assert.deepEqual(plain(assistant.replyBlocks('<b>x</b>')), [{ kind: 'paragraph', text: '<b>x</b>' }]);
+});
+
+test('day strips follow the Vietnam calendar day', () => {
+  const now = new Date('2026-12-06T10:00:00Z');
+  assert.equal(assistant.dayLabel('2026-12-05T18:00:00Z', now), 'Hôm nay', '01:00 on 6/12 in Vietnam');
+  assert.equal(assistant.dayLabel('2026-12-05T03:00:00Z', now), 'Hôm qua');
+  assert.equal(assistant.dayLabel('2026-12-01T03:00:00Z', now), '01/12/2026');
+  const lines = ['2026-12-05T16:30:00Z', '2026-12-05T17:30:00Z', '2026-12-05T18:00:00Z'].map(sentAt => ({ sentAt }));
+  assert.deepEqual([0, 1, 2].map(i => assistant.startsNewDay(lines, i)), [true, true, false]);
+});
+
+test('the hotline the assistant gives matches the site contact', () => {
+  const { readFileSync } = require('node:fs');
+  const contact = loadTs('src/data/site-contact.ts').SITE_CONTACT;
+  const rules = readFileSync('../backend/src/TravelHub.Api/Features/Assistant/AssistantRules.cs', 'utf8');
+  assert.ok(rules.includes(`Hotline = "${contact.hotline}"`));
+  assert.ok(rules.includes(`HotlineHours = "${contact.hoursShort}"`));
 });

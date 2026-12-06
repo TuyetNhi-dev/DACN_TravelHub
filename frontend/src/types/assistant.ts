@@ -14,11 +14,20 @@ export interface AssistantSource {
   url: string;
 }
 
-/** Tours come from the catalogue search the model asked for: prices and dates are system data, not model text. */
+/** Mirrors AssistantTourCardDto: the date shown and its seats left are system data, read after the turn. */
+export interface AssistantTourCard {
+  tour: TourSummary;
+  nextDepartureDate: string | null;
+  availableSeats: number | null;
+}
+
+/** Cards come from the catalogue tools the model called: prices, dates and seats are system data, not model text. */
 export interface AssistantReply {
   reply: string;
-  tours: TourSummary[];
+  tours: AssistantTourCard[];
   sources: AssistantSource[];
+  /** 2–3 "hỏi tiếp" questions built by the server from what the tools found. */
+  followUps: string[];
 }
 
 /** One bubble of the panel. */
@@ -26,6 +35,9 @@ export interface AssistantLine {
   id: number;
   role: AssistantRole;
   text: string;
-  tours: TourSummary[];
+  /** When the line was added, as an ISO instant (shown in Vietnam time). */
+  sentAt: string;
+  tours: AssistantTourCard[];
   sources: AssistantSource[];
+  followUps: string[];
 }
