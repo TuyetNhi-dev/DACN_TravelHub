@@ -44,6 +44,7 @@ test('every chip key resets to the empty filter value', () => {
 test('filters combine search without accents, duration, price and departure date', () => {
   const ids = changes => plain(lib.filterTours(tours, filters(changes)).map(t => t.id));
   assert.deepEqual(ids({ query: 'da nang' }), ['A']);
+  assert.deepEqual(ids({ query: 'DaNang' }), ['A'], 'spaces are ignored like the server search');
   assert.deepEqual(ids({ duration: 'short' }), ['A']);
   assert.deepEqual(ids({ duration: 'medium' }), ['B']);
   assert.deepEqual(ids({ duration: 'long' }), ['C']);

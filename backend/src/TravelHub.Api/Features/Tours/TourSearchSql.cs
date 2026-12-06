@@ -11,9 +11,10 @@ namespace TravelHub.Api.Features.Tours;
 public static class TourSearchSql
 {
     // utf8mb4_0900_ai_ci ignores case and accents except "đ", which has its own letter weight, so it is replaced first.
+    // Spaces are dropped on both sides (SqlText.ContainsIgnoringSpaces): place names are written "Sa Pa" or "Sapa".
     internal const string TextMatch = """
-        REPLACE(LOWER(CONCAT_WS(' ', t.title, t.code, destination.name)), 'đ', 'd') COLLATE utf8mb4_0900_ai_ci
-        LIKE @text
+        REPLACE(REPLACE(LOWER(CONCAT_WS(' ', t.title, t.code, destination.name)), 'đ', 'd'), ' ', '')
+        COLLATE utf8mb4_0900_ai_ci LIKE @text
         """;
 
     /// <summary>Same bookable rule as TourService.IsBookable, limited to the requested date range.</summary>
@@ -26,7 +27,7 @@ public static class TourSearchSql
     public static void AppendFilters(StringBuilder sql, MySqlCommand command, TourSearch search)
     {
         SqlFilter.AddIfPresent(sql, command, TextMatch, "@text",
-            search.Text is null ? null : SqlText.Contains(search.Text));
+            search.Text is null ? null : SqlText.ContainsIgnoringSpaces(search.Text));
         SqlFilter.AddIfPresent(sql, command, "t.destination_id = @destination", "@destination", search.DestinationId);
         SqlFilter.AddIfPresent(sql, command, "t.duration_days >= @minDays", "@minDays", search.MinDays);
         SqlFilter.AddIfPresent(sql, command, "t.duration_days <= @maxDays", "@maxDays", search.MaxDays);

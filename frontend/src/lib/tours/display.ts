@@ -99,9 +99,11 @@ function matchesDuration(days: number, filter: DurationFilter): boolean {
 }
 
 export function filterTours(tours: TourSummary[], filters: TourFilters): TourSummary[] {
-  const query = normalizeSearch(filters.query);
+  // Spaces ignored like the server search: "Sapa" finds "Sa Pa".
+  const compact = (text: string) => normalizeSearch(text).replace(/\s+/g, "");
+  const query = compact(filters.query);
   const rows = tours.filter(tour =>
-    normalizeSearch([tour.title, tour.destination, tour.departureFrom, tour.code].join(" ")).includes(query)
+    compact([tour.title, tour.destination, tour.departureFrom, tour.code].join(" ")).includes(query)
     && (!filters.destination || tour.destination === filters.destination)
     && (!filters.maxPrice || tour.basePrice <= Number(filters.maxPrice))
     && matchesDuration(tour.durationDays, filters.duration)
