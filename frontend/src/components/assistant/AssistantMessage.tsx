@@ -39,15 +39,21 @@ export function AssistantMessage({ line, onNavigate }: { line: AssistantLine; on
           </>
         )}
         {line.sources.length > 0 && (
-          <ul className="assistant-sources" aria-label="Nguồn trên website">
+          <ul className="assistant-sources" aria-label="Nguồn">
             {line.sources.map(source => (
-              <li key={source.url}>
-                <Link href={source.url} onClick={onNavigate}><Icon name="book" size={13} />{source.title}</Link>
-              </li>
+              <li key={source.url}><SourceLink source={source} onNavigate={onNavigate} /></li>
             ))}
           </ul>
         )}
       </div>
     </li>
   );
+}
+
+/** Site pages close the panel and navigate; outside credits (weather data) open a new tab. */
+function SourceLink({ source, onNavigate }: { source: { title: string; url: string }; onNavigate: () => void }) {
+  const label = <><Icon name="book" size={13} />{source.title}</>;
+  return source.url.startsWith("/")
+    ? <Link href={source.url} onClick={onNavigate}>{label}</Link>
+    : <a href={source.url} target="_blank" rel="noopener noreferrer">{label}</a>;
 }

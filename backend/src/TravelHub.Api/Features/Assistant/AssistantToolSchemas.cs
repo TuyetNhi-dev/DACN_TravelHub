@@ -99,6 +99,19 @@ public static class AssistantToolSchemas
                 },
                 required = new[] { "budget" },
             })),
+        new(AssistantToolbox.WeatherForecast,
+            "Thời tiết tại một điểm đến trong nước vào một ngày: dự báo theo ngày nếu trong 16 ngày tới, xa hơn thì "
+            + "trung bình tháng của các năm trước (chỉ để tham khảo).",
+            Schema(new
+            {
+                type = "object",
+                properties = new Dictionary<string, object>
+                {
+                    ["location"] = Text("Tên điểm đến, ví dụ \"Đà Lạt\", \"Sa Pa\"."),
+                    ["date"] = Text("Ngày cần xem, dạng YYYY-MM-DD, từ hôm nay trở đi."),
+                },
+                required = new[] { "location", "date" },
+            })),
         new(AssistantToolbox.SimilarTours,
             "Gợi ý tour tương tự một tour (cùng điểm đến, bộ sưu tập, tháng khởi hành, thời lượng).",
             TourIdSchema()),

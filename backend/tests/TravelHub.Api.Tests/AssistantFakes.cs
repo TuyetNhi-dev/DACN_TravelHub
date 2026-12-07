@@ -4,6 +4,7 @@ using TravelHub.Api.Common.Time;
 using TravelHub.Api.Features.Assistant;
 using TravelHub.Api.Features.Recommendations;
 using TravelHub.Api.Features.Tours;
+using TravelHub.Api.Features.Weather;
 
 namespace TravelHub.Api.Tests;
 
@@ -32,11 +33,26 @@ internal static class AssistantFakes
     public static VietnamClock Clock() =>
         new(new FixedTime(new DateTimeOffset(Today.ToDateTime(new TimeOnly(5, 0)), TimeSpan.Zero)));
 
-    public static AssistantService Service(IAiProvider model, ITourCatalog catalog, TimeSpan? timeout = null)
+    public static AssistantService Service(IAiProvider model, ITourCatalog catalog, TimeSpan? timeout = null,
+        IPlaceWeather? weather = null)
     {
         var clock = Clock();
-        var toolbox = new AssistantToolbox(catalog, Knowledge, Holidays, clock, NullLogger<AssistantToolbox>.Instance);
+        var toolbox = new AssistantToolbox(catalog, Knowledge, Holidays, weather ?? new FakeWeather(), clock,
+            NullLogger<AssistantToolbox>.Instance);
         return new AssistantService(model, toolbox, clock, NullLogger<AssistantService>.Instance, timeout);
+    }
+}
+
+/// <summary>Answers <see cref="Report"/> for every place and records the lookups.</summary>
+internal sealed class FakeWeather : IPlaceWeather
+{
+    public WeatherReportDto? Report { get; set; }
+    public List<(string Place, DateOnly Date)> Lookups { get; } = [];
+
+    public Task<WeatherReportDto?> ForPlaceAsync(string place, DateOnly date, CancellationToken ct)
+    {
+        Lookups.Add((place, date));
+        return Task.FromResult(Report);
     }
 }
 

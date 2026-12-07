@@ -4,6 +4,7 @@ using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Time;
 using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Tours;
+using TravelHub.Api.Features.Weather;
 using static TravelHub.Api.Features.Assistant.ToolArguments;
 
 namespace TravelHub.Api.Features.Assistant;
@@ -14,7 +15,7 @@ namespace TravelHub.Api.Features.Assistant;
 /// data is read: no account, order or customer data is reachable from here.
 /// </summary>
 public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge knowledge, AssistantHolidays holidays,
-    VietnamClock clock, ILogger<AssistantToolbox> logger)
+    IPlaceWeather weather, VietnamClock clock, ILogger<AssistantToolbox> logger)
 {
     public const string SearchTours = "search_tours";
     public const string GetPolicy = "get_policy";
@@ -23,6 +24,7 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
     public const string HolidayBreaks = "holiday_breaks";
     public const string SimilarTours = "similar_tours";
     public const string BudgetTours = "budget_tours";
+    public const string WeatherForecast = "weather_forecast";
     public const int MaxDepartures = 8;
     public const int MaxDetailLines = 8;
     public const int MaxDescription = 500;
@@ -51,6 +53,7 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
                 HolidayBreaks => Holidays(call.Arguments, findings),
                 SimilarTours => await SimilarAsync(call.Arguments, findings, ct),
                 BudgetTours => await BudgetAsync(call.Arguments, findings, ct),
+                WeatherForecast => await WeatherAsync(call.Arguments, findings, ct),
                 _ => Refuse(call.Name),
             };
         }
@@ -239,6 +242,30 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
             note = result.Fits.Count + result.Stretch.Count == 0
                 ? "Không có tour phù hợp ngân sách; gợi ý tăng ngân sách hoặc bỏ lọc tháng."
                 : "fits: vừa ngân sách; stretch: vượt tối đa 10%. Tổng chưa trừ mã giảm giá.",
+        }, Json);
+    }
+
+    /// <summary>
+    /// Open-Meteo through the same service as the tour page: day forecast within 16 days, else a past-years monthly
+    /// average the model must call a reference. The source is credited under the reply (CC BY 4.0).
+    /// </summary>
+    private async Task<JsonElement> WeatherAsync(JsonElement args, AssistantFindings findings, CancellationToken ct)
+    {
+        var place = Text(args, "location") ?? throw new ToolArgumentException("Thiếu location (tên điểm đến).");
+        var date = Date(args, "date") ?? throw new ToolArgumentException("Thiếu date (YYYY-MM-DD).");
+        if (date < clock.Today) throw new ToolArgumentException("date đã qua; chỉ xem thời tiết từ hôm nay.");
+        if (await weather.ForPlaceAsync(place, date, ct) is not { } report)
+            return Error($"Hành chưa có dữ liệu thời tiết cho {place} vào ngày này.");
+        findings.AddSource($"Dữ liệu thời tiết: {report.SourceName} (CC BY 4.0)", report.SourceUrl);
+        return JsonSerializer.SerializeToElement(new
+        {
+            report.Place, report.Mode,
+            days = report.Days.Select(d => new { date = Iso(d.Date), d.TempMax, d.TempMin, d.RainChance, d.Summary }),
+            month = report.Month,
+            note = report.Mode == WeatherModes.Daily
+                ? "Dự báo theo ngày (°C, rainChance là % khả năng mưa); dự báo có thể thay đổi."
+                : "Ngày này ngoài khoảng dự báo 16 ngày: đây là trung bình tháng của các năm trước (°C, "
+                    + "rainyDayPercent là % số ngày có mưa). Phải nói rõ chỉ để tham khảo, không phải dự báo.",
         }, Json);
     }
 

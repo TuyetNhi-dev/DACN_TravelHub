@@ -14,6 +14,7 @@ import { TourHighlights } from "./TourHighlights";
 import { TourInclusions } from "./TourInclusions";
 import { openBookingPanel, TourMobileBookBar } from "./TourMobileBookBar";
 import { TourRecommendations } from "./TourRecommendations";
+import { TourWeather } from "./TourWeather";
 
 const BOOKING_PANEL_ID = "tour-booking";
 
@@ -61,6 +62,8 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
               openBookingPanel(BOOKING_PANEL_ID, true);
             }} />
           </section>
+          <TourWeather tourId={tour.id}
+            departure={departures.find(departure => departure.id === departureId) ?? null} />
           <TourBookingNotes />
         </article>
         <aside id={BOOKING_PANEL_ID} className="detail-booking" aria-label="Đặt tour" tabIndex={-1}>

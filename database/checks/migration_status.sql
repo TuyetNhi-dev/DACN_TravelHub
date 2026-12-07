@@ -155,6 +155,11 @@ FROM (
       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bookings'
         AND COLUMN_NAME IN ('invoice_company_name', 'invoice_tax_code', 'invoice_address', 'invoice_email',
           'invoice_number', 'invoice_issued_at'))
+
+  UNION ALL
+  SELECT '023_location_coordinates', 23, 2,
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'locations' AND COLUMN_NAME IN ('latitude', 'longitude'))
 ) AS checks
 ORDER BY sort_order;
 
