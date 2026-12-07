@@ -27,13 +27,13 @@
 .site-footer-grid .site-footer-hotline small { font-size: max(12px, var(--text-min)); white-space: nowrap; }
 
 /* ---------- Payment column ---------- */
-/* One white tile per gateway, stacked: the column is too narrow for two side by side. A one-column grid as wide
-   as the widest tile gives both tiles the same width, logos centred. */
-.site-footer-payment-logos { display: grid; gap: 8px; width: max-content; max-width: 100%; }
-.site-footer-payment-logo { display: flex; justify-content: center; padding: 6px 10px; border-radius: 8px;
-  background: #fff; }
-/* Sized by the width/height attributes (28 px high) so the lazy logos reserve their box before loading. */
-.site-footer-payment-logo img { display: block; }
+/* Small white badges in one row, wrapping when the column is narrow. 36 px high with a 24 px logo; 7 px side
+   padding lets both fit the ~195 px column at 1440 px. White in both themes: the logos are made for white. */
+.site-footer-payment-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.site-footer-payment-logo { display: inline-flex; align-items: center; box-sizing: border-box; height: 36px;
+  padding: 6px 7px; border-radius: 8px; background: #fff; }
+/* width/height attributes match this size, so the lazy logos reserve their box before loading. */
+.site-footer-payment-logo img { display: block; width: auto; height: 24px; }
 .site-footer-grid .site-footer-payment-methods { font-size: max(13px, var(--text-min)); white-space: nowrap; }
 .site-footer-grid .site-footer-payment small { margin-top: -8px; font-size: max(12px, var(--text-min)); opacity: .8; }
 
