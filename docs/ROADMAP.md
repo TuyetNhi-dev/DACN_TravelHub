@@ -58,7 +58,7 @@ Cập nhật 06/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 3 | Nút liên hệ nổi: Trợ lý Hành, Zalo, Messenger, hotline | Link demo đặt trong `site-contact.ts`; không dùng tài khoản cá nhân thật | ✅ Xong 07/12/2026: Zalo đọc `NEXT_PUBLIC_ZALO_URL` (popover QR trên màn ≥768px); Messenger tạm dẫn về trang trợ giúp `/tro-giup#lien-he` |
 | 4 | Dự báo thời tiết trên trang tour + tool cho trợ lý | Open-Meteo; đọc điều khoản sử dụng trước khi code | ✅ Xong 07/12/2026: `GET /api/tours/{id}/weather` (≤16 ngày dự báo từng ngày, xa hơn trung bình tháng 3 năm, cache 3 giờ/24 giờ, lỗi thì ẩn khung), tool `weather_forecast`; tọa độ 38 điểm từ OpenStreetMap (migration 023, seed 011, đã chạy DB local); chưa xem giao diện trên trình duyệt, chưa thử tool với Gemini thật |
 | 5 | Sửa gửi email SMTP | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ⬜ |
-| 6 | Chạy thử 1 cổng thanh toán sandbox (VNPAY hoặc SePay) | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ⬜ |
+| 6 | Chạy thử 1 cổng thanh toán sandbox (VNPAY hoặc SePay) | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ✅ Xong 07/12/2026: VNPAY sandbox (`sandbox.vnpaytest.vn`) thẻ NCB, 2 đơn tour `confirmed` qua trang return, 1 lần khách hủy ghi `failed` (mã 24); IPN chưa chạy thật (cần URL public); kết quả trong [vnpay.md](setup/vnpay.md) |
 | 7 | Rà bảo mật (`/agent-skills:security-and-hardening`), sửa lỗi nặng | | ⬜ |
 | 8 | Ảnh cho tour còn thiếu; sửa lỗi từ đợt kiểm thử | | ⬜ |
 | 9 | Dự phòng: chỉ sửa lỗi, cập nhật tài liệu, chụp ảnh cho báo cáo | | ⬜ |
