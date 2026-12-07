@@ -12,18 +12,22 @@ export type BudgetState =
   | { status: "done"; result: TourBudget; form: BudgetForm }
   | { status: "error"; error: ApiError };
 
-/** One search at a time: a new one aborts the previous request. */
-export function useBudgetTours() {
-  const [state, setState] = useState<BudgetState>({ status: "idle" });
+/**
+ * One search at a time: a new one aborts the previous request. With `initial` (a shared or home-search link) the
+ * page starts loading and searches once on mount.
+ */
+export function useBudgetTours(initial?: BudgetForm) {
+  const [state, setState] = useState<BudgetState>(initial ? { status: "loading" } : { status: "idle" });
   const pending = useRef<AbortController | null>(null);
+  const [firstSearch] = useState(initial);
 
-  useEffect(() => () => pending.current?.abort(), []);
-
-  async function search(form: BudgetForm) {
+  function begin() {
     pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
-    setState({ status: "loading" });
+    pending.current = new AbortController();
+    return pending.current;
+  }
+
+  async function load(form: BudgetForm, controller: AbortController) {
     try {
       const result = await getBudgetTours(budgetParams(form), controller.signal);
       setState({ status: "done", result, form });
@@ -32,6 +36,18 @@ export function useBudgetTours() {
       const error = caught instanceof ApiError ? caught : new ApiError("Chưa tải được gợi ý. Vui lòng thử lại.");
       setState({ status: "error", error });
     }
+  }
+
+  // firstSearch never changes (kept from the first render), so this runs once.
+  useEffect(() => {
+    if (firstSearch) void load(firstSearch, begin());
+    return () => pending.current?.abort();
+  }, [firstSearch]);
+
+  async function search(form: BudgetForm) {
+    const controller = begin();
+    setState({ status: "loading" });
+    await load(form, controller);
   }
 
   return { state, search };

@@ -5,8 +5,9 @@ const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts', {}, { Intl, Date });
 const calendar = loadTs('src/lib/flights/calendar.ts');
+const region = loadTs('src/lib/tours/departure-region.ts');
 const budget = loadTs('src/lib/tours/budget.ts', {
-  '@/lib/flights/calendar': calendar, '@/lib/format': format, '@/lib/tours/departure-region': {},
+  '@/lib/flights/calendar': calendar, '@/lib/format': format, '@/lib/tours/departure-region': region,
 });
 
 const form = patch => ({ ...budget.INITIAL_BUDGET_FORM, ...patch });
@@ -63,4 +64,15 @@ test('empty results suggest a bigger budget and dropping the filters that are se
 test('departure date shows the year only outside the current one', () => {
   assert.equal(budget.departureLabel('2026-12-26', '2026-12-06'), '26/12');
   assert.equal(budget.departureLabel('2027-01-10', '2026-12-06'), '10/01/2027');
+});
+
+test('the page URL round-trips the form, and impossible values fall back', () => {
+  const read = query => plain(budget.budgetFormFromParams(key => new URLSearchParams(query).get(key), '2026-12-07'));
+  const full = form({ budget: '8000000', adults: 3, children: 1, infants: 2, region: 'north', month: '2027-01' });
+  assert.deepEqual(read(String(budget.budgetParams(full))), full);
+  assert.deepEqual(read(''), plain(budget.INITIAL_BUDGET_FORM));
+  const fixed = read('budget=abc&adults=0&children=-1&infants=9&departure=mars&month=2020-01');
+  assert.deepEqual(fixed, plain(budget.INITIAL_BUDGET_FORM));
+  assert.equal(read('budget=300000').budget, '300000', 'a too small amount is kept so its error shows');
+  assert.equal(read('adults=2&infants=3').infants, 0, 'at most one infant per adult');
 });
