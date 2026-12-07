@@ -182,5 +182,7 @@
 .payment-timer { margin: 0; padding: 10px 14px; border-radius: var(--radius-md); background: var(--blue-soft); }
 .payment-timer strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .payment-timer.is-expired { background: var(--danger-bg); color: var(--ink); }
+/* Last two minutes: amber in both themes (sun tokens have a dark-mode pair). */
+.payment-timer.is-warning { background: var(--sun-soft); color: var(--sun-ink); }
 .payment-total { margin: 0; }
 .payment-total strong { color: var(--brand); font-size: 1.15rem; }

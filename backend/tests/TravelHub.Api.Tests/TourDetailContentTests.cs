@@ -21,7 +21,8 @@ public sealed class TourDetailContentTests
     // code path reached the database at all.
     private static TourService ServiceWithoutDatabase() => new(
         new TourRepository(new MySqlConnectionFactory(Options.Create(new DatabaseOptions()))),
-        new VietnamClock(new FixedTime(new DateTimeOffset(2026, 11, 21, 3, 0, 0, TimeSpan.Zero))));
+        new VietnamClock(new FixedTime(new DateTimeOffset(2026, 11, 21, 3, 0, 0, TimeSpan.Zero))),
+        Options.Create(new BookingOptions()));
 
     [Fact]
     public void Cover_photo_comes_first_whatever_order_the_rows_arrive_in()

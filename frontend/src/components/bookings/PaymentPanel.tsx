@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { formatCountdown, useCountdown } from "@/hooks/useCountdown";
 import { useBookingPayment } from "@/hooks/useBookingPayment";
+import { holdAnnouncement, isHoldWarning, rebookHref } from "@/lib/booking/hold";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import type { BookingDetail } from "@/types/booking";
 
@@ -17,7 +19,7 @@ interface PaymentPanelProps {
  * deadline as VNPAY's expiry. No card data is asked for or stored here.
  */
 export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps) {
-  const left = useCountdown(booking.canPay ? booking.holdExpiresAt : null);
+  const left = useCountdown(booking.canPay ? booking.holdExpiresAt : null, booking.serverNow);
   const payment = useBookingPayment(booking.id, onChanged, onReload);
 
   if (booking.paidAt) {
@@ -29,16 +31,16 @@ export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps
   return (
     <section className="payment-panel" aria-labelledby="payment-title">
       <h2 id="payment-title">Thanh toán</h2>
-      {left !== null && (
-        <p className={expired ? "payment-timer is-expired" : "payment-timer"} role="timer" aria-live="off">
-          {expired ? "Đã hết thời gian giữ chỗ." : <>Giữ chỗ còn <strong>{formatCountdown(left)}</strong></>}
-        </p>
-      )}
+      {left !== null && <HoldTimer seconds={left} />}
       <p className="payment-total">Số tiền: <strong>{formatCurrency(booking.total)}</strong></p>
       {payment.error && <p className="sh-error" role="alert">{payment.error}</p>}
-      {expired
-        ? <button type="button" className="btn btn-outline" onClick={onReload}>Tải lại đơn</button>
-        : <PaymentButtons canUseVnPay={booking.holdExpiresAt !== null} {...payment} />}
+      <PaymentButtons canUseVnPay={booking.holdExpiresAt !== null} locked={expired} {...payment} />
+      {expired && (
+        <div className="sh-state-actions">
+          <Link className="btn btn-primary" href={rebookHref(booking.tourId)}>Đặt lại</Link>
+          <button type="button" className="btn btn-outline" onClick={onReload}>Tải lại đơn</button>
+        </div>
+      )}
       <p className="sh-hotel-caption">
         VNPAY và SePay đang chạy ở môi trường thử nghiệm (sandbox). Thanh toán mô phỏng không trừ tiền thật.
       </p>
@@ -46,26 +48,49 @@ export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps
   );
 }
 
+/**
+ * The visible timer is not live (a reader would hear every second); a separate polite region speaks only when
+ * the state changes: under two minutes, then expired.
+ */
+function HoldTimer({ seconds }: { seconds: number }) {
+  const expired = seconds === 0;
+  const tone = expired ? " is-expired" : isHoldWarning(seconds) ? " is-warning" : "";
+  return (
+    <>
+      <p className={`payment-timer${tone}`} role="timer" aria-live="off">
+        {expired
+          ? <strong>Hết thời gian giữ chỗ</strong>
+          : <>Giữ chỗ còn <strong>{formatCountdown(seconds)}</strong></>}
+      </p>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{holdAnnouncement(seconds)}</p>
+    </>
+  );
+}
+
 interface PaymentButtonsProps {
   canUseVnPay: boolean;
+  /** The hold ran out: the server would refuse the payment, so the buttons stay disabled. */
+  locked: boolean;
   busy: boolean;
   paySimulated: () => Promise<void>;
   payWithVnPay: () => Promise<void>;
   payWithSePay: () => Promise<void>;
 }
 
-function PaymentButtons({ canUseVnPay, busy, paySimulated, payWithVnPay, payWithSePay }: PaymentButtonsProps) {
+function PaymentButtons(props: PaymentButtonsProps) {
+  const { canUseVnPay, locked, busy, paySimulated, payWithVnPay, payWithSePay } = props;
+  const disabled = busy || locked;
   return (
     <div className="sh-state-actions">
       {canUseVnPay && (
-        <button type="button" className="btn btn-primary" onClick={() => void payWithVnPay()} disabled={busy}>
+        <button type="button" className="btn btn-primary" onClick={() => void payWithVnPay()} disabled={disabled}>
           Thanh toán qua VNPAY
         </button>
       )}
-      <button type="button" className="btn btn-primary" onClick={() => void payWithSePay()} disabled={busy}>
+      <button type="button" className="btn btn-primary" onClick={() => void payWithSePay()} disabled={disabled}>
         Thanh toán qua SePay (QR ngân hàng hoặc thẻ)
       </button>
-      <button type="button" className="btn btn-outline" onClick={() => void paySimulated()} disabled={busy}>
+      <button type="button" className="btn btn-outline" onClick={() => void paySimulated()} disabled={disabled}>
         {busy ? "Đang xử lý…" : "Thanh toán (mô phỏng)"}
       </button>
     </div>

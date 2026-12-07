@@ -12,6 +12,7 @@ import {
   MAX_TOUR_TRAVELERS, infantBirthIssue, passengersIssue, resizePassengers, trimPassengers,
 } from "@/lib/booking/rules";
 import { contactIssue, contactRequest, EMPTY_CONTACT, type ContactForm } from "@/lib/booking/contact";
+import { holdButtonHint } from "@/lib/booking/hold";
 import { vietnamToday } from "@/lib/format";
 import { bookableCounts } from "@/lib/tours/display";
 import { createTourBooking } from "@/services/bookings";
@@ -34,6 +35,8 @@ interface TourBookingPanelProps {
   onDepartureChange: (departureId: string) => void;
   /** Head count filled in from the cart's "Đặt ngay" link. */
   initialCounts?: Partial<TravelerCounts>;
+  /** Minutes the order holds its seats for payment (from the tour API). */
+  holdMinutes: number;
 }
 
 export function TourBookingPanel(props: TourBookingPanelProps) {
@@ -63,7 +66,7 @@ function startCounts(initial: TourBookingPanelProps["initialCounts"]): TravelerC
 
 /** Guests choose a departure and head count to put in the cart; booking itself needs an account. */
 function TourBookingForm(props: TourBookingPanelProps) {
-  const { tourId, departures, departureId, onDepartureChange, initialCounts } = props;
+  const { tourId, departures, departureId, onDepartureChange, initialCounts, holdMinutes } = props;
   const { session } = useAuth();
   const departure = departures.find(item => item.id === departureId) ?? departures[0];
   const maxTravelers = Math.min(MAX_TOUR_TRAVELERS, departure.availableSeats);
@@ -87,7 +90,7 @@ function TourBookingForm(props: TourBookingPanelProps) {
       )}
       {session ? (
         <BookingFields tourId={tourId} departure={departure} counts={counts} maxTravelers={maxTravelers}
-          passengers={passengers} onPassengersChange={setPassengers}
+          passengers={passengers} onPassengersChange={setPassengers} holdMinutes={holdMinutes}
           cartButton={<AddToCartButton choice={choice} prices={prices} disabled={tooMany} />} />
       ) : (
         <>
@@ -108,10 +111,11 @@ interface BookingFieldsProps {
   passengers: PassengerInput[];
   onPassengersChange: (passengers: PassengerInput[]) => void;
   cartButton: ReactNode;
+  holdMinutes: number;
 }
 
 function BookingFields(props: BookingFieldsProps) {
-  const { tourId, departure, counts, passengers, onPassengersChange, cartButton } = props;
+  const { tourId, departure, counts, passengers, onPassengersChange, cartButton, holdMinutes } = props;
   const { submit, busy, error, setError } = useBookingSubmit();
   const promo = usePromotionCode({ serviceType: "tour", tourId,
     amount: tourEstimate(departure, counts.adultCount, counts.childCount, counts.infantCount) });
@@ -144,20 +148,24 @@ function BookingFields(props: BookingFieldsProps) {
       <PromotionCodeField promo={promo} idPrefix="tour" />
       {error && <p className="sh-error" role="alert">{error}</p>}
       {!hasPhone && <MissingPhoneHint />}
-      <TourBookingActions busy={busy} hasPhone={hasPhone} cartButton={cartButton} />
+      <TourBookingActions busy={busy} hasPhone={hasPhone} cartButton={cartButton} holdMinutes={holdMinutes} />
       <TourBookingNote />
     </form>
   );
 }
 
-function TourBookingActions({ busy, hasPhone, cartButton }: {
-  busy: boolean; hasPhone: boolean; cartButton: ReactNode;
+function TourBookingActions({ busy, hasPhone, cartButton, holdMinutes }: {
+  busy: boolean; hasPhone: boolean; cartButton: ReactNode; holdMinutes: number;
 }) {
   return (
     <div className="tour-booking-actions">
-      <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone}>
-        {busy ? "Đang giữ chỗ…" : "Giữ chỗ ngay"}
-      </button>
+      <div className="tour-booking-hold">
+        <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone}
+          aria-describedby="tour-booking-hold-hint">
+          {busy ? "Đang giữ chỗ…" : "Giữ chỗ ngay"}
+        </button>
+        <small id="tour-booking-hold-hint">{holdButtonHint(holdMinutes)}</small>
+      </div>
       {cartButton}
     </div>
   );
@@ -166,8 +174,8 @@ function TourBookingActions({ busy, hasPhone, cartButton }: {
 function TourBookingNote() {
   return (
     <p id="tour-booking-note" className="tour-api-note">
-      Hệ thống giữ chỗ ngay khi đặt. Tổng tiền được máy chủ tính lại theo giá của lịch khởi hành;
-      nhân viên sẽ liên hệ xác nhận và hướng dẫn thanh toán. Thêm vào giỏ chỉ lưu lựa chọn, chưa giữ chỗ.
+      Tổng tiền được máy chủ tính lại theo giá của lịch khởi hành. Đơn được xác nhận ngay khi thanh toán trong
+      thời gian giữ chỗ. Thêm vào giỏ chỉ lưu lựa chọn, chưa giữ chỗ.
     </p>
   );
 }

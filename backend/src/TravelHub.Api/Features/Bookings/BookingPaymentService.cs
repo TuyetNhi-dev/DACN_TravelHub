@@ -271,7 +271,7 @@ public sealed partial class BookingPaymentService(
         var summary = row.Summary;
         var holdsSeats = BookingLifecycle.HoldsSeats(summary.ServiceType, summary.HoldExpiresAt);
         var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow);
-        return BookingMapper.ToDetail(row, canCancel: false, canPay, includeCustomer: false);
+        return BookingMapper.ToDetail(row, canCancel: false, canPay, includeCustomer: false, serverNow: clock.UtcNow);
     }
 
     // -------------------------------------------------------------------------

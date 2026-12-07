@@ -18,6 +18,9 @@
 /* ---------- Tour page: "Thêm vào giỏ" ---------- */
 .tour-booking-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 10px; }
+/* "Giữ chỗ ngay" with its hold time right under it, so the 10 minutes are read before the click. */
+.tour-booking-hold { display: grid; gap: 4px; }
+.tour-booking-hold small { color: var(--muted); font-size: max(12px, var(--text-min)); text-align: center; }
 .add-to-cart { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
 
 /* ---------- Toast ---------- */

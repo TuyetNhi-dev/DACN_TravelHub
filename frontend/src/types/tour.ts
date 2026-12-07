@@ -107,6 +107,8 @@ export interface TourDetail {
   departures: TourDeparture[];
   images: TourImage[];
   inclusions: TourInclusions;
+  /** Minutes a "Giữ chỗ" order holds its seats for payment (server setting). */
+  holdMinutes: number;
 }
 
 /** Mirrors TourCollectionDto: a seasonal or themed group of tours. */

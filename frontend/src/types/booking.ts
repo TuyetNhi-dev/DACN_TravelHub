@@ -85,6 +85,10 @@ export interface BookingDetail extends BookingSummary {
   contact: BookingContact | null;
   /** Company VAT invoice asked for on this order, and its number once staff issued it. */
   invoice: BookingInvoice | null;
+  /** The booked tour, for "Đặt lại" after the hold ran out; null for hotels and flights. */
+  tourId: string | null;
+  /** Server clock (UTC) when the order was read: the payment countdown follows it, not the device clock. */
+  serverNow: string | null;
 }
 
 /** Company details for a VAT invoice (doanh nghiệp only). */

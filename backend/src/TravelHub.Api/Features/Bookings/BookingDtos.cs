@@ -71,7 +71,14 @@ public sealed record BookingDetailDto(
     /// <summary>Set when the order was booked for someone else; otherwise contact the account holder.</summary>
     BookingContactDto? Contact = null,
     /// <summary>Set when a company VAT invoice was asked for (migration 022).</summary>
-    BookingInvoiceDto? Invoice = null);
+    BookingInvoiceDto? Invoice = null,
+    /// <summary>The booked tour, for "Đặt lại" once the hold ran out; null for hotels and flights.</summary>
+    string? TourId = null,
+    /// <summary>
+    /// Server clock (UTC) when this answer was built: the page counts down to HoldExpiresAt against it, so a wrong
+    /// device clock cannot show time that is not there. Set on customer reads only.
+    /// </summary>
+    DateTime? ServerNow = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.

@@ -37,7 +37,8 @@ public sealed class TourSuggestTests
     {
         // No database is configured: any query would throw DatabaseConfigurationException.
         var repository = new TourRepository(new MySqlConnectionFactory(Options.Create(new DatabaseOptions())));
-        var service = new TourService(repository, new VietnamClock(TimeProvider.System));
+        var service = new TourService(repository, new VietnamClock(TimeProvider.System),
+            Options.Create(new BookingOptions()));
 
         var result = await service.SuggestAsync("h", CancellationToken.None);
 

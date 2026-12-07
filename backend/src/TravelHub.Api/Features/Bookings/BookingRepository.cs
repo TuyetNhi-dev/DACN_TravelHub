@@ -9,7 +9,7 @@ namespace TravelHub.Api.Features.Bookings;
 public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtotal, decimal DiscountTotal,
     ulong CustomerId, ulong? SellingBranchId, string? ConfirmationCode, DateTime? PaidAt,
     BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null,
-    BookingInvoiceDto? Invoice = null);
+    BookingInvoiceDto? Invoice = null, string? TourId = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
@@ -29,7 +29,9 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             i.id AS item_id, i.service_type, i.status AS item_status, i.supplier_confirmation_code, i.price_snapshot,
             u.full_name, u.email, u.phone, b.contact_name, b.contact_phone, b.contact_email,
             b.invoice_company_name, b.invoice_tax_code, b.invoice_address, b.invoice_email, b.invoice_number,
-            b.invoice_issued_at
+            b.invoice_issued_at,
+            (SELECT d.tour_id FROM tour_booking_details td JOIN tour_departures d ON d.id = td.tour_departure_id
+             WHERE td.booking_item_id = i.id) AS tour_id
         FROM bookings b
         JOIN booking_items i ON i.id = (SELECT MIN(x.id) FROM booking_items x WHERE x.booking_id = b.id)
         JOIN users u ON u.id = b.customer_id
@@ -214,7 +216,8 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         BookingSnapshotReader.Read(reader.GetNullableString("price_snapshot")),
         [],
         ReadContact(reader),
-        BookingInvoiceRules.Read(reader));
+        BookingInvoiceRules.Read(reader),
+        reader.GetNullableId("tour_id"));
 
     private static BookingContactDto? ReadContact(MySqlDataReader reader) =>
         reader.GetNullableString("contact_name") is { } name
