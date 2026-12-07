@@ -42,6 +42,16 @@ Khởi động lại backend sau khi đặt secrets.
 | `534 5.7.9 Application-specific password required` | Đang dùng mật khẩu Gmail thường thay cho Mật khẩu ứng dụng |
 | `535 5.7.8 Username and Password not accepted` | Sai tài khoản hoặc sai Mật khẩu ứng dụng |
 
+Gặp 535: kiểm tra `Email:Password` có đúng **16 ký tự** không (Mật khẩu ứng dụng là 16 chữ cái; dán bỏ dấu cách).
+Đo độ dài mà không in giá trị ra màn hình:
+
+```bash
+dotnet user-secrets list | grep '^Email:Password' | cut -d' ' -f3- | tr -d '\n' | wc -c
+```
+
+Ngày 07/12/2026 email không gửi được vì `Email:Password` lưu chuỗi 26 ký tự (không phải Mật khẩu ứng dụng); tạo
+Mật khẩu ứng dụng mới và đặt lại là gửi được. Đổi user-secrets xong phải khởi động lại backend.
+
 ## Database
 
 Bảng mã OTP do migration 002, 003 và 014 tạo; xem [thứ tự migration](../database/migrations.md).
