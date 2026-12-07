@@ -136,7 +136,8 @@ export const HELP_CONTACT = {
   lines: [
     `Tổng đài hỗ trợ: ${SITE_CONTACT.hotline} (${SITE_CONTACT.hours}).`,
     `Email: ${SITE_CONTACT.email}.`,
-    "Zalo và Messenger: chưa có tài khoản thật; nút điện thoại ở góc màn hình (mục Zalo, Messenger) dẫn về mục này.",
+    `Zalo (giờ tư vấn ${SITE_CONTACT.supportHours}) và Messenger: kênh demo của đồ án, `
+      + "chưa phải Zalo OA hay Fanpage thật.",
     `Địa chỉ: ${SITE_CONTACT.address}.`,
     SITE_CONTACT.simulatedNote,
   ],

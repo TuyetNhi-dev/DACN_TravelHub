@@ -105,3 +105,12 @@ của SH-MB-017 cho khớp file seed.
 
 Logo VNPAY là nhãn hiệu của Công ty CP Giải pháp Thanh toán Việt Nam (VNPAY), chỉ dùng để chỉ cổng thanh toán mà
 website tích hợp; không chỉnh màu, tỷ lệ hay ghép với logo khác. Không dùng logo của phương thức hệ thống không hỗ trợ.
+
+## Logo kênh liên hệ
+
+| File | Nội dung | Nguồn | Ngày thêm |
+|---|---|---|---|
+| `frontend/public/contact/zalo-logo.png` | Logo Zalo (bản chính, chỉ thu nhỏ còn 112×112 px, giữ nền trong suốt) | File PNG 960×960 px do nhóm cung cấp | 07/12/2026 |
+
+Logo Zalo là nhãn hiệu của Công ty CP VNG, chỉ dùng trên nút "Chat Zalo" để chỉ kênh liên hệ qua Zalo; không chỉnh
+màu, tỷ lệ hay ghép với logo khác.
