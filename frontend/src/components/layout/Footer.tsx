@@ -6,10 +6,11 @@ import { SITE_CONTACT } from "@/data/site-contact";
 import { Logo } from "./Logo";
 
 const COPYRIGHT_YEAR = 2026;
-// Official logo, source in docs/design/image-credits.md. viewBox 138.32 × 42, shown 28px tall.
-const VNPAY_LOGO = { src: "/payments/vnpay-logo.svg", width: 92, height: 28 };
-// Cropped from SePay's logo to the mark and wordmark (354×112 px, shown 28 px high).
-const SEPAY_LOGO = { src: "/payments/sepay-logo.png", width: 89, height: 28 };
+// Official logo, source in docs/design/image-credits.md. viewBox 138.32 × 42, shown 24px tall.
+const VNPAY_LOGO = { src: "/payments/vnpay-logo.svg", width: 79, height: 24 };
+// Cropped from SePay's logo to the mark and wordmark (354×112 px, shown 24 px high). Width and height keep the
+// file's ratio, otherwise next/image warns that only one dimension was changed by CSS.
+const SEPAY_LOGO = { src: "/payments/sepay-logo.png", width: 76, height: 24 };
 
 /** Short labels keep every link on one line; the pages themselves keep their full titles. */
 const LINK_COLUMNS = [
