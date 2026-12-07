@@ -4,7 +4,7 @@ import {
   type Row,
 } from "@/lib/decode";
 import type {
-  ItineraryDay, TourCollection, TourCollectionDetail, TourDeparture, TourDetail, TourImage, TourInclusions,
+  ItineraryDay, MapPoint, TourCollection, TourCollectionDetail, TourDeparture, TourDetail, TourImage, TourInclusions,
   TourDayCount, TourDestination, TourSuggestion, TourSuggestions, TourSummary, UpcomingDeparture,
 } from "@/types/tour";
 
@@ -44,6 +44,17 @@ function decodeDeparture(row: Row): TourDeparture {
     isNonRefundable: bool(row, "isNonRefundable", RESOURCE),
     status: str(row, "status", RESOURCE),
     isBookable: bool(row, "isBookable", RESOURCE),
+    departurePoint: decodeMapPoint(row.departurePoint),
+  };
+}
+
+/** Missing or null is "no coordinates"; anything else must be a whole point. */
+function decodeMapPoint(value: unknown): MapPoint | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) return invalid(RESOURCE);
+  return {
+    name: str(value, "name", RESOURCE), latitude: num(value, "latitude", RESOURCE),
+    longitude: num(value, "longitude", RESOURCE),
   };
 }
 
@@ -76,6 +87,7 @@ export function decodeTourDetail(row: Row): TourDetail {
     images: list(row.images, decodeImage, RESOURCE),
     inclusions: decodeInclusions(row.inclusions),
     holdMinutes: num(row, "holdMinutes", RESOURCE),
+    destinationPoint: decodeMapPoint(row.destinationPoint),
   };
 }
 

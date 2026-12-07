@@ -75,3 +75,11 @@ test('photos next/image cannot load are skipped; with none left the labelled ill
   assert.ok(images.every(image => image.illustrative));
   assert.deepEqual(plain(media.getTourImages(tour, [])), plain(media.getTourImages(tour)));
 });
+
+test('map points: decoded when sent, null when missing, a contract error when half-filled', async () => {
+  const point = { name: 'Hội An', latitude: 15.88804, longitude: 108.336788 };
+  const withPoint = await service(async () => ({ data: detail({ destinationPoint: point }) })).getTour('1');
+  assert.deepEqual(plain(withPoint.destinationPoint), point);
+  assert.equal((await service(async () => ({ data: detail() })).getTour('1')).destinationPoint, null);
+  await assert.rejects(service(async () => ({ data: detail({ destinationPoint: { name: 'Hội An' } }) })).getTour('1'));
+});

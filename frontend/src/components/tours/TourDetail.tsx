@@ -14,6 +14,7 @@ import { TourHighlights } from "./TourHighlights";
 import { TourInclusions } from "./TourInclusions";
 import { openBookingPanel, TourMobileBookBar } from "./TourMobileBookBar";
 import { TourRecommendations } from "./TourRecommendations";
+import { TourRouteMap } from "./TourRouteMap";
 import { TourWeather } from "./TourWeather";
 
 const BOOKING_PANEL_ID = "tour-booking";
@@ -39,12 +40,13 @@ interface TourDetailContentProps {
 }
 
 function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
-  const { tour, itinerary, departures, images, inclusions, holdMinutes } = detail;
+  const { tour, itinerary, departures, images, inclusions, holdMinutes, destinationPoint } = detail;
   // Shared by the departure table and the booking panel's dropdown so both always agree.
   // A departure pre-filled from the cart is used only while it can still be booked.
   const [departureId, setDepartureId] = useState<string | null>(() =>
     departures.find(departure => departure.isBookable && departure.id === prefill.departureId)?.id
       ?? departures.find(departure => departure.isBookable)?.id ?? null);
+  const selected = departures.find(departure => departure.id === departureId) ?? null;
   return (
     <>
       <TourHeader tour={tour} images={images} />
@@ -62,8 +64,8 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
               openBookingPanel(BOOKING_PANEL_ID, true);
             }} />
           </section>
-          <TourWeather tourId={tour.id}
-            departure={departures.find(departure => departure.id === departureId) ?? null} />
+          <TourWeather tourId={tour.id} departure={selected} />
+          <TourRouteMap destination={destinationPoint} departure={selected} />
           <TourBookingNotes holdMinutes={holdMinutes} />
         </article>
         <aside id={BOOKING_PANEL_ID} className="detail-booking" aria-label="Đặt tour" tabIndex={-1}>

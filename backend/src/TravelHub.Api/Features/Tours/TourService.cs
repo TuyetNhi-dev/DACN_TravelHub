@@ -110,8 +110,9 @@ public sealed class TourService(TourRepository repository, VietnamClock clock, I
         var departures = await repository.ListUpcomingDeparturesAsync(id, today, ct);
         var images = await repository.ListImagesAsync(id, ct);
         var inclusions = await repository.ListInclusionsAsync(id, ct);
+        var destination = await repository.FindDestinationPointAsync(id, ct);
         return new TourDetailDto(tour, itinerary, departures.Select(row => ToDto(row, today)).ToList(),
-            ToImages(images), ToInclusions(inclusions), HoldMinutes(options.Value));
+            ToImages(images), ToInclusions(inclusions), HoldMinutes(options.Value), destination);
     }
 
     /// <summary>The same hold the booking applies (Booking:TourHoldMinutes, default when unset or invalid).</summary>
@@ -151,5 +152,6 @@ public sealed class TourService(TourRepository repository, VietnamClock clock, I
         row.Status,
         IsBookable(row, today),
         row.InfantPrice,
-        row.IsNonRefundable);
+        row.IsNonRefundable,
+        row.DeparturePoint);
 }

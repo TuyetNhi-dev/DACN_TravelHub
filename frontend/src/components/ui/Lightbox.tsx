@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useModalDialog } from "@/hooks/useModalDialog";
 import type { MediaImage } from "@/lib/media";
 import { Icon } from "./Icon";
 
@@ -60,21 +61,6 @@ export function Lightbox({ images, index, onIndexChange, onClose }: LightboxProp
 }
 
 /** Opens the dialog as a modal on mount and locks the page scroll behind it until unmount. */
-function useModalDialog(dialog: RefObject<HTMLDialogElement | null>) {
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    // A modal dialog does not stop the page behind it from scrolling (touch scroll leaks through on phones).
-    const root = document.documentElement;
-    const previousOverflow = root.style.overflow;
-    root.style.overflow = "hidden";
-    return () => {
-      root.style.overflow = previousOverflow;
-      element?.close();
-    };
-  }, [dialog]);
-}
-
 function Caption({ image, position, total }: { image: MediaImage; position: number; total: number }) {
   return (
     <p className="ui-lightbox-caption" aria-live="polite">

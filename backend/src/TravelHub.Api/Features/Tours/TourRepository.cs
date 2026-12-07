@@ -300,8 +300,9 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand("""
-            SELECT d.id, l.name AS departure_from, d.departure_date, d.return_date, d.capacity,
-                d.reserved_seats, d.adult_price, d.child_price, d.infant_price, d.is_non_refundable, d.status
+            SELECT d.id, l.name AS departure_from, l.latitude, l.longitude, d.departure_date, d.return_date,
+                d.capacity, d.reserved_seats, d.adult_price, d.child_price, d.infant_price, d.is_non_refundable,
+                d.status
             FROM tour_departures d JOIN locations l ON l.id = d.departure_location_id
             WHERE d.tour_id = @id AND d.departure_date >= @today AND d.status <> 'cancelled'
             ORDER BY d.departure_date, d.id
@@ -381,5 +382,21 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         reader.GetNullableDecimal("child_price"),
         reader.GetString("status"),
         reader.GetNullableDecimal("infant_price"),
-        reader.GetBoolean("is_non_refundable"));
+        reader.GetBoolean("is_non_refundable"),
+        MapPointDto.From(reader.GetString("departure_from"), reader.GetNullableDecimal("latitude"),
+            reader.GetNullableDecimal("longitude")));
+
+    /// <summary>The tour's destination with its coordinates; null when the tour has none set.</summary>
+    public async Task<MapPointDto?> FindDestinationPointAsync(ulong tourId, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand("""
+            SELECT l.name, l.latitude, l.longitude
+            FROM tours t JOIN locations l ON l.id = t.destination_id
+            WHERE t.id = @id AND l.latitude IS NOT NULL AND l.longitude IS NOT NULL
+            """, connection);
+        command.Parameters.AddWithValue("@id", tourId);
+        return await command.ReadSingleAsync(reader => new MapPointDto(reader.GetString("name"),
+            reader.GetDecimal("latitude"), reader.GetDecimal("longitude")), ct);
+    }
 }
