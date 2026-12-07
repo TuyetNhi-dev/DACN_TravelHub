@@ -51,4 +51,6 @@ process.on('SIGTERM', () => stop(0));
 console.log('Frontend: http://localhost:3000 | Backend: http://localhost:5108');
 console.log('Nhan Ctrl+C de dung ca hai.');
 start('dotnet', ['run', '--project', 'backend/src/TravelHub.Api/TravelHub.Api.csproj', '--launch-profile', 'http'], root);
+// next is started directly here, so the frontend's predev step (MapLibre worker copy) runs explicitly.
+execFileSync(process.execPath, [path.join(root, 'frontend/scripts/copy-maplibre-worker.cjs')], { stdio: 'inherit' });
 start(process.execPath, [next, 'dev'], path.join(root, 'frontend'));

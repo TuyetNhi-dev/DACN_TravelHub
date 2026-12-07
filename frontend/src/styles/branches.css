@@ -20,9 +20,15 @@
   display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: var(--space-6);
   align-items: start;
 }
+/* The frame holds the map and, until it is ready, the loading or error message over it. */
+.branch-map-frame { position: relative; }
 .branch-map {
   height: var(--branch-height); border: 1px solid var(--card-border); border-radius: var(--radius-lg);
-  overflow: hidden; box-shadow: var(--shadow-sm); z-index: 0; background: var(--panel);
+  overflow: hidden; box-shadow: var(--shadow-sm); z-index: 0; background: var(--surface);
+}
+.branch-map-state {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6);
+  border-radius: var(--radius-lg); background: var(--surface);
 }
 
 .branch-list {
@@ -57,8 +63,10 @@
 .branch-card-meta a { color: var(--brand); font-weight: 600; text-decoration: none; }
 .branch-card-meta a:hover { text-decoration: underline; }
 
-/* Leaflet divIcon pin in brand colour; the active pin grows and sits on top. */
-.branch-pin { background: none; border: 0; }
+/* MapLibre marker: a button shaped as a pin in brand colour; the chosen office's pin grows and sits on top. */
+.branch-pin {
+  position: relative; width: 30px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer;
+}
 .branch-pin span {
   position: absolute; inset: 0 0 auto; width: 30px; height: 30px; border: 3px solid #fff;
   border-radius: 50% 50% 50% 0; background: var(--brand); box-shadow: 0 4px 10px rgb(0 0 0 / .3);
@@ -67,11 +75,24 @@
 .branch-pin span::after {
   content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fff;
 }
-.branch-pin.is-active { z-index: 1000 !important; }
+.branch-pin:focus-visible { outline: var(--focus-ring); outline-offset: 4px; border-radius: 50%; }
+.maplibregl-marker:has(.branch-pin.is-active) { z-index: 2; }
 .branch-pin.is-active span { background: var(--ink); transform: rotate(-45deg) scale(1.2); }
-.branch-popup { display: grid; gap: 4px; font-family: inherit; }
-.branch-popup strong { color: #142f3d; }
-.branch-popup span { color: #586f7a; }
+
+/* Popups follow the site theme (MapLibre's default is always white). */
+.branch-map .maplibregl-popup-content {
+  padding: 12px 14px; border: 1px solid var(--card-border); border-radius: var(--radius-md);
+  background: var(--panel); color: var(--ink); box-shadow: var(--shadow-md);
+}
+.branch-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--panel); }
+.branch-map .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--panel); }
+.branch-map .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--panel); }
+.branch-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--panel); }
+.branch-map .maplibregl-popup-close-button { width: 28px; height: 28px; color: var(--muted); font-size: 20px; }
+.branch-popup { display: grid; gap: 4px; padding-right: 16px; font-family: inherit; }
+.branch-popup strong { color: var(--ink); }
+.branch-popup span { color: var(--muted); }
+.branch-popup a { justify-self: start; margin-top: 4px; color: var(--brand); font-weight: 600; }
 
 @media (max-width: 900px) {
   .branch-page { padding-top: var(--space-8); }

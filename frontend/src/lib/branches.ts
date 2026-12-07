@@ -1,9 +1,5 @@
 import type { Branch, LocatedBranch } from "@/types/branch";
 
-/** Whole-country view used before any branch has coordinates. */
-export const VIETNAM_CENTER: [number, number] = [16.0, 106.5];
-export const VIETNAM_ZOOM = 5;
-export const BRANCH_ZOOM = 15;
 export const ALL_REGIONS = "";
 
 const HOTLINE_PREFIX = "1900";

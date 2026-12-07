@@ -47,7 +47,8 @@ function BranchExplorer({ branches }: { branches: Branch[] }) {
     <>
       {regions.length > 1 && <RegionFilter regions={regions} value={region} onChange={chooseRegion} />}
       <div className="branch-layout">
-        <BranchMap branches={pinned} selectedId={selectedId} onSelect={setSelectedId} />
+        <BranchMap branches={pinned} wholeCountry={region === ALL_REGIONS} selectedId={selectedId}
+          onSelect={setSelectedId} />
         <BranchList branches={visible} selectedId={selectedId} onSelect={setSelectedId} />
       </div>
     </>

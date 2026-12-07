@@ -114,3 +114,15 @@ website tích hợp; không chỉnh màu, tỷ lệ hay ghép với logo khác. 
 
 Logo Zalo là nhãn hiệu của Công ty CP VNG, chỉ dùng trên nút "Chat Zalo" để chỉ kênh liên hệ qua Zalo; không chỉnh
 màu, tỷ lệ hay ghép với logo khác.
+
+## Bản đồ trang `/van-phong`
+
+Bản đồ vector vẽ bằng MapLibre GL JS (giấy phép BSD-3-Clause) với style `liberty` (sáng) và `dark` (tối) của
+[OpenFreeMap](https://openfreemap.org), dữ liệu [OpenStreetMap](https://www.openstreetmap.org/copyright) theo lược đồ
+[OpenMapTiles](https://www.openmaptiles.org/). Góc bản đồ ghi: "OpenFreeMap © OpenMapTiles © OpenStreetMap
+contributors" (`MAP_ATTRIBUTION` trong `frontend/src/lib/branch-map.ts`).
+
+Điều khoản OpenFreeMap (đọc ngày 07/12/2026, <https://openfreemap.org/tos/>, cập nhật 24/11/2026): miễn phí, không
+cần khóa API, không giới hạn lượt xem; dịch vụ "as-is", không cam kết SLA và có thể ngừng bất cứ lúc nào; bắt buộc ghi
+nguồn OpenMapTiles và OpenStreetMap; **người tích hợp dịch vụ vào website phải từ 18 tuổi** (người xem bản đồ thì
+không). Nhãn quần đảo Hoàng Sa, Trường Sa và Biển Đông do SàiHành tự vẽ; nhãn của tile trong vùng biển này bị ẩn.
