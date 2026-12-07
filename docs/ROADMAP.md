@@ -46,7 +46,7 @@ Cập nhật 06/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | SePay | Đã có code (`SePayPaymentGateway`, `SePayEndpoints`); chưa chạy thử sandbox thật (việc 6) |
 | Trợ lý Hành | Gemini + tool calling, bộ 40 câu đánh giá ([ai-assistant.md](setup/ai-assistant.md)) |
 | Gợi ý tour 9.3 | PR #8 `feat/tour-suggestions` |
-| Gợi ý tour theo ngân sách | Trang chủ, `GET /api/tours/budget`, tool `budget_tours` |
+| Gợi ý tour theo ngân sách | Tab "Theo ngân sách" trong ô tìm kiếm trang chủ → trang `/tour/ngan-sach`; `GET /api/tours/budget`, tool `budget_tours` |
 | Seed demo | `database/seeds/demo/` (000 reset, 001 dữ liệu demo) |
 
 **Việc còn lại, theo thứ tự**

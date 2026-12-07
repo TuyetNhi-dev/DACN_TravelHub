@@ -1,14 +1,17 @@
-/* Home "Đi đâu với ngân sách của bạn?". Colours from tokens.css (both themes). */
+/* "/tour/ngan-sach": Đi đâu với ngân sách của bạn? Colours from tokens.css (both themes). */
 
-.budget-planner { padding-block: 32px 8px; display: grid; gap: 24px; }
-.budget-planner-card { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 32px;
-  align-items: start; padding: 28px; background: var(--panel); border: 1px solid var(--card-border);
+.budget-planner { padding-block: 32px 48px; display: grid; gap: 24px; }
+.budget-planner-head { display: grid; gap: 8px; max-width: 720px; }
+.budget-planner-head h1 { margin: 0; font-size: var(--text-h2); }
+.budget-planner-head p { margin: 0; color: var(--muted); }
+.budget-planner-card { padding: 28px; background: var(--panel); border: 1px solid var(--card-border);
   border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-.budget-planner-head { display: grid; gap: 8px; }
-.budget-planner-head h2 { margin: 0; font-size: var(--text-h3); }
-.budget-planner-head p { margin: 0; color: var(--muted); font-size: var(--text-small); }
 
-.budget-form { display: grid; gap: 16px; min-width: 0; }
+/* Wide screens: amount on the left, party and filters on the right, the button under them. */
+.budget-form { display: grid; gap: 16px 32px; min-width: 0;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+.budget-amount { grid-row: span 3; }
+.budget-form > :is(.budget-party, .budget-filters, .btn) { grid-column: 2; }
 .budget-amount { display: grid; gap: 8px; }
 .budget-amount > label { font-size: 14px; font-weight: 600; color: var(--text-control); }
 .budget-amount-box { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px;
@@ -31,12 +34,12 @@
 .budget-hint.is-error { color: color-mix(in srgb, var(--blue-dark) 70%, var(--ink)); font-weight: 600; }
 .budget-party, .budget-filters { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .budget-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.budget-form > .btn { justify-self: start; min-width: 180px; }
+.budget-form > .btn { justify-self: end; min-width: 180px; }
 
 .budget-results { display: grid; gap: 28px; }
 .budget-group { display: grid; gap: 12px; }
-.budget-group h3 { margin: 0; font-size: var(--text-h4); }
-.budget-group h3 span { color: var(--muted); font-weight: 500; }
+.budget-group h2 { margin: 0; font-size: var(--text-h4); }
+.budget-group h2 span { color: var(--muted); font-weight: 500; }
 .budget-group-note, .budget-fine { margin: 0; color: var(--muted); font-size: var(--text-caption); }
 .budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-6);
   margin: 0; padding: 0; list-style: none; }
@@ -56,7 +59,11 @@
 .budget-empty-hints { margin: 8px 0 0; padding-left: 18px; text-align: left; }
 
 @media (max-width: 900px) {
-  .budget-planner-card { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+  .budget-planner-card { padding: 20px; }
+  .budget-form { grid-template-columns: 1fr; }
+  .budget-amount { grid-row: auto; }
+  .budget-form > :is(.budget-party, .budget-filters, .btn) { grid-column: 1; }
+  .budget-form > .btn { justify-self: start; }
 }
 @media (max-width: 520px) {
   .budget-party { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -4,7 +4,7 @@
  */
 import { shiftMonth } from "@/lib/flights/calendar";
 import { formatCurrency } from "@/lib/format";
-import type { Region } from "@/lib/tours/departure-region";
+import { validRegion, type Region } from "@/lib/tours/departure-region";
 import type { BudgetTour } from "@/types/tour";
 
 export const MIN_BUDGET = 500_000;
@@ -65,6 +65,31 @@ export function budgetParams(form: BudgetForm): URLSearchParams {
   return params;
 }
 
+/** Page of the full form and the results; the home search tab and shared links open it with budgetParams. */
+export const BUDGET_PAGE = "/tour/ngan-sach";
+
+/**
+ * The form from the page URL (same keys as budgetParams). A missing or impossible value falls back to the default,
+ * so a hand-edited link still opens a usable form; the amount is kept as typed so its error shows.
+ */
+export function budgetFormFromParams(get: (key: string) => string | null, today: string): BudgetForm {
+  const count = (key: string, min: number, max: number, fallback: number) => {
+    const value = Number(get(key) ?? NaN);
+    return Number.isInteger(value) && value >= min && value <= max ? value : fallback;
+  };
+  const adults = count("adults", 1, MAX_TRAVELERS, INITIAL_BUDGET_FORM.adults);
+  const departure = get("departure");
+  const month = get("month") ?? "";
+  return {
+    budget: budgetDigits(get("budget") ?? "") || INITIAL_BUDGET_FORM.budget,
+    adults,
+    children: count("children", 0, MAX_TRAVELERS - adults, 0),
+    infants: count("infants", 0, adults, 0),
+    region: departure && validRegion(departure) ? departure : "all",
+    month: monthOptions(today).some(option => option.value === month) ? month : "",
+  };
+}
+
 /** The current month and the next ones, as select options: "Tháng 12/2026". */
 export function monthOptions(today: string, count = MONTH_OPTIONS): { value: string; label: string }[] {
   return Array.from({ length: count }, (_, index) => {
@@ -73,13 +98,13 @@ export function monthOptions(today: string, count = MONTH_OPTIONS): { value: str
   });
 }
 
-/** "Còn dư 500.000 ₫" or "Vượt 450.000 ₫". */
 /** "2026-12-26" → "26/12" in the current year, "10/01/2027" in another (as the server's reason). */
 export function departureLabel(isoDate: string, today: string): string {
   const [year, month, day] = isoDate.split("-");
   return year === today.slice(0, 4) ? `${day}/${month}` : `${day}/${month}/${year}`;
 }
 
+/** "Còn dư 500.000 ₫" or "Vượt 450.000 ₫". */
 export function differenceLabel(item: Pick<BudgetTour, "difference">): string {
   return item.difference >= 0
     ? `Còn dư ${formatCurrency(item.difference)}`

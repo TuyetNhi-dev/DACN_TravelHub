@@ -38,7 +38,7 @@ function BudgetGroup({ title, note, items }: { title: string; note?: string; ite
   if (items.length === 0) return null;
   return (
     <section className="budget-group" aria-label={title}>
-      <h3>{title} <span>({items.length})</span></h3>
+      <h2>{title} <span>({items.length})</span></h2>
       {note && <p className="budget-group-note">{note}</p>}
       <ul className="budget-grid">
         {items.map(item => (
