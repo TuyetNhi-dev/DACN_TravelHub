@@ -7,8 +7,8 @@ VNPAY sandbox là cổng thứ hai, đang làm dở:
 |---|---|---|
 | A | `VnPayPaymentGateway`: tạo URL thanh toán, ký và kiểm chữ ký HMAC-SHA512 | Xong, có test |
 | B | `InitiateVnPayAsync`, `ConfirmVnPayAsync`, `VnPayConfirmDecision` | Xong, có test |
-| C | Endpoint khởi tạo, IPN và verify-return | Xong, có test (chưa chạy với sandbox thật) |
-| D | Nút VNPAY trong `PaymentPanel`, trang `/payment/result` | Xong (chưa chạy với sandbox thật) |
+| C | Endpoint khởi tạo, IPN và verify-return | Xong, có test; đã chạy với sandbox thật 07/12/2026 (qua return) |
+| D | Nút VNPAY trong `PaymentPanel`, trang `/payment/result` | Xong; đã chạy với sandbox thật 07/12/2026 |
 
 Nút "Thanh toán qua VNPAY" chỉ hiện với đơn có giữ chỗ (tour, vé deal), vì hạn giữ chỗ được dùng làm
 `vnp_ExpireDate`. Đơn khách sạn và vé thường vẫn chỉ có thanh toán mô phỏng. Các endpoint:
@@ -45,11 +45,27 @@ Khóa không bí mật, đã có mặc định:
 
 | Khóa | Mặc định |
 |---|---|
-| `Vnpay:BaseUrl` | `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` |
+| `Vnpay:BaseUrl` | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (phải đúng domain ghi trong email VNPAY) |
 | `Vnpay:ReturnUrl` | `http://localhost:3000/payment/result` |
+
+Chạy backend ở môi trường **Development** (ví dụ `ASPNETCORE_ENVIRONMENT=Development dotnet run`): môi trường khác
+không đọc user-secrets nên VNPAY báo chưa cấu hình.
 
 Thiếu `TmnCode` hoặc `HashSecret` thì backend vẫn khởi động, ghi một cảnh báo vào log và chỉ dùng thanh toán
 mô phỏng. Khởi động lại backend sau khi đặt secrets.
+
+## Kết quả chạy thử sandbox (07/12/2026)
+
+Chạy local (`localhost`, không có IPN), thẻ test NCB:
+
+| Đơn | Lần thanh toán | Kết quả |
+|---|---|---|
+| 52 (tour) | Lần 1: khách hủy trên trang VNPAY | `payments.status = failed`, `vnp_ResponseCode = 24`; đơn vẫn chờ thanh toán |
+| 52 (tour) | Lần 2: thẻ NCB | `succeeded`, `vnp_ResponseCode = 00`; đơn `confirmed` trong hạn giữ chỗ |
+| 53 (tour) | Thẻ NCB | `succeeded`, đơn `confirmed` |
+
+`gateway_meta` chỉ lưu tham số VNPAY trả về (có `vnp_SecureHash` là chữ ký, không phải HashSecret). IPN chưa chạy thật
+vì cần URL public.
 
 ## 3. Quy tắc nghiệp vụ
 

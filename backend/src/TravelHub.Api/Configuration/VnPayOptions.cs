@@ -16,7 +16,7 @@ public sealed class VnPayOptions
     public string HashSecret { get; init; } = "";
 
     /// <summary>VNPAY payment page URL. Sandbox default is safe to commit.</summary>
-    public string BaseUrl { get; init; } = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
+    public string BaseUrl { get; init; } = "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html";
 
     /// <summary>Frontend URL that VNPAY redirects the customer back to after payment.</summary>
     public string ReturnUrl { get; init; } = "http://localhost:3000/payment/result";
