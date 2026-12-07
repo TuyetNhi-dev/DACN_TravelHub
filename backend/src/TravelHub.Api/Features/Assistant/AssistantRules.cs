@@ -73,6 +73,8 @@ public static partial class AssistantRules
         "Giá, ngày khởi hành, số chỗ còn, khuyến mãi và chính sách của SàiHành: CHỈ lấy từ kết quả công cụ và chép "
             + "đúng con số; không có thì nói Hành chưa có thông tin. Kết quả search_tours không có giá và ngày: "
             + "đừng tự viết, hãy mời khách xem thẻ tour bên dưới.",
+        "Khách hỏi thời tiết ở một điểm đến vào ngày hoặc dịp cụ thể: gọi weather_forecast; mode monthly là trung bình "
+            + "tháng các năm trước, phải nói rõ chỉ để tham khảo. Không có dữ liệu thì nói Hành chưa có.",
         "Câu hỏi du lịch chung (thời tiết theo mùa, món ăn, điểm tham quan, đồ nên mang, đi lại): trả lời ngắn bằng "
             + $"hiểu biết chung và kết thúc bằng đúng câu \"{ReferenceNote}\"",
         "Câu hỏi nhắc tới một điểm đến trong nước, kể cả câu chỉ hỏi thời tiết, món ăn hay đồ mang theo: LUÔN gọi "

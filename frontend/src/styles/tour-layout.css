@@ -45,3 +45,16 @@
  .detail-content > section { padding:16px; }
  .overview-strip { grid-template-columns:1fr; }
 }
+
+/* Weather at the destination (TourWeather). */
+.tour-weather-days { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:12px;
+  margin:0; padding:0; list-style:none; }
+.tour-weather-days li, .tour-weather-month { display:grid; gap:4px; padding:12px; border-radius:var(--radius-md);
+  background:var(--panel); border:1px solid var(--line-subtle); }
+.tour-weather-month { grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:16px; }
+.tour-weather-month div { display:grid; gap:4px; }
+.tour-weather small { color:var(--muted); font-size:var(--text-caption); }
+.tour-weather-emoji { font-size:28px; line-height:1; }
+.tour-weather-note, .tour-weather-source { color:var(--text-secondary); font-size:var(--text-small); margin:8px 0 0; }
+.tour-weather-source a { color:var(--blue); text-decoration:underline; }
+.tour-weather-skeleton { display:block; height:120px; border-radius:var(--radius-md); }

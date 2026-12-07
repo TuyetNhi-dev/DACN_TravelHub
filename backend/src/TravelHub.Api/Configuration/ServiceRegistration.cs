@@ -33,6 +33,7 @@ using TravelHub.Api.Features.Recommendations;
 using TravelHub.Api.Features.ServiceRequests;
 using TravelHub.Api.Features.Tickets;
 using TravelHub.Api.Features.Tours;
+using TravelHub.Api.Features.Weather;
 
 namespace TravelHub.Api.Configuration;
 
@@ -60,6 +61,9 @@ public static class ServiceRegistration
         });
         services.AddScoped<TourRecommendationRepository>().AddScoped<TourRecommendationService>();
         services.AddScoped<BranchRepository>().AddScoped<BranchService>();
+        services.AddHttpClient<OpenMeteoClient>(client => client.Timeout = OpenMeteoClient.Timeout);
+        services.AddScoped<WeatherRepository>().AddScoped<WeatherService>()
+            .AddScoped<IPlaceWeather>(provider => provider.GetRequiredService<WeatherService>());
         services.Configure<EmailOptions>(config.GetSection("Email"));
         services.Configure<BookingOptions>(config.GetSection(BookingOptions.SectionName));
         // A missing Ticket:SigningKey is allowed at startup; ticket and scan endpoints then answer 503.
@@ -142,6 +146,7 @@ public static class ServiceRegistration
     {
         app.MapHealthEndpoints();
         app.MapTourEndpoints();
+        app.MapWeatherEndpoints();
         app.MapHotelEndpoints();
         app.MapFlightEndpoints();
         app.MapTourRecommendationEndpoints();
