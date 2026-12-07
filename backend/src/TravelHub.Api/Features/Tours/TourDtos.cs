@@ -1,3 +1,5 @@
+using TravelHub.Api.Configuration;
+
 namespace TravelHub.Api.Features.Tours;
 
 public sealed record TourSummaryDto(
@@ -93,7 +95,9 @@ public sealed record TourDetailDto(
     IReadOnlyList<ItineraryDayDto> Itinerary,
     IReadOnlyList<TourDepartureDto> Departures,
     IReadOnlyList<TourImageDto> Images,
-    TourInclusionsDto Inclusions);
+    TourInclusionsDto Inclusions,
+    /// <summary>Minutes a "Giữ chỗ" order holds its seats for payment (Booking:TourHoldMinutes).</summary>
+    int HoldMinutes = BookingOptions.DefaultTourHoldMinutes);
 
 /// <summary>Raw tour_images row.</summary>
 public sealed record TourImageRow(string Url, string? Alt, int SortOrder);

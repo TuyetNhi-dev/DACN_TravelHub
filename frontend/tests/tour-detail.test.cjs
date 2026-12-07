@@ -19,6 +19,7 @@ const detail = (extra = {}) => ({
   tour, itinerary: [], departures: [],
   images: [{ url: PHOTO, alt: 'Đà Nẵng: Cầu Vàng' }, { url: PHOTO + '&b', alt: null }],
   inclusions: { included: ['Xe đưa đón', 'Khách sạn 3 sao'], excluded: ['Thuế VAT'] },
+  holdMinutes: 10,
   ...extra,
 });
 
@@ -27,6 +28,11 @@ test('tour detail keeps photos in API order (cover first) and both inclusion lis
 
   assert.deepEqual(plain(value.images), [{ url: PHOTO, alt: 'Đà Nẵng: Cầu Vàng' }, { url: PHOTO + '&b', alt: null }]);
   assert.deepEqual(plain(value.inclusions), { included: ['Xe đưa đón', 'Khách sạn 3 sao'], excluded: ['Thuế VAT'] });
+  assert.equal(value.holdMinutes, 10);
+});
+
+test('the hold minutes are part of the contract: the page never falls back to a typed number', async () => {
+  await assert.rejects(service(async () => ({ data: detail({ holdMinutes: undefined }) })).getTour('1'));
 });
 
 test('a tour without photos or inclusion lines decodes to empty lists', async () => {

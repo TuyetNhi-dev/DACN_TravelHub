@@ -75,6 +75,7 @@ export function decodeTourDetail(row: Row): TourDetail {
     departures: list(row.departures, decodeDeparture, RESOURCE),
     images: list(row.images, decodeImage, RESOURCE),
     inclusions: decodeInclusions(row.inclusions),
+    holdMinutes: num(row, "holdMinutes", RESOURCE),
   };
 }
 

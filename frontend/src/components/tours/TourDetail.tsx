@@ -39,7 +39,7 @@ interface TourDetailContentProps {
 }
 
 function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
-  const { tour, itinerary, departures, images, inclusions } = detail;
+  const { tour, itinerary, departures, images, inclusions, holdMinutes } = detail;
   // Shared by the departure table and the booking panel's dropdown so both always agree.
   // A departure pre-filled from the cart is used only while it can still be booked.
   const [departureId, setDepartureId] = useState<string | null>(() =>
@@ -64,13 +64,13 @@ function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
           </section>
           <TourWeather tourId={tour.id}
             departure={departures.find(departure => departure.id === departureId) ?? null} />
-          <TourBookingNotes />
+          <TourBookingNotes holdMinutes={holdMinutes} />
         </article>
         <aside id={BOOKING_PANEL_ID} className="detail-booking" aria-label="Đặt tour" tabIndex={-1}>
           <span className="kicker">ĐẶT TOUR</span>
           <h2>Chọn lịch &amp; số khách</h2>
           <TourBookingPanel tourId={tour.id} departures={departures} departureId={departureId}
-            onDepartureChange={setDepartureId} initialCounts={prefill} />
+            onDepartureChange={setDepartureId} initialCounts={prefill} holdMinutes={holdMinutes} />
         </aside>
       </div>
       <TourRecommendations tourId={tour.id} />

@@ -78,6 +78,8 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     nonRefundable: bool(row, "nonRefundable", RESOURCE),
     contact: decodeContact(row.contact),
     invoice: decodeInvoice(row.invoice),
+    tourId: optStr(row, "tourId", RESOURCE),
+    serverNow: optStr(row, "serverNow", RESOURCE),
   };
 }
 

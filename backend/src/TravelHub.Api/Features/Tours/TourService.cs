@@ -1,10 +1,12 @@
+using Microsoft.Extensions.Options;
+using TravelHub.Api.Configuration;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Common.Time;
 
 namespace TravelHub.Api.Features.Tours;
 
-public sealed class TourService(TourRepository repository, VietnamClock clock)
+public sealed class TourService(TourRepository repository, VietnamClock clock, IOptions<BookingOptions> options)
 {
     /// <summary>Codes of the regions table (seeds/002); the customer's departure choice maps onto them.</summary>
     public static readonly IReadOnlySet<string> RegionCodes = new HashSet<string> { "NORTH", "CENTRAL", "SOUTH" };
@@ -109,8 +111,11 @@ public sealed class TourService(TourRepository repository, VietnamClock clock)
         var images = await repository.ListImagesAsync(id, ct);
         var inclusions = await repository.ListInclusionsAsync(id, ct);
         return new TourDetailDto(tour, itinerary, departures.Select(row => ToDto(row, today)).ToList(),
-            ToImages(images), ToInclusions(inclusions));
+            ToImages(images), ToInclusions(inclusions), HoldMinutes(options.Value));
     }
+
+    /// <summary>The same hold the booking applies (Booking:TourHoldMinutes, default when unset or invalid).</summary>
+    public static int HoldMinutes(BookingOptions options) => (int)options.TourHold.TotalMinutes;
 
     /// <summary>
     /// Cover first. Only absolute https URLs leave the API: the page renders them directly, so a typo or an
