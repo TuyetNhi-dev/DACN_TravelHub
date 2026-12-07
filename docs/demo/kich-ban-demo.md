@@ -51,7 +51,7 @@ rồi khách mới thanh toán. Chỉ tour và vé deal (quỹ ghế của SàiH
 | Phần | Khi mất mạng |
 |---|---|
 | Ảnh tour, khách sạn (Unsplash) | Ảnh không hiện, chỉ còn khung |
-| Bản đồ `/van-phong` (OpenStreetMap) | Bản đồ trống; danh sách văn phòng vẫn hiện |
+| Bản đồ `/van-phong` (MapLibre + OpenFreeMap) | Khung bản đồ báo "Chưa tải được bản đồ" kèm nút Thử lại; danh sách văn phòng vẫn hiện |
 | Email giữ chỗ, xác nhận, OTP | Không gửi được; **đơn vẫn tạo và thanh toán bình thường**, backend chỉ ghi cảnh báo |
 | Đăng ký tài khoản mới | Không nhận được OTP, nên dùng tài khoản đã tạo sẵn |
 | "Thanh toán qua VNPAY" | Không mở được trang VNPAY; dùng thanh toán mô phỏng |
