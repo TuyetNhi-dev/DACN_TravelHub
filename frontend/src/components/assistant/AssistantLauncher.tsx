@@ -38,7 +38,7 @@ export function AssistantLauncher() {
         <button ref={button} type="button" className={open ? "assistant-fab is-open" : "assistant-fab"}
           onClick={toggle} aria-expanded={open} aria-controls={mounted ? ASSISTANT_PANEL_ID : undefined}
           aria-label={open ? "Đóng trợ lý" : `Hỏi Hành – mở ${ASSISTANT_TITLE}`} title={open ? undefined : "Hỏi Hành"}>
-          {open ? <Icon name="close" size={24} /> : <AssistantAvatar size={52} />}
+          {open ? <Icon name="close" size={22} /> : <AssistantAvatar size={56} />}
         </button>
       </div>
     </>
