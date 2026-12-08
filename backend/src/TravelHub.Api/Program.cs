@@ -18,6 +18,7 @@ if (!app.Services.GetRequiredService<IOptions<SePayOptions>>().Value.IsConfigure
     app.Logger.LogWarning("SePay is not configured (SePay:MerchantId / MerchantSecretKey / IpNSecretKey).");
 // First, so CORS, logging and rate limits see the real client IP (trusted from loopback only).
 app.UseForwardedHeaders();
+app.UseSecurityHeaders();
 app.UseCors(ServiceRegistration.FrontendCorsPolicy);
 app.UseMiddleware<ApiErrorMiddleware>();
 app.UseAuthentication();

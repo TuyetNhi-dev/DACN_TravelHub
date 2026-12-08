@@ -93,6 +93,7 @@ public static class RefundStatus
 public static class RefundReasons
 {
     public const string LatePayment = "VNPAY thu tiền sau khi đơn đã hủy (hết hạn giữ chỗ), hoàn toàn bộ";
+    public const string DuplicatePayment = "Khách thanh toán trùng cho đơn đã thanh toán, hoàn toàn bộ khoản trùng";
 
     /// <summary>refunds.reason column width.</summary>
     public const int MaxLength = 500;

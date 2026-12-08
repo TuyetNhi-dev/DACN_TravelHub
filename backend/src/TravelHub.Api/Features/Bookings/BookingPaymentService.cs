@@ -135,14 +135,15 @@ public sealed partial class BookingPaymentService(
             logger.LogInformation("SePay booking {BookingId} confirmed", bookingId);
             return true;
         }
-        // Money for an order the expiry job already cancelled: queue a full refund, once per transaction.
-        if (outcome == VnPayConfirmOutcome.RefundNeeded
-            && await session.TryInsertGatewayPaymentAsync(bookingId.Value, request.Amount, request.TransactionId,
-                request.TransactionId, PaymentStatus.RefundNeeded, request.Metadata(), clock.UtcNow, ct,
-                PaymentProvider.SePay))
-            await session.InsertLateRefundAsync(item.ItemId, request.TransactionId, ct);
+        // Money the order cannot take (cancelled by the expiry job, or paid already): queue a full refund, once per
+        // transaction, and acknowledge so SePay stops resending.
+        var refund = outcome is VnPayConfirmOutcome.RefundNeeded or VnPayConfirmOutcome.DuplicatePayment;
+        if (refund && await session.TryInsertGatewayPaymentAsync(bookingId.Value, request.Amount,
+                request.TransactionId, request.TransactionId, PaymentStatus.RefundNeeded, request.Metadata(),
+                clock.UtcNow, ct, PaymentProvider.SePay))
+            await session.InsertLateRefundAsync(item.ItemId, request.TransactionId, RefundReason(outcome), ct);
         await session.CommitAsync(ct);
-        if (outcome is VnPayConfirmOutcome.RefundNeeded or VnPayConfirmOutcome.AlreadyProcessed) return true;
+        if (refund || outcome == VnPayConfirmOutcome.AlreadyProcessed) return true;
         logger.LogWarning("SePay IPN rejected for booking {BookingId} with outcome {Outcome}", bookingId, outcome);
         return false;
     }
@@ -221,7 +222,7 @@ public sealed partial class BookingPaymentService(
                 var replayed = existingStatus switch
                 {
                     PaymentStatus.Succeeded => VnPayConfirmOutcome.AlreadyProcessed,
-                    PaymentStatus.RefundNeeded => VnPayConfirmOutcome.RefundNeeded,
+                    PaymentStatus.RefundNeeded => RefundOutcome(item),
                     _ => VnPayConfirmOutcome.PaymentFailed,
                 };
                 return new VnPayConfirmResult(replayed, await LoadBookingDetailAsync(bookingId.Value, ct),
@@ -237,15 +238,15 @@ public sealed partial class BookingPaymentService(
                 return new VnPayConfirmResult(outcome, await LoadBookingDetailAsync(bookingId.Value, ct),
                     bookingId.Value.ToString());
 
-            case VnPayConfirmOutcome.RefundNeeded:
-                // Job cancelled the booking; VNPAY still charged the customer. Queue it for a manual refund, once.
+            case VnPayConfirmOutcome.RefundNeeded or VnPayConfirmOutcome.DuplicatePayment:
+                // VNPAY charged the customer but the booking cannot take the money (cancelled by the job, or paid
+                // already through another tab). Queue it for a manual refund, once.
                 if (await session.TryInsertGatewayPaymentAsync(bookingId.Value, item.Total, txnRef,
                         transactionNo, PaymentStatus.RefundNeeded, rawCallback, clock.UtcNow, ct))
-                    await session.InsertLateRefundAsync(item.ItemId, txnRef, ct);
+                    await session.InsertLateRefundAsync(item.ItemId, txnRef, RefundReason(outcome), ct);
                 await session.CommitAsync(ct);
-                logger.LogWarning(
-                    "VNPAY collected money for already-cancelled booking {BookingId}, TxnRef {TxnRef}. Manual refund required.",
-                    bookingId, txnRef);
+                logger.LogWarning("VNPAY collected money for booking {BookingId} that cannot take it ({Outcome}), "
+                    + "TxnRef {TxnRef}. Manual refund required.", bookingId, outcome, txnRef);
                 return new VnPayConfirmResult(outcome, null, bookingId.Value.ToString());
 
             case VnPayConfirmOutcome.AmountMismatch:
@@ -263,6 +264,15 @@ public sealed partial class BookingPaymentService(
                 return new VnPayConfirmResult(outcome, null, bookingId.Value.ToString());
         }
     }
+
+    private static string RefundReason(VnPayConfirmOutcome outcome) =>
+        outcome == VnPayConfirmOutcome.DuplicatePayment ? RefundReasons.DuplicatePayment : RefundReasons.LatePayment;
+
+    /// <summary>A replayed refund_needed payment: a duplicate if the order is paid, else a late payment.</summary>
+    private static VnPayConfirmOutcome RefundOutcome(LockedItem item) =>
+        item.Status is BookingItemStatus.Confirmed or BookingItemStatus.Completed
+            ? VnPayConfirmOutcome.DuplicatePayment
+            : VnPayConfirmOutcome.RefundNeeded;
 
     private async Task<BookingDetailDto?> LoadBookingDetailAsync(ulong bookingId, CancellationToken ct)
     {

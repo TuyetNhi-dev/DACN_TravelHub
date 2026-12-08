@@ -106,15 +106,33 @@ public sealed class VnPayConfirmDecisionTests
 
     // --- Other statuses ---
 
-    [Fact]
-    public void Already_confirmed_returns_booking_not_payable()
+    [Theory]
+    [InlineData(BookingItemStatus.Confirmed)]
+    [InlineData(BookingItemStatus.Completed)]
+    public void A_second_paid_transaction_for_a_paid_order_is_a_duplicate_to_refund(string status)
     {
-        // Booking was confirmed through another path before this IPN; shouldn't happen but
-        // must be handled gracefully.
+        // Two payment tabs, both paid: the gateway took this money too, so it must reach the refund queue.
+        var outcome = VnPayConfirmDecision.Evaluate(MakeItem(status), amountVnd: 1_990_000, alreadyProcessed: false);
+
+        Assert.Equal(VnPayConfirmOutcome.DuplicatePayment, outcome);
+    }
+
+    [Fact]
+    public void A_partner_declined_order_stays_not_payable()
+    {
         var outcome = VnPayConfirmDecision.Evaluate(
-            MakeItem(BookingItemStatus.Confirmed), amountVnd: 1_990_000, alreadyProcessed: false);
+            MakeItem(BookingItemStatus.Failed), amountVnd: 1_990_000, alreadyProcessed: false);
 
         Assert.Equal(VnPayConfirmOutcome.BookingNotPayable, outcome);
+    }
+
+    [Fact]
+    public void A_replay_of_the_same_transaction_is_still_already_processed_not_a_duplicate()
+    {
+        var outcome = VnPayConfirmDecision.Evaluate(
+            MakeItem(BookingItemStatus.Confirmed), amountVnd: 1_990_000, alreadyProcessed: true);
+
+        Assert.Equal(VnPayConfirmOutcome.AlreadyProcessed, outcome);
     }
 
     [Fact]

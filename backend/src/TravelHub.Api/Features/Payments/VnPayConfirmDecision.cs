@@ -15,7 +15,12 @@ public enum VnPayConfirmOutcome
     /// VNPAY collected money; a manual refund is required.
     /// </summary>
     RefundNeeded,
-    /// <summary>Booking is in an unexpected status (confirmed, completed, failed, etc.).</summary>
+    /// <summary>
+    /// The booking was already paid by another transaction (two payment tabs, both paid). The gateway still took
+    /// this money: it is recorded and queued for a full refund.
+    /// </summary>
+    DuplicatePayment,
+    /// <summary>Booking is in an unexpected status (rejected, failed, etc.).</summary>
     BookingNotPayable,
     /// <summary>TxnRef points to no booking.</summary>
     BookingNotFound,
@@ -56,7 +61,10 @@ public static class VnPayConfirmDecision
             // Expiry job cancelled the booking and released seats before the IPN arrived.
             BookingItemStatus.Cancelled      => VnPayConfirmOutcome.RefundNeeded,
 
-            // Any other status (confirmed, completed, failed) is unexpected at this point.
+            // Paid already through another transaction: this second charge must be refunded, not ignored.
+            BookingItemStatus.Confirmed or BookingItemStatus.Completed => VnPayConfirmOutcome.DuplicatePayment,
+
+            // Any other status (rejected, failed) is unexpected at this point.
             _                                => VnPayConfirmOutcome.BookingNotPayable,
         };
     }

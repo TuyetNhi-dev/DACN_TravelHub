@@ -316,7 +316,8 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     /// Money VNPAY collected for an order that was already cancelled: the whole payment is owed back, so it joins
     /// the refund queue as pending (staff refund it on the VNPAY portal).
     /// </summary>
-    public async Task InsertLateRefundAsync(ulong itemId, string idempotencyKey, CancellationToken ct)
+    /// <summary>Queues the full refund of a refund_needed payment (late or duplicate) for staff.</summary>
+    public async Task InsertLateRefundAsync(ulong itemId, string idempotencyKey, string reason, CancellationToken ct)
     {
         await using var command = Command("""
             INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status)
@@ -324,7 +325,7 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
             WHERE p.idempotency_key = @key AND p.status = @refundNeeded
             """);
         command.Parameters.AddWithValue("@item", itemId);
-        command.Parameters.AddWithValue("@reason", RefundReasons.LatePayment);
+        command.Parameters.AddWithValue("@reason", reason);
         command.Parameters.AddWithValue("@pending", RefundStatus.Pending);
         command.Parameters.AddWithValue("@key", idempotencyKey);
         command.Parameters.AddWithValue("@refundNeeded", PaymentStatus.RefundNeeded);
