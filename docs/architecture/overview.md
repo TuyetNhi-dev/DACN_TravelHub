@@ -23,11 +23,12 @@ biến `API_BASE_URL`). Nhờ vậy cookie phiên và CSRF là first-party, cook
 |---|---|
 | `Features/<Tên>/` | Mỗi nghiệp vụ một thư mục: `*Endpoints.cs` → `*Service.cs` → `*Repository.cs`, kèm `*Dtos.cs` |
 | `Common/` | Lỗi chung (`ApiErrorMiddleware`, `ApiException`), CSRF (`AntiforgeryFilter`), giờ Việt Nam, gửi email |
-| `Configuration/` | Lớp Options (`Database`, `Email`, `Google`, `Vnpay`, `Booking`), đăng ký DI, bảo mật |
+| `Configuration/` | Lớp Options (`Database`, `Email`, `Google`, `Vnpay`, `SePay`, `Booking`, `Ai`, `Ticket`), đăng ký DI, bảo mật (cookie, CSRF, rate limit, security header) |
 | `Data/` | `MySqlConnectionFactory` (TLS VerifyFull), tiện ích đọc dữ liệu |
 
-Các feature hiện có: `Admin`, `Auth` (gồm `EmailVerification`, `Google`, `PasswordReset`), `Bookings`,
-`Branches`, `Cart`, `Flights`, `Health`, `Hotels`, `Payments`, `ServiceRequests`, `Tours`.
+Các feature hiện có: `Admin`, `Assistant` (trợ lý Hành), `Auth` (gồm `EmailVerification`, `Google`,
+`PasswordReset`), `Bookings`, `Branches`, `Cart`, `Flights`, `Health`, `Hotels`, `Payments` (VNPAY, SePay),
+`Promotions`, `Recommendations`, `ServiceRequests`, `Tickets`, `Tours`, `Weather`.
 
 Quy tắc tầng:
 
@@ -63,8 +64,15 @@ Luồng gọi: **component → hook → service → API client**. Component khô
 - **Khách sạn và vé máy bay** là báo giá của đối tác, không có tồn kho. Đơn ở `awaiting_supplier`; nhân viên xác
   nhận với đối tác (`awaiting_payment`) rồi khách mới thanh toán.
 - **Vé deal** là ngoại lệ: báo giá có quỹ ghế theo hợp đồng (`allotment_seats`, `sold_seats`), giữ ghế như tour.
-- **Phân quyền** 3 vai trò: xem [quyết định 002](decisions/002-three-roles.md).
-- **Thanh toán** mô phỏng là mặc định; VNPAY sandbox xem [setup/vnpay.md](../setup/vnpay.md).
+- **Phân quyền** 3 vai trò theo phạm vi chi nhánh: xem [quyết định 002](decisions/002-three-roles.md) và
+  [quyết định 003](decisions/003-branch-scopes.md).
+- **Thanh toán** mô phỏng là mặc định; VNPAY sandbox ([setup/vnpay.md](../setup/vnpay.md), đã chạy thật) và SePay
+  sandbox ([setup/sepay.md](../setup/sepay.md)). Khách trả trùng cho đơn đã thanh toán thì khoản trùng vào hàng chờ
+  hoàn tiền.
+- **Dịch vụ bên ngoài** (không cần khóa trừ khi ghi): Open-Meteo (thời tiết, CC BY 4.0), OpenFreeMap + OpenStreetMap
+  (bản đồ văn phòng và lộ trình tour), Unsplash (ảnh, đã ghi nguồn trong [image-credits](../design/image-credits.md)),
+  Gemini (trợ lý, cần khóa), VNPAY/SePay/Duffel (sandbox, cần khóa).
+- **Bảo mật:** xem [security-review.md](security-review.md) (đã đạt, hạn chế đã biết).
 
 Danh sách endpoint: [api.md](api.md). Schema: `database/migrations/`, thứ tự chạy ở
 [database/migrations.md](../database/migrations.md).

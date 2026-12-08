@@ -42,16 +42,18 @@ Các khóa không bí mật, có mặc định (chỉ đặt khi cần đổi):
 
 - Khóa gửi qua header `x-goog-api-key`, không nằm trong URL nên không lọt vào log. Log chỉ ghi mã HTTP và trạng thái
   lỗi của Google, không ghi nội dung câu hỏi hay khóa.
-- Trợ lý tên "Hành". Model chỉ được gọi 7 công cụ: `search_tours` (cùng bộ lọc với trang `/tour`), `get_policy`
+- Trợ lý tên "Hành". Model chỉ được gọi 8 công cụ: `search_tours` (cùng bộ lọc với trang `/tour`), `get_policy`
   (FAQ, chính sách, cẩm nang), `get_tour_detail` và `list_departures` (như trang chi tiết tour), `similar_tours`
   (gợi ý 9.3), `holiday_breaks` (dữ liệu trang `/ky-nghi`) và `budget_tours` (cùng service với
-  `GET /api/tours/budget`, cho câu kiểu "2 người lớn 1 bé, 10 triệu đi đâu?"). Công cụ khác bị từ chối, không chạy. Không công cụ nào
+  `GET /api/tours/budget`, cho câu kiểu "2 người lớn 1 bé, 10 triệu đi đâu?") và `weather_forecast(location, date)`
+  (cùng service với `GET /api/tours/{id}/weather`: dự báo trong 16 ngày, xa hơn là trung bình tháng chỉ để tham khảo;
+  nguồn Open-Meteo hiện dưới câu trả lời). Công cụ khác bị từ chối, không chạy. Không công cụ nào
   đọc tài khoản, đơn hàng hay thông tin khách.
 - Thẻ tour (ảnh, ngày khởi hành gần nhất, giá, số chỗ còn) hiển thị từ dữ liệu hệ thống, không từ chữ model viết.
   `search_tours` không trả giá và ngày cho model; giá, ngày, số chỗ chỉ đến từ `get_tour_detail`/`list_departures`.
-- Câu du lịch chung (thời tiết, món ăn, đồ mang theo) được trả lời bằng kiến thức của model, luôn kèm câu "Thông tin
-  tham khảo, bạn nên kiểm tra lại trước chuyến đi." Câu ngoài du lịch, hỏi thông tin khách khác, nhờ đặt chỗ hoặc
-  thanh toán thay: từ chối và đưa hotline.
+- Câu du lịch chung (thời tiết theo mùa, món ăn, đồ mang theo) được trả lời bằng kiến thức của model, luôn kèm câu
+  "Thông tin tham khảo, bạn nên kiểm tra lại trước chuyến đi." Câu ngoài du lịch, hỏi thông tin khách khác, nhờ đặt
+  chỗ hoặc thanh toán thay: từ chối và đưa hotline.
 - Sau mỗi câu trả lời có 2–3 nút "hỏi tiếp" do backend sinh theo quy tắc (`AssistantFollowUps`), không gọi model thêm.
 - Tối đa 3 vòng gọi công cụ, cả lượt có hạn 15 giây; câu hỏi tối đa 500 ký tự; mỗi người dùng (hoặc mỗi IP với khách
   vãng lai) tối đa 6 câu mỗi phút. Không lưu lịch sử chat trên server; trình duyệt gửi lại tối đa 6 dòng gần nhất
