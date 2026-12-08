@@ -17,7 +17,7 @@
 | Auth OTP email, phân quyền 3 vai trò | ✅ Xong |
 | VNPAY Part A — VnPayPaymentGateway, chữ ký HMAC-SHA512, 17 tests | ✅ Xong |
 | VNPAY Part B — InitiateVnPayAsync, ConfirmVnPayAsync, VnPayConfirmDecision, 10 tests | ✅ Xong |
-| Migration 011 — gateway_meta, refund_needed | ✅ Viết file (chưa chạy) |
+| Migration 011 — gateway_meta, refund_needed | ✅ Đã chạy trên DB local (kiểm bằng `database/checks/migration_status.sql`) |
 | Phân trang tour phía backend (offset `page`/`pageSize`) | ✅ Xong |
 | Lọc tour phía backend (8.1): API và trang `/tours` (kể cả vùng khởi hành) | ✅ Xong |
 | Lịch lọc ngày trên `/tours` (mỗi ngày ghi số tour, theo các bộ lọc khác) | ✅ Xong 24/11/2026 |
@@ -43,7 +43,7 @@ Cập nhật 06/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | Admin 5 phần | Xem [admin-spec.md](architecture/admin-spec.md) |
 | Mã giảm giá | PR #6 `feat/promotions` |
 | Hóa đơn VAT | PR #7 `feat/vat-invoice` |
-| SePay | Đã có code (`SePayPaymentGateway`, `SePayEndpoints`); chưa chạy thử sandbox thật (việc 6) |
+| SePay | Đã có code (`SePayPaymentGateway`, `SePayEndpoints`); chưa chạy thử sandbox thật (việc 6 đã chọn VNPAY; SePay cần URL public cho IPN) |
 | Trợ lý Hành | Gemini + tool calling, bộ 40 câu đánh giá ([ai-assistant.md](setup/ai-assistant.md)) |
 | Gợi ý tour 9.3 | PR #8 `feat/tour-suggestions` |
 | Gợi ý tour theo ngân sách | Tab "Theo ngân sách" trong ô tìm kiếm trang chủ → trang `/tour/ngan-sach`; `GET /api/tours/budget`, tool `budget_tours` |
@@ -86,8 +86,8 @@ Cập nhật 06/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 6.3 | Frontend hiển thị ảnh thực + section bao gồm/không bao gồm | `TourDetail.tsx`, `TourInclusions.tsx`, `services/tours.ts`, `types/tour.ts` | ✅ Đã code (rà lại 24/11/2026) |
 | 6.4 | VNPAY Part C — endpoint IPN + verify-return + tests | `VnPayEndpoints.cs`, `ServiceRegistration.cs` | ✅ Đã code 30/11/2026 (kèm `POST /api/bookings/{id}/pay/vnpay`); chưa thử với sandbox thật |
 | 6.5 | VNPAY Part D — nút VNPAY trong PaymentPanel, trang `/payment/result` | `PaymentPanel.tsx`, `payment/result/page.tsx` | ✅ Đã code 30/11/2026; chưa thử với sandbox thật |
-| 6.6 | Email xác nhận sau khi tạo đơn tour (hold) | `BookingService.cs`, `BookingEmail.cs`, `BookingEmailNotifier.cs` | ✅ Đã code 30/11/2026; chưa gửi thử qua SMTP thật |
-| 6.7 | Email xác nhận sau khi thanh toán (confirmed) | `BookingPaymentService.cs`, `BookingEmail.cs` | ✅ Đã code 30/11/2026; chưa gửi thử qua SMTP thật |
+| 6.6 | Email xác nhận sau khi tạo đơn tour (hold) | `BookingService.cs`, `BookingEmail.cs`, `BookingEmailNotifier.cs` | ✅ Đã code 30/11/2026; SMTP đã gửi thật 07/12/2026 (OTP), riêng email này chưa gửi thử |
+| 6.7 | Email xác nhận sau khi thanh toán (confirmed) | `BookingPaymentService.cs`, `BookingEmail.cs` | ✅ Đã code 30/11/2026; SMTP đã gửi thật 07/12/2026 (OTP), riêng email này chưa gửi thử |
 | 6.8 | Dịch vụ cộng thêm (vé tham quan, thuê xe, visa, tour đoàn): menu, trang `/dich-vu/<slug>`, form yêu cầu tư vấn không cần đăng nhập, quản trị `/admin/service-requests`. Migration 012 (viết file, chưa chạy) | `Features/ServiceRequests/`, `012_service_requests.sql`, `components/services/` | 🔄 A (backend) xong; B–D đang làm |
 
 ---
@@ -189,7 +189,7 @@ Các mục dưới đây không làm trước khi luồng tour cốt lõi ổn �
 
 | Việc | Ghi chú |
 |---|---|
-| Phần B: bản đồ | Để ngoài đường găng; chỉ lên lịch khi có thời gian và nguồn bản đồ phù hợp |
+| Phần B: bản đồ | ✅ Xong: bản đồ văn phòng `/van-phong` và bản đồ lộ trình "Vị trí / Lộ trình" trên trang tour (08/12/2026), MapLibre + OpenFreeMap, không cần khóa |
 | Vé khứ hồi | Chờ thiết kế riêng cho báo giá chuyến bay và xác nhận từ đối tác |
 | AI tóm tắt đánh giá tour (10.2) | Chỉ khi có đánh giá đủ tin cậy; không thay thế đánh giá gốc |
 | So sánh tour | Bổ sung sau luồng tìm kiếm/đặt tour; giới hạn số tour để giao diện dễ đọc |
