@@ -24,8 +24,8 @@ Bản nháp ngày 01/12/2026, dựa trên code hiện tại. **Chưa chạy th�
 |---|---|---|---|
 | 1 | `/` | Bấm nút "Khởi hành" trên header (popup "Bạn muốn khởi hành từ đâu?" chỉ tự mở ở lần đầu vào trang), chọn khu vực | Tour của khu vực được xếp lên trước; lựa chọn được nhớ lại |
 | 2 | `/tour` | Mở lịch "Ngày khởi hành", chọn một ngày | Mỗi ngày ghi số tour, có ngày âm và ngày lễ; lọc, sắp xếp, chia trang làm ở server |
-| 3 | `/tour/[id]` | Kéo xuống bảng "Lịch khởi hành", bấm "Chọn" | Ngày âm, "Dịp …" khi trùng lễ, giá người lớn/trẻ em/em bé, số chỗ còn |
-| 4 | Khung "Đặt tour" | Chọn 2 người lớn + 1 em bé (nhập ngày sinh); tích "Tôi đặt hộ người khác" và nhập tên, số điện thoại; bấm **"Giữ chỗ ngay"** | Đơn được tạo, chỗ bị trừ ngay; đồng hồ đếm ngược thời gian giữ chỗ (mặc định 10 phút) |
+| 3 | `/tour/[id]` | Kéo xuống bảng "Lịch khởi hành", bấm "Chọn" | Ngày âm, "Dịp …" khi trùng lễ, giá người lớn/trẻ em/em bé, số chỗ còn; bên dưới là thời tiết của đúng các ngày đi (trong 16 ngày: dự báo từng ngày, xa hơn: trung bình tháng) và bản đồ lộ trình (ghim 1 nơi khởi hành → ghim 2 điểm đến, "Xem bản đồ lớn") |
+| 4 | Khung "Đặt tour" | Chọn 2 người lớn + 1 em bé (nhập ngày sinh); tích "Tôi đặt hộ người khác" và nhập tên, số điện thoại; bấm **"Giữ chỗ ngay"** | Đơn được tạo, chỗ bị trừ ngay; đồng hồ đếm ngược thời gian giữ chỗ (mặc định 10 phút, đếm theo giờ server, chuyển màu khi còn ≤ 2 phút; hết giờ thì khóa thanh toán và hiện "Đặt lại") |
 | 5 | `/don-hang/[id]` | Bấm **"Thanh toán (mô phỏng)"** | Đơn sang "đã xác nhận"; có thời gian thanh toán |
 | 6 | `/don-hang/[id]/ve` | Bấm "Xem vé điện tử" | Vé có mã QR cho từng đơn |
 | 7 | Cửa sổ nhân viên: `/admin/departures/[id]/check-in` | Nhập mã vé, bấm **"Kiểm tra vé"** | Khách được đánh dấu đã check-in; thanh tiến độ tăng |
