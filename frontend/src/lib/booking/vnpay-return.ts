@@ -27,7 +27,8 @@ interface ResultView {
 const VIEWS: Record<VnPayReturnStatus, ResultView> = {
   paid: { title: "Thanh toán thành công", tone: "success", actionLabel: "Xem đơn" },
   failed: { title: "Thanh toán chưa thành công", tone: "error", actionLabel: "Quay lại đơn để thử lại" },
-  refund_needed: { title: "Đơn đã hết thời gian giữ chỗ", tone: "warning", actionLabel: "Xem đơn" },
+  // Late payment (hold expired) or a second payment of a paid order: the server's message says which.
+  refund_needed: { title: "SàiHành sẽ hoàn tiền cho bạn", tone: "warning", actionLabel: "Xem đơn" },
 };
 
 export function vnPayResultView(status: VnPayReturnStatus): ResultView {

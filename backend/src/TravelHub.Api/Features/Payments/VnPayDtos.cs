@@ -43,6 +43,8 @@ public static class VnPayResponses
             result.BookingId, "Thanh toán thành công. Đơn của bạn đã được xác nhận."),
         VnPayConfirmOutcome.RefundNeeded => new(VnPayReturnStatus.RefundNeeded, result.BookingId,
             "SàiHành đã nhận tiền nhưng đơn đã hết thời gian giữ chỗ. Chúng tôi sẽ liên hệ để hoàn tiền."),
+        VnPayConfirmOutcome.DuplicatePayment => new(VnPayReturnStatus.RefundNeeded, result.BookingId,
+            "Đơn này đã được thanh toán trước đó. SàiHành đã ghi nhận khoản thanh toán trùng và sẽ hoàn lại cho bạn."),
         VnPayConfirmOutcome.PaymentFailed => new(VnPayReturnStatus.Failed, result.BookingId,
             result.FailureReason ?? "Thanh toán không thành công."),
         VnPayConfirmOutcome.AmountMismatch => new(VnPayReturnStatus.Failed, result.BookingId,

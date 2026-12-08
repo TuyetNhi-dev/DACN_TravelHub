@@ -31,4 +31,6 @@ test('each result links back to the order, or to the order list when it is unkno
   assert.equal(vnpay.vnPayResultView('paid').tone, 'success');
   assert.equal(vnpay.vnPayResultView('failed').tone, 'error');
   assert.equal(vnpay.vnPayResultView('refund_needed').tone, 'warning');
+  // Shared by a late payment and a duplicate one: the title must not claim the hold expired.
+  assert.doesNotMatch(vnpay.vnPayResultView('refund_needed').title, /giữ chỗ/);
 });
