@@ -35,6 +35,14 @@ public sealed record TourSuggestionsDto(IReadOnlyList<TourDestinationDto> Destin
 
 public sealed record ItineraryDayDto(int DayNumber, string Title, string? Description);
 
+/// <summary>A public place (city, landmark) on the tour map: locations.latitude/longitude.</summary>
+public sealed record MapPointDto(string Name, decimal Latitude, decimal Longitude)
+{
+    /// <summary>Null unless both coordinates are set (migration 023 left them nullable).</summary>
+    public static MapPointDto? From(string name, decimal? latitude, decimal? longitude) =>
+        latitude is { } lat && longitude is { } lon ? new MapPointDto(name, lat, lon) : null;
+}
+
 public sealed record TourDepartureDto(
     string Id,
     string DepartureFrom,
@@ -49,7 +57,9 @@ public sealed record TourDepartureDto(
     /// <summary>Null when this departure takes no infants.</summary>
     decimal? InfantPrice,
     /// <summary>Promotional departure: cancelling refunds nothing (migration 019).</summary>
-    bool IsNonRefundable);
+    bool IsNonRefundable,
+    /// <summary>Where this departure leaves from, for the route map; null without coordinates.</summary>
+    MapPointDto? DeparturePoint = null);
 
 /// <summary>
 /// One bookable departure leaving soon (home "Sắp khởi hành"). Seats and price are this departure's own values
@@ -97,7 +107,9 @@ public sealed record TourDetailDto(
     IReadOnlyList<TourImageDto> Images,
     TourInclusionsDto Inclusions,
     /// <summary>Minutes a "Giữ chỗ" order holds its seats for payment (Booking:TourHoldMinutes).</summary>
-    int HoldMinutes = BookingOptions.DefaultTourHoldMinutes);
+    int HoldMinutes = BookingOptions.DefaultTourHoldMinutes,
+    /// <summary>The destination on the tour map; null without coordinates (the page then hides the map).</summary>
+    MapPointDto? DestinationPoint = null);
 
 /// <summary>Raw tour_images row.</summary>
 public sealed record TourImageRow(string Url, string? Alt, int SortOrder);
@@ -117,7 +129,8 @@ public sealed record TourDepartureRow(
     decimal? ChildPrice,
     string Status,
     decimal? InfantPrice = null,
-    bool IsNonRefundable = false);
+    bool IsNonRefundable = false,
+    MapPointDto? DeparturePoint = null);
 
 public static class DepartureStatus
 {

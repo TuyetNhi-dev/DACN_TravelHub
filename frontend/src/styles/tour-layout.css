@@ -58,3 +58,27 @@
 .tour-weather-note, .tour-weather-source { color:var(--text-secondary); font-size:var(--text-small); margin:8px 0 0; }
 .tour-weather-source a { color:var(--blue); text-decoration:underline; }
 .tour-weather-skeleton { display:block; height:120px; border-radius:var(--radius-md); }
+
+/* "Vị trí / Lộ trình" (TourRouteMap): reuses the office map frame from branches.css at its own height. */
+.tour-route { --branch-height: 280px; }
+.tour-route-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  margin-bottom:12px; }
+.detail-content .tour-route-head h2 { margin:0; }
+.tour-route-open { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:6px 14px; }
+.tour-route-summary { color:var(--text-secondary); font-size:var(--text-small); margin:8px 0 0; }
+/* Numbered pin: brand for the destination, ink for the departure city; white ring so it reads on any tile. */
+.route-pin { display:grid; place-items:center; width:30px; height:30px; padding:0; border:3px solid #fff;
+  border-radius:50%; background:var(--brand); color:#fff; font-weight:700; font-size:14px; cursor:pointer;
+  box-shadow:0 4px 10px rgb(0 0 0 / .3); }
+.route-pin.is-departure { background:var(--ink); }
+.route-pin:focus-visible { outline:var(--focus-ring); outline-offset:3px; }
+.tour-route-dialog { width:min(960px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); padding:16px;
+  border:1px solid var(--card-border); border-radius:var(--radius-lg); background:var(--panel); color:var(--ink);
+  --branch-height:min(70dvh, 640px); }
+.tour-route-dialog::backdrop { background:rgb(3 10 20 / .6); }
+.tour-route-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-bottom:12px; }
+.tour-route-dialog-head h2 { margin:0; font-size:1.05rem; }
+.tour-route-close { display:grid; place-items:center; width:44px; height:44px; flex:none; border:0;
+  border-radius:50%; background:var(--surface); color:var(--ink); cursor:pointer; }
+.tour-route-close:focus-visible { outline:var(--focus-ring); outline-offset:2px; }

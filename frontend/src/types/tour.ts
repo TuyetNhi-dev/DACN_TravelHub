@@ -80,6 +80,15 @@ export interface TourDeparture {
   isNonRefundable: boolean;
   status: string;
   isBookable: boolean;
+  /** Where this departure leaves from, for the route map; null without coordinates. */
+  departurePoint: MapPoint | null;
+}
+
+/** A public place (city or landmark) on the tour map. */
+export interface MapPoint {
+  name: string;
+  latitude: number;
+  longitude: number;
 }
 
 /** Head count of one tour choice. Only adults and children take a seat. */
@@ -109,6 +118,8 @@ export interface TourDetail {
   inclusions: TourInclusions;
   /** Minutes a "Giữ chỗ" order holds its seats for payment (server setting). */
   holdMinutes: number;
+  /** The destination on the map; null without coordinates (the map is then hidden). */
+  destinationPoint: MapPoint | null;
 }
 
 /** Mirrors TourCollectionDto: a seasonal or themed group of tours. */

@@ -23,7 +23,18 @@ const MAP_LOCALE: Record<string, string> = {
   "AttributionControl.ToggleAttribution": "Nguồn bản đồ",
   "Popup.Close": "Đóng",
   "Marker.Title": "Điểm đánh dấu",
+  "CooperativeGesturesHandler.WindowsHelpText": "Giữ Ctrl và cuộn chuột để phóng to, thu nhỏ bản đồ",
+  "CooperativeGesturesHandler.MacHelpText": "Giữ ⌘ và cuộn để phóng to, thu nhỏ bản đồ",
+  "CooperativeGesturesHandler.MobileHelpText": "Dùng hai ngón tay để di chuyển bản đồ",
 };
+
+/**
+ * Extra behaviour for a map placed in a long page: cooperative gestures let the wheel and one-finger swipes keep
+ * scrolling the page, and zoom only with Ctrl/⌘ or two fingers.
+ */
+export interface OfficeMapOptions {
+  cooperativeGestures?: boolean;
+}
 
 export type OfficeMapState =
   | { status: "idle" | "loading" }
@@ -34,20 +45,22 @@ export type OfficeMapState =
  * MapLibre with OpenFreeMap's vector style, created only once the container nears the viewport (library, worker and
  * tiles are not downloaded before). Follows the site's light/dark theme; `retry` starts over after an error.
  */
-export function useOfficeMap(container: RefObject<HTMLDivElement | null>) {
+export function useOfficeMap(container: RefObject<HTMLDivElement | null>, options: OfficeMapOptions = {}) {
   const visible = useNearViewport(container);
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as const);
   const [loaded, setLoaded] = useState<{ map: MapLibre.Map; maplibre: MapLibreModule } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [attempt, setAttempt] = useState(0);
   const firstTheme = useRef(theme);
+  // Read when the map is created; changing them later does not rebuild it.
+  const cooperative = useRef(options.cooperativeGestures ?? false);
 
   useEffect(() => {
     if (!visible || !container.current) return;
     const element = container.current;
     const controller = new AbortController();
     let created: MapLibre.Map | null = null;
-    createMap(element, firstTheme.current, controller.signal)
+    createMap(element, firstTheme.current, cooperative.current, controller.signal)
       .then(result => { created = result.map; setLoaded(result); })
       .catch(caught => { if (!controller.signal.aborted) setError(asApiError(caught)); });
     return () => {
@@ -65,14 +78,16 @@ export function useOfficeMap(container: RefObject<HTMLDivElement | null>) {
   return { state, retry: () => { setError(null); setAttempt(count => count + 1); } };
 }
 
-async function createMap(element: HTMLElement, theme: "light" | "dark", signal: AbortSignal) {
+async function createMap(element: HTMLElement, theme: "light" | "dark", cooperative: boolean, signal: AbortSignal) {
   const [maplibre, style] = await Promise.all([import("maplibre-gl"), getBranchMapStyle(theme, signal)]);
   if (signal.aborted) throw new DOMException("Aborted", "AbortError");
   maplibre.setWorkerUrl(`${WORKER_PATH}?v=${maplibre.getVersion()}`);
   const map = new maplibre.Map({
     container: element, style, bounds: VIETNAM_BOUNDS, maxBounds: MAX_BOUNDS, locale: MAP_LOCALE,
-    // The wheel keeps scrolling the page; zoom with the buttons, a pinch or a double click.
-    scrollZoom: false, dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true },
+    // The wheel keeps scrolling the page: zoom with the buttons, a pinch or a double click, or with cooperative
+    // gestures Ctrl/⌘ + wheel (MapLibre then shows its hint).
+    scrollZoom: cooperative, cooperativeGestures: cooperative, dragRotate: false, pitchWithRotate: false,
+    attributionControl: { compact: true },
   });
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
