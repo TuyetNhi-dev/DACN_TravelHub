@@ -40,6 +40,9 @@ export const photoLibrary: Record<PhotoSetKey, LibraryPhoto[]> = {
       alt: "Người đạp xe trên phố cổ treo đèn lồng" },
     { id: "1652731011413-93d4c5aa5c7c", page: "0dxVxggDQSU", author: "Mario La Pergola",
       alt: "Người đạp xe trên phố cổ về đêm" },
+    // Moved from "hanoi" (08/12/2026): yellow walls and red lanterns are Hội An's old town.
+    { id: "1778809848221-effdbae7037d", page: "yt1IMMb6hfA", author: "Quang Tran",
+      alt: "Phố tường vàng treo đèn lồng đỏ, người đạp xe qua" },
   ],
   danang: [
     { id: "1603852452378-a4e8d84324a2", page: "5QbZIJV8k4E", author: "jet dela cruz",
@@ -92,14 +95,16 @@ export const photoLibrary: Record<PhotoSetKey, LibraryPhoto[]> = {
   sapa: [
     { id: "1570366583862-f91883984fde", page: "9r2yeRccyls", author: "Krisztian Tabori",
       alt: "Ruộng bậc thang và nhà nhỏ trong thung lũng núi" },
-    { id: "1531737212413-667205e1cda7", page: "3VK6Urf2vE8", author: "JB",
-      alt: "Núi đồi trùng điệp nhìn từ trên cao" },
     { id: "1480996408299-fc0e830b5db1", page: "3QFQOxGCVmE", author: "Doan Tuan",
       alt: "Núi xanh nhìn từ trên cao" },
     { id: "1698809807686-42a1f8e14ea3", page: "4yV0yDIOWis", author: "Vivu Vietnam",
       alt: "Cáp treo vượt trên biển mây" },
     { id: "1696276959983-2da1448e695a", page: "GE381hCl2L0", author: "Happysurd Photography",
       alt: "Bản làng nằm giữa thung lũng bao quanh bởi núi" },
+    { id: "1665905905591-fb66b0496481", page: "EXJPTXw48F4", author: "Damien Kopp",
+      alt: "Ruộng bậc thang trước mùa gặt bên nhà sàn" },
+    { id: "1694083151799-6ffb745f62da", page: "8tSX5I6__mU", author: "Vivu Vietnam",
+      alt: "Đỉnh Fansipan với lá cờ đỏ giữa trời xanh" },
   ],
   hue: [
     { id: "1618165220283-e85246c4171c", page: "-nosLdNjHY0", author: "Degaharu",
@@ -114,8 +119,6 @@ export const photoLibrary: Record<PhotoSetKey, LibraryPhoto[]> = {
   hanoi: [
     { id: "1555921015-5532091f6026", page: "niFWqrLdjlE", author: "Silver Ringvee",
       alt: "Đường tàu chạy xuyên qua con hẻm" },
-    { id: "1778809848221-effdbae7037d", page: "yt1IMMb6hfA", author: "Quang Tran",
-      alt: "Phố cổ với cửa hàng và đèn lồng" },
     { id: "1616438096679-620332ede3a2", page: "TeeSdbW058I", author: "Eirik Skarstein",
       alt: "Người đội nón lá gánh hàng trên phố" },
     { id: "1599708153386-62bf3f035c78", page: "NyvBShnGbPw", author: "Hoang Anh",
@@ -146,6 +149,9 @@ export const photoLibrary: Record<PhotoSetKey, LibraryPhoto[]> = {
       alt: "Thuyền chèo trên sông ban ngày" },
     { id: "1527428050273-21bd264db1b5", page: "eqWw7Ee85mg", author: "catherine dionne",
       alt: "Chùa trên đỉnh núi đá" },
+    // Moved from "sapa" (08/12/2026): the photo shows Hang Múa, not Sa Pa.
+    { id: "1531737212413-667205e1cda7", page: "3VK6Urf2vE8", author: "JB",
+      alt: "Bậc đá dẫn lên đỉnh núi có chùa, nhìn xuống đồng lúa" },
   ],
   mekong: [
     { id: "1785048242910-f6ce720efb30", page: "7xH5ixi9Pxw", author: "Paul Macdonald",
@@ -188,3 +194,4 @@ export const photoLibrary: Record<PhotoSetKey, LibraryPhoto[]> = {
       alt: "Phòng ngủ giường lớn nhìn ra vườn" },
   ],
 };
+
