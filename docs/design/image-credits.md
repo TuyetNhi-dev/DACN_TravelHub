@@ -9,6 +9,7 @@ Mọi ảnh trên website lấy từ [Unsplash](https://unsplash.com) theo [Gi�
 - **Giới hạn:** chưa mở từng trang ảnh để xác nhận địa điểm chụp. Ảnh nhóm "điểm đến" là kết quả tìm kiếm theo tên địa
   điểm, có thể có ảnh chụp ở nơi lân cận. Ảnh khách sạn, phòng và tour **không** phải ảnh của cơ sở hay tour thật, nên
   giao diện luôn gắn nhãn "Ảnh minh họa".
+- Bổ sung 08/12/2026 qua Unsplash API chính thức (`GET /search/photos`, `orientation=landscape`): chỉ ảnh miễn phí (không Unsplash+), mô tả của tác giả có tên địa danh, **từng ảnh được mở xem** để đối chiếu nội dung; đã gọi `download_location` cho mỗi ảnh được chọn theo hướng dẫn API. Cùng đợt này, 2 ảnh bị gắn nhầm nhóm được chuyển (Hang Múa từ `sapa` sang `ninhbinh`, phố đèn lồng Hội An từ `hanoi` sang `hoian`).
 
 | Nhóm | Mô tả (alt) | Tác giả | Trang ảnh |
 |---|---|---|---|
@@ -23,6 +24,7 @@ Mọi ảnh trên website lấy từ [Unsplash](https://unsplash.com) theo [Gi�
 | hoian | Thuyền trên sông trước dãy nhà cổ | Juup Schram | [unsplash.com/photos/1_nEuW-prkA](https://unsplash.com/photos/1_nEuW-prkA) |
 | hoian | Người đạp xe trên phố cổ treo đèn lồng | Pete Walls | [unsplash.com/photos/gXNgbsazPg8](https://unsplash.com/photos/gXNgbsazPg8) |
 | hoian | Người đạp xe trên phố cổ về đêm | Mario La Pergola | [unsplash.com/photos/0dxVxggDQSU](https://unsplash.com/photos/0dxVxggDQSU) |
+| hoian | Phố tường vàng treo đèn lồng đỏ, người đạp xe qua (chuyển từ `hanoi` 08/12/2026) | Quang Tran | [unsplash.com/photos/yt1IMMb6hfA](https://unsplash.com/photos/yt1IMMb6hfA) |
 | danang | Du khách trên cây cầu cong được nâng bởi bàn tay đá khổng lồ | jet dela cruz | [unsplash.com/photos/5QbZIJV8k4E](https://unsplash.com/photos/5QbZIJV8k4E) |
 | danang | Cầu Rồng bắc qua sông, phía sau là thành phố và hàng cọ | Cong Long Vu | [unsplash.com/photos/6Oy-fhKD7Y4](https://unsplash.com/photos/6Oy-fhKD7Y4) |
 | danang | Bãi biển và thành phố nhìn từ trên cao | Thach Tran | [unsplash.com/photos/w_0Dk0_JN3A](https://unsplash.com/photos/w_0Dk0_JN3A) |
@@ -44,16 +46,16 @@ Mọi ảnh trên website lấy từ [Unsplash](https://unsplash.com) theo [Gi�
 | dalat | Nhà ven hồ nhìn ra núi dưới trời xanh | Huy Vo | [unsplash.com/photos/zD7tEg6Dg7Y](https://unsplash.com/photos/zD7tEg6Dg7Y) |
 | dalat | Đồng cỏ, rặng cây và núi phía xa | Pete Walls | [unsplash.com/photos/Fl3bY0hWXv4](https://unsplash.com/photos/Fl3bY0hWXv4) |
 | sapa | Ruộng bậc thang và nhà nhỏ trong thung lũng núi | Krisztian Tabori | [unsplash.com/photos/9r2yeRccyls](https://unsplash.com/photos/9r2yeRccyls) |
-| sapa | Núi đồi trùng điệp nhìn từ trên cao | JB | [unsplash.com/photos/3VK6Urf2vE8](https://unsplash.com/photos/3VK6Urf2vE8) |
 | sapa | Núi xanh nhìn từ trên cao | Doan Tuan | [unsplash.com/photos/3QFQOxGCVmE](https://unsplash.com/photos/3QFQOxGCVmE) |
 | sapa | Cáp treo vượt trên biển mây | Vivu Vietnam | [unsplash.com/photos/4yV0yDIOWis](https://unsplash.com/photos/4yV0yDIOWis) |
 | sapa | Bản làng nằm giữa thung lũng bao quanh bởi núi | Happysurd Photography | [unsplash.com/photos/GE381hCl2L0](https://unsplash.com/photos/GE381hCl2L0) |
+| sapa | Ruộng bậc thang trước mùa gặt bên nhà sàn | Damien Kopp | [unsplash.com/photos/EXJPTXw48F4](https://unsplash.com/photos/EXJPTXw48F4) |
+| sapa | Đỉnh Fansipan với lá cờ đỏ giữa trời xanh | Vivu Vietnam | [unsplash.com/photos/8tSX5I6__mU](https://unsplash.com/photos/8tSX5I6__mU) |
 | hue | Chùa tháp dưới bầu trời xanh | Degaharu | [unsplash.com/photos/-nosLdNjHY0](https://unsplash.com/photos/-nosLdNjHY0) |
 | hue | Tháp chùa bên hàng cây | Kha Vo | [unsplash.com/photos/1rh8S-gY39o](https://unsplash.com/photos/1rh8S-gY39o) |
 | hue | Nắng chiếu vào sân đền cổ | Nguyễn Đức | [unsplash.com/photos/xOS_2rwFhcg](https://unsplash.com/photos/xOS_2rwFhcg) |
 | hue | Công trình cổ có cầu bắc qua mặt nước | Phương Anh Nguyễn | [unsplash.com/photos/Wg5QlgFdrDQ](https://unsplash.com/photos/Wg5QlgFdrDQ) |
 | hanoi | Đường tàu chạy xuyên qua con hẻm | Silver Ringvee | [unsplash.com/photos/niFWqrLdjlE](https://unsplash.com/photos/niFWqrLdjlE) |
-| hanoi | Phố cổ với cửa hàng và đèn lồng | Quang Tran | [unsplash.com/photos/yt1IMMb6hfA](https://unsplash.com/photos/yt1IMMb6hfA) |
 | hanoi | Người đội nón lá gánh hàng trên phố | Eirik Skarstein | [unsplash.com/photos/TeeSdbW058I](https://unsplash.com/photos/TeeSdbW058I) |
 | hanoi | Công trình kiến trúc cổ giữa hàng cây xanh | Hoang Anh | [unsplash.com/photos/NyvBShnGbPw](https://unsplash.com/photos/NyvBShnGbPw) |
 | hanoi | Nhà cao tầng lúc hoàng hôn | Minh Luu | [unsplash.com/photos/XZHK8gR1xh4](https://unsplash.com/photos/XZHK8gR1xh4) |
@@ -67,6 +69,7 @@ Mọi ảnh trên website lấy từ [Unsplash](https://unsplash.com) theo [Gi�
 | ninhbinh | Du khách đi thuyền nhỏ trên sông | Jacob Pretorius | [unsplash.com/photos/6Rm7o1eEIgc](https://unsplash.com/photos/6Rm7o1eEIgc) |
 | ninhbinh | Thuyền chèo trên sông ban ngày | Just Filip | [unsplash.com/photos/Mt1iIhkBk1I](https://unsplash.com/photos/Mt1iIhkBk1I) |
 | ninhbinh | Chùa trên đỉnh núi đá | catherine dionne | [unsplash.com/photos/eqWw7Ee85mg](https://unsplash.com/photos/eqWw7Ee85mg) |
+| ninhbinh | Bậc đá dẫn lên đỉnh núi có chùa, nhìn xuống đồng lúa (Hang Múa; chuyển từ `sapa` 08/12/2026) | JB | [unsplash.com/photos/3VK6Urf2vE8](https://unsplash.com/photos/3VK6Urf2vE8) |
 | mekong | Người đội nón lá chèo thuyền dọc rặng dừa nước | Paul Macdonald | [unsplash.com/photos/7xH5ixi9Pxw](https://unsplash.com/photos/7xH5ixi9Pxw) |
 | mekong | Người phụ nữ chèo thuyền, phía xa là nhà nổi | Paul Macdonald | [unsplash.com/photos/nJbjk4NrbxQ](https://unsplash.com/photos/nJbjk4NrbxQ) |
 | mekong | Người đàn ông trên chiếc thuyền xanh giữa sông | Trang Trinh | [unsplash.com/photos/q8yPqjpYcxE](https://unsplash.com/photos/q8yPqjpYcxE) |
@@ -85,6 +88,32 @@ Mọi ảnh trên website lấy từ [Unsplash](https://unsplash.com) theo [Gi�
 | room | Phòng ngủ hiện đại có nội thất gỗ và ánh sáng tự nhiên | Marcel Strauß | [unsplash.com/photos/CMHgRFDANH8](https://unsplash.com/photos/CMHgRFDANH8) |
 | room | Phòng ngủ giường lớn nhìn ra vườn | João Emanuel | [unsplash.com/photos/0ppqZpWTkXE](https://unsplash.com/photos/0ppqZpWTkXE) |
 
+## Ảnh tour theo điểm đến (`tour-place-photos.ts`)
+
+Điểm đến chỉ tìm được 1–2 ảnh miễn phí phù hợp (08/12/2026, Unsplash API, từng ảnh đã mở xem). Không đủ làm bộ ảnh
+gallery nên chỉ dùng cho seed 012 (ảnh tour). Chưa có ảnh phù hợp, tour giữ ảnh minh họa có nhãn: Bạc Liêu, Kiên Giang,
+Mộc Châu, Tam Đảo, Pleiku, Buôn Ma Thuột.
+
+| Nhóm | Mô tả (alt) | Tác giả | Trang ảnh |
+|---|---|---|---|
+| hagiang | Bản làng giữa thung lũng, núi non trùng điệp | Ryan Le | [unsplash.com/photos/Ei7mGIWFlt4](https://unsplash.com/photos/Ei7mGIWFlt4) |
+| hagiang | Dãy núi đá vôi trong sương sớm trên đèo Mã Pì Lèng | Dang Cong | [unsplash.com/photos/t5zo38BEB9k](https://unsplash.com/photos/t5zo38BEB9k) |
+| caobang | Ruộng lúa chín giữa núi đá vôi ở Trùng Khánh nhìn từ trên cao | Huy Nguyen | [unsplash.com/photos/LZo6i_lTSbw](https://unsplash.com/photos/LZo6i_lTSbw) |
+| caobang | Guồng nước tre bên sông, phía sau là núi đá vôi | Quang Nguyen Vinh | [unsplash.com/photos/gRu6x3dOpec](https://unsplash.com/photos/gRu6x3dOpec) |
+| condao | Mái cong chùa Vân Sơn, phía xa là núi | Akela Biker | [unsplash.com/photos/10y2kh3TPzc](https://unsplash.com/photos/10y2kh3TPzc) |
+| condao | Đoàn xe máy trên con đường ven biển | Tony Pham | [unsplash.com/photos/S24lMtNc7SM](https://unsplash.com/photos/S24lMtNc7SM) |
+| muine | Đồi cát đỏ dưới bầu trời mây trắng | Margo Evardson | [unsplash.com/photos/Gry5B9NmYRU](https://unsplash.com/photos/Gry5B9NmYRU) |
+| muine | Bình minh trên đồi cát | Melody Temple | [unsplash.com/photos/5PsU7ZefLec](https://unsplash.com/photos/5PsU7ZefLec) |
+| phuyen | Mũi đất phủ cây xanh nhô ra biển | Dong Pham | [unsplash.com/photos/xIpxaWFVgPw](https://unsplash.com/photos/xIpxaWFVgPw) |
+| quangbinh | Thuyền trên sông Son trước cửa động Phong Nha | pen_ash | [unsplash.com/photos/XW3p2QHqOjI](https://unsplash.com/photos/XW3p2QHqOjI) |
+| quangbinh | Thuyền neo trong lòng động Phong Nha | Dennis Vu | [unsplash.com/photos/AuA7CVNkc2s](https://unsplash.com/photos/AuA7CVNkc2s) |
+| lyson | Con đường ven vách đá phủ cỏ xanh nhìn ra biển | Abe Bee | [unsplash.com/photos/qJQaBMPulBw](https://unsplash.com/photos/qJQaBMPulBw) |
+| quynhon | Ghềnh đá ven biển nước xanh ngọc | Hưng Nguyễn | [unsplash.com/photos/-xwTQMQnwlA](https://unsplash.com/photos/-xwTQMQnwlA) |
+| tayninh | Tượng Phật vàng trên đỉnh núi Bà Đen | Hoang Dang Khoa | [unsplash.com/photos/px4wljPvJtI](https://unsplash.com/photos/px4wljPvJtI) |
+| tayninh | Tượng trên đỉnh núi Bà Đen giữa biển mây | Vivu Vietnam | [unsplash.com/photos/qIn7qf2yeSk](https://unsplash.com/photos/qIn7qf2yeSk) |
+| vungtau | Con đường ven biển nhìn từ trên cao | Nhan Nguyen | [unsplash.com/photos/-i_ScX32Io8](https://unsplash.com/photos/-i_ScX32Io8) |
+| camau | Dòng sông và nhà ven sông ở Thới Bình nhìn từ trên cao | Chanh Duong | [unsplash.com/photos/bom1KiGtuR0](https://unsplash.com/photos/bom1KiGtuR0) |
+
 ## Ảnh bìa tour trong seed
 
 Seed 008 và 010 chỉ dùng ảnh trong bảng trên; ảnh đầu tiên (`sort_order` nhỏ nhất) là ảnh bìa. Thứ tự bộ ảnh của
@@ -93,6 +122,7 @@ mỗi tour 010 khai báo ở trường `photos` trong `scripts/seeds/package-tou
 | Ngày | Tour | Thay đổi | Ảnh bìa mới |
 |---|---|---|---|
 | 06/12/2026 | SH-MB-017 Hà Nội – Sa Pa – Fansipan 4 ngày 3 đêm | Ảnh bìa cũ là phố cổ Hà Nội có đèn lồng (bộ `hanoi`), dễ nhầm với Hội An và không nói lên tour Sa Pa. Đổi thứ tự thành `['sapa', 'hanoi']`; bộ ảnh thêm "Cáp treo vượt trên biển mây" (Vivu Vietnam, [unsplash.com/photos/4yV0yDIOWis](https://unsplash.com/photos/4yV0yDIOWis)) | Sa Pa: Núi đồi trùng điệp nhìn từ trên cao, tác giả JB, [unsplash.com/photos/3VK6Urf2vE8](https://unsplash.com/photos/3VK6Urf2vE8) |
+| 08/12/2026 | SH-MB-017 Hà Nội – Sa Pa – Fansipan 4 ngày 3 đêm | Ảnh bìa "Núi đồi trùng điệp" của bộ `sapa` thực ra là Hang Múa (Ninh Bình), và ảnh "phố cổ đèn lồng" của bộ `hanoi` là Hội An. Seed 012 gỡ 2 ảnh này khỏi mọi tour đang gắn nhãn sai và thêm 2 ảnh Sa Pa mới cho tour này | Ruộng bậc thang trước mùa gặt bên nhà sàn (Damien Kopp) |
 
 DB đã chạy seed 010 trước ngày này không tự nhận thay đổi (seed bỏ qua tour đã có mã); cập nhật 5 dòng `tour_images`
 của SH-MB-017 cho khớp file seed.
