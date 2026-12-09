@@ -44,3 +44,9 @@ cần bộ nhớ dùng chung nếu chạy nhiều máy chủ.
 
 **IPN VNPAY chưa chạy thật.** Sandbox chạy local nên VNPAY không gọi được IPN; đơn được xác nhận qua trang kết quả
 (cùng luồng xử lý, có kiểm chữ ký). Trường hợp trả trùng (lỗi 1) mới kiểm bằng test, chưa thử với sandbox.
+
+**SePay chưa chạy sandbox thật.** Chưa có khóa sandbox nên SePay (form thanh toán, API tra đơn, IPN) mới kiểm bằng test
+dựa trên ví dụ trong tài liệu của SePay. Khóa chống ghi trùng là `sepay-{mã đơn}` vì tài liệu không nói mã giao dịch của
+IPN có trùng với của API tra đơn (xem [sepay.md](../setup/sepay.md)); đánh đổi: SePay thu hai lần cho cùng mã đơn thì lần
+sau không tự vào hàng chờ hoàn tiền. SePay đòi `order_invoice_number` duy nhất nên khách thanh toán lại qua SePay cho
+cùng đơn có thể bị SePay từ chối; khi đó vẫn trả được bằng VNPAY hoặc mô phỏng. Buổi demo dùng VNPAY.

@@ -22,14 +22,13 @@ namespace TravelHub.Api.Tests;
 /// </summary>
 public sealed class SePayDatabaseTests
 {
-    private const string OptInVariable = "SAIHANH_DB_TESTS";
+    public const string OptInVariable = "SAIHANH_DB_TESTS";
     private const string DemoCustomerEmail = "demo01@saihanh.example";
     private static readonly string[] LocalHosts = ["127.0.0.1", "localhost"];
 
-    [Fact]
+    [DatabaseFact]
     public async Task Ipn_then_result_page_check_records_one_payment_and_no_refund()
     {
-        if (Environment.GetEnvironmentVariable(OptInVariable) != "1") return;
         var database = LocalDatabase();
         var factory = new MySqlConnectionFactory(Options.Create(database));
         var (customerId, departureId) = await FindFixturesAsync(factory);
@@ -158,5 +157,15 @@ public sealed class SePayDatabaseTests
                         "transaction_currency": "VND", "transaction_status": "APPROVED" }] } }
                     """, Encoding.UTF8, "application/json"),
             });
+    }
+}
+
+/// <summary>A fact reported as skipped, not passed, unless SAIHANH_DB_TESTS=1 opts in to writing the database.</summary>
+public sealed class DatabaseFactAttribute : FactAttribute
+{
+    public DatabaseFactAttribute()
+    {
+        if (Environment.GetEnvironmentVariable(SePayDatabaseTests.OptInVariable) != "1")
+            Skip = $"Writes the local database; set {SePayDatabaseTests.OptInVariable}=1 to run.";
     }
 }

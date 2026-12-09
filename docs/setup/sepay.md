@@ -85,9 +85,19 @@ of the first and would **not** join the refund queue by itself; staff would see 
 second payment through another gateway (VNPAY, simulated) for an order already paid via SePay still has its own key
 and is queued for refund as before.
 
+**Known limitations (09/12/2026):**
+
+- **Not run against the real SePay sandbox yet** (no sandbox credentials): the checkout form, the order-detail API
+  answer and the IPN are checked only by tests with SePay's documented examples.
+- **Paying again through SePay for the same order may be refused:** SePay requires `order_invoice_number` to be
+  unique, and every checkout of an order sends the same booking code. A customer who leaves SePay's page and tries
+  SePay again for that order may get an error from SePay; VNPAY or simulated payment still work for that order.
+- **The demo uses VNPAY** (run against its sandbox on 07/12/2026, docs/setup/vnpay.md), not SePay.
+
 `SePayDatabaseTests` checks this on a real database: an IPN then a result-page check with different transaction ids
 give one `payments` row, no refund, a confirmed order. It writes rows, so it runs only with `SAIHANH_DB_TESTS=1`
-against a database on this machine, and deletes what it created (back the database up first):
+against a database on this machine (otherwise it is reported as skipped), and deletes what it created (back the
+database up first):
 
 ```sh
 SAIHANH_DB_TESTS=1 dotnet test --filter SePayDatabaseTests
