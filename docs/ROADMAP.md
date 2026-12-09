@@ -27,7 +27,7 @@
 
 ## Lộ trình tới khi chốt tính năng (hạn chót 20/12)
 
-Cập nhật 06/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
+Cập nhật 09/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
 
 **Mốc cố định**
 
@@ -43,7 +43,7 @@ Cập nhật 06/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | Admin 5 phần | Xem [admin-spec.md](architecture/admin-spec.md) |
 | Mã giảm giá | PR #6 `feat/promotions` |
 | Hóa đơn VAT | PR #7 `feat/vat-invoice` |
-| SePay | Đã có code (`SePayPaymentGateway`, `SePayEndpoints`); chưa chạy thử sandbox thật (việc 6 đã chọn VNPAY; SePay cần URL public cho IPN) |
+| SePay | Code xong 09/12/2026: form thanh toán, IPN, và xác nhận khi khách quay về qua API tra đơn của SePay (`POST /api/bookings/{id}/pay/sepay/verify`, chạy được trên localhost không cần IPN); chống ghi trùng theo `sepay-{mã đơn}`. **Chưa chạy sandbox thật** (chưa có khóa); thanh toán lại SePay cho cùng mã đơn có thể bị từ chối. Demo dùng VNPAY. Xem [sepay.md](setup/sepay.md) |
 | Trợ lý Hành | Gemini + tool calling, bộ 40 câu đánh giá ([ai-assistant.md](setup/ai-assistant.md)) |
 | Gợi ý tour 9.3 | PR #8 `feat/tour-suggestions` |
 | Gợi ý tour theo ngân sách | Tab "Theo ngân sách" trong ô tìm kiếm trang chủ → trang `/tour/ngan-sach`; `GET /api/tours/budget`, tool `budget_tours` |
@@ -60,8 +60,8 @@ Cập nhật 06/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 5 | Sửa gửi email SMTP | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ✅ Xong 07/12/2026: lỗi do `Email:Password` không phải Mật khẩu ứng dụng (Gmail trả 535); đặt Mật khẩu ứng dụng mới, OTP đặt lại mật khẩu đã tới hộp thư; code không đổi, cách kiểm tra ghi trong [email.md](setup/email.md) |
 | 6 | Chạy thử 1 cổng thanh toán sandbox (VNPAY hoặc SePay) | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ✅ Xong 07/12/2026: VNPAY sandbox (`sandbox.vnpaytest.vn`) thẻ NCB, 2 đơn tour `confirmed` qua trang return, 1 lần khách hủy ghi `failed` (mã 24); IPN chưa chạy thật (cần URL public); kết quả trong [vnpay.md](setup/vnpay.md) |
 | 7 | Rà bảo mật (`/agent-skills:security-and-hardening`), sửa lỗi nặng | | ✅ Xong 08/12/2026: không có lỗi nặng; sửa thanh toán trùng, security header, ẩn tên DB, `npm audit fix`; đăng nhập chưa khóa theo tài khoản ghi là hạn chế đã biết. Xem [security-review.md](architecture/security-review.md) |
-| 8 | Ảnh cho tour còn thiếu; sửa lỗi từ đợt kiểm thử | | ⬜ |
-| 9 | Dự phòng: chỉ sửa lỗi, cập nhật tài liệu, chụp ảnh cho báo cáo | | ⬜ |
+| 8 | Ảnh cho tour còn thiếu; sửa lỗi từ đợt kiểm thử | | 🟡 Ảnh xong 08/12/2026 (seed 012, còn 15 tour dùng ảnh minh họa); chờ danh sách lỗi của Hải |
+| 9 | Dự phòng: chỉ sửa lỗi, cập nhật tài liệu, chụp ảnh cho báo cáo | | 🟡 09/12/2026: sửa câu chữ giữ chỗ (giữ chỗ khi thanh toán, số phút lấy từ API `holdMinutes`), VNPAY trả 409 cho đơn không giữ chỗ, kịch bản demo thêm bước giá em bé; bước 4–9 của kịch bản chưa chạy thử (chờ mật khẩu demo); chưa chụp ảnh báo cáo |
 
 **Phân công**
 
