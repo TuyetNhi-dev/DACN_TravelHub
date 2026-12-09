@@ -22,6 +22,10 @@ public sealed class BookingOptions
     public TimeSpan DealHold =>
         TimeSpan.FromMinutes(DealHoldMinutes > 0 ? DealHoldMinutes : DefaultDealHoldMinutes);
 
+    /// <summary>Hold length shown to the customer: tours use the tour hold, flight deals the deal hold.</summary>
+    public int HoldMinutesFor(string serviceType) =>
+        (int)(serviceType == Features.Bookings.ServiceType.Tour ? TourHold : DealHold).TotalMinutes;
+
     public TimeSpan HoldSweep =>
         TimeSpan.FromSeconds(HoldSweepSeconds > 0 ? HoldSweepSeconds : DefaultHoldSweepSeconds);
 

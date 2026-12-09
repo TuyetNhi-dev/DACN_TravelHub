@@ -19,7 +19,15 @@ public sealed class HoldCountdownTests
     [InlineData(0, BookingOptions.DefaultTourHoldMinutes)]
     [InlineData(-5, BookingOptions.DefaultTourHoldMinutes)]
     public void Tour_page_hold_minutes_follow_the_booking_setting(int configured, int shown) =>
-        Assert.Equal(shown, TourService.HoldMinutes(new BookingOptions { TourHoldMinutes = configured }));
+        Assert.Equal(shown, new BookingOptions { TourHoldMinutes = configured }.HoldMinutesFor(ServiceType.Tour));
+
+    [Fact]
+    public void Order_page_hold_minutes_follow_the_setting_of_the_order_type()
+    {
+        var options = new BookingOptions { TourHoldMinutes = 12, DealHoldMinutes = 0 };
+        Assert.Equal(12, options.HoldMinutesFor(ServiceType.Tour));
+        Assert.Equal(BookingOptions.DefaultDealHoldMinutes, options.HoldMinutesFor(ServiceType.Flight));
+    }
 
     [Fact]
     public void Customer_detail_carries_the_server_clock_and_the_tour_to_rebook()

@@ -89,6 +89,8 @@ export interface BookingDetail extends BookingSummary {
   tourId: string | null;
   /** Server clock (UTC) when the order was read: the payment countdown follows it, not the device clock. */
   serverNow: string | null;
+  /** Hold length (minutes) for orders that hold seats, from the server setting; null otherwise. */
+  holdMinutes: number | null;
 }
 
 /** Company details for a VAT invoice (doanh nghiệp only). */
