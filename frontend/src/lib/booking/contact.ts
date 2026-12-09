@@ -17,7 +17,11 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Mirrors BookingRequestValidator.Contact: name and Vietnamese phone required, email optional. */
 export function contactIssue(form: ContactForm): string | null {
-  if (!form.forOther) return null;
+  return form.forOther ? contactFieldsIssue(form) : null;
+}
+
+/** The contact fields themselves, whoever they belong to (also the tour checkout's contact block). */
+export function contactFieldsIssue(form: Pick<ContactForm, "fullName" | "phone" | "email">): string | null {
   const name = nameIssue(form.fullName);
   if (name) return `Người liên hệ: ${name}`;
   if (normalizeVietnamesePhone(form.phone) === null) return `Người liên hệ: ${VIETNAMESE_PHONE_MESSAGE}`;

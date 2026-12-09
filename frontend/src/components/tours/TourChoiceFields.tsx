@@ -35,17 +35,17 @@ export function TourChoiceFields(props: TourChoiceFieldsProps) {
           onChange={value => onCountsChange({ ...counts, adultCount: value })} />
         <CountField name="childCount" label="Trẻ em" min={0} max={maxTravelers - adultCount} value={childCount}
           onChange={value => onCountsChange({ ...counts, childCount: value })} />
-        {departure.infantPrice !== null && (
-          <CountField name="infantCount" label="Em bé (dưới 2 tuổi)" min={0} max={adultCount} value={infantCount}
-            onChange={value => onCountsChange({ ...counts, infantCount: value })} />
-        )}
+        <CountField name="infantCount" label="Em bé (dưới 2 tuổi)" min={0} max={adultCount} value={infantCount}
+          onChange={value => onCountsChange({ ...counts, infantCount: value })} />
       </div>
-      <p className="sh-hint">
-        {departure.infantPrice === null
-          ? "Lịch này chưa nhận em bé."
-          : `Em bé dưới 2 tuổi ngồi cùng người lớn, không chiếm chỗ; tối đa 1 bé mỗi người lớn, `
-            + `giá ${formatCurrency(departure.infantPrice)}.`}
-      </p>
+      {infantCount > 0 && (departure.infantPrice === null ? (
+        <p className="sh-error" role="alert">Lịch này chưa nhận em bé. Vui lòng chọn ngày khác hoặc bỏ em bé.</p>
+      ) : (
+        <p className="sh-hint">
+          Em bé dưới 2 tuổi ngồi cùng người lớn, không chiếm chỗ; tối đa 1 bé mỗi người lớn, giá{" "}
+          {formatCurrency(departure.infantPrice)}.
+        </p>
+      ))}
       {departure.isNonRefundable && (
         <p className="sh-hint" role="note">Lịch giá ưu đãi: vẫn hủy được nhưng không được hoàn tiền.</p>
       )}

@@ -130,11 +130,11 @@ export function tourEstimate(departure: TourDeparture, adults: number, children:
 }
 
 /**
- * Counts that can actually be booked on this departure: no infants where it sells none, and at most one per
- * adult (same rules as the API). Applied on every render, so switching departure never leaves stale infants.
+ * At most one infant per adult (same rule as the API), applied on every render so lowering the adults never leaves
+ * extra infants. Infants on a departure that takes none are kept: the panel says so and blocks booking, rather than
+ * silently booking without the baby.
  */
-export function bookableCounts(departure: TourDeparture, counts: TravelerCounts): TravelerCounts {
-  const infantCount = departure.infantPrice === null ? 0 : Math.min(counts.infantCount, counts.adultCount);
-  return { ...counts, infantCount };
+export function bookableCounts(counts: TravelerCounts): TravelerCounts {
+  return { ...counts, infantCount: Math.min(counts.infantCount, counts.adultCount) };
 }
 

@@ -7,8 +7,8 @@ import { checkPromotion } from "@/services/promotions";
 import type { PromotionContext } from "@/types/promotion";
 
 /** The "Mã giảm giá" field of a booking form: what was typed, what applies, and the code to book with. */
-export function usePromotionCode(context: PromotionContext) {
-  const [input, setInput] = useState("");
+export function usePromotionCode(context: PromotionContext, initialInput = "") {
+  const [input, setInput] = useState(initialInput);
   const [applied, setApplied] = useState<AppliedPromotion | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

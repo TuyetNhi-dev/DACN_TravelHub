@@ -108,8 +108,8 @@ function priceChangeText(item: CartItem): string {
     + `${rose ? "lên" : "xuống"} ${formatCurrency(item.adultPrice)}.`;
 }
 
-/** "Đặt ngay" opens the tour page with the departure and head count already filled in. */
-export function bookingHref(
+/** The tour page with the departure and head count already filled in ("Đổi" on the checkout page). */
+export function tourPrefillHref(
   item: Pick<CartItem, "tourId" | "departureId" | "adultCount" | "childCount" | "infantCount">,
 ): string {
   const query = new URLSearchParams({

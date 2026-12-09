@@ -64,7 +64,7 @@ test('warnings say exactly what changed', () => {
 });
 
 test('"Đặt ngay" link pre-fills the tour page, and the tour page reads it back safely', () => {
-  const href = rules.bookingHref(item());
+  const href = rules.tourPrefillHref(item());
   assert.equal(href, '/tour/1?departure=100&adults=2&children=1&infants=0#tour-booking');
   const query = Object.fromEntries(new URLSearchParams(href.split('?')[1].split('#')[0]));
   assert.deepEqual(plain(rules.parseBookingPrefill(query)),

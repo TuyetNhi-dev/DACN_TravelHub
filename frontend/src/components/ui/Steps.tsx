@@ -1,7 +1,7 @@
 import { Icon } from "./Icon";
 
 /** The tour booking journey. Hotel and flight orders follow a different path (partner confirmation first). */
-export const TOUR_CHECKOUT_STEPS = ["Chọn tour", "Điền thông tin", "Thanh toán", "Hoàn tất"] as const;
+export const TOUR_CHECKOUT_STEPS = ["Chọn tour", "Điền thông tin", "Xác nhận", "Thanh toán", "Hoàn tất"] as const;
 
 /** Step indicator. `current` is the index of the active step; earlier steps show a check mark. */
 export function Steps({ current, steps = TOUR_CHECKOUT_STEPS, label = "Các bước đặt tour" }: {

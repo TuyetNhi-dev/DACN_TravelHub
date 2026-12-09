@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ApiError } from "@/lib/api-client";
-import { bookingHref, canBook, cartWarning, travelersLabel } from "@/lib/cart/rules";
+import { checkoutHref } from "@/lib/booking/checkout";
+import { canBook, cartWarning, travelersLabel } from "@/lib/cart/rules";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getTourImages } from "@/lib/media";
 import type { CartItem } from "@/types/cart";
@@ -80,7 +81,7 @@ function CartItemActions({ item, bookable, busy, onRemove }: CartItemActionsProp
         <strong>{bookable ? formatCurrency(item.subtotal) : "—"}</strong>
       </p>
       {bookable
-        ? <Link className="btn btn-primary" href={bookingHref(item)}>Đặt ngay</Link>
+        ? <Link className="btn btn-primary" href={checkoutHref(item)}>Đặt ngay</Link>
         : <button type="button" className="btn btn-primary" disabled>Đặt ngay</button>}
       <button type="button" className="cart-item-remove" disabled={busy} onClick={onRemove}
         aria-label={`Xóa ${item.tourTitle} khỏi giỏ`}>

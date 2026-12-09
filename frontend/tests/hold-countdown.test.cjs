@@ -9,9 +9,9 @@ const DEADLINE = '2026-12-07T08:10:00Z';
 const at = iso => Date.parse(iso);
 
 test('the wording uses the minutes the API sends', () => {
-  assert.equal(hold.holdRuleText(15), 'Bấm "Tiếp tục thanh toán" là đơn được tạo và chỗ được giữ 15 phút khi bạn '
+  assert.equal(hold.holdRuleText(15), 'Bấm "Xác nhận & thanh toán" là đơn được tạo và chỗ được giữ 15 phút để bạn '
     + 'thanh toán; quá thời gian, chỗ tự nhả và đơn hết hạn.');
-  assert.equal(hold.holdButtonHint(10), 'Chỗ được giữ 10 phút khi bạn thanh toán');
+  assert.equal(hold.holdButtonHint(10), 'Chỗ được giữ 10 phút khi bạn xác nhận và thanh toán');
   assert.match(hold.unpaidExpiryText(10), /^Đơn tour chưa thanh toán tự hết hạn sau 10 phút/);
 });
 

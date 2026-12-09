@@ -61,6 +61,24 @@ export interface CancellationQuote {
   nonRefundable: boolean;
 }
 
+/** POST /api/bookings/tours/quote: what the order would cost now, priced by the server like the order itself. */
+export interface TourQuote {
+  priceLines: PriceLine[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  /** Free seats on the departure now. */
+  seatsLeft: number;
+}
+
+export interface TourQuoteRequest {
+  departureId: string;
+  adultCount: number;
+  childCount: number;
+  infantCount: number;
+  promotionCode: string | null;
+}
+
 export interface CancellationTier {
   minDaysBefore: number;
   feePercent: number;

@@ -186,3 +186,12 @@
 .payment-timer.is-warning { background: var(--sun-soft); color: var(--sun-ink); }
 .payment-total { margin: 0; }
 .payment-total strong { color: var(--brand); font-size: 1.15rem; }
+
+/* ---------- Tour checkout (/dat-tour) ---------- */
+.checkout-layout { display: grid; gap: var(--space-6); max-width: 880px; }
+.checkout-summary { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.checkout-summary h2 { margin: 0; font-size: var(--text-h3); }
+.checkout-summary-image { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-md); }
+.checkout-summary-image img { object-fit: cover; }
+.checkout-summary .btn { margin-top: var(--space-3); }
+@media (max-width: 640px) { .checkout-summary { grid-template-columns: 1fr; } }
