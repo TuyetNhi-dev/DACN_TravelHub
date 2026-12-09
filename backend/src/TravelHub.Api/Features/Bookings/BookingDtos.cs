@@ -7,6 +7,14 @@ public sealed record CreateTourBookingRequest(string? DepartureId, int AdultCoun
     IReadOnlyList<PassengerInput>? Passengers, int InfantCount = 0, BookingContactInput? Contact = null,
     string? PromotionCode = null, BookingInvoiceInput? Invoice = null);
 
+/// <summary>Prices a tour order exactly as creating it would, without holding seats or using the promotion.</summary>
+public sealed record TourQuoteRequest(string? DepartureId, int AdultCount, int ChildCount, int InfantCount = 0,
+    string? PromotionCode = null);
+
+/// <param name="SeatsLeft">Seats still free on the departure now, so the page can say when it changed.</param>
+public sealed record TourQuoteDto(IReadOnlyList<PriceLineDto> PriceLines, decimal Subtotal, decimal Discount,
+    decimal Total, int SeatsLeft);
+
 public sealed record CreateHotelBookingRequest(string? RoomTypeId, DateOnly? CheckIn, DateOnly? CheckOut,
     int RoomCount, int GuestCount, string? LeadGuestName, BookingContactInput? Contact = null,
     string? PromotionCode = null, BookingInvoiceInput? Invoice = null);

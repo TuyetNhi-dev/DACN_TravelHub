@@ -1,6 +1,10 @@
 namespace TravelHub.Api.Features.Bookings;
 
-public sealed record PriceQuote(IReadOnlyList<PriceLineDto> Lines, decimal Total, int Quantity, decimal UnitPrice);
+public sealed record PriceQuote(IReadOnlyList<PriceLineDto> Lines, decimal Total, int Quantity, decimal UnitPrice)
+{
+    /// <summary>What the customer pays (bookings.total): the one rule for the order and for its quote.</summary>
+    public decimal AfterDiscount(decimal discount) => Total - discount;
+}
 
 /// <summary>Server-side price calculation. Totals sent by the browser are never trusted.</summary>
 public static class BookingPricing

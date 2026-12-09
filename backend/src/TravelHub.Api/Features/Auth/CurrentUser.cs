@@ -14,13 +14,14 @@ public static class CurrentUser
         ulong.Parse(context.GetRequiredAccount().User.Id, System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Id of the signed-in customer, provided the account has a saved contact phone. Enforced on the server
-    /// so no booking is ever created without a way to reach the customer.
+    /// Id of the signed-in customer, provided someone can be called about the order: the account's saved phone, or
+    /// a contact phone sent with this order (tour checkout; the contact itself is validated with the order).
+    /// Enforced on the server so no booking is ever created without a way to reach the customer.
     /// </summary>
-    public static ulong GetRequiredContactUserId(this HttpContext context)
+    public static ulong GetRequiredContactUserId(this HttpContext context, bool orderHasContact = false)
     {
         var account = context.GetRequiredAccount();
-        if (string.IsNullOrWhiteSpace(account.User.Phone))
+        if (!orderHasContact && string.IsNullOrWhiteSpace(account.User.Phone))
             throw ApiException.BadRequest("Vui lòng lưu số điện thoại liên hệ trước khi đặt chỗ.",
                 AuthErrorCodes.PhoneRequired);
         return context.GetRequiredUserId();
