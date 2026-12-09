@@ -76,6 +76,7 @@ public static class ServiceRegistration
         services.Configure<SePayOptions>(config.GetSection(SePayOptions.SectionName));
         services.AddSingleton<VnPayPaymentGateway>();
         services.AddSingleton<SePayPaymentGateway>();
+        services.AddHttpClient<SePayOrderClient>(client => client.Timeout = SePayOrderClient.Timeout);
         services.AddSingleton<SimulatedPaymentGateway>();
         services.AddScoped<BookingPaymentService>();
         services.AddScoped<PromotionService>();

@@ -18,6 +18,7 @@ public sealed partial class BookingPaymentService(
     ILogger<BookingPaymentService> logger,
     VnPayPaymentGateway vnPayGateway,
     SePayPaymentGateway sePayGateway,
+    SePayOrderClient sePayOrders,
     BookingEmailNotifier emails)
 {
     public const string HoldExpiredCode = "hold_expired";
@@ -116,7 +117,7 @@ public sealed partial class BookingPaymentService(
         if (!detail.CanPay)
             throw ApiException.Conflict("Đơn không ở trạng thái chờ thanh toán hoặc đã hết hạn giữ chỗ.");
         var fields = sePayGateway.CreateCheckoutFields(detail.Code, (long)detail.Total,
-            $"Thanh toan don {detail.Code}");
+            $"Thanh toan don {detail.Code}", detail.Id);
         return PayBookingResponse.FormPost(sePayGateway.CheckoutUrl, fields);
     }
 
@@ -124,35 +125,61 @@ public sealed partial class BookingPaymentService(
     {
         // Other notices (voids, unpaid states) are acknowledged so SePay stops resending them.
         if (!request.IsPaidInVnd) return true;
-        var bookingId = await repository.FindIdByCodeAsync(request.InvoiceNumber, ct);
-        if (bookingId is null) return false;
+        var outcome = await RecordSePayAsync(request.Payment, SePayIpnRequest.Source, ct);
+        // A refund queued is still a delivered notice: acknowledged so SePay stops resending it.
+        return outcome is VnPayConfirmOutcome.Confirm or VnPayConfirmOutcome.AlreadyProcessed
+            or VnPayConfirmOutcome.RefundNeeded or VnPayConfirmOutcome.DuplicatePayment;
+    }
+
+    /// <summary>
+    /// The customer is back from SePay: the server asks SePay's order-detail API itself and records what it says,
+    /// exactly as the IPN would. Without a paid transaction (yet) the order is returned unchanged.
+    /// </summary>
+    public async Task<BookingDetailDto> VerifySePayAsync(ulong customerId, string rawId, CancellationToken ct)
+    {
+        var detail = await bookings.GetForCustomerAsync(customerId, rawId, ct);
+        var payment = await sePayOrders.FindPaidAsync(detail.Code, ct);
+        if (payment is null) return detail;
+        await RecordSePayAsync(payment, SePayOrderDetailSource, ct);
+        return await bookings.GetForCustomerAsync(customerId, rawId, ct);
+    }
+
+    private const string SePayOrderDetailSource = "order_detail";
+
+    /// <summary>Shared by the IPN and the order-detail check; idempotent per SePay transaction.</summary>
+    private async Task<VnPayConfirmOutcome> RecordSePayAsync(SePayPayment payment, string source,
+        CancellationToken ct)
+    {
+        var bookingId = await repository.FindIdByCodeAsync(payment.InvoiceNumber, ct);
+        if (bookingId is null) return VnPayConfirmOutcome.BookingNotFound;
         await using var session = await repository.BeginWriteAsync(ct);
         var item = await session.LockItemAsync(bookingId.Value, ct);
-        if (item is null) return false;
-        var existing = await session.FindPaymentStatusByKeyAsync(request.TransactionId, ct);
-        var outcome = VnPayConfirmDecision.Evaluate(item, request.Amount, existing is not null);
+        if (item is null) return VnPayConfirmOutcome.BookingNotFound;
+        var key = payment.IdempotencyKey;
+        var existing = await session.FindPaymentStatusByKeyAsync(key, ct);
+        var outcome = VnPayConfirmDecision.Evaluate(item, payment.Amount, existing is not null);
         if (outcome == VnPayConfirmOutcome.Confirm)
         {
-            await session.TryInsertGatewayPaymentAsync(bookingId.Value, item.Total, request.TransactionId,
-                request.TransactionId, PaymentStatus.Succeeded, request.Metadata(), clock.UtcNow, ct,
-                PaymentProvider.SePay);
+            await session.TryInsertGatewayPaymentAsync(bookingId.Value, item.Total, key, payment.TransactionId,
+                PaymentStatus.Succeeded, payment.Metadata(source), clock.UtcNow, ct, PaymentProvider.SePay);
             await BookingLifecycle.TransitionAsync(session, item, BookingItemStatus.Confirmed, null, ct);
             await session.CommitAsync(ct);
             await emails.SendPaymentReceivedAsync(bookingId.Value, ct);
-            logger.LogInformation("SePay booking {BookingId} confirmed", bookingId);
-            return true;
+            logger.LogInformation("SePay booking {BookingId} confirmed ({Source})", bookingId, source);
+            return outcome;
         }
         // Money the order cannot take (cancelled by the expiry job, or paid already): queue a full refund, once per
-        // transaction, and acknowledge so SePay stops resending.
+        // transaction.
         var refund = outcome is VnPayConfirmOutcome.RefundNeeded or VnPayConfirmOutcome.DuplicatePayment;
-        if (refund && await session.TryInsertGatewayPaymentAsync(bookingId.Value, request.Amount,
-                request.TransactionId, request.TransactionId, PaymentStatus.RefundNeeded, request.Metadata(),
-                clock.UtcNow, ct, PaymentProvider.SePay))
-            await session.InsertLateRefundAsync(item.ItemId, request.TransactionId, RefundReason(outcome), ct);
+        if (refund && await session.TryInsertGatewayPaymentAsync(bookingId.Value, payment.Amount, key,
+                payment.TransactionId, PaymentStatus.RefundNeeded, payment.Metadata(source), clock.UtcNow, ct,
+                PaymentProvider.SePay))
+            await session.InsertLateRefundAsync(item.ItemId, key, RefundReason(outcome), ct);
         await session.CommitAsync(ct);
-        if (refund || outcome == VnPayConfirmOutcome.AlreadyProcessed) return true;
-        logger.LogWarning("SePay IPN rejected for booking {BookingId} with outcome {Outcome}", bookingId, outcome);
-        return false;
+        if (!refund && outcome != VnPayConfirmOutcome.AlreadyProcessed)
+            logger.LogWarning("SePay payment for booking {BookingId} rejected with outcome {Outcome} ({Source})",
+                bookingId, outcome, source);
+        return outcome;
     }
 
     /// <summary>

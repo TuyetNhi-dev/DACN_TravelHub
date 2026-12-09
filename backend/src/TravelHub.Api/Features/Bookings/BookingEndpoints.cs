@@ -47,6 +47,11 @@ public static class BookingEndpoints
                 CancellationToken ct) => Results.Ok(new ItemResponse<PayBookingResponse>(
                 await service.InitiateSePayAsync(http.GetRequiredUserId(), id, ct))))
             .RequireRateLimiting(CreateRateLimitPolicy);
+        // The result page asks; the server checks with SePay itself, never trusting the browser's return URL.
+        group.MapPost("/{id}/pay/sepay/verify", async (string id, HttpContext http, BookingPaymentService service,
+                CancellationToken ct) => Results.Ok(new ItemResponse<BookingDetailDto>(
+                await service.VerifySePayAsync(http.GetRequiredUserId(), id, ct))))
+            .RequireRateLimiting(CreateRateLimitPolicy);
         group.MapPut("/{id}/invoice", async (string id, BookingInvoiceInput request, HttpContext http,
             BookingService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingDetailDto>(
                 await service.UpdateInvoiceAsync(http.GetRequiredUserId(), id, request, ct))));
