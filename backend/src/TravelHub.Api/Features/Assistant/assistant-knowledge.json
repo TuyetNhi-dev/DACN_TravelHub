@@ -53,23 +53,23 @@
       "id": "faq:cach-dat",
       "kind": "faq",
       "title": "Đặt tour gồm những bước nào?",
-      "section": "Đặt tour và giữ chỗ 10 phút",
+      "section": "Đặt tour và giữ chỗ khi thanh toán",
       "url": "/tro-giup#cach-dat",
-      "text": "Mở trang tour, chọn ngày khởi hành và số khách, nhập họ tên từng hành khách rồi bấm Giữ chỗ ngay. Bạn cần đăng nhập và đã lưu số điện thoại liên hệ trong tài khoản."
+      "text": "Mở trang tour, chọn ngày khởi hành và số khách, nhập họ tên từng hành khách rồi bấm Tiếp tục thanh toán. Bạn cần đăng nhập và đã lưu số điện thoại liên hệ trong tài khoản."
     },
     {
       "id": "faq:giu-cho",
       "kind": "faq",
-      "title": "Giữ chỗ 10 phút nghĩa là gì?",
-      "section": "Đặt tour và giữ chỗ 10 phút",
+      "title": "Chỗ được giữ bao lâu khi thanh toán?",
+      "section": "Đặt tour và giữ chỗ khi thanh toán",
       "url": "/tro-giup#giu-cho",
-      "text": "Ngay khi tạo đơn, số chỗ của bạn được trừ khỏi lịch khởi hành và giữ trong 10 phút. Thanh toán trong thời gian này thì đơn được xác nhận. Quá 10 phút chưa thanh toán, đơn tự hủy và chỗ được trả lại cho người khác."
+      "text": "Bấm Tiếp tục thanh toán là đơn được tạo: số chỗ của bạn được trừ khỏi lịch khởi hành và giữ trong lúc bạn thanh toán (số phút ghi dưới nút, đồng hồ đếm ngược ở khung Thanh toán). Thanh toán trong thời gian này thì đơn được xác nhận; quá giờ chưa thanh toán, đơn tự hủy và chỗ được trả lại cho người khác."
     },
     {
       "id": "faq:so-khach",
       "kind": "faq",
       "title": "Một đơn đặt được tối đa bao nhiêu khách?",
-      "section": "Đặt tour và giữ chỗ 10 phút",
+      "section": "Đặt tour và giữ chỗ khi thanh toán",
       "url": "/tro-giup#so-khach",
       "text": "Tối đa 20 khách và không vượt quá số chỗ còn lại của lịch khởi hành. Đoàn lớn hơn vui lòng gửi yêu cầu Tour đoàn & công ty trong mục Dịch vụ cộng thêm."
     },
@@ -77,7 +77,7 @@
       "id": "faq:gia-tre-em",
       "kind": "faq",
       "title": "Giá trẻ em tính thế nào?",
-      "section": "Đặt tour và giữ chỗ 10 phút",
+      "section": "Đặt tour và giữ chỗ khi thanh toán",
       "url": "/tro-giup#gia-tre-em",
       "text": "Mỗi lịch khởi hành có giá người lớn và có thể có giá trẻ em. Nếu lịch chưa có giá trẻ em, trẻ em tính theo giá người lớn. Tổng tiền luôn do hệ thống tính lại khi tạo đơn."
     },
@@ -85,9 +85,9 @@
       "id": "faq:khach-san-ve",
       "kind": "faq",
       "title": "Đặt khách sạn, vé máy bay có giữ chỗ ngay không?",
-      "section": "Đặt tour và giữ chỗ 10 phút",
+      "section": "Đặt tour và giữ chỗ khi thanh toán",
       "url": "/tro-giup#khach-san-ve",
-      "text": "Không. Giá khách sạn và vé máy bay là giá hợp đồng với đối tác, nhưng còn phòng, còn ghế hay không thì nhân viên phải xác nhận với đối tác trước, sau đó bạn mới thanh toán. Riêng vé deal có ghi \"Xác nhận ngay\" được giữ ghế 10 phút như tour."
+      "text": "Không. Giá khách sạn và vé máy bay là giá hợp đồng với đối tác, nhưng còn phòng, còn ghế hay không thì nhân viên phải xác nhận với đối tác trước, sau đó bạn mới thanh toán. Riêng vé deal có ghi \"Xác nhận ngay\" được giữ ghế khi thanh toán như tour."
     },
     {
       "id": "faq:cach-thanh-toan",
@@ -95,7 +95,7 @@
       "title": "Thanh toán bằng cách nào?",
       "section": "Thanh toán",
       "url": "/tro-giup#cach-thanh-toan",
-      "text": "Hiện website dùng thanh toán mô phỏng cho đồ án: bấm \"Thanh toán (mô phỏng)\" trong trang đơn, không trừ tiền thật và không cần thông tin thẻ. Cổng VNPAY (môi trường thử nghiệm) đang được tích hợp."
+      "text": "Trong khung Thanh toán của trang đơn, bạn chọn cổng VNPAY hoặc SePay (môi trường thử nghiệm), hoặc \"Thanh toán (mô phỏng)\" của đồ án: không trừ tiền thật và không cần thông tin thẻ."
     },
     {
       "id": "faq:the",
@@ -103,12 +103,12 @@
       "title": "SàiHành có lưu thông tin thẻ của tôi không?",
       "section": "Thanh toán",
       "url": "/tro-giup#the",
-      "text": "Không. Website không hỏi thông tin thẻ. Khi dùng VNPAY, bạn nhập thẻ trên trang của VNPAY; SàiHành chỉ nhận mã giao dịch và kết quả thanh toán."
+      "text": "Không. Website không hỏi thông tin thẻ. Khi dùng VNPAY hoặc SePay, bạn nhập thẻ hoặc chuyển khoản trên trang của cổng; SàiHành chỉ nhận mã giao dịch và kết quả thanh toán."
     },
     {
       "id": "faq:het-han",
       "kind": "faq",
-      "title": "Hết 10 phút mà tôi chưa thanh toán xong?",
+      "title": "Hết thời gian giữ chỗ mà tôi chưa thanh toán xong?",
       "section": "Thanh toán",
       "url": "/tro-giup#het-han",
       "text": "Đơn tour tự hủy và chỗ được trả lại; bạn cần tạo đơn mới nếu lịch còn chỗ. Hệ thống kiểm tra lại thời hạn ngay lúc thanh toán, nên không thể thanh toán cho đơn đã hết hạn."
@@ -215,7 +215,7 @@
       "title": "Chính sách riêng tư: 4. Chia sẻ dữ liệu",
       "section": "Chính sách riêng tư",
       "url": "/chinh-sach-rieng-tu#chia-se",
-      "text": "Nhân viên và quản trị viên của SàiHành xem đơn và yêu cầu dịch vụ để xử lý; khách hàng chỉ xem được dữ liệu của chính mình.\nDịch vụ gửi email (Gmail SMTP) nhận địa chỉ email và nội dung thư chứa mã xác nhận.\nGoogle nhận yêu cầu đăng nhập khi bạn chọn \"Tiếp tục với Google\".\nThanh toán: hiện website chỉ có thanh toán mô phỏng, không trừ tiền và không hỏi thông tin thẻ. Khi tích hợp cổng VNPAY (môi trường thử nghiệm), bạn nhập thông tin thẻ trên trang của VNPAY; SàiHành không nhận và không lưu số thẻ, chỉ lưu mã giao dịch và kết quả thanh toán VNPAY gửi về."
+      "text": "Nhân viên và quản trị viên của SàiHành xem đơn và yêu cầu dịch vụ để xử lý; khách hàng chỉ xem được dữ liệu của chính mình.\nDịch vụ gửi email (Gmail SMTP) nhận địa chỉ email và nội dung thư chứa mã xác nhận.\nGoogle nhận yêu cầu đăng nhập khi bạn chọn \"Tiếp tục với Google\".\nThanh toán: bạn chọn thanh toán mô phỏng (không trừ tiền) hoặc cổng VNPAY, SePay (môi trường thử nghiệm). Với VNPAY và SePay, bạn nhập thông tin thẻ hoặc chuyển khoản trên trang của cổng; SàiHành không nhận và không lưu số thẻ, chỉ lưu mã giao dịch và kết quả thanh toán cổng gửi về."
     },
     {
       "id": "policy:chinh-sach-rieng-tu#luu-tru",
@@ -335,7 +335,7 @@
       "title": "Thỏa thuận sử dụng: 3. Đặt chỗ",
       "section": "Thỏa thuận sử dụng",
       "url": "/dieu-khoan#dat-cho",
-      "text": "Tour: khi tạo đơn, chỗ được giữ trong 10 phút. Thanh toán trong thời gian này thì đơn được xác nhận; quá hạn thì đơn tự hủy và chỗ được trả lại.\nKhách sạn và vé máy bay: giá là giá hợp đồng với đối tác. Đơn chờ nhân viên xác nhận với đối tác trước, sau đó bạn mới thanh toán. SàiHành không cam kết còn phòng hay còn ghế trước khi xác nhận.\nVé deal (có ghi \"Xác nhận ngay\") được giữ ghế 10 phút như tour.\nGiỏ hàng chỉ lưu lựa chọn, không giữ chỗ và không giữ giá."
+      "text": "Tour: khi tạo đơn, chỗ được giữ trong lúc bạn thanh toán (số phút ghi trên trang tour). Thanh toán trong thời gian này thì đơn được xác nhận; quá hạn thì đơn tự hủy và chỗ được trả lại.\nKhách sạn và vé máy bay: giá là giá hợp đồng với đối tác. Đơn chờ nhân viên xác nhận với đối tác trước, sau đó bạn mới thanh toán. SàiHành không cam kết còn phòng hay còn ghế trước khi xác nhận.\nVé deal (có ghi \"Xác nhận ngay\") được giữ ghế 10 phút như tour.\nGiỏ hàng chỉ lưu lựa chọn, không giữ chỗ và không giữ giá."
     },
     {
       "id": "policy:dieu-khoan#gia",
@@ -399,7 +399,7 @@
       "title": "Chính sách hủy & hoàn tiền: 3. Đơn tự hủy",
       "section": "Chính sách hủy & hoàn tiền",
       "url": "/huy-va-hoan-tien#tu-dong-huy",
-      "text": "Tour và vé deal: nếu không thanh toán trong 10 phút giữ chỗ, đơn tự hủy và chỗ được trả lại. Bạn không mất phí.\nKhách sạn và vé máy bay: nếu đối tác báo hết phòng hoặc hết chỗ, đơn chuyển sang trạng thái không thành công. Bạn chưa thanh toán ở bước này nên không mất phí."
+      "text": "Tour và vé deal: nếu không thanh toán trong thời gian giữ chỗ, đơn tự hủy và chỗ được trả lại. Bạn không mất phí.\nKhách sạn và vé máy bay: nếu đối tác báo hết phòng hoặc hết chỗ, đơn chuyển sang trạng thái không thành công. Bạn chưa thanh toán ở bước này nên không mất phí."
     },
     {
       "id": "policy:huy-va-hoan-tien#phi-huy",

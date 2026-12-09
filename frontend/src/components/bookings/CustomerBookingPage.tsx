@@ -29,13 +29,7 @@ export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: str
         <h1>Chi tiết đơn đặt chỗ</h1>
       </div>
       {state.status === "ready" && <CheckoutProgress booking={state.data} />}
-      {justCreated && state.status === "ready" && (
-        <p className="sh-success" role="status">
-          Đã tạo đơn {state.data.code}. {holdsSeats(state.data)
-            ? "Chỗ của bạn đang được giữ trong thời gian đếm ngược. Thanh toán để xác nhận đơn."
-            : "Yêu cầu đã được gửi tới đối tác; chúng tôi sẽ báo lại khi có xác nhận."}
-        </p>
-      )}
+      {justCreated && state.status === "ready" && <CreatedNotice booking={state.data} />}
       {state.status === "loading" && <LoadingState label="Đang tải đơn đặt chỗ…" />}
       {state.status === "error" && (
         <ErrorState error={state.error} onRetry={retry} backHref="/don-hang" backLabel="Đơn của tôi" />
@@ -66,8 +60,19 @@ function CheckoutProgress({ booking }: { booking: BookingDetail }) {
   return (
     <>
       <Steps current={step} />
-      {booking.canPay && <TrustNotes />}
+      {booking.canPay && <TrustNotes holdMinutes={booking.holdMinutes} />}
     </>
+  );
+}
+
+/** Right after "Tiếp tục thanh toán"; the hold deadline is shown once, beside the countdown in the payment panel. */
+function CreatedNotice({ booking }: { booking: BookingDetail }) {
+  return (
+    <p className="sh-success" role="status">
+      Đã tạo đơn {booking.code} — {holdsSeats(booking)
+        ? "thanh toán để xác nhận."
+        : "yêu cầu đã được gửi tới đối tác; chúng tôi sẽ báo lại khi có xác nhận."}
+    </p>
   );
 }
 
