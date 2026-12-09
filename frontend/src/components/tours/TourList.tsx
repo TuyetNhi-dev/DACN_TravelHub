@@ -47,7 +47,7 @@ function AllTours({ filters }: { filters: TourFilters }) {
     <>
       <ListingHero crumbs={[CRUMBS[0], { label: "Tour du lịch" }]} eyebrow="Tour trọn gói"
         title="Khám phá tour du lịch"
-        description="Tour do SàiHành điều hành: lịch khởi hành rõ ràng, giữ chỗ ngay khi bạn đặt."
+        description="Tour do SàiHành điều hành: lịch khởi hành rõ ràng, chỗ được giữ khi bạn thanh toán."
         image={getDestinationImages(HERO_DESTINATION)[0]}>
         {published !== null && <span><strong>{published}</strong> tour đang mở bán</span>}
       </ListingHero>

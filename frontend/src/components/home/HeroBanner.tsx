@@ -71,7 +71,7 @@ function HeroGlass() {
   return (
     <div className="hero-glass">
       <span className="deal-icon"><Icon name="ticket" /></span>
-      <span><b>Giữ chỗ tour tức thì</b><small>Khách sạn, vé máy bay ghi rõ giá hợp đồng</small></span>
+      <span><b>Giữ chỗ tour khi thanh toán</b><small>Khách sạn, vé máy bay: giá hợp đồng, chờ xác nhận</small></span>
     </div>
   );
 }

@@ -23,7 +23,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 ];
 
 const HINTS: Record<PlaceTab, string> = {
-  tour: "Tour trọn gói giữ chỗ ngay khi đặt.",
+  tour: "Tour trọn gói, chỗ được giữ khi bạn thanh toán.",
   hotel: "Giá phòng là giá hợp đồng với đối tác, chờ xác nhận còn phòng khi đặt.",
   flight: "Giá vé là giá hợp đồng với đối tác, chờ xác nhận còn chỗ khi đặt.",
 };

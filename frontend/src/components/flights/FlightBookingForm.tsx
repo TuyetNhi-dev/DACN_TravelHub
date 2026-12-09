@@ -88,7 +88,7 @@ function FlightRequestSummary(props: FlightRequestSummaryProps) {
       {error && <p className="sh-error" role="alert">{error}</p>}
       {!hasPhone && <MissingPhoneHint />}
       <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone || shortage !== null}>
-        {busy ? "Đang gửi…" : submitLabel ?? (isDeal(offer) ? "Giữ ghế và thanh toán" : "Gửi yêu cầu đặt vé")}
+        {busy ? "Đang gửi…" : submitLabel ?? (isDeal(offer) ? "Tiếp tục thanh toán" : "Gửi yêu cầu đặt vé")}
       </button>
     </aside>
   );

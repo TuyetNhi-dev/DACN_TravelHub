@@ -19,7 +19,7 @@ function highlightsOf(tour: TourSummary, departures: TourDeparture[]): Highlight
     { icon: "bus", label: "Phương tiện", value: tour.transport ?? "Đang cập nhật" },
     { icon: "calendar", label: "Lịch gần nhất", value: next ? formatDate(next.departureDate) : "Chưa mở bán" },
     { icon: "ticket", label: "Lịch đang mở", value: open.length ? `${open.length} lịch khởi hành` : "Chưa có" },
-    { icon: "shield", label: "Giữ chỗ", value: "Trừ chỗ ngay khi đặt" },
+    { icon: "shield", label: "Giữ chỗ", value: "Khi bạn thanh toán" },
   ];
 }
 

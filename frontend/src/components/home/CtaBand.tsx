@@ -15,7 +15,7 @@ export function CtaBand() {
       <div className="cta-band-body">
         <span className="ui-eyebrow">Lên kế hoạch chuyến đi</span>
         <h2 id="cta-title">Sẵn sàng cho chuyến đi tiếp theo?</h2>
-        <p>Chọn lịch khởi hành, giữ chỗ tour ngay và theo dõi đơn trong tài khoản của bạn.</p>
+        <p>Chọn lịch khởi hành, thanh toán là chỗ được giữ cho bạn, rồi theo dõi đơn trong tài khoản.</p>
         <div className="cta-band-actions">
           <ButtonLink href="/tour" size="lg">Xem tất cả tour <Icon name="arrow" /></ButtonLink>
           <ButtonLink href="/ve-may-bay" size="lg" variant="glass">

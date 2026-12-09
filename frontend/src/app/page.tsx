@@ -105,7 +105,7 @@ function HomePartnerSections() {
       <section className="home-section home-section--sun" aria-labelledby="deals-title">
         <Reveal className="container">
           <SectionHeader id="deals-title" eyebrow="Săn deal vé máy bay" title="Vé deal, xác nhận ngay"
-            description="Quỹ ghế SàiHành đã ký với hãng: giữ ghế khi đặt, thanh toán trong hạn là có vé."
+            description="Quỹ ghế SàiHành đã ký với hãng: ghế được giữ khi bạn thanh toán, trả trong hạn là có vé."
             link={{ href: "/ve-may-bay/san-ve-re", label: "Xem tất cả vé deal" }} />
           <HomeFlightDeals />
         </Reveal>
