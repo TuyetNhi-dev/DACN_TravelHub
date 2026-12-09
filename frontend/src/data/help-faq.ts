@@ -53,11 +53,13 @@ export const FAQ_GROUPS: FaqGroup[] = [
   ] },
   { id: "dat-tour", title: "Đặt tour và giữ chỗ khi thanh toán", items: [
     { id: "cach-dat", question: "Đặt tour gồm những bước nào?", answer: [
-      "Mở trang tour, chọn ngày khởi hành và số khách, nhập họ tên từng hành khách rồi bấm Tiếp tục thanh toán. Bạn "
-        + "cần đăng nhập và đã lưu số điện thoại liên hệ trong tài khoản.",
+      "Năm bước: Chọn tour → Điền thông tin → Xác nhận → Thanh toán → Hoàn tất. Trên trang tour, chọn ngày khởi "
+        + "hành và số khách rồi bấm Đặt tour (cần đăng nhập). Ở bước Điền thông tin, nhập họ tên, ngày sinh từng "
+        + "khách; thông tin liên hệ tự điền từ tài khoản và sửa được cho riêng đơn này. Bước Xác nhận cho xem lại giá "
+        + "do SàiHành tính và chính sách hủy; bấm Xác nhận & thanh toán thì đơn mới được tạo.",
     ] },
     { id: "giu-cho", question: "Chỗ được giữ bao lâu khi thanh toán?", answer: [
-      "Bấm Tiếp tục thanh toán là đơn được tạo: số chỗ của bạn được trừ khỏi lịch khởi hành và giữ trong lúc bạn "
+      "Bấm Xác nhận & thanh toán là đơn được tạo: số chỗ của bạn được trừ khỏi lịch khởi hành và giữ trong lúc bạn "
         + "thanh toán (số phút ghi dưới nút, đồng hồ đếm ngược ở khung Thanh toán). Thanh toán trong thời gian này thì "
         + "đơn được xác nhận; quá giờ chưa thanh toán, đơn tự hủy và chỗ được trả lại cho người khác.",
     ] },
