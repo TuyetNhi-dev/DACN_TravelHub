@@ -3,18 +3,20 @@
 Mục tiêu: trong khoảng 10 phút, cho thấy luồng chính của SàiHành chạy thật từ tìm tour tới check-in, và giải thích
 vì sao không bán quá số chỗ. Demo mặc định dùng **thanh toán mô phỏng**, chạy được khi không có mạng.
 
-Bản nháp ngày 01/12/2026, dựa trên code hiện tại. **Chưa chạy thử trọn kịch bản trên database có đủ migration
-001–020**; chạy thử ít nhất một lần trước buổi bảo vệ và sửa lại tài liệu này nếu có bước khác đi.
+Bản nháp ngày 01/12/2026, dựa trên code hiện tại. 09/12/2026: bước 1–3 đã chạy thử qua API trên database local
+(migration 001–023), đều đúng; lần chạy này tìm ra thiếu bước đặt giá em bé (đã thêm vào phần chuẩn bị). **Chưa chạy
+thử bước 4–9**; chạy thử ít nhất một lần trước buổi bảo vệ và sửa lại tài liệu này nếu có bước khác đi.
 
 ## 1. Chuẩn bị (làm khi còn mạng, trước buổi demo một ngày)
 
 | Việc | Vì sao |
 |---|---|
-| Database có đủ migration 001–020 và seed 001–010 (MySQL trên máy: [cài đặt database](../setup/database.md)) | Thiếu 018–020 thì trang đơn hàng lỗi; database trên cloud cần mạng |
+| Database có đủ migration 001–023, seed 001–012 và seed demo `database/seeds/demo/` (MySQL trên máy: [cài đặt database](../setup/database.md)) | Thiếu 018–020 thì trang đơn hàng lỗi, thiếu 023 thì không có thời tiết và bản đồ; database trên cloud cần mạng |
 | `npm run build` rồi chạy bản build (`npm start`), không demo bằng `npm run dev` | Font được tải lúc build; bản build mở trang nhanh hơn |
-| Tạo sẵn **một tài khoản khách đã xác thực email**, có số điện thoại | Đăng ký cần mã OTP qua email, không có mạng thì không gửi được |
-| Tạo sẵn **một tài khoản nhân viên** (STAFF hoặc ADMIN) có phạm vi chứa lịch khởi hành sẽ demo | Bước check-in cần quyền nhân viên |
-| Chọn trước **một tour có lịch khởi hành còn chỗ**, còn ít nhất 3 ngày, có giá em bé | Dùng cho bước đặt tour, hủy có phí và em bé |
+| Tài khoản khách đã xác thực email, có số điện thoại: `demo01@saihanh.example` (seed demo) | Đăng ký cần mã OTP qua email, không có mạng thì không gửi được |
+| Tài khoản nhân viên chi nhánh HN (seed demo): `nhanvien.hn@` (STAFF) và `quanly.hn@saihanh.example` (BRANCH_MANAGER); mật khẩu demo nhóm giữ riêng, không ghi vào repo | Bước check-in cần quyền nhân viên; sửa lịch khởi hành cần BRANCH_MANAGER |
+| Chọn trước **một tour có lịch khởi hành còn chỗ**, còn ít nhất 3 ngày, thuộc chi nhánh HN | Dùng cho bước đặt tour, check-in và em bé |
+| **Đặt giá em bé cho lịch đó:** đăng nhập `quanly.hn@`, vào `/admin/departures`, bấm "Sửa" ở lịch đã chọn, nhập "Giá em bé dưới 2 tuổi" rồi lưu | Seed không đặt giá em bé cho lịch nào; lịch để trống giá này thì không nhận em bé và bước 4 báo "Lịch khởi hành này chưa nhận em bé." |
 | Đặt và thanh toán sẵn **một đơn tour khác** | Dùng cho bước hủy đơn có phí, không phải chờ lúc demo |
 | Mở sẵn 2 cửa sổ trình duyệt: khách (thường) và nhân viên (ẩn danh) | Không phải đăng xuất, đăng nhập giữa chừng |
 
