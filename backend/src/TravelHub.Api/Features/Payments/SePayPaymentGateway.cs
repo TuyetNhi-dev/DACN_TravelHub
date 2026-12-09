@@ -12,7 +12,9 @@ public sealed class SePayPaymentGateway(IOptions<SePayOptions> options)
     public const string NotConfiguredCode = "sepay_not_configured";
     public string CheckoutUrl => options.Value.CheckoutUrl;
 
-    public IReadOnlyDictionary<string, string> CreateCheckoutFields(string invoice, long amount, string description)
+    /// <param name="bookingId">Added to the return URLs so the result page knows which order to check.</param>
+    public IReadOnlyDictionary<string, string> CreateCheckoutFields(string invoice, long amount, string description,
+        string bookingId)
     {
         var config = options.Value;
         if (!config.IsConfigured)
@@ -29,13 +31,16 @@ public sealed class SePayPaymentGateway(IOptions<SePayOptions> options)
             ["currency"] = "VND",
             ["order_invoice_number"] = invoice,
             ["order_description"] = description,
-            ["success_url"] = config.SuccessUrl,
-            ["error_url"] = config.ErrorUrl,
-            ["cancel_url"] = config.CancelUrl,
+            ["success_url"] = WithBooking(config.SuccessUrl, bookingId),
+            ["error_url"] = WithBooking(config.ErrorUrl, bookingId),
+            ["cancel_url"] = WithBooking(config.CancelUrl, bookingId),
         };
         fields["signature"] = Sign(fields, config.MerchantSecretKey);
         return fields;
     }
+
+    private static string WithBooking(string url, string bookingId) =>
+        $"{url}{(url.Contains('?') ? '&' : '?')}booking={Uri.EscapeDataString(bookingId)}";
 
     public bool IsValidIpnSecret(string? received)
     {

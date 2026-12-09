@@ -167,3 +167,8 @@ export const HOLD_EXPIRED = "hold_expired";
 export async function payBooking(id: string, idempotencyKey: string): Promise<BookingDetail> {
   return detail(await apiPost(`/api/bookings/${encodeURIComponent(id)}/pay`, { idempotencyKey }));
 }
+
+/** Back from SePay: the server asks SePay itself whether the order was paid and returns the order as it now is. */
+export async function verifySePayPayment(id: string, signal?: AbortSignal): Promise<BookingDetail> {
+  return detail(await apiPost(`/api/bookings/${encodeURIComponent(id)}/pay/sepay/verify`, {}, signal));
+}

@@ -8,6 +8,8 @@ public sealed class SePayOptions
     public string MerchantSecretKey { get; init; } = "";
     public string IpNSecretKey { get; init; } = "";
     public string CheckoutUrl { get; init; } = "https://pay-sandbox.sepay.vn/v1/checkout/init";
+    /// <summary>REST API host (order detail); production is https://pgapi.sepay.vn.</summary>
+    public string ApiUrl { get; init; } = "https://pgapi-sandbox.sepay.vn";
     public string SuccessUrl { get; init; } = "http://localhost:3000/payment/result?provider=sepay";
     public string ErrorUrl { get; init; } = "http://localhost:3000/payment/result?provider=sepay&status=failed";
     public string CancelUrl { get; init; } = "http://localhost:3000/payment/result?provider=sepay&status=cancelled";

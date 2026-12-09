@@ -63,6 +63,7 @@ Quy ước chung:
 | PUT | `/api/bookings/{id}/invoice` | Chủ đơn thêm/sửa thông tin hóa đơn VAT công ty `{ companyName, taxCode, address, email }` (mã số thuế 10 số hoặc 10 số kèm `-XXX`); gửi toàn trống để bỏ. Đã xuất hóa đơn: 409; đơn người khác: 404 |
 | GET | `/api/promotions/check` | Đã đăng nhập, giới hạn tần suất như tạo đơn. `code`, `serviceType`, `tourId`, `amount` (tổng tiền trang đang hiện). Trả `{ code, discount, message }`: chỉ để xem trước, không giữ lượt |
 | POST | `/api/bookings/{id}/pay/sepay` | Tạo bộ trường checkout SePay sandbox đã ký; khách gửi form để mở QR |
+| POST | `/api/bookings/{id}/pay/sepay/verify` | Khách quay về từ SePay: server tự gọi API tra đơn của SePay (`GET /v1/order/detail/{mã đơn}`), có giao dịch đã duyệt thì ghi nhận như IPN; trả đơn hiện tại. SePay lỗi: 502 `sepay_unavailable` |
 | POST | `/api/payments/sepay/ipn` | IPN SePay; xác thực `X-Secret-Key`, xác nhận đơn idempotent |
 | POST | `/api/bookings/{id}/cancel` | Hủy đơn |
 | GET | `/api/bookings/{id}/ticket` | Vé điện tử của đơn tour đã thanh toán (QR không chứa thông tin cá nhân); đơn chưa thanh toán trả 409, đơn của người khác hoặc không phải tour trả 404, chưa cấu hình `Ticket:SigningKey` trả 503 |
