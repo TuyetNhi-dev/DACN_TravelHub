@@ -4,8 +4,9 @@ namespace TravelHub.Api.Features.Payments;
 
 /// <summary>
 /// One SePay payment, as the IPN or the order-detail API reports it. Both are judged by this one rule and keyed by
-/// the transaction <c>id</c>, the only identifier both carry, so whichever arrives first records the payment and
-/// the other replays it instead of counting a second payment.
+/// the order's invoice number (our booking code): SePay requires it unique and an order is captured once, while its
+/// docs never say whether the IPN's transaction id equals the order-detail API's. So whichever path arrives first
+/// records the payment and the other replays it (docs/setup/sepay.md, "Chống ghi trùng").
 /// </summary>
 public sealed record SePayPayment(SePayOrder Order, SePayTransaction Transaction)
 {
@@ -16,15 +17,16 @@ public sealed record SePayPayment(SePayOrder Order, SePayTransaction Transaction
     private const string Vnd = "VND";
 
     public string InvoiceNumber => Order.InvoiceNumber;
-    public string TransactionId => Transaction.Id ?? "";
-    public string IdempotencyKey => KeyPrefix + TransactionId;
+    /// <summary>Kept for staff reconciliation only; never part of the key.</summary>
+    public string TransactionId => Transaction.TransactionId ?? Transaction.Id ?? "";
+    public string IdempotencyKey => KeyPrefix + InvoiceNumber;
     public long Amount => ParseVnd(Transaction.Amount);
 
     /// <summary>
     /// A captured, approved payment in VND whose order and transaction amounts agree. Amounts that do not parse
     /// as whole VND read as 0, so they must not count as agreeing.
     /// </summary>
-    public bool IsPaidInVnd => !string.IsNullOrWhiteSpace(Transaction.Id) && Order.OrderStatus == Captured
+    public bool IsPaidInVnd => !string.IsNullOrWhiteSpace(InvoiceNumber) && Order.OrderStatus == Captured
         && Transaction.TransactionStatus == Approved && Transaction.TransactionType == Payment
         && Order.Currency == Vnd && Transaction.Currency == Vnd && Amount > 0 && ParseVnd(Order.Amount) == Amount;
 

@@ -5,6 +5,11 @@ import { VNPAY_RETURN_STATUSES, type VnPayReturnResult, type VnPayReturnStatus }
 const RESOURCE = "kết quả thanh toán";
 const REDIRECT = "redirect";
 const SECURE_URL_PREFIX = "https://";
+/**
+ * The only pages the browser may post a SePay checkout to: production and sandbox, the two values backend
+ * SePay:CheckoutUrl takes (SePayOptions). Anything else in the response is treated as forged.
+ */
+export const SEPAY_CHECKOUT_ORIGINS = ["https://pay.sepay.vn/", "https://pay-sandbox.sepay.vn/"] as const;
 
 function decodeRedirectUrl(row: Row): string {
   const url = str(row, "redirectUrl", RESOURCE);
@@ -33,7 +38,7 @@ export async function startSePayPayment(bookingId: string): Promise<{ url: strin
   const data = itemEnvelope(value, row => {
     const url = str(row, "redirectUrl", RESOURCE);
     const rawFields = row.formFields;
-    if (str(row, "type", RESOURCE) !== "form_post" || !url.startsWith("https://pay-sandbox.sepay.vn/")) {
+    if (str(row, "type", RESOURCE) !== "form_post" || !SEPAY_CHECKOUT_ORIGINS.some(origin => url.startsWith(origin))) {
       return invalid(RESOURCE);
     }
     if (!rawFields || typeof rawFields !== "object" || Array.isArray(rawFields)) return invalid(RESOURCE);

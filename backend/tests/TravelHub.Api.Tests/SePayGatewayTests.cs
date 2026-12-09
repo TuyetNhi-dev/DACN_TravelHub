@@ -69,7 +69,7 @@ public sealed class SePayGatewayTests
         Assert.False(Ipn(status: "DECLINED").IsPaidInVnd);
         Assert.False(Ipn(paidAmount: "90000").IsPaidInVnd);
         Assert.False(Ipn(orderAmount: "100000.50", paidAmount: "100000.50").IsPaidInVnd);
-        Assert.False(Ipn(id: null).IsPaidInVnd, "without SePay's transaction id it cannot be keyed");
+        Assert.True(Ipn(id: null).IsPaidInVnd, "the key is the invoice number, not a transaction id");
     }
 
     // Shape from developer.sepay.vn "Get Order Details API" (09/12/2026): order fields in data, no transaction_id.
@@ -93,9 +93,9 @@ public sealed class SePayGatewayTests
         Assert.NotNull(payment);
         Assert.Equal(100_000, payment.Amount);
         Assert.Equal("BANK_TRANSFER", payment.Metadata("order_detail")["paymentMethod"]);
-        // Same key whichever path arrives first, so the second one replays instead of counting a duplicate.
+        // Same key whichever path arrives first, even though the two transaction ids may differ.
         Assert.Equal(Ipn().Payment.IdempotencyKey, payment.IdempotencyKey);
-        Assert.Equal("sepay-tx-uuid-1", payment.IdempotencyKey);
+        Assert.Equal("sepay-SH260101ABC", payment.IdempotencyKey);
     }
 
     [Fact]
@@ -107,5 +107,20 @@ public sealed class SePayGatewayTests
         Assert.Null(SePayOrderClient.PaidPayment(OrderDetail(invoice: "SH-OTHER"), "SH260101ABC"));
         Assert.Throws<JsonException>(() =>
             SePayOrderClient.PaidPayment(JsonDocument.Parse("{}").RootElement, "SH260101ABC"));
+    }
+
+    [Theory]
+    [InlineData("https://pay.sepay.vn/v1/checkout/init", true)]
+    [InlineData("https://pay-sandbox.sepay.vn/v1/checkout/init", true)]
+    [InlineData("http://pay.sepay.vn/v1/checkout/init", false)]
+    [InlineData("https://pay.sepay.vn.evil.example/v1/checkout/init", false)]
+    public void Only_the_checkout_pages_the_frontend_posts_to_count_as_configured(string checkoutUrl, bool configured)
+    {
+        var options = new SePayOptions
+        {
+            MerchantId = "m", MerchantSecretKey = FakeMerchantSecret, IpNSecretKey = FakeIpnSecret,
+            CheckoutUrl = checkoutUrl,
+        };
+        Assert.Equal(configured, options.IsConfigured);
     }
 }

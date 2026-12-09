@@ -67,12 +67,34 @@ simulated payment remains available.
 
 The checkout's return URLs get `&booking={id}` so the result page (`/payment/result?provider=sepay`) knows which
 order to check; it shows the order status the server returns, never anything from the URL. Both paths judge a
-payment by one rule (`SePayPayment`: order `CAPTURED`, transaction `APPROVED` `PAYMENT`, VND, amounts equal) and
-key it by SePay's transaction `id` (`sepay-{id}`), the only identifier both the IPN and the order-detail API carry,
-so whichever comes first records it and the other replays it. **Not yet checked against the live sandbox:** that the
-IPN's `transaction.id` equals the order-detail API's `transactions[].id` (SePay's docs do not say). After the first
-sandbox payment, compare `payments.idempotency_key` with SePay's dashboard; if they differ, an IPN after a verify
-would be counted as a duplicate payment.
+payment by one rule (`SePayPayment`: order `CAPTURED`, transaction `APPROVED` `PAYMENT`, VND, amounts equal).
+
+### Chống ghi trùng (idempotency key)
+
+Both paths key the payment by the order's invoice number, which is our booking code: `sepay-{mã đơn}`.
+
+Why not the transaction id: the IPN sends `transaction.id` and `transaction.transaction_id`, the order-detail API
+sends only `transactions[].id`, and SePay's docs (IPN page, order-detail page, EN and VI, read 09/12/2026) give no
+description of these fields and never say the IPN's id equals the API's. If they differed, an IPN arriving after the
+result-page check would be counted as a second payment and queued for a refund of money the customer paid once.
+The invoice number is the same on both, and SePay's create-order page says: "`order_invoice_number` must be unique
+and not duplicated" (developer.sepay.vn/en/cong-thanh-toan/API/don-hang/form-thanh-toan).
+
+**Trade-off:** if SePay ever captured two payments for the same invoice number, the second would be read as a replay
+of the first and would **not** join the refund queue by itself; staff would see it only on SePay's dashboard. A
+second payment through another gateway (VNPAY, simulated) for an order already paid via SePay still has its own key
+and is queued for refund as before.
+
+`SePayDatabaseTests` checks this on a real database: an IPN then a result-page check with different transaction ids
+give one `payments` row, no refund, a confirmed order. It writes rows, so it runs only with `SAIHANH_DB_TESTS=1`
+against a database on this machine, and deletes what it created (back the database up first):
+
+```sh
+SAIHANH_DB_TESTS=1 dotnet test --filter SePayDatabaseTests
+```
+
+The checkout page must be `https://pay.sepay.vn/…` or `https://pay-sandbox.sepay.vn/…`: the backend treats any other
+`SePay:CheckoutUrl` as not configured, and the frontend posts only to those two (`SEPAY_CHECKOUT_ORIGINS`).
 
 Orders can be paid only when `CanPay` is true: tour and flight-deal holds must be active, while partner-quoted hotel
 and flight orders must first be confirmed by staff. The SePay callback does not trust browser return parameters. A
