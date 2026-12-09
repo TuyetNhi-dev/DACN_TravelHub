@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using TravelHub.Api.Common.Errors;
+using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Payments;
 
 namespace TravelHub.Api.Tests;
@@ -55,5 +56,14 @@ public sealed class VnPayResponsesTests
             VnPayResponses.ToReturn(new VnPayConfirmResult(VnPayConfirmOutcome.InvalidSignature, null)));
 
         Assert.Equal(StatusCodes.Status400BadRequest, error.StatusCode);
+    }
+
+    [Fact]
+    public void A_partner_quote_without_a_hold_deadline_gets_409_not_a_crash()
+    {
+        var error = Assert.Throws<ApiException>(() => BookingPaymentService.VnPayDeadline(null));
+        Assert.Equal(StatusCodes.Status409Conflict, error.StatusCode);
+        var deadline = new DateTime(2026, 12, 9, 8, 10, 0, DateTimeKind.Utc);
+        Assert.Equal(deadline, BookingPaymentService.VnPayDeadline(deadline));
     }
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { formatCountdown, useCountdown } from "@/hooks/useCountdown";
 import { useBookingPayment } from "@/hooks/useBookingPayment";
 import { holdAnnouncement, isHoldWarning, rebookHref } from "@/lib/booking/hold";
-import { formatCurrency, formatDateTime } from "@/lib/format";
+import { formatCurrency, formatDateTime, formatTime } from "@/lib/format";
 import type { BookingDetail } from "@/types/booking";
 
 interface PaymentPanelProps {
@@ -31,7 +31,9 @@ export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps
   return (
     <section className="payment-panel" aria-labelledby="payment-title">
       <h2 id="payment-title">Thanh toán</h2>
-      {left !== null && <HoldTimer seconds={left} />}
+      {left !== null && booking.holdExpiresAt && (
+        <HoldTimer seconds={left} deadline={booking.holdExpiresAt} />
+      )}
       <p className="payment-total">Số tiền: <strong>{formatCurrency(booking.total)}</strong></p>
       {payment.error && <p className="sh-error" role="alert">{payment.error}</p>}
       <PaymentButtons canUseVnPay={booking.holdExpiresAt !== null} locked={expired} {...payment} />
@@ -52,7 +54,7 @@ export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps
  * The visible timer is not live (a reader would hear every second); a separate polite region speaks only when
  * the state changes: under two minutes, then expired.
  */
-function HoldTimer({ seconds }: { seconds: number }) {
+function HoldTimer({ seconds, deadline }: { seconds: number; deadline: string }) {
   const expired = seconds === 0;
   const tone = expired ? " is-expired" : isHoldWarning(seconds) ? " is-warning" : "";
   return (
@@ -60,7 +62,7 @@ function HoldTimer({ seconds }: { seconds: number }) {
       <p className={`payment-timer${tone}`} role="timer" aria-live="off">
         {expired
           ? <strong>Hết thời gian giữ chỗ</strong>
-          : <>Giữ chỗ còn <strong>{formatCountdown(seconds)}</strong></>}
+          : <>Giữ chỗ còn <strong>{formatCountdown(seconds)}</strong> · đến {formatTime(deadline)}</>}
       </p>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{holdAnnouncement(seconds)}</p>
     </>

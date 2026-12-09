@@ -20,7 +20,7 @@ test('the FAQ filter ignores accents and case and needs every word', () => {
   assert.ok(hits.length > 0);
   assert.ok(hits.every(group => group.items.length > 0));
   assert.ok(hits.flatMap(group => group.items).some(item => item.id === 'tu-huy'));
-  assert.equal(search.filterFaq(faq.FAQ_GROUPS, 'giữ chỗ 10 phút').some(g => g.id === 'dat-tour'), true);
+  assert.equal(search.filterFaq(faq.FAQ_GROUPS, 'giữ chỗ khi thanh toán').some(g => g.id === 'dat-tour'), true);
   assert.deepEqual(plain(search.filterFaq(faq.FAQ_GROUPS, 'khongcocauhoinay')), []);
   assert.equal(search.filterFaq(faq.FAQ_GROUPS, '   ').length, faq.FAQ_GROUPS.length);
 });

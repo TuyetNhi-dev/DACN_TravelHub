@@ -21,7 +21,7 @@ export function DestinationTours({ place }: { place: PlaceServices }) {
   return (
     <section id="destination-tours" className="destination-section" aria-labelledby="dest-tours-title">
       <SectionHeader id="dest-tours-title" eyebrow="Tour trọn gói" title={`Tour đến ${place.name}`}
-        description="Tour SàiHành điều hành: giữ chỗ ngay khi đặt."
+        description="Tour SàiHành điều hành: chỗ được giữ khi bạn thanh toán."
         link={place.tours.length > MAX_TOURS ? { href: `/tour?q=${query}`, label: "Xem tất cả tour" } : undefined} />
       {place.tours.length === 0
         ? <p className="listing-note">Chưa có tour mở bán tới {place.name}. Xem các tour theo mùa bên dưới.</p>

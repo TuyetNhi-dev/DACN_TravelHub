@@ -24,7 +24,7 @@ export const aboutPage: ContentDocument = {
         + "còn chờ xác nhận.",
     ] },
     { id: "su-menh", heading: "Sứ mệnh", items: [
-      "Đặt tour không lo mất chỗ: chỗ được giữ ngay khi tạo đơn, trong 10 phút để bạn thanh toán; quá hạn thì chỗ "
+      "Đặt tour không lo mất chỗ: chỗ được giữ ngay khi tạo đơn, trong lúc bạn thanh toán; quá hạn thì chỗ "
         + "được trả lại cho người khác.",
       "Tư vấn rõ ràng: khách sạn và vé máy bay luôn ghi \"giá hợp đồng, chờ xác nhận chỗ\" cho tới khi "
         + "nhân viên xác nhận với đối tác; dịch vụ cộng thêm như visa, thuê xe được tư vấn qua yêu cầu riêng.",

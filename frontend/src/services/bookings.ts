@@ -1,6 +1,6 @@
 import { apiGet, apiPost, apiPut } from "@/lib/api-client";
 import {
-  bool, invalid, isRecord, itemEnvelope, list, listEnvelope, num, optIsoDate, optStr, str, type Row,
+  bool, invalid, isRecord, itemEnvelope, list, listEnvelope, num, optIsoDate, optNum, optStr, str, type Row,
 } from "@/lib/decode";
 import type {
   BookingContact, BookingCustomer, BookingDetail, BookingInvoice, BookingInvoiceInput, BookingItemStatus,
@@ -80,6 +80,7 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     invoice: decodeInvoice(row.invoice),
     tourId: optStr(row, "tourId", RESOURCE),
     serverNow: optStr(row, "serverNow", RESOURCE),
+    holdMinutes: optNum(row, "holdMinutes", RESOURCE),
   };
 }
 

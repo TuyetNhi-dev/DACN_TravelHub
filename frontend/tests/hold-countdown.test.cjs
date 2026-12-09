@@ -9,10 +9,16 @@ const DEADLINE = '2026-12-07T08:10:00Z';
 const at = iso => Date.parse(iso);
 
 test('the wording uses the minutes the API sends', () => {
-  assert.equal(hold.holdRuleText(15),
-    'Sau khi bấm Giữ chỗ, chỗ được giữ 15 phút để bạn thanh toán; quá thời gian, chỗ tự nhả và đơn hết hạn.');
-  assert.equal(hold.holdButtonHint(10), 'Giữ chỗ 10 phút để thanh toán');
+  assert.equal(hold.holdRuleText(15), 'Bấm "Tiếp tục thanh toán" là đơn được tạo và chỗ được giữ 15 phút khi bạn '
+    + 'thanh toán; quá thời gian, chỗ tự nhả và đơn hết hạn.');
+  assert.equal(hold.holdButtonHint(10), 'Chỗ được giữ 10 phút khi bạn thanh toán');
   assert.match(hold.unpaidExpiryText(10), /^Đơn tour chưa thanh toán tự hết hạn sau 10 phút/);
+});
+
+test('the cancel note names the minutes on an order and the hold in the cart', () => {
+  assert.equal(hold.cancelRuleText(12),
+    'Đơn chưa thanh toán tự hết hạn sau 12 phút, không mất phí; đơn đã thanh toán hủy theo bảng phí.');
+  assert.match(hold.cancelRuleText(null), /tự hết hạn khi hết thời gian giữ chỗ,/);
 });
 
 test('a device clock 5 minutes fast still shows the time the server allows', () => {

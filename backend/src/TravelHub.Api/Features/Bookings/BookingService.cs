@@ -205,7 +205,10 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         var quote = paidCancel
             ? Quote(summary.Total, summary.StartDate!.Value, today, row.Snapshot?.NonRefundable ?? false)
             : null;
-        return BookingMapper.ToDetail(row, canCancel, canPay, includeCustomer: false, quote, clock.UtcNow);
+        return BookingMapper.ToDetail(row, canCancel, canPay, includeCustomer: false, quote, clock.UtcNow) with
+        {
+            HoldMinutes = holdsSeats ? options.Value.HoldMinutesFor(summary.ServiceType) : null,
+        };
     }
 
     /// <summary>Takes deal seats or explains, with the live count, why there are not enough left.</summary>

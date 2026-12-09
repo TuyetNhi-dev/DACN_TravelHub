@@ -116,7 +116,7 @@ Tiêu đề dùng `text-wrap: balance`, đoạn văn dùng `text-wrap: pretty`. 
 | `SectionHeader` | Eyebrow, tiêu đề, mô tả, liên kết "Xem tất cả" |
 | `EmptyState`, `ErrorState`, `LoadingState` | Có icon tròn, nội dung căn giữa, nút "Thử lại" |
 | `Skeleton`, `CardSkeletons` | Khung chờ có hiệu ứng shimmer (đứng yên khi giảm chuyển động) |
-| `Steps` | Thanh bước đặt tour: Chọn tour → Giữ chỗ → Thanh toán → Hoàn tất |
+| `Steps` | Thanh bước đặt tour: Chọn tour → Điền thông tin → Thanh toán → Hoàn tất |
 | `TrustNotes` | Ba cam kết khi đặt tour: giữ chỗ 10 phút, thanh toán mô phỏng an toàn, hủy khi chưa xác nhận |
 
 ### Dữ liệu mô phỏng

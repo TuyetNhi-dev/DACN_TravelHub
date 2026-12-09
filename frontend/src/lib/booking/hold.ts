@@ -5,12 +5,18 @@ export const HOLD_WARNING_SECONDS = 120;
 const MS_PER_SECOND = 1000;
 
 export function holdRuleText(minutes: number): string {
-  return `Sau khi bấm Giữ chỗ, chỗ được giữ ${minutes} phút để bạn thanh toán; quá thời gian, chỗ tự nhả và đơn `
-    + "hết hạn.";
+  return `Bấm "Tiếp tục thanh toán" là đơn được tạo và chỗ được giữ ${minutes} phút khi bạn thanh toán; quá thời `
+    + "gian, chỗ tự nhả và đơn hết hạn.";
 }
 
 export function holdButtonHint(minutes: number): string {
-  return `Giữ chỗ ${minutes} phút để thanh toán`;
+  return `Chỗ được giữ ${minutes} phút khi bạn thanh toán`;
+}
+
+/** The order page's cancel note; without the minutes (cart) it names the hold instead. */
+export function cancelRuleText(minutes: number | null): string {
+  const expiry = minutes === null ? "khi hết thời gian giữ chỗ" : `sau ${minutes} phút`;
+  return `Đơn chưa thanh toán tự hết hạn ${expiry}, không mất phí; đơn đã thanh toán hủy theo bảng phí.`;
 }
 
 export function unpaidExpiryText(minutes: number): string {

@@ -96,7 +96,7 @@ function TourBookingForm(props: TourBookingPanelProps) {
         <>
           <TourEstimate departure={departure} counts={counts} />
           <AddToCartButton choice={choice} prices={prices} disabled={tooMany} />
-          <LoginPrompt action="giữ chỗ tour" />
+          <LoginPrompt action="đặt tour" />
         </>
       )}
     </div>
@@ -162,7 +162,7 @@ function TourBookingActions({ busy, hasPhone, cartButton, holdMinutes }: {
       <div className="tour-booking-hold">
         <button className="btn btn-primary" type="submit" disabled={busy || !hasPhone}
           aria-describedby="tour-booking-hold-hint">
-          {busy ? "Đang giữ chỗ…" : "Giữ chỗ ngay"}
+          {busy ? "Đang tạo đơn…" : "Tiếp tục thanh toán"}
         </button>
         <small id="tour-booking-hold-hint">{holdButtonHint(holdMinutes)}</small>
       </div>

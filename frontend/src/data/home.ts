@@ -25,8 +25,8 @@ export const featuredDestinations = [
 
 /** Only claims the booking system actually enforces. */
 export const promises: { icon: IconName; title: string; text: string }[] = [
-  { icon: "ticket", title: "Giữ chỗ tour ngay khi đặt",
-    text: "Số chỗ của lịch khởi hành được trừ ngay trong hệ thống, không bán quá sức chứa." },
+  { icon: "ticket", title: "Giữ chỗ tour khi thanh toán",
+    text: "Chỗ được trừ khỏi lịch khởi hành trong lúc bạn thanh toán, không bán quá sức chứa." },
   { icon: "wallet", title: "Giá hợp đồng ghi rõ",
     text: "Khách sạn và vé máy bay dùng giá hợp đồng với đối tác, giữ nguyên trên đơn." },
   { icon: "shield", title: "Không thu tiền khi chưa xác nhận",

@@ -51,14 +51,15 @@ export const FAQ_GROUPS: FaqGroup[] = [
       "Phiên đăng nhập hết hạn sau 8 giờ. Phiên cũng có thể mất khi máy chủ khởi động lại. Bạn chỉ cần đăng nhập lại.",
     ] },
   ] },
-  { id: "dat-tour", title: "Đặt tour và giữ chỗ 10 phút", items: [
+  { id: "dat-tour", title: "Đặt tour và giữ chỗ khi thanh toán", items: [
     { id: "cach-dat", question: "Đặt tour gồm những bước nào?", answer: [
-      "Mở trang tour, chọn ngày khởi hành và số khách, nhập họ tên từng hành khách rồi bấm Giữ chỗ ngay. Bạn cần "
-        + "đăng nhập và đã lưu số điện thoại liên hệ trong tài khoản.",
+      "Mở trang tour, chọn ngày khởi hành và số khách, nhập họ tên từng hành khách rồi bấm Tiếp tục thanh toán. Bạn "
+        + "cần đăng nhập và đã lưu số điện thoại liên hệ trong tài khoản.",
     ] },
-    { id: "giu-cho", question: "Giữ chỗ 10 phút nghĩa là gì?", answer: [
-      "Ngay khi tạo đơn, số chỗ của bạn được trừ khỏi lịch khởi hành và giữ trong 10 phút. Thanh toán trong thời gian "
-        + "này thì đơn được xác nhận. Quá 10 phút chưa thanh toán, đơn tự hủy và chỗ được trả lại cho người khác.",
+    { id: "giu-cho", question: "Chỗ được giữ bao lâu khi thanh toán?", answer: [
+      "Bấm Tiếp tục thanh toán là đơn được tạo: số chỗ của bạn được trừ khỏi lịch khởi hành và giữ trong lúc bạn "
+        + "thanh toán (số phút ghi dưới nút, đồng hồ đếm ngược ở khung Thanh toán). Thanh toán trong thời gian này thì "
+        + "đơn được xác nhận; quá giờ chưa thanh toán, đơn tự hủy và chỗ được trả lại cho người khác.",
     ] },
     { id: "so-khach", question: "Một đơn đặt được tối đa bao nhiêu khách?", answer: [
       "Tối đa 20 khách và không vượt quá số chỗ còn lại của lịch khởi hành. Đoàn lớn hơn vui lòng gửi yêu "
@@ -72,19 +73,19 @@ export const FAQ_GROUPS: FaqGroup[] = [
     { id: "khach-san-ve", question: "Đặt khách sạn, vé máy bay có giữ chỗ ngay không?", answer: [
       "Không. Giá khách sạn và vé máy bay là giá hợp đồng với đối tác, nhưng còn phòng, còn ghế hay không "
         + "thì nhân viên phải xác nhận với đối tác trước, sau đó bạn mới thanh toán. "
-        + "Riêng vé deal có ghi \"Xác nhận ngay\" được giữ ghế 10 phút như tour.",
+        + "Riêng vé deal có ghi \"Xác nhận ngay\" được giữ ghế khi thanh toán như tour.",
     ] },
   ] },
   { id: "thanh-toan", title: "Thanh toán", items: [
     { id: "cach-thanh-toan", question: "Thanh toán bằng cách nào?", answer: [
-      "Hiện website dùng thanh toán mô phỏng cho đồ án: bấm \"Thanh toán (mô phỏng)\" trong trang đơn, không trừ tiền "
-        + "thật và không cần thông tin thẻ. Cổng VNPAY (môi trường thử nghiệm) đang được tích hợp.",
+      "Trong khung Thanh toán của trang đơn, bạn chọn cổng VNPAY hoặc SePay (môi trường thử nghiệm), hoặc "
+        + "\"Thanh toán (mô phỏng)\" của đồ án: không trừ tiền thật và không cần thông tin thẻ.",
     ] },
     { id: "the", question: "SàiHành có lưu thông tin thẻ của tôi không?", answer: [
-      "Không. Website không hỏi thông tin thẻ. Khi dùng VNPAY, bạn nhập thẻ trên trang của VNPAY; SàiHành chỉ nhận mã "
-        + "giao dịch và kết quả thanh toán.",
+      "Không. Website không hỏi thông tin thẻ. Khi dùng VNPAY hoặc SePay, bạn nhập thẻ hoặc chuyển khoản trên trang "
+        + "của cổng; SàiHành chỉ nhận mã giao dịch và kết quả thanh toán.",
     ] },
-    { id: "het-han", question: "Hết 10 phút mà tôi chưa thanh toán xong?", answer: [
+    { id: "het-han", question: "Hết thời gian giữ chỗ mà tôi chưa thanh toán xong?", answer: [
       "Đơn tour tự hủy và chỗ được trả lại; bạn cần tạo đơn mới nếu lịch còn chỗ. Hệ thống kiểm tra lại thời hạn ngay "
         + "lúc thanh toán, nên không thể thanh toán cho đơn đã hết hạn.",
     ] },

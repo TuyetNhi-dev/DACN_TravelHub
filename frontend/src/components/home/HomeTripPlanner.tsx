@@ -34,7 +34,7 @@ export function HomeTripPlanner() {
             <span className="ui-eyebrow">Lịch âm dương</span>
             <h2 id="planner-title">Lên lịch cho chuyến đi</h2>
           </div>
-          <p>Những dịp lễ sắp tới, tính từ hôm nay theo giờ Việt Nam. Đặt tour sớm để giữ chỗ trước mùa cao điểm.</p>
+          <p>Những dịp lễ sắp tới, tính từ hôm nay theo giờ Việt Nam. Nên đặt tour sớm trước mùa cao điểm.</p>
           {upcoming.length > 0 && (
             <ol className="home-holidays">
               {upcoming.map(item => <HolidayRow key={item.holiday.date + item.holiday.name} item={item} />)}

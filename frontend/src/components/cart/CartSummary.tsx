@@ -23,7 +23,7 @@ export function CartSummary({ cart }: { cart: Cart }) {
       <p className="cart-summary-note">* Giá có thể thay đổi tùy thời điểm đặt</p>
       <p className="cart-summary-help">
         Giỏ hàng chỉ lưu lựa chọn, chưa giữ chỗ. Mỗi tour được đặt và thanh toán riêng: bấm &quot;Đặt ngay&quot; ở
-        từng món để giữ chỗ 10 phút.
+        từng món để sang bước thanh toán; chỗ được giữ khi bạn thanh toán.
       </p>
       <TrustNotes compact />
     </aside>

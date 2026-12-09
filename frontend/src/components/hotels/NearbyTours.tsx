@@ -20,7 +20,9 @@ export function NearbyTours({ city }: { city: string }) {
         <h2 id="nearby-title">Trải nghiệm quanh {city}</h2>
         <Link href={destinationHref(city)}>Mọi dịch vụ ở {city}</Link>
       </div>
-      <p className="sh-hotel-caption">Kết hợp tour SàiHành với kỳ nghỉ: giữ chỗ ngay, không cần chờ đối tác.</p>
+      <p className="sh-hotel-caption">
+        Kết hợp tour SàiHành với kỳ nghỉ: tour do SàiHành điều hành, chỗ được giữ khi bạn thanh toán.
+      </p>
       <div className="hotel-tours">
         {tours.map(tour => <TourCard key={tour.id} tour={tour} />)}
       </div>

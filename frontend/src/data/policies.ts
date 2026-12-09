@@ -51,9 +51,9 @@ export const privacyPolicy: ContentDocument = {
         + "của chính mình.",
       "Dịch vụ gửi email (Gmail SMTP) nhận địa chỉ email và nội dung thư chứa mã xác nhận.",
       "Google nhận yêu cầu đăng nhập khi bạn chọn \"Tiếp tục với Google\".",
-      "Thanh toán: hiện website chỉ có thanh toán mô phỏng, không trừ tiền và không hỏi thông tin thẻ. Khi tích hợp "
-        + "cổng VNPAY (môi trường thử nghiệm), bạn nhập thông tin thẻ trên trang của VNPAY; SàiHành không nhận và "
-        + "không lưu số thẻ, chỉ lưu mã giao dịch và kết quả thanh toán VNPAY gửi về.",
+      "Thanh toán: bạn chọn thanh toán mô phỏng (không trừ tiền) hoặc cổng VNPAY, SePay (môi trường thử nghiệm). "
+        + "Với VNPAY và SePay, bạn nhập thông tin thẻ hoặc chuyển khoản trên trang của cổng; SàiHành không nhận và "
+        + "không lưu số thẻ, chỉ lưu mã giao dịch và kết quả thanh toán cổng gửi về.",
     ] },
     { id: "luu-tru", heading: "5. Lưu ở đâu và bao lâu", paragraphs: [
       "Dữ liệu lưu trên máy chủ cơ sở dữ liệu MySQL do nhóm thực hiện đồ án quản lý, kết nối có mã hóa. Tài khoản, đơn "
@@ -153,8 +153,8 @@ export const termsOfUse: ContentDocument = {
       "Cần lưu số điện thoại liên hệ trong tài khoản trước khi đặt chỗ.",
     ] },
     { id: "dat-cho", heading: "3. Đặt chỗ", items: [
-      "Tour: khi tạo đơn, chỗ được giữ trong 10 phút. Thanh toán trong thời gian này thì đơn được xác nhận; quá hạn "
-        + "thì đơn tự hủy và chỗ được trả lại.",
+      "Tour: khi tạo đơn, chỗ được giữ trong lúc bạn thanh toán (số phút ghi trên trang tour). Thanh toán trong thời "
+        + "gian này thì đơn được xác nhận; quá hạn thì đơn tự hủy và chỗ được trả lại.",
       "Khách sạn và vé máy bay: giá là giá hợp đồng với đối tác. Đơn chờ nhân viên xác nhận với đối tác trước, sau "
         + "đó bạn mới thanh toán. SàiHành không cam kết còn phòng hay còn ghế trước khi xác nhận.",
       "Vé deal (có ghi \"Xác nhận ngay\") được giữ ghế 10 phút như tour.",
@@ -203,7 +203,8 @@ export const cancellationPolicy: ContentDocument = {
         + "\"Không hoàn hủy\" không được hoàn tiền khi hủy.",
     ] },
     { id: "tu-dong-huy", heading: "3. Đơn tự hủy", items: [
-      "Tour và vé deal: nếu không thanh toán trong 10 phút giữ chỗ, đơn tự hủy và chỗ được trả lại. Bạn không mất phí.",
+      "Tour và vé deal: nếu không thanh toán trong thời gian giữ chỗ, đơn tự hủy và chỗ được trả lại. Bạn không "
+        + "mất phí.",
       "Khách sạn và vé máy bay: nếu đối tác báo hết phòng hoặc hết chỗ, đơn chuyển sang trạng thái không thành công. "
         + "Bạn chưa thanh toán ở bước này nên không mất phí.",
     ] },

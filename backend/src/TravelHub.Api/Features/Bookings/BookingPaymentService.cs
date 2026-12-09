@@ -95,12 +95,19 @@ public sealed partial class BookingPaymentService(
         var orderInfo = $"Thanh toan tour {detail.Code}";
         var urlRequest = new CreatePaymentUrlRequest(
             detail.Code, (long)detail.Total, orderInfo,
-            now, detail.HoldExpiresAt!.Value, clientIpAddress);
+            now, VnPayDeadline(detail.HoldExpiresAt), clientIpAddress);
 
         var result = vnPayGateway.CreatePaymentUrl(urlRequest);
         logger.LogInformation("VNPAY payment URL created for booking {BookingId}", bookingId);
         return PayBookingResponse.Redirect(result.RedirectUrl!);
     }
+
+    /// <summary>
+    /// VNPAY needs an expiry, which only seat holds (tours, flight deals) have; partner quotes (hotels, ordinary
+    /// flights) are paid another way, so they get a 409 instead of a crash.
+    /// </summary>
+    public static DateTime VnPayDeadline(DateTime? holdExpiresAt) => holdExpiresAt
+        ?? throw ApiException.Conflict("Đơn này chưa thanh toán qua VNPAY được.");
 
     public async Task<PayBookingResponse> InitiateSePayAsync(ulong customerId, string rawId,
         CancellationToken ct)

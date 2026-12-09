@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using TravelHub.Api.Configuration;
+using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Common.Time;
@@ -112,11 +113,9 @@ public sealed class TourService(TourRepository repository, VietnamClock clock, I
         var inclusions = await repository.ListInclusionsAsync(id, ct);
         var destination = await repository.FindDestinationPointAsync(id, ct);
         return new TourDetailDto(tour, itinerary, departures.Select(row => ToDto(row, today)).ToList(),
-            ToImages(images), ToInclusions(inclusions), HoldMinutes(options.Value), destination);
+            ToImages(images), ToInclusions(inclusions),
+            options.Value.HoldMinutesFor(ServiceType.Tour), destination);
     }
-
-    /// <summary>The same hold the booking applies (Booking:TourHoldMinutes, default when unset or invalid).</summary>
-    public static int HoldMinutes(BookingOptions options) => (int)options.TourHold.TotalMinutes;
 
     /// <summary>
     /// Cover first. Only absolute https URLs leave the API: the page renders them directly, so a typo or an

@@ -78,7 +78,9 @@ public sealed record BookingDetailDto(
     /// Server clock (UTC) when this answer was built: the page counts down to HoldExpiresAt against it, so a wrong
     /// device clock cannot show time that is not there. Set on customer reads only.
     /// </summary>
-    DateTime? ServerNow = null);
+    DateTime? ServerNow = null,
+    /// <summary>Hold length (minutes) for orders that hold seats, from the server setting; null otherwise.</summary>
+    int? HoldMinutes = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.
