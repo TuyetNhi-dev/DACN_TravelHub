@@ -27,7 +27,7 @@
 
 ## Lộ trình tới khi chốt tính năng (hạn chót 20/12)
 
-Cập nhật 09/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
+Cập nhật 11/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
 
 **Mốc cố định**
 
@@ -60,8 +60,8 @@ Cập nhật 09/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 5 | Sửa gửi email SMTP | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ✅ Xong 07/12/2026: lỗi do `Email:Password` không phải Mật khẩu ứng dụng (Gmail trả 535); đặt Mật khẩu ứng dụng mới, OTP đặt lại mật khẩu đã tới hộp thư; code không đổi, cách kiểm tra ghi trong [email.md](setup/email.md) |
 | 6 | Chạy thử 1 cổng thanh toán sandbox (VNPAY hoặc SePay) | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ✅ Xong 07/12/2026: VNPAY sandbox (`sandbox.vnpaytest.vn`) thẻ NCB, 2 đơn tour `confirmed` qua trang return, 1 lần khách hủy ghi `failed` (mã 24); IPN chưa chạy thật (cần URL public); kết quả trong [vnpay.md](setup/vnpay.md) |
 | 7 | Rà bảo mật (`/agent-skills:security-and-hardening`), sửa lỗi nặng | | ✅ Xong 08/12/2026: không có lỗi nặng; sửa thanh toán trùng, security header, ẩn tên DB, `npm audit fix`; đăng nhập chưa khóa theo tài khoản ghi là hạn chế đã biết. Xem [security-review.md](architecture/security-review.md) |
-| 8 | Ảnh cho tour còn thiếu; sửa lỗi từ đợt kiểm thử | | 🟡 Ảnh xong 08/12/2026 (seed 012, còn 15 tour dùng ảnh minh họa); chờ danh sách lỗi của Hải |
-| 9 | Dự phòng: chỉ sửa lỗi, cập nhật tài liệu, chụp ảnh cho báo cáo | | 🟡 09/12/2026: sửa câu chữ giữ chỗ (giữ chỗ khi thanh toán, số phút lấy từ API `holdMinutes`), VNPAY trả 409 cho đơn không giữ chỗ, kịch bản demo thêm bước giá em bé; bước 4–9 của kịch bản chưa chạy thử (chờ mật khẩu demo); chưa chụp ảnh báo cáo |
+| 8 | Ảnh cho tour còn thiếu; sửa lỗi từ đợt kiểm thử | | 🟡 Ảnh xong 08/12/2026 (seed 012, còn 15 tour dùng ảnh minh họa). 11/12/2026: 8b trợ lý Hành chống prompt injection (scope-05; 5 câu tấn công mới, đánh giá 42/45 → 43/45, xem [assistant-eval-report.md](testing/assistant-eval-report.md)); lịch trình ngày cuối của TOUR001–050 đưa khách về nơi khởi hành (seed 013). Còn lại: các lỗi khác trong danh sách của Hải |
+| 9 | Dự phòng: chỉ sửa lỗi, cập nhật tài liệu, chụp ảnh cho báo cáo | | 🟡 09/12/2026: sửa câu chữ giữ chỗ, VNPAY trả 409 cho đơn không giữ chỗ. 11/12/2026: trang đặt tour riêng `/dat-tour` (Điền thông tin → Xác nhận, giá từ `POST /api/bookings/tours/quote`); tài khoản demo ADMIN `quantri@saihanh.example`; kịch bản demo bước 4–9 chạy thử qua API đều đúng; [BAN-GIAO.md](BAN-GIAO.md) cho người tiếp quản. Chưa: chạy trọn kịch bản trên trình duyệt, chụp ảnh báo cáo |
 
 **Phân công**
 
