@@ -21,12 +21,34 @@ export function PrintButton() {
 export function PrintHeader({ booking }: { booking: BookingDetail }) {
   return (
     <div className="print-only print-header">
-      <Image src={horizontalLogo} alt="SàiHành" className="print-logo" />
+      {/* Eager: the block is hidden on screen, so a lazy image would never load before printing. */}
+      <Image src={horizontalLogo} alt="SàiHành" className="print-logo" loading="eager" />
       <div>
         <h1>Phiếu xác nhận đặt chỗ</h1>
         <p>Mã đơn <b>{booking.code}</b></p>
       </div>
     </div>
+  );
+}
+
+/** The signed-in account holder, who owns and pays for the order (the order API does not repeat it). */
+export interface PrintAccount {
+  fullName: string;
+  email: string;
+  phone: string | null;
+}
+
+/** Printed only: who booked. An order booked for someone else also shows its contact in the details below. */
+export function PrintCustomer({ account }: { account: PrintAccount }) {
+  return (
+    <section className="print-only sh-panel">
+      <h2>Khách hàng đặt chỗ</h2>
+      <dl className="sh-facts">
+        <div><dt>Họ tên</dt><dd>{account.fullName}</dd></div>
+        <div><dt>Email</dt><dd>{account.email}</dd></div>
+        <div><dt>Điện thoại</dt><dd>{account.phone ?? "Chưa lưu trong tài khoản"}</dd></div>
+      </dl>
+    </section>
   );
 }
 

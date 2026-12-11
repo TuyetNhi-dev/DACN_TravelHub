@@ -17,7 +17,7 @@ import type { BookingDetail } from "@/types/booking";
 import { BookingDetailView } from "./BookingDetailView";
 import { InvoicePanel } from "./InvoicePanel";
 import { PaymentPanel } from "./PaymentPanel";
-import { PrintButton, PrintFooter, PrintHeader } from "./PrintConfirmation";
+import { PrintButton, PrintCustomer, PrintFooter, PrintHeader, type PrintAccount } from "./PrintConfirmation";
 
 export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: string; justCreated: boolean }) {
   const { session } = useRequireSession();
@@ -35,18 +35,21 @@ export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: str
       {state.status === "error" && (
         <ErrorState error={state.error} onRetry={retry} backHref="/don-hang" backLabel="Đơn của tôi" />
       )}
-      {state.status === "ready" && <OrderBody booking={state.data} replace={replace} retry={retry} />}
+      {state.status === "ready" && session && (
+        <OrderBody booking={state.data} account={session.user} replace={replace} retry={retry} />
+      )}
     </main>
   );
 }
 
 /** The loaded order: printable confirmation, details with payment and actions, and the VAT invoice panel. */
-function OrderBody({ booking, replace, retry }: {
-  booking: BookingDetail; replace: (booking: BookingDetail) => void; retry: () => void;
+function OrderBody({ booking, account, replace, retry }: {
+  booking: BookingDetail; account: PrintAccount; replace: (booking: BookingDetail) => void; retry: () => void;
 }) {
   return (
     <>
       <PrintHeader booking={booking} />
+      <PrintCustomer account={account} />
       <BookingDetailView booking={booking}
         actions={(
           <>
