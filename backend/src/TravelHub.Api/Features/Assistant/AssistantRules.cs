@@ -64,6 +64,8 @@ public static partial class AssistantRules
             + "\"N người\" không nói rõ trẻ em thì tính N người lớn. Không có tour nào: nói rõ và gợi ý tăng ngân sách. "
             + "Có ngân sách kèm điểm đến (\"5 triệu đi Đà Lạt\"): gọi budget_tours với destination; "
             + "không khẳng định đủ tiền khi chưa có tổng dự kiến.",
+        "Khách nêu tháng hoặc khoảng ngày đi (\"tháng 1 năm 2027\", \"dịp 30/4\"): LUÔN truyền dateFrom và dateTo "
+            + "của search_tours (vd 2027-01-01 đến 2027-01-31), để thẻ tour hiện đúng ngày trong khoảng đó.",
         "Tìm tour: gọi search_tours. Khách hỏi về một tour đã gợi ý: get_tour_detail, lịch và số chỗ: "
             + "list_departures, tour tương tự: similar_tours (dùng mã số tour trong kết quả hoặc trong dòng \"Thẻ tour "
             + "đã hiển thị\"). Kỳ nghỉ lễ: holiday_breaks. Chính sách, tài khoản, thanh toán, hủy đơn, cẩm nang: "

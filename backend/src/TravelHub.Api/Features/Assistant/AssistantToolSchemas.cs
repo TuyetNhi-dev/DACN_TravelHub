@@ -34,8 +34,8 @@ public static class AssistantToolSchemas
                     {
                         type = "number", description = "Giá tối đa mỗi khách, đơn vị VND (5 triệu = 5000000).",
                     },
-                    ["dateFrom"] = Text("Khởi hành từ ngày, dạng YYYY-MM-DD."),
-                    ["dateTo"] = Text("Khởi hành đến ngày, dạng YYYY-MM-DD."),
+                    ["dateFrom"] = Text("Khởi hành từ ngày, dạng YYYY-MM-DD. Khách nêu tháng thì là ngày đầu tháng."),
+                    ["dateTo"] = Text("Khởi hành đến ngày, dạng YYYY-MM-DD. Khách nêu tháng thì là ngày cuối tháng."),
                 },
             })),
         new(AssistantToolbox.GetPolicy,
