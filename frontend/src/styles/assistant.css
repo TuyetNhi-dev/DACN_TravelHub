@@ -205,6 +205,10 @@
 .back-to-top:hover { transform: translateY(-2px); }
 .back-to-top:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .back-to-top { animation: none; transition: none; } }
+/* The Zalo QR opens above the contact row, where this button sits: step aside while the row is open. */
+.contact-dock:has(.contact-toggle.is-open) .back-to-top { display: none; }
+/* Nothing floating on paper (order confirmation, e-ticket). */
+@media print { .contact-dock, .assistant-panel { display: none !important; } }
 
 /* ---------- Bottom bars of the tour page and cart on phones: lift the button above them ---------- */
 @media (max-width: 700px) {
