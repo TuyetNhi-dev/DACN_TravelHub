@@ -197,6 +197,19 @@
 :is(.contact-toggle, .contact-link):hover { transform: translateY(-2px); }
 :is(.contact-toggle, .contact-link):focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 
+/* ---------- "Lên đầu trang": smaller and quieter than the contact buttons, centred above them ---------- */
+.back-to-top { width: 44px; height: 44px; margin-right: 6px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--card-border); border-radius: 50%; background: var(--panel); color: var(--ink);
+  box-shadow: var(--shadow-md); cursor: pointer; animation: assistant-in var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-out); }
+.back-to-top:hover { transform: translateY(-2px); }
+.back-to-top:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .back-to-top { animation: none; transition: none; } }
+/* The Zalo QR opens above the contact row, where this button sits: step aside while the row is open. */
+.contact-dock:has(.contact-toggle.is-open) .back-to-top { display: none; }
+/* Nothing floating on paper (order confirmation, e-ticket). */
+@media print { .contact-dock, .assistant-panel { display: none !important; } }
+
 /* ---------- Bottom bars of the tour page and cart on phones: lift the button above them ---------- */
 @media (max-width: 700px) {
   body:has(.mobile-book-bar) .contact-dock { bottom: calc(92px + env(safe-area-inset-bottom)); }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 export type IconName =
   | "search" | "map" | "calendar" | "users" | "plane" | "hotel" | "ticket"
-  | "arrow" | "star" | "clock" | "shield" | "headphones" | "wallet" | "check"
+  | "arrow" | "arrowUp" | "star" | "clock" | "shield" | "headphones" | "wallet" | "check"
   | "menu" | "close" | "minus" | "plus" | "chevron" | "heart" | "bus" | "eye" | "eyeOff"
   | "wifi" | "bed" | "bath" | "utensils" | "bell" | "waves" | "car" | "briefcase" | "accessibility" | "leaf"
   | "passport" | "cart" | "code" | "mail" | "compass" | "alert" | "lock" | "book" | "quote" | "sun"
@@ -20,6 +20,7 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     hotel: <><path d="M3 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M17 9h2a2 2 0 0 1 2 2v10M7 7h4M7 11h4M7 15h4M2 21h20" /></>,
     ticket: <><path d="M2 9a3 3 0 0 0 0 6v3h20v-3a3 3 0 0 0 0-6V6H2Z" /><path d="M13 6v2M13 16v2" /></>,
     arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
+    arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
     star: <path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9Z" />,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
     shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></>,
