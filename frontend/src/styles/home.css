@@ -21,6 +21,7 @@
   box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--blue-dark) 70%, var(--ink)); }
 .search-submit:disabled:not([aria-busy]) { cursor:not-allowed; }
 
-/* Home search box: focus is shown by an underline on the field instead of a box around the bare input. */
+/* Home search box: no box on the bare input; a thin brand ring on the whole field, only when focus came from Tab. */
 .search-field :is(input, select):focus-visible { outline: none; }
-.search-field:focus-within { box-shadow: inset 0 -2px 0 var(--brand); }
+:root:not([data-input="pointer"]) .search-field:focus-within {
+  outline: 2px solid var(--focus-brand); outline-offset: 2px; border-radius: var(--radius-sm); }
