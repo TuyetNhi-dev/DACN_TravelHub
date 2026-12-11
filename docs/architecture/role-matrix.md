@@ -89,9 +89,10 @@ Tạo bởi `database/seeds/demo/001_demo_operations.sql`, dùng chung mật kh�
 | `demo01…demo04@saihanh.example` | CUSTOMER | self |
 | `nhanvien.hn@saihanh.example` | STAFF | chi nhánh HN |
 | `quanly.hn@saihanh.example` | BRANCH_MANAGER | chi nhánh HN |
+| `quantri@saihanh.example` | ADMIN | toàn quốc (`global`) |
 
-Hai tài khoản nhân viên **không** bị `000_reset_demo.sql` xóa (nhật ký thao tác trỏ tới họ); chạy lại `001` không tạo
-trùng. ADMIN: dùng tài khoản quản trị của nhóm, seed không tạo ADMIN demo.
+Ba tài khoản nhân viên **không** bị `000_reset_demo.sql` xóa (nhật ký thao tác trỏ tới họ); chạy lại `001` không tạo
+trùng. Mật khẩu demo đặt bằng `.local/scripts/set-demo-password.sh` (xem docs/BAN-GIAO.md).
 
 ## Kết quả chạy thật (06/12/2026)
 
