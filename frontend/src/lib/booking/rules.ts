@@ -90,6 +90,14 @@ export function createdNoticeText(
     : `Đã tạo đơn ${booking.code} — yêu cầu đã được gửi tới đối tác; chúng tôi sẽ báo lại khi có xác nhận.`;
 }
 
+/** The payment line of the printed confirmation ("In phiếu xác nhận"). */
+export function paymentStatusText(booking: Pick<BookingDetail, "paidAt" | "itemStatus">, paidAtLabel: string | null):
+  string {
+  if (booking.paidAt !== null) return `Đã thanh toán lúc ${paidAtLabel ?? booking.paidAt}`;
+  if (booking.itemStatus === "cancelled" || booking.itemStatus === "failed") return "Đơn đã hủy, chưa thanh toán";
+  return "Chưa thanh toán";
+}
+
 export function emptyPassengers(adults: number, children: number, infants = 0): PassengerInput[] {
   return [...blankPassengers("adult", adults), ...blankPassengers("child", children),
     ...blankPassengers("infant", infants)];

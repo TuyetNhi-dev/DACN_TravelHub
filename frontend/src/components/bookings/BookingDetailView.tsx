@@ -54,6 +54,7 @@ function ContactPanel({ contact }: { contact: BookingContact }) {
 
 function BookingOverview({ booking }: { booking: BookingDetail }) {
   const meta = itemStatusMeta(booking.itemStatus);
+  const hotel = booking.serviceType === "hotel";
   return (
     <section className="sh-panel">
       <div className="sh-booking-meta">
@@ -65,8 +66,10 @@ function BookingOverview({ booking }: { booking: BookingDetail }) {
       {booking.subtitle && <p>{booking.subtitle}</p>}
       <p className="sh-hotel-caption">{meta.hint}</p>
       <dl className="sh-facts">
-        <div><dt>Ngày sử dụng</dt><dd>{formatDate(booking.startDate)}</dd></div>
-        {booking.endDate && <div><dt>Ngày kết thúc</dt><dd>{formatDate(booking.endDate)}</dd></div>}
+        <div><dt>{hotel ? "Nhận phòng" : "Ngày sử dụng"}</dt><dd>{formatDate(booking.startDate)}</dd></div>
+        {booking.endDate && (
+          <div><dt>{hotel ? "Trả phòng" : "Ngày kết thúc"}</dt><dd>{formatDate(booking.endDate)}</dd></div>
+        )}
         <div><dt>Ngày đặt</dt><dd>{formatDateTime(booking.createdAt)}</dd></div>
         {booking.supplierConfirmationCode && (
           <div><dt>Mã xác nhận</dt><dd>{booking.supplierConfirmationCode}</dd></div>
