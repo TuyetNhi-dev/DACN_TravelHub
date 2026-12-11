@@ -11,7 +11,7 @@ thử bước 4–9**; chạy thử ít nhất một lần trước buổi bảo
 
 | Việc | Vì sao |
 |---|---|
-| Database có đủ migration 001–023, seed 001–012 và seed demo `database/seeds/demo/` (MySQL trên máy: [cài đặt database](../setup/database.md)) | Thiếu 018–020 thì trang đơn hàng lỗi, thiếu 023 thì không có thời tiết và bản đồ; database trên cloud cần mạng |
+| Database có đủ migration 001–023, seed 001–013 và seed demo `database/seeds/demo/` (MySQL trên máy: [cài đặt database](../setup/database.md)) | Thiếu 018–020 thì trang đơn hàng lỗi, thiếu 023 thì không có thời tiết và bản đồ; database trên cloud cần mạng |
 | `npm run build` rồi chạy bản build (`npm start`), không demo bằng `npm run dev` | Font được tải lúc build; bản build mở trang nhanh hơn |
 | Tài khoản khách đã xác thực email, có số điện thoại: `demo01@saihanh.example` (seed demo) | Đăng ký cần mã OTP qua email, không có mạng thì không gửi được |
 | Tài khoản nhân viên chi nhánh HN (seed demo): `nhanvien.hn@` (STAFF) và `quanly.hn@saihanh.example` (BRANCH_MANAGER); mật khẩu demo nhóm giữ riêng, không ghi vào repo | Bước check-in cần quyền nhân viên; sửa lịch khởi hành cần BRANCH_MANAGER |

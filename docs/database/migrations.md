@@ -11,7 +11,7 @@ Chạy **tất cả migration theo số tăng dần, rồi tất cả seed theo 
 
 ```
 migrations/001 → 002 → … → 023
-seeds/001 → 002 → … → 012
+seeds/001 → 002 → … → 013
 ```
 
 Với `mysql` CLI (PowerShell, thay `<...>` bằng giá trị của bạn, mật khẩu sẽ được hỏi):
@@ -92,6 +92,7 @@ Mọi dữ liệu seed là **mô phỏng** (khách sạn, giá, chuyến bay, ch
 | 010_vietnam_package_tours | **Dữ liệu mô phỏng**: 60 tour SH-MB/MT/MN-001…020 (3 miền × 20, 4 chi nhánh × 15), dòng Tiết kiệm/Tiêu chuẩn/Cao cấp, 521 lịch 25/11/2026–21/02/2027 có phụ thu Tết Đinh Mùi, lịch trình, bao gồm/không bao gồm, ảnh; 7 địa điểm mới | Migration 015, seed 002 (MySQL 8.0.19+) | Có (bỏ qua tour đã có mã) |
 | 011_location_coordinates | Tọa độ 38 điểm đến/thành phố khởi hành, tra một lần bằng OpenStreetMap Nominatim (© OpenStreetMap contributors, ODbL); sân bay và chi nhánh không đổi | Migration 023, seed 010 | Có |
 | 012_destination_photos | Ảnh thư viện cho tour đang bán chưa có ảnh, chọn theo điểm đến (bộ `mekong` cho Cần Thơ, Bến Tre, Vĩnh Long, Đồng Tháp, ghi "Miền Tây sông nước"); sinh bằng `scripts/seeds/destination-photos/generate.cjs` | Seed 002, 010 (MySQL 8.0.19+) | Có (bỏ qua tour đã có ảnh) |
+| 013_itinerary_return_home | Ngày cuối của tour TOUR001–050 ghi "đoàn về {nơi khởi hành}" thay vì "kết thúc hành trình tại {điểm đến}" (vd #32 đi từ TP. Hồ Chí Minh) | Seed 002 | Có (dòng đã sửa không còn khớp mẫu) |
 
 Seed 006 tạo báo giá cho 60 ngày kể từ ngày chạy. Khi demo cách xa ngày seed, chạy lại 006 rồi 007 để có
 báo giá mới.
