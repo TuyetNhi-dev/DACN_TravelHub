@@ -4,8 +4,12 @@ Mục tiêu: trong khoảng 10 phút, cho thấy luồng chính của SàiHành 
 vì sao không bán quá số chỗ. Demo mặc định dùng **thanh toán mô phỏng**, chạy được khi không có mạng.
 
 Bản nháp ngày 01/12/2026, dựa trên code hiện tại. 09/12/2026: bước 1–3 đã chạy thử qua API trên database local
-(migration 001–023), đều đúng; lần chạy này tìm ra thiếu bước đặt giá em bé (đã thêm vào phần chuẩn bị). **Chưa chạy
-thử bước 4–9**; chạy thử ít nhất một lần trước buổi bảo vệ và sửa lại tài liệu này nếu có bước khác đi.
+(migration 001–023), đều đúng; lần chạy này tìm ra thiếu bước đặt giá em bé (đã thêm vào phần chuẩn bị).
+11/12/2026: bước 4–9 đã chạy thử **qua API** ngay sau khi reset seed demo, đều đúng: đặt giá em bé (quanly.hn), báo
+giá rồi tạo đơn 2 người lớn + 1 em bé đặt hộ (tổng đơn đúng bằng báo giá), thanh toán mô phỏng, vé QR, check-in đơn
+DEMO-0005 khởi hành ngày mai (nhanvien.hn quét vé), danh sách đoàn hiện người liên hệ đặt hộ, hủy DEMO-0001 còn 25
+ngày (phí 10%). Chưa chạy thử trọn kịch bản **trên trình duyệt**; làm một lần trước buổi bảo vệ. Lưu ý: giá em bé đặt
+cho lịch khởi hành thật không bị reset demo xóa.
 
 ## 1. Chuẩn bị (làm khi còn mạng, trước buổi demo một ngày)
 
