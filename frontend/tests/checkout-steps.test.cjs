@@ -37,3 +37,11 @@ test('the green line after booking stops asking to pay once the order is paid', 
   assert.equal(createdNoticeText(order({ status: 'confirmed', paidAt: '2026-11-23T10:05:00Z' })),
     'Đơn SH1 đã được thanh toán và xác nhận.');
 });
+
+test('the printed confirmation states whether the order is paid', () => {
+  const { paymentStatusText } = loadTs('src/lib/booking/rules.ts');
+  assert.equal(paymentStatusText({ paidAt: '2026-12-11T04:02:03Z', itemStatus: 'confirmed' }, '11/12/2026 11:02'),
+    'Đã thanh toán lúc 11/12/2026 11:02');
+  assert.equal(paymentStatusText({ paidAt: null, itemStatus: 'pending' }, null), 'Chưa thanh toán');
+  assert.equal(paymentStatusText({ paidAt: null, itemStatus: 'cancelled' }, null), 'Đơn đã hủy, chưa thanh toán');
+});

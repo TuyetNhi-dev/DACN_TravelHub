@@ -17,13 +17,14 @@ import type { BookingDetail } from "@/types/booking";
 import { BookingDetailView } from "./BookingDetailView";
 import { InvoicePanel } from "./InvoicePanel";
 import { PaymentPanel } from "./PaymentPanel";
+import { PrintButton, PrintFooter, PrintHeader } from "./PrintConfirmation";
 
 export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: string; justCreated: boolean }) {
   const { session } = useRequireSession();
   const { state, retry, replace } = useResource(session ? `booking:${bookingId}` : null,
     signal => getMyBooking(bookingId, signal));
   return (
-    <main id="main-content" className="container sh-page">
+    <main id="main-content" className="container sh-page booking-print">
       <div className="sh-page-head">
         <Breadcrumb items={[{ label: "Đơn của tôi", href: "/don-hang" }, { label: "Chi tiết đơn" }]} />
         <h1>Chi tiết đơn đặt chỗ</h1>
@@ -34,22 +35,34 @@ export function CustomerBookingPage({ bookingId, justCreated }: { bookingId: str
       {state.status === "error" && (
         <ErrorState error={state.error} onRetry={retry} backHref="/don-hang" backLabel="Đơn của tôi" />
       )}
-      {state.status === "ready" && (
-        <BookingDetailView booking={state.data}
-          actions={(
-            <>
-              <PaymentPanel booking={state.data} onChanged={replace} onReload={retry} />
-              {hasTicket(state.data) && (
-                <Link className="btn btn-primary" href={ticketHref(state.data.id)}>Xem vé điện tử</Link>
-              )}
-              <CustomerActions booking={state.data} onChanged={replace} />
-            </>
-          )} />
-      )}
-      {state.status === "ready" && state.data.itemStatus !== "cancelled" && (
-        <InvoicePanel booking={state.data} onChanged={replace} />
-      )}
+      {state.status === "ready" && <OrderBody booking={state.data} replace={replace} retry={retry} />}
     </main>
+  );
+}
+
+/** The loaded order: printable confirmation, details with payment and actions, and the VAT invoice panel. */
+function OrderBody({ booking, replace, retry }: {
+  booking: BookingDetail; replace: (booking: BookingDetail) => void; retry: () => void;
+}) {
+  return (
+    <>
+      <PrintHeader booking={booking} />
+      <BookingDetailView booking={booking}
+        actions={(
+          <>
+            <PaymentPanel booking={booking} onChanged={replace} onReload={retry} />
+            {hasTicket(booking) && (
+              <Link className="btn btn-primary" href={ticketHref(booking.id)}>Xem vé điện tử</Link>
+            )}
+            <PrintButton />
+            <CustomerActions booking={booking} onChanged={replace} />
+          </>
+        )} />
+      {booking.itemStatus !== "cancelled" && (
+        <div className="no-print"><InvoicePanel booking={booking} onChanged={replace} /></div>
+      )}
+      <PrintFooter booking={booking} />
+    </>
   );
 }
 

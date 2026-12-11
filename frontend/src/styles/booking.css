@@ -195,3 +195,21 @@
 .checkout-summary-image img { object-fit: cover; }
 .checkout-summary .btn { margin-top: var(--space-3); }
 @media (max-width: 640px) { .checkout-summary { grid-template-columns: 1fr; } }
+
+/* ---------- "In phiếu xác nhận" on the order page (window.print) ---------- */
+.print-only { display: none; }
+@media print {
+  body:has(.booking-print) .header, body:has(.booking-print) .site-footer, body:has(.booking-print) .skip-link,
+  body:has(.booking-print) .contact-dock, .booking-print .sh-page-head, .booking-print .ui-steps,
+  .booking-print .ui-trust, .booking-print .payment-panel, .booking-print .sh-success, .booking-print .sh-form,
+  .booking-print .btn, .booking-print .no-print { display: none !important; }
+  body:has(.booking-print) { background: #fff; color: #000; }
+  .booking-print .print-only { display: block; }
+  .booking-print .print-header { display: flex; align-items: center; gap: 24px; padding-bottom: 12px;
+    border-bottom: 2px solid #000; margin-bottom: 16px; }
+  .booking-print .print-header h1 { margin: 0; font-size: 22px; }
+  .booking-print .print-logo { width: 180px; height: auto; }
+  .booking-print .sh-two-column { display: block; }
+  .booking-print .sh-panel { break-inside: avoid; box-shadow: none; border: 1px solid #999; background: #fff;
+    color: #000; }
+}
