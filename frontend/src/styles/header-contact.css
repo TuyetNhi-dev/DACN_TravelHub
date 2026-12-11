@@ -10,7 +10,6 @@
 .contact-bar .departure-trigger { min-height:32px; max-width:190px; width:auto; padding:4px 8px; color:var(--on-brand); background:transparent; border-color:transparent; }
 .contact-bar .departure-trigger span { display:inline; }
 .header-search { display:flex; align-items:center; flex:1 1 160px; min-width:130px; max-width:210px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
-.header-search input:focus-visible { outline:none; }
 /* One thin brand ring on the pill, only when focus came from Tab (mouse clicks: none; see InputModalityTracker). */
 :root:not([data-input="pointer"]) .header-search:focus-within {
   outline:2px solid var(--focus-brand); outline-offset:2px; }
