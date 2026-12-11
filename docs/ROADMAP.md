@@ -54,7 +54,7 @@ Cập nhật 11/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | # | Việc | Ghi chú | Trạng thái |
 |---|---|---|---|
 | 1 | Merge các nhánh đang treo: `chore/demo-seed` → nhánh sửa giao diện admin → `feat/assistant-hanh` → `feat/budget-tours` | Đã vào `main` 06/12/2026, kèm `fix/ui-responsive-audit` và `fix/search-ignore-spaces` | ✅ Xong 06/12/2026 |
-| 2 | Phân vai trò: ma trận quyền chức năng × 5 tác nhân (Khách vãng lai, CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN) lấy từ code thật; tạo 2 tài khoản nhân viên demo (STAFF, BRANCH_MANAGER); kiểm tra từng vai trò | Khách vãng lai là người chưa đăng nhập, không phải vai trò trong DB. Đối chiếu với mục 3 của [admin-spec.md](architecture/admin-spec.md) và [ADR 003](architecture/decisions/003-branch-scopes.md); ghi chỗ nào code khác tài liệu | ✅ Xong 06/12/2026: [role-matrix.md](architecture/role-matrix.md); tài khoản `nhanvien.hn@`, `quanly.hn@saihanh.example` (chi nhánh HN) trong seed demo; cột ADMIN chưa chạy thật |
+| 2 | Phân vai trò: ma trận quyền chức năng × 5 tác nhân (Khách vãng lai, CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN) lấy từ code thật; tạo 2 tài khoản nhân viên demo (STAFF, BRANCH_MANAGER); kiểm tra từng vai trò | Khách vãng lai là người chưa đăng nhập, không phải vai trò trong DB. Đối chiếu với mục 3 của [admin-spec.md](architecture/admin-spec.md) và [ADR 003](architecture/decisions/003-branch-scopes.md); ghi chỗ nào code khác tài liệu | ✅ Xong 06/12/2026: [role-matrix.md](architecture/role-matrix.md); tài khoản `nhanvien.hn@`, `quanly.hn@saihanh.example` (chi nhánh HN) trong seed demo; cột ADMIN: có tài khoản demo `quantri@saihanh.example` từ 11/12/2026, chưa thử lại từng chức năng |
 | 3 | Nút liên hệ nổi: Trợ lý Hành, Zalo, Messenger, hotline | Link demo đặt trong `site-contact.ts`; không dùng tài khoản cá nhân thật | ✅ Xong 07/12/2026: Zalo đọc `NEXT_PUBLIC_ZALO_URL` (popover QR trên màn ≥768px); Messenger tạm dẫn về trang trợ giúp `/tro-giup#lien-he` |
 | 4 | Dự báo thời tiết trên trang tour + tool cho trợ lý | Open-Meteo; đọc điều khoản sử dụng trước khi code | ✅ Xong 07/12/2026: `GET /api/tours/{id}/weather` (≤16 ngày dự báo từng ngày, xa hơn trung bình tháng 3 năm, cache 3 giờ/24 giờ, lỗi thì ẩn khung), tool `weather_forecast`; tọa độ 38 điểm từ OpenStreetMap (migration 023, seed 011, đã chạy DB local); chưa xem giao diện trên trình duyệt, chưa thử tool với Gemini thật |
 | 5 | Sửa gửi email SMTP | Kẹt quá nửa ngày thì bỏ qua, ghi lý do vào đây | ✅ Xong 07/12/2026: lỗi do `Email:Password` không phải Mật khẩu ứng dụng (Gmail trả 535); đặt Mật khẩu ứng dụng mới, OTP đặt lại mật khẩu đã tới hộp thư; code không đổi, cách kiểm tra ghi trong [email.md](setup/email.md) |
@@ -71,7 +71,17 @@ Cập nhật 11/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | Hải | Kiểm thử, test case, chương Kiểm thử |
 | Bảo | Use case, ERD, sơ đồ tuần tự, chương Phân tích – Thiết kế |
 
-**Ngoài phạm vi (ghi vào phần Hướng phát triển của báo cáo):** ảnh 360°, theo dõi giá vé, đa ngôn ngữ.
+**Ngoài phạm vi (ghi vào phần Hướng phát triển của báo cáo):**
+
+- Ảnh 360°; theo dõi giá vé; đa ngôn ngữ.
+- Chọn phương tiện (xe khách hoặc máy bay) cho cùng một hành trình tour, giá theo phương tiện.
+- Đánh giá sau chuyến đi: chỉ khách có đơn tour đã hoàn tất mới được đánh giá (mỗi đơn một lần), nhân viên kiểm
+  duyệt trước khi hiện, trang tour hiện điểm trung bình; sau đó AI tóm tắt các đánh giá đã duyệt (10.2). Bảng
+  `reviews` đã có từ migration 001.
+
+**Nhánh (11/12/2026):** mọi nhánh của đợt này đã merge vào `main`, gồm `fix/search-focus-ring` (ô tìm kiếm chỉ hiện
+viền focus khi dùng bàn phím) và `feat/back-to-top` (nút "Lên đầu trang"); sau đó thêm `fix/search-ring-specificity`
+và `fix/search-ring-all` (áp dụng cho mọi ô tìm kiếm phía khách). Không còn nhánh nào chưa merge.
 
 ---
 
@@ -84,11 +94,11 @@ Cập nhật 11/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 6.1 | Trả ảnh thực từ `tour_images` trong `GET /api/tours/{id}` | `TourRepository`, `TourDtos`, `TourService` | ✅ Đã code (rà lại 24/11/2026) |
 | 6.2 | Trả danh sách bao gồm/không bao gồm từ `tour_inclusions` | `TourRepository`, `TourDtos`, `TourService` | ✅ Đã code (rà lại 24/11/2026) |
 | 6.3 | Frontend hiển thị ảnh thực + section bao gồm/không bao gồm | `TourDetail.tsx`, `TourInclusions.tsx`, `services/tours.ts`, `types/tour.ts` | ✅ Đã code (rà lại 24/11/2026) |
-| 6.4 | VNPAY Part C — endpoint IPN + verify-return + tests | `VnPayEndpoints.cs`, `ServiceRegistration.cs` | ✅ Đã code 30/11/2026 (kèm `POST /api/bookings/{id}/pay/vnpay`); chưa thử với sandbox thật |
-| 6.5 | VNPAY Part D — nút VNPAY trong PaymentPanel, trang `/payment/result` | `PaymentPanel.tsx`, `payment/result/page.tsx` | ✅ Đã code 30/11/2026; chưa thử với sandbox thật |
-| 6.6 | Email xác nhận sau khi tạo đơn tour (hold) | `BookingService.cs`, `BookingEmail.cs`, `BookingEmailNotifier.cs` | ✅ Đã code 30/11/2026; SMTP đã gửi thật 07/12/2026 (OTP), riêng email này chưa gửi thử |
-| 6.7 | Email xác nhận sau khi thanh toán (confirmed) | `BookingPaymentService.cs`, `BookingEmail.cs` | ✅ Đã code 30/11/2026; SMTP đã gửi thật 07/12/2026 (OTP), riêng email này chưa gửi thử |
-| 6.8 | Dịch vụ cộng thêm (vé tham quan, thuê xe, visa, tour đoàn): menu, trang `/dich-vu/<slug>`, form yêu cầu tư vấn không cần đăng nhập, quản trị `/admin/service-requests`. Migration 012 (viết file, chưa chạy) | `Features/ServiceRequests/`, `012_service_requests.sql`, `components/services/` | 🔄 A (backend) xong; B–D đang làm |
+| 6.4 | VNPAY Part C — endpoint IPN + verify-return + tests | `VnPayEndpoints.cs`, `ServiceRegistration.cs` | ✅ Đã code 30/11/2026 (kèm `POST /api/bookings/{id}/pay/vnpay`); đã chạy sandbox thật 07/12/2026 qua trang return (việc 6); IPN chưa chạy thật vì cần URL công khai |
+| 6.5 | VNPAY Part D — nút VNPAY trong PaymentPanel, trang `/payment/result` | `PaymentPanel.tsx`, `payment/result/page.tsx` | ✅ Đã code 30/11/2026; đã thử với sandbox thật 07/12/2026 (thẻ NCB, việc 6) |
+| 6.6 | Email xác nhận sau khi tạo đơn tour (hold) | `BookingService.cs`, `BookingEmail.cs`, `BookingEmailNotifier.cs` | ✅ Đã code 30/11/2026; đã kiểm 11/12/2026: email đơn hàng tới hộp thư thật |
+| 6.7 | Email xác nhận sau khi thanh toán (confirmed) | `BookingPaymentService.cs`, `BookingEmail.cs` | ✅ Đã code 30/11/2026; đã kiểm 11/12/2026: email thanh toán tới hộp thư thật |
+| 6.8 | Dịch vụ cộng thêm (vé tham quan, thuê xe, visa, tour đoàn): menu, trang `/dich-vu/<slug>`, form yêu cầu tư vấn không cần đăng nhập, quản trị `/admin/service-requests`. Migration 012 | `Features/ServiceRequests/`, `012_service_requests.sql`, `components/services/` | ✅ Xong: trang `/dich-vu/[slug]` và `/admin/service-requests` đã có; migration 012 đã chạy (kiểm 11/12/2026 trên DB local) |
 
 ---
 
@@ -98,12 +108,12 @@ Cập nhật 11/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 
 | # | Việc | File chính | Trạng thái |
 |---|---|---|---|
-| 7.1 | Giá em bé (infant): thêm `baby_price` vào `tour_departures`, DTO, pricing | migration, `TourDtos`, `BookingPricing`, `TourBookingPanel.tsx` | ✅ Đã code 30/11/2026 (migration 018 `infant_price`, chưa chạy): em bé dưới 2 tuổi, không chiếm chỗ, tối đa 1/người lớn, bắt buộc ngày sinh; lịch không có giá em bé thì không nhận em bé |
+| 7.1 | Giá em bé (infant): thêm `baby_price` vào `tour_departures`, DTO, pricing | migration, `TourDtos`, `BookingPricing`, `TourBookingPanel.tsx` | ✅ Đã code 30/11/2026 (migration 018 `infant_price`, đã chạy): em bé dưới 2 tuổi, không chiếm chỗ, tối đa 1/người lớn, bắt buộc ngày sinh; lịch không có giá em bé thì không nhận em bé |
 | 7.1b | **Nhớ khi làm 7.1:** giỏ hàng cũng phải có em bé. Migration mới thêm `infant_count` (và `infant_price_seen`) vào `cart_items` (bảng tạo ở migration 013); cập nhật CHECK tổng khách; `CartChoice`/`CartItemDto`/`GuestCartItem`, `CartRules.Status` (so giá em bé) và `Subtotal`; frontend `types/cart.ts`, `cart-rules.ts` (kiểm tra dòng localStorage, link "Đặt ngay" thêm `infants=`), `TourChoiceFields`, `CartItemCard`; dòng giỏ cũ trong localStorage không có trường này → coi là 0 | migration mới, `Features/Cart/*`, `components/cart/*`, `lib/cart-rules.ts` | ✅ Đã code 30/11/2026 cùng migration 018; dòng giỏ cũ trong localStorage đọc là 0 em bé |
-| 7.2 | Chính sách hủy tính phí thật — sửa R1: logic `CloseAsync` tính refund theo ngày (thay hardcoded text) | `BookingLifecycle.cs`, `TourDetail.tsx` | ✅ Đã code 30/11/2026 (migration 019, chưa chạy): khách tự hủy tour đã thanh toán đến hết ngày trước ngày đi, phí theo `Booking:CancellationTiers` (mặc định Mẫu A), ghi `refunds`; lịch/giá phòng "giá ưu đãi" không hoàn tiền. Nút "Đã hoàn" (bắt buộc mã giao dịch hoàn VNPAY) và "Hoàn thất bại" (bắt buộc lý do) trong trang đơn admin, dành cho quản lý chi nhánh và admin, có ghi nhật ký: đã code 01/12/2026 |
-| 7.3 | Thông tin liên hệ khi đặt hộ — form nhập tên/SĐT/email riêng thay vì đọc từ session | `TourBookingPanel.tsx`, `BookingDtos`, validator | ✅ Đã code 30/11/2026 (migration 020, chưa chạy): tour, khách sạn, vé; tên + SĐT bắt buộc, email tùy chọn; email gửi cả người đặt và người liên hệ |
+| 7.2 | Chính sách hủy tính phí thật — sửa R1: logic `CloseAsync` tính refund theo ngày (thay hardcoded text) | `BookingLifecycle.cs`, `TourDetail.tsx` | ✅ Đã code 30/11/2026 (migration 019, đã chạy): khách tự hủy tour đã thanh toán đến hết ngày trước ngày đi, phí theo `Booking:CancellationTiers` (mặc định Mẫu A), ghi `refunds`; lịch/giá phòng "giá ưu đãi" không hoàn tiền. Nút "Đã hoàn" (bắt buộc mã giao dịch hoàn VNPAY) và "Hoàn thất bại" (bắt buộc lý do) trong trang đơn admin, dành cho quản lý chi nhánh và admin, có ghi nhật ký: đã code 01/12/2026 |
+| 7.3 | Thông tin liên hệ khi đặt hộ — form nhập tên/SĐT/email riêng thay vì đọc từ session | `TourBookingPanel.tsx`, `BookingDtos`, validator | ✅ Đã code 30/11/2026 (migration 020, đã chạy): tour, khách sạn, vé; tên + SĐT bắt buộc, email tùy chọn; email gửi cả người đặt và người liên hệ |
 | 7.4 | Lịch chọn ngày khởi hành: hiển thị ngày lễ VN (âm/dương) | `DepartureTable.tsx`, `tour-display.ts` | ✅ Xong 01/12/2026: bộ lọc ngày ở `/tours` đã dùng `MonthCalendar` (âm lịch + ngày lễ); bảng lịch khởi hành ghi "Dịp …" và thêm ngày âm cho ngày đi, ngày về. Không làm `DepartureCalendar` riêng |
-| 7.5 | Quên mật khẩu — OTP email đặt lại mật khẩu. **Đã code (21/11/2026), chờ chạy migration 014:** `/quen-mat-khau`, mã OTP theo mục đích `reset_password` (10 phút, sai 5 lần hủy, 60 giây/lần, tối đa 5 mã/giờ), cùng một thông báo dù email có tồn tại hay không, đổi mật khẩu xong đăng xuất các phiên cũ; kèm lưu `terms_accepted_at` và màn hình "Hoàn tất đăng ký" | `AuthEndpoints.cs`, `PasswordResetService.cs`, `TermsAcceptedAuthorization.cs`, frontend | ✅ Đã code; chưa xác nhận đã chạy migration 014 |
+| 7.5 | Quên mật khẩu — OTP email đặt lại mật khẩu. **Đã code (21/11/2026), migration 014 đã chạy:** `/quen-mat-khau`, mã OTP theo mục đích `reset_password` (10 phút, sai 5 lần hủy, 60 giây/lần, tối đa 5 mã/giờ), cùng một thông báo dù email có tồn tại hay không, đổi mật khẩu xong đăng xuất các phiên cũ; kèm lưu `terms_accepted_at` và màn hình "Hoàn tất đăng ký" | `AuthEndpoints.cs`, `PasswordResetService.cs`, `TermsAcceptedAuthorization.cs`, frontend | ✅ Xong; migration 014 đã chạy (kiểm 11/12/2026 trên DB local) |
 
 ---
 
