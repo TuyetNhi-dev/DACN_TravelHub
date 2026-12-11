@@ -36,3 +36,21 @@ test('the inputs inside the search boxes lose their own ring where the global in
   assert.ok(exception < blockEnd, 'inside the same body:not(...) block');
 });
 
+test('every other customer search field drops the ring only after a click, never for Tab', () => {
+  const refresh = readFileSync('src/styles/refresh.css', 'utf8');
+  const afterClick = ':root[data-input="pointer"] & '
+    + ':is([role="search"] :is(input, select), input[type="search"]):focus-visible';
+  assert.ok(refresh.includes(afterClick));
+  for (const file of ['hotels/HotelListPage.tsx', 'flights/FlightSearchForm.tsx', 'flights/FlightSandboxSearch.tsx']) {
+    assert.match(readFileSync(`src/components/${file}`, 'utf8'), /<form [^>]*role="search"/, file);
+  }
+});
+
+test('boxes that ring their whole field do so only for keyboard focus', () => {
+  for (const [file, box] of [['content.css', '.help-search-box'], ['budget-planner.css', '.budget-amount-box']]) {
+    const css = readFileSync(`src/styles/${file}`, 'utf8');
+    assert.ok(css.includes(`:root:not([data-input="pointer"]) ${box}:focus-within { outline:`), file);
+    assert.ok(!css.includes(`\n${box}:focus-within { outline`), `${file}: no ring on a click`);
+  }
+});
+

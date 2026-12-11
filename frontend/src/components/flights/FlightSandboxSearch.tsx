@@ -60,7 +60,7 @@ function SandboxSearchForm({ loading, onSearch }: {
   }
 
   return (
-    <form className="sf-panel fsb-form" onSubmit={submit} aria-label="Tìm chuyến bay sandbox">
+    <form className="sf-panel fsb-form" role="search" onSubmit={submit} aria-label="Tìm chuyến bay sandbox">
       <SandboxRouteFields search={search} onChange={updateSearch} />
       <SandboxOptionsFields search={search} onChange={updateSearch} />
       <button className="btn btn-primary" disabled={loading} type="submit">

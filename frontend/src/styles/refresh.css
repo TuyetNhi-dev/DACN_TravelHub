@@ -55,6 +55,10 @@ body:not(:has(.adm-shell)) {
   /* The search boxes ring their whole field instead (keyboard only, see InputModalityTracker). This exception must
      sit here: the rule above is nested in body:not(…), which outranks a plain ".header-search input" selector. */
   :is(.header-search, .listing-search, .search-field) :is(input, select):focus-visible { outline: none; }
+  /* Every other search field (hotels, flights, help…): text fields match :focus-visible on a click too, so the ring
+     is dropped only when the last action was a pointer; Tab still shows it. Its border colour marks a click. */
+  :root[data-input="pointer"] & :is([role="search"] :is(input, select), input[type="search"]):focus-visible {
+    outline: none; }
 
   /* ---------- Shared panels ---------- */
   .sh-panel, .detail-content > section, .detail-booking, .filters, .cart-summary, .cart-item {

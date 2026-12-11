@@ -34,7 +34,7 @@ export function HotelListPage({ initialStay, initialQuery }: { initialStay: Stay
       <section className="sh-hotel-hero"><div className="container">
         <span className="kicker">SÀIHÀNH · LƯU TRÚ TRONG NƯỚC</span>
         <h1>Một nơi dừng chân,<br /><em>thêm nhiều trải nghiệm.</em></h1>
-        <form className="sh-hotel-search sh-hotel-panel" onSubmit={search}>
+        <form className="sh-hotel-search sh-hotel-panel" role="search" onSubmit={search}>
           <label className="sh-hotel-destination">
             Bạn muốn nghỉ ở đâu?
             <input type="search" name="q" maxLength={100} value={query} placeholder="Thành phố hoặc tên khách sạn"

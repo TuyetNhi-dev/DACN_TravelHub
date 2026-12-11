@@ -23,7 +23,7 @@ export function FlightSearchForm({ initial }: { initial: FlightSearch }) {
   }
 
   return (
-    <form className="sf-panel sf-search" onSubmit={submit} aria-label="Tìm chuyến bay">
+    <form className="sf-panel sf-search" role="search" onSubmit={submit} aria-label="Tìm chuyến bay">
       <TripTypeFields search={search} onChange={setSearch} />
       <AirportField id="sf-from" label="Điểm đi" value={search.from}
         onChange={from => setSearch({ ...search, from })} />
