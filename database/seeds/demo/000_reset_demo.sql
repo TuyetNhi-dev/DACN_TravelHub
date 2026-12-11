@@ -11,7 +11,7 @@
 --     trong admin sẽ xóa dấu này, khi đó reset giữ lại lịch và in ra để xóa tay.
 -- Lịch khởi hành thật chỉ được trả lại số chỗ mà đơn demo đang giữ. Không đụng tới tour, khách sạn, chuyến bay hay tài
 -- khoản khác. Nhật ký audit_logs được giữ nguyên (nhật ký thao tác không bị xóa).
--- Hai tài khoản nhân viên demo (nhanvien.hn@, quanly.hn@saihanh.example) được GIỮ LẠI: audit_logs trỏ tới họ;
+-- Ba tài khoản nhân viên demo (nhanvien.hn@, quanly.hn@, quantri@saihanh.example) được GIỮ LẠI: audit_logs trỏ tới họ;
 -- 001 không tạo lại khi đã có.
 -- Sáng ngày demo: chạy file này rồi 001_demo_operations.sql.
 --

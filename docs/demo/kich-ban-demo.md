@@ -14,7 +14,7 @@ thử bước 4–9**; chạy thử ít nhất một lần trước buổi bảo
 | Database có đủ migration 001–023, seed 001–012 và seed demo `database/seeds/demo/` (MySQL trên máy: [cài đặt database](../setup/database.md)) | Thiếu 018–020 thì trang đơn hàng lỗi, thiếu 023 thì không có thời tiết và bản đồ; database trên cloud cần mạng |
 | `npm run build` rồi chạy bản build (`npm start`), không demo bằng `npm run dev` | Font được tải lúc build; bản build mở trang nhanh hơn |
 | Tài khoản khách đã xác thực email, có số điện thoại: `demo01@saihanh.example` (seed demo) | Đăng ký cần mã OTP qua email, không có mạng thì không gửi được |
-| Tài khoản nhân viên chi nhánh HN (seed demo): `nhanvien.hn@` (STAFF) và `quanly.hn@saihanh.example` (BRANCH_MANAGER); mật khẩu demo nhóm giữ riêng, không ghi vào repo | Bước check-in cần quyền nhân viên; sửa lịch khởi hành cần BRANCH_MANAGER |
+| Tài khoản nhân viên chi nhánh HN (seed demo): `nhanvien.hn@` (STAFF), `quanly.hn@` (BRANCH_MANAGER) và `quantri@saihanh.example` (ADMIN toàn quốc); mật khẩu demo nhóm giữ riêng, không ghi vào repo | Bước check-in cần quyền nhân viên; sửa lịch khởi hành cần BRANCH_MANAGER |
 | Chọn trước **một tour có lịch khởi hành còn chỗ**, còn ít nhất 3 ngày, thuộc chi nhánh HN | Dùng cho bước đặt tour, check-in và em bé |
 | **Đặt giá em bé cho lịch đó:** đăng nhập `quanly.hn@`, vào `/admin/departures`, bấm "Sửa" ở lịch đã chọn, nhập "Giá em bé dưới 2 tuổi" rồi lưu | Seed không đặt giá em bé cho lịch nào; lịch để trống giá này thì không nhận em bé và bước 4 báo "Lịch khởi hành này chưa nhận em bé." |
 | Đặt và thanh toán sẵn **một đơn tour khác** | Dùng cho bước hủy đơn có phí, không phải chờ lúc demo |
