@@ -97,7 +97,9 @@ Kiểm tra backend: `curl http://localhost:5108/api/health/database` trả `{"st
 
 ## 3. Sáng ngày demo: reset dữ liệu demo
 
-Ở thư mục gốc repo, Docker đang chạy. Sao lưu trước (mục 6.3), rồi:
+**Reset vào sáng ngày demo** (không reset hôm trước): seed tính ngày theo lúc chạy, ví dụ đơn DEMO-0005…0007 khởi
+hành "ngày mai" để demo check-in, và reset xóa mọi đơn thử của tài khoản demo. Ở thư mục gốc repo, Docker đang chạy.
+Sao lưu trước (mục 6.3), rồi:
 
 ```bash
 docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' < database/seeds/demo/000_reset_demo.sql
@@ -124,6 +126,20 @@ Kết quả đúng: "Đã đặt mật khẩu demo cho 7/7 tài khoản". Mật 
 Kịch bản trình bày từng bước: [demo/kich-ban-demo.md](demo/kich-ban-demo.md). Nhớ bước chuẩn bị **đặt giá em bé** cho
 lịch sẽ demo (seed không đặt). Buổi demo dùng **thanh toán mô phỏng** hoặc **VNPAY sandbox** (thẻ test NCB trong
 [vnpay.md](setup/vnpay.md)); SePay chưa chạy thử sandbox thật.
+
+### Trong ngày demo
+
+- **Không chạy bộ đánh giá trợ lý** (`assistant-eval.mjs`) và không thử trợ lý nhiều lần trước giờ demo: gói Gemini
+  miễn phí có hạn mức theo phút và theo ngày, chạy bộ 45 câu xong là trợ lý dễ trả 503 ("tạm không khả dụng").
+  Chỉ hỏi thử 1–2 câu để chắc trợ lý chạy.
+- **Trợ lý lỗi lúc đang demo** (báo "tạm không khả dụng" hoặc trả lời quá lâu): không thử lại liên tục (càng tốn hạn
+  mức). Nói: *"Trợ lý dùng gói AI miễn phí nên bị giới hạn số lượt; khi hết lượt, trợ lý tự báo tạm ngưng và chỉ khách
+  sang hotline, phần đặt tour không phụ thuộc vào trợ lý."* Rồi chuyển ngay sang phần chính: tìm tour ở `/tour` (lọc
+  theo ngày, điểm đến), trang tour (thời tiết, bản đồ, lịch khởi hành), đặt tour `/dat-tour`. Nếu cần nói về trợ lý,
+  mở [testing/assistant-eval-report.md](testing/assistant-eval-report.md) (kết quả 43/45 với Gemini thật) và nêu các
+  quy tắc an toàn: chỉ dùng công cụ chỉ-đọc, giá và mã giảm giá chỉ lấy từ dữ liệu, từ chối yêu cầu đổi quy tắc.
+- **Không mạng**: thanh toán mô phỏng, đặt tour, check-in vẫn chạy (database trên máy); trợ lý, thời tiết, bản đồ, ảnh
+  Unsplash, VNPAY và email cần mạng.
 
 ## 4. Lỗi hay gặp
 
