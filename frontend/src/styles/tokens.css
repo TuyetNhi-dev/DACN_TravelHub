@@ -56,6 +56,8 @@
   --text-min: 0px;
   /* Promo red for the "Săn deal" tag; white text on it is 4.8:1 in both themes. */
   --deal: #d92d20;
+  /* Keyboard focus ring of the search boxes: 5.3:1 on the light surfaces (non-text minimum 3:1). */
+  --focus-brand: var(--brand);
 }
 
 @media (max-width: 1023px) {
@@ -64,6 +66,8 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  /* --brand is only 2.6:1 on the dark panels; this pink is 6.6:1. */
+  --focus-brand: #ef90c5;
   --canvas: #0b1b24;
   --panel: #132b37;
   --surface: #10232e;
