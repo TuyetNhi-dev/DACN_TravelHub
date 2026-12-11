@@ -5,7 +5,7 @@ import {
 import type {
   BookingContact, BookingCustomer, BookingDetail, BookingInvoice, BookingInvoiceInput, BookingItemStatus,
   BookingStatus, BookingSummary, CancellationQuote, CancellationTier, FlightBookingRequest, HotelBookingRequest,
-  PassengerInput, PassengerType, PriceLine, ServiceType, TourBookingRequest,
+  PassengerInput, PassengerType, PriceLine, ServiceType, TourBookingRequest, TourQuote, TourQuoteRequest,
 } from "@/types/booking";
 
 const RESOURCE = "đơn đặt chỗ";
@@ -167,6 +167,15 @@ export const HOLD_EXPIRED = "hold_expired";
  */
 export async function payBooking(id: string, idempotencyKey: string): Promise<BookingDetail> {
   return detail(await apiPost(`/api/bookings/${encodeURIComponent(id)}/pay`, { idempotencyKey }));
+}
+
+/** Prices the order exactly as creating it would; holds no seat and does not use the promotion. */
+export async function quoteTourBooking(request: TourQuoteRequest, signal?: AbortSignal): Promise<TourQuote> {
+  return itemEnvelope(await apiPost("/api/bookings/tours/quote", request, signal), row => ({
+    priceLines: list(row.priceLines, decodePriceLine, RESOURCE), subtotal: num(row, "subtotal", RESOURCE),
+    discount: num(row, "discount", RESOURCE), total: num(row, "total", RESOURCE),
+    seatsLeft: num(row, "seatsLeft", RESOURCE),
+  }), RESOURCE);
 }
 
 /** Back from SePay: the server asks SePay itself whether the order was paid and returns the order as it now is. */

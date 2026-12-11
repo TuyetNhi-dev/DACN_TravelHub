@@ -55,20 +55,39 @@ export function holdsSeats(booking: Pick<BookingSummary, "serviceType" | "holdEx
   return booking.serviceType === "tour" || booking.holdExpiresAt !== null;
 }
 
+/** TOUR_CHECKOUT_STEPS (components/ui/Steps): Chọn tour, Điền thông tin, Xác nhận, Thanh toán, Hoàn tất. */
+const TOUR_CHECKOUT_STEP_COUNT = 5;
+const PAYMENT_STEP = 3;
+
 /**
- * Index into the tour checkout steps (0 chọn tour … 3 hoàn tất); null when the step bar does not apply.
+ * Index into the tour checkout steps (0 chọn tour … 4 hoàn tất; 5 = all done); null when the bar does not apply.
  * Flight deals also hold seats, but the step labels and trust notes speak of tours, so only tours get them.
  */
 export function tourCheckoutStep(
   booking: Pick<BookingDetail, "serviceType" | "status" | "paidAt" | "canPay">,
 ): number | null {
   if (booking.serviceType !== "tour" || booking.status === "cancelled") return null;
-  if (booking.paidAt !== null || booking.status === "confirmed" || booking.status === "completed") return 3;
-  return booking.canPay ? 2 : 1;
+  // Paid: every step is done, "Hoàn tất" included. Unpaid: "Thanh toán" (after "Xác nhận", which created it).
+  if (booking.paidAt !== null || booking.status === "confirmed" || booking.status === "completed") {
+    return TOUR_CHECKOUT_STEP_COUNT;
+  }
+  return booking.canPay ? PAYMENT_STEP : PAYMENT_STEP - 1;
 }
 
 function blankPassengers(passengerType: PassengerType, count: number): PassengerInput[] {
   return Array.from({ length: Math.max(0, count) }, () => ({ fullName: "", passengerType, birthDate: null }));
+}
+
+/** The green line after "Xác nhận & thanh toán" (?created=1); a reload after paying no longer asks to pay. */
+export function createdNoticeText(
+  booking: Pick<BookingDetail, "code" | "serviceType" | "holdExpiresAt" | "status" | "paidAt">,
+): string {
+  if (booking.paidAt !== null || booking.status === "confirmed" || booking.status === "completed") {
+    return `Đơn ${booking.code} đã được thanh toán và xác nhận.`;
+  }
+  return holdsSeats(booking)
+    ? `Đã tạo đơn ${booking.code} — thanh toán để xác nhận.`
+    : `Đã tạo đơn ${booking.code} — yêu cầu đã được gửi tới đối tác; chúng tôi sẽ báo lại khi có xác nhận.`;
 }
 
 export function emptyPassengers(adults: number, children: number, infants = 0): PassengerInput[] {

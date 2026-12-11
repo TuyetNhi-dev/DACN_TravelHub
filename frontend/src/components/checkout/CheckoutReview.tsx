@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { CancellationTiersTable } from "@/components/bookings/CancellationTiersTable";
+import { PriceSummary } from "@/components/bookings/PriceSummary";
+import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
+import { useResource } from "@/hooks/useResource";
+import { orderContact, type AccountContact, type CheckoutDraft } from "@/lib/booking/checkout";
+import { holdButtonHint } from "@/lib/booking/hold";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { quoteTourBooking } from "@/services/bookings";
+import type { TourQuote, TourQuoteRequest } from "@/types/booking";
+import type { TourDeparture } from "@/types/tour";
+
+interface CheckoutReviewProps {
+  request: TourQuoteRequest;
+  departure: TourDeparture;
+  account: AccountContact;
+  draft: CheckoutDraft;
+  holdMinutes: number;
+  busy: boolean;
+  error: string;
+  /** Back to "Điền thông tin"; the draft is kept. */
+  editHref: string;
+  onConfirm: () => void;
+}
+
+/** "Xác nhận": the server's price for exactly this order, everything typed, and the only button that books. */
+export function CheckoutReview(props: CheckoutReviewProps) {
+  const { request, departure, busy, error, editHref, onConfirm } = props;
+  const { state, retry } = useResource(`tour-quote:${JSON.stringify(request)}`,
+    signal => quoteTourBooking(request, signal));
+  const [agreed, setAgreed] = useState(false);
+  return (
+    <div className="sh-form">
+      {state.status === "loading" && <LoadingState label="Đang tính giá với SàiHành…" />}
+      {state.status === "error" && (
+        <ErrorState error={state.error} onRetry={retry} backHref={editHref} backLabel="Sửa thông tin" />
+      )}
+      {state.status === "ready" && <QuotePanel quote={state.data} seatsSeen={departure.availableSeats} />}
+      <ReviewDetails {...props} />
+      <section className="sh-panel" aria-labelledby="checkout-cancel-title">
+        <h2 id="checkout-cancel-title">Chính sách hủy</h2>
+        <p className="sh-hint">Đơn chưa thanh toán tự hết hạn, không mất phí. Đơn đã thanh toán hủy theo bảng sau:</p>
+        <CancellationTiersTable />
+        {departure.isNonRefundable && (
+          <p className="sh-hint" role="note">Lịch giá ưu đãi: hủy không được hoàn tiền.</p>
+        )}
+      </section>
+      <label className="sh-check">
+        <input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} />
+        Tôi đã đọc và đồng ý <Link href="/dieu-khoan" target="_blank">Điều khoản sử dụng</Link> và chính sách hủy.
+      </label>
+      {error && <p className="sh-error" role="alert">{error}</p>}
+      <div className="sh-state-actions">
+        <Link className="btn btn-outline" href={editHref} aria-disabled={busy}>Sửa</Link>
+        <button type="button" className="btn btn-primary" onClick={onConfirm} aria-describedby="checkout-hold-hint"
+          disabled={busy || !agreed || state.status !== "ready"}>
+          {busy ? "Đang tạo đơn…" : "Xác nhận & thanh toán"}
+        </button>
+      </div>
+      <small id="checkout-hold-hint" className="sh-hint">{holdButtonHint(props.holdMinutes)}</small>
+    </div>
+  );
+}
+
+/** Seats are re-read with the price: say so when fewer are left than the tour page showed. */
+function QuotePanel({ quote, seatsSeen }: { quote: TourQuote; seatsSeen: number }) {
+  const lines = quote.priceLines.map(line => ({
+    label: `${line.label} × ${line.quantity}`, value: formatCurrency(line.amount),
+  }));
+  if (quote.discount > 0) lines.push({ label: "Mã giảm giá", value: `−${formatCurrency(quote.discount)}` });
+  return (
+    <section className="sh-panel" aria-labelledby="checkout-price-title">
+      <h2 id="checkout-price-title">Giá do SàiHành tính</h2>
+      {quote.seatsLeft < seatsSeen && (
+        <p className="sh-hint" role="status">Lịch này vừa còn {quote.seatsLeft} chỗ trống.</p>
+      )}
+      <PriceSummary lines={lines} total={quote.total} totalLabel="Tổng thanh toán" />
+    </section>
+  );
+}
+
+function ReviewDetails({ departure, account, draft }: CheckoutReviewProps) {
+  const contact = orderContact(draft.contact, account) ?? { ...draft.contact, email: draft.contact.email || null };
+  return (
+    <section className="sh-panel" aria-labelledby="checkout-review-title">
+      <h2 id="checkout-review-title">Xem lại thông tin</h2>
+      <dl className="contact-list">
+        <div><dt>Khởi hành</dt><dd>{formatDate(departure.departureDate)} · {departure.departureFrom}</dd></div>
+        {draft.passengers.map((passenger, index) => (
+          <div key={index}>
+            <dt>Khách {index + 1}</dt>
+            <dd>{passenger.fullName}{passenger.birthDate ? ` · ${formatDate(passenger.birthDate)}` : ""}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>{draft.contact.forOther ? "Người liên hệ (đặt hộ)" : "Liên hệ"}</dt>
+          <dd>{contact.fullName} · {contact.phone}{contact.email ? ` · ${contact.email}` : ""}</dd>
+        </div>
+        {draft.invoice.wanted && (
+          <div><dt>Hóa đơn công ty</dt><dd>{draft.invoice.companyName} · MST {draft.invoice.taxCode}</dd></div>
+        )}
+      </dl>
+    </section>
+  );
+}

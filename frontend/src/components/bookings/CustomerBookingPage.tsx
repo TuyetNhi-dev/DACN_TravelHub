@@ -9,7 +9,7 @@ import { TrustNotes } from "@/components/ui/TrustNotes";
 import { useRequireSession } from "@/hooks/useRequireSession";
 import { useResource } from "@/hooks/useResource";
 import { ApiError } from "@/lib/api-client";
-import { holdsSeats, tourCheckoutStep } from "@/lib/booking/rules";
+import { createdNoticeText, holdsSeats, tourCheckoutStep } from "@/lib/booking/rules";
 import { hasTicket, ticketHref } from "@/lib/admin/check-in";
 import { cancellationQuoteText } from "@/lib/booking/cancellation";
 import { cancelMyBooking, getMyBooking } from "@/services/bookings";
@@ -65,15 +65,9 @@ function CheckoutProgress({ booking }: { booking: BookingDetail }) {
   );
 }
 
-/** Right after "Tiếp tục thanh toán"; the hold deadline is shown once, beside the countdown in the payment panel. */
+/** Right after "Xác nhận & thanh toán"; the hold deadline is shown once, beside the countdown. */
 function CreatedNotice({ booking }: { booking: BookingDetail }) {
-  return (
-    <p className="sh-success" role="status">
-      Đã tạo đơn {booking.code} — {holdsSeats(booking)
-        ? "thanh toán để xác nhận."
-        : "yêu cầu đã được gửi tới đối tác; chúng tôi sẽ báo lại khi có xác nhận."}
-    </p>
-  );
+  return <p className="sh-success" role="status">{createdNoticeText(booking)}</p>;
 }
 
 function CustomerActions({ booking, onChanged }: { booking: BookingDetail; onChanged: (b: BookingDetail) => void }) {

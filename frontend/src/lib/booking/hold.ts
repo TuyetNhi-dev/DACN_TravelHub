@@ -5,12 +5,12 @@ export const HOLD_WARNING_SECONDS = 120;
 const MS_PER_SECOND = 1000;
 
 export function holdRuleText(minutes: number): string {
-  return `Bấm "Tiếp tục thanh toán" là đơn được tạo và chỗ được giữ ${minutes} phút khi bạn thanh toán; quá thời `
-    + "gian, chỗ tự nhả và đơn hết hạn.";
+  return `Bấm "Xác nhận & thanh toán" là đơn được tạo và chỗ được giữ ${minutes} phút để bạn thanh toán; quá `
+    + "thời gian, chỗ tự nhả và đơn hết hạn.";
 }
 
 export function holdButtonHint(minutes: number): string {
-  return `Chỗ được giữ ${minutes} phút khi bạn thanh toán`;
+  return `Chỗ được giữ ${minutes} phút khi bạn xác nhận và thanh toán`;
 }
 
 /** The order page's cancel note; without the minutes (cart) it names the hold instead. */

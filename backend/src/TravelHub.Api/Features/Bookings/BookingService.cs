@@ -30,11 +30,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
                 throw await ExplainReservationFailureAsync(session, tour.DepartureId, seats, today, ct);
             var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
             // Throws 400 and rolls the seat reservation back with the transaction.
-            BookingRequestValidator.TourInfants(tour, pricing.InfantPrice, pricing.DepartureDate, today);
-            var quote = BookingPricing.ForTour(pricing.AdultPrice, pricing.ChildPrice, tour.Adults, tour.Children,
-                pricing.InfantPrice, tour.Infants);
-            var promo = await PromotionApplier.CheckAsync(session, request.PromotionCode, customerId,
-                ServiceType.Tour, pricing.TourId, quote.Total, clock.UtcNow, ct);
+            var (quote, promo) = await PriceTourAsync(session, pricing, tour, request.PromotionCode, customerId, ct);
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
                 BookingSnapshots.Tour(pricing, quote), clock.UtcNow + options.Value.TourHold, contact,
                 promo?.Discount ?? 0, invoice);
@@ -48,6 +44,39 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         logger.LogInformation("Tour booking {BookingId} created, departure {DepartureId}", bookingId, tour.DepartureId);
         await emails.SendHoldCreatedAsync(bookingId, ct);
         return await GetForCustomerAsync(customerId, bookingId, ct);
+    }
+
+    /// <summary>
+    /// The price the order would get now, from the very steps <see cref="CreateTourAsync"/> runs. Read-only: the
+    /// transaction is never committed, so no seat is held and the promotion use is not taken.
+    /// </summary>
+    public async Task<TourQuoteDto> QuoteTourAsync(ulong customerId, TourQuoteRequest request, CancellationToken ct)
+    {
+        var tour = BookingRequestValidator.TourQuote(request);
+        var today = clock.Today;
+        await using var session = await repository.BeginWriteAsync(ct);
+        var state = await session.FindDepartureStateAsync(tour.DepartureId, ct);
+        var seats = tour.Adults + tour.Children;
+        if (state is null || state.Status != Tours.DepartureStatus.Open || state.DepartureDate <= today
+            || state.Capacity - state.ReservedSeats < seats)
+            throw await ExplainReservationFailureAsync(session, tour.DepartureId, seats, today, ct);
+        var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
+        var (quote, promo) = await PriceTourAsync(session, pricing, tour, request.PromotionCode, customerId, ct);
+        var discount = promo?.Discount ?? 0;
+        return new TourQuoteDto(quote.Lines, quote.Total, discount, quote.AfterDiscount(discount),
+            state.Capacity - state.ReservedSeats);
+    }
+
+    /// <summary>Infant fare check, price lines and mã giảm giá: shared by the order and its quote.</summary>
+    private async Task<(PriceQuote Quote, AppliedPromotion? Promotion)> PriceTourAsync(BookingWriteSession session,
+        TourPricingRow pricing, ValidTourRequest tour, string? promotionCode, ulong customerId, CancellationToken ct)
+    {
+        BookingRequestValidator.TourInfants(tour, pricing.InfantPrice, pricing.DepartureDate, clock.Today);
+        var quote = BookingPricing.ForTour(pricing.AdultPrice, pricing.ChildPrice, tour.Adults, tour.Children,
+            pricing.InfantPrice, tour.Infants);
+        var promo = await PromotionApplier.CheckAsync(session, promotionCode, customerId, ServiceType.Tour,
+            pricing.TourId, quote.Total, clock.UtcNow, ct);
+        return (quote, promo);
     }
 
     public async Task<BookingDetailDto> CreateHotelAsync(ulong customerId, CreateHotelBookingRequest request,

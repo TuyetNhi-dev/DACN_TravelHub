@@ -31,8 +31,10 @@ test('changing counts keeps typed names and adds infants last', () => {
 
 test('infants are priced only where the departure sells them, and never above one per adult', () => {
   const counts = { adultCount: 1, childCount: 0, infantCount: 2 };
-  assert.deepEqual(plain(display.bookableCounts(departure(null), counts)), { ...counts, infantCount: 0 });
-  assert.deepEqual(plain(display.bookableCounts(departure(500_000), counts)), { ...counts, infantCount: 1 });
+  // Kept even where the departure takes no infants: the panel blocks booking and says why.
+  assert.deepEqual(plain(display.bookableCounts(counts)), { ...counts, infantCount: 1 });
+  assert.deepEqual(plain(display.bookableCounts({ ...counts, adultCount: 1, infantCount: 3 })),
+    { ...counts, adultCount: 1, infantCount: 1 });
   assert.equal(display.tourEstimate(departure(500_000), 1, 1, 1), 7_500_000);
 });
 

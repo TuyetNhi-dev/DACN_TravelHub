@@ -15,8 +15,14 @@ public static class BookingEndpoints
         var group = app.MapGroup("/api/bookings").WithTags("Bookings")
             .RequireAuthorization().AddEndpointFilter<AntiforgeryFilter>();
 
+        // Tour checkout may carry the order's own contact phone, so an account without one can still book.
         group.MapPost("/tours", async (CreateTourBookingRequest request, HttpContext http, BookingService service,
-                CancellationToken ct) => Created(await service.CreateTourAsync(http.GetRequiredContactUserId(), request, ct)))
+                CancellationToken ct) => Created(await service.CreateTourAsync(
+                    http.GetRequiredContactUserId(orderHasContact: request.Contact is not null), request, ct)))
+            .RequireRateLimiting(CreateRateLimitPolicy);
+        group.MapPost("/tours/quote", async (TourQuoteRequest request, HttpContext http, BookingService service,
+                CancellationToken ct) => Results.Ok(new ItemResponse<TourQuoteDto>(
+                    await service.QuoteTourAsync(http.GetRequiredUserId(), request, ct))))
             .RequireRateLimiting(CreateRateLimitPolicy);
         group.MapPost("/hotels", async (CreateHotelBookingRequest request, HttpContext http, BookingService service,
                 CancellationToken ct) => Created(await service.CreateHotelAsync(http.GetRequiredContactUserId(), request, ct)))

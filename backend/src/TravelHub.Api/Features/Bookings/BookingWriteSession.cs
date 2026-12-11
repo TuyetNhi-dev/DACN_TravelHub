@@ -502,7 +502,7 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         command.Parameters.AddWithValue("@status", BookingStatus.Pending);
         command.Parameters.AddWithValue("@subtotal", booking.Quote.Total);
         command.Parameters.AddWithValue("@discount", booking.Discount);
-        command.Parameters.AddWithValue("@total", booking.Quote.Total - booking.Discount);
+        command.Parameters.AddWithValue("@total", booking.Quote.AfterDiscount(booking.Discount));
         command.Parameters.AddWithValue("@holdExpiresAt", booking.HoldExpiresAt);
         await command.ExecuteNonQueryAsync(ct);
         return (ulong)command.LastInsertedId;

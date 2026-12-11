@@ -75,8 +75,8 @@ body:not(:has(.adm-shell)) {
 
 /* ---------- Checkout steps ---------- */
 .ui-steps { margin: 0 0 var(--space-6); }
-.ui-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none;
-  counter-reset: step; }
+.ui-steps ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0;
+  list-style: none; counter-reset: step; }
 .ui-steps li { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center;
   color: var(--muted); font-size: var(--text-caption); font-weight: var(--weight-semibold); }
 /* Connector line between dots; drawn from the previous dot to this one. */
@@ -90,6 +90,13 @@ body:not(:has(.adm-shell)) {
 .ui-steps .is-current { color: var(--ink); }
 .ui-steps .is-current .ui-steps-dot { border-color: var(--brand); color: var(--brand);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--brand) 14%, transparent); }
+/* Phones: five labels do not fit, so only the current step is named on screen; screen readers still hear all. */
+@media (max-width: 640px) {
+  .ui-steps li:not(.is-current) .ui-steps-label { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; }
+  .ui-steps-dot { width: 30px; height: 30px; }
+  .ui-steps li + li::before { top: 14px; }
+}
 
 /* ---------- Trust notes ---------- */
 .ui-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-6);

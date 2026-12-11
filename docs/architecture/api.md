@@ -56,7 +56,8 @@ Quy ước chung:
 
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
-| POST | `/api/bookings/tours` | Giữ chỗ; hết chỗ trả 409 |
+| POST | `/api/bookings/tours` | Giữ chỗ; hết chỗ trả 409. Tài khoản chưa có số điện thoại vẫn đặt được nếu gửi kèm `contact` (liên hệ riêng của đơn, trang `/dat-tour`); không có cả hai thì 400 `phone_required` |
+| POST | `/api/bookings/tours/quote` | Bước "Xác nhận" của `/dat-tour`: tính giá đúng như lúc tạo đơn (cùng `BookingPricing.ForTour` và kiểm tra mã giảm giá), **không ghi DB, không giữ chỗ, không dùng lượt mã**. Body `{ departureId, adultCount, childCount, infantCount, promotionCode }`; trả `{ priceLines, subtotal, discount, total, seatsLeft }`. Cần đăng nhập, rate limit như tạo đơn; lịch đóng hoặc không đủ chỗ: 409 |
 | POST | `/api/bookings/hotels`, `/api/bookings/flights` | Báo giá, đơn chờ đối tác (vé deal thì giữ ghế) |
 | GET | `/api/bookings/me`, `/api/bookings/{id}` | Đơn của chính khách. Chi tiết có `tourId` (đơn tour, cho nút "Đặt lại") và `serverNow` (giờ server UTC: đồng hồ giữ chỗ đếm theo giờ server, không theo giờ máy khách) |
 | POST | `/api/bookings/{id}/pay` | Thanh toán mô phỏng; hết hạn giữ chỗ trả 409 |

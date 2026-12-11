@@ -21,14 +21,8 @@ public static class BookingRequestValidator
     {
         var errors = new ValidationErrors();
         var total = request.AdultCount + request.ChildCount;
-        errors.AddIf(!ResourceId.TryParse(request.DepartureId, out var departureId), "departureId",
-            "Vui lòng chọn lịch khởi hành.");
-        errors.AddIf(request.AdultCount < 1, "adultCount", "Cần ít nhất một người lớn.");
-        errors.AddIf(request.ChildCount < 0, "childCount", "Số trẻ em không hợp lệ.");
-        errors.AddIf(request.InfantCount < 0 || request.InfantCount > request.AdultCount, "infantCount",
-            "Mỗi người lớn đi kèm tối đa một em bé.");
-        errors.AddIf(total > BookingLimits.MaxTourTravelers, "adultCount",
-            $"Mỗi đơn tối đa {BookingLimits.MaxTourTravelers} khách. Đoàn lớn hơn vui lòng liên hệ tổng đài.");
+        var departureId = TourCounts(request.DepartureId, request.AdultCount, request.ChildCount,
+            request.InfantCount, errors);
         var passengers = Passengers(request.Passengers, errors, allowInfants: true);
         errors.AddIf(passengers.Count != total + request.InfantCount
             || CountOf(passengers, PassengerType.Adult) != request.AdultCount
@@ -37,6 +31,29 @@ public static class BookingRequestValidator
         errors.ThrowIfAny();
         return new ValidTourRequest(departureId, request.AdultCount, request.ChildCount, request.InfantCount,
             passengers);
+    }
+
+    /// <summary>The same departure and head-count checks as <see cref="Tour"/>, for a quote (no names yet).</summary>
+    public static ValidTourRequest TourQuote(TourQuoteRequest request)
+    {
+        var errors = new ValidationErrors();
+        var departureId = TourCounts(request.DepartureId, request.AdultCount, request.ChildCount,
+            request.InfantCount, errors);
+        errors.ThrowIfAny();
+        return new ValidTourRequest(departureId, request.AdultCount, request.ChildCount, request.InfantCount, []);
+    }
+
+    private static ulong TourCounts(string? rawDepartureId, int adults, int children, int infants,
+        ValidationErrors errors)
+    {
+        errors.AddIf(!ResourceId.TryParse(rawDepartureId, out var departureId), "departureId",
+            "Vui lòng chọn lịch khởi hành.");
+        errors.AddIf(adults < 1, "adultCount", "Cần ít nhất một người lớn.");
+        errors.AddIf(children < 0, "childCount", "Số trẻ em không hợp lệ.");
+        errors.AddIf(infants < 0 || infants > adults, "infantCount", "Mỗi người lớn đi kèm tối đa một em bé.");
+        errors.AddIf(adults + children > BookingLimits.MaxTourTravelers, "adultCount",
+            $"Mỗi đơn tối đa {BookingLimits.MaxTourTravelers} khách. Đoàn lớn hơn vui lòng liên hệ tổng đài.");
+        return departureId;
     }
 
     /// <summary>
