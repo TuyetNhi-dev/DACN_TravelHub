@@ -16,7 +16,9 @@
 .budget-amount > label { font-size: 14px; font-weight: 600; color: var(--text-control); }
 .budget-amount-box { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px;
   border: 1px solid var(--line-strong); border-radius: 10px; background: var(--canvas); }
-.budget-amount-box:focus-within { outline: 3px solid var(--blue-soft); border-color: var(--blue); }
+.budget-amount-box:focus-within { border-color: var(--blue); }
+/* The ring only for keyboard focus (see InputModalityTracker); a click just colours the border. */
+:root:not([data-input="pointer"]) .budget-amount-box:focus-within { outline: 3px solid var(--blue-soft); }
 .budget-amount-box input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
   font: inherit; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; outline: none; }
 .budget-amount-box span { color: var(--muted); font-weight: 700; }
