@@ -52,6 +52,9 @@ body:not(:has(.adm-shell)) {
   /* ---------- Forms: 44px touch targets and a visible focus ring ---------- */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { min-height: var(--tap-min); }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  /* The search boxes ring their whole field instead (keyboard only, see InputModalityTracker). This exception must
+     sit here: the rule above is nested in body:not(…), which outranks a plain ".header-search input" selector. */
+  :is(.header-search, .listing-search, .search-field) :is(input, select):focus-visible { outline: none; }
 
   /* ---------- Shared panels ---------- */
   .sh-panel, .detail-content > section, .detail-booking, .filters, .cart-summary, .cart-item {

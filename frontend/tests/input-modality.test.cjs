@@ -24,3 +24,15 @@ test('the search boxes draw their ring only for keyboard focus, in the theme-awa
   const tokens = readFileSync('src/styles/tokens.css', 'utf8');
   assert.equal((tokens.match(/--focus-brand:/g) ?? []).length, 2, 'one value per theme');
 });
+
+test('the inputs inside the search boxes lose their own ring where the global input ring is declared', () => {
+  // The global ring is nested in body:not(...), so only an exception in the same block can outrank it.
+  const refresh = readFileSync('src/styles/refresh.css', 'utf8');
+  const global = refresh.indexOf('input:focus-visible, select:focus-visible, textarea:focus-visible');
+  const exception = refresh.indexOf(
+    ':is(.header-search, .listing-search, .search-field) :is(input, select):focus-visible { outline: none; }');
+  assert.ok(global > 0 && exception > global, 'exception right after the global input ring');
+  const blockEnd = refresh.indexOf('\n}', global);
+  assert.ok(exception < blockEnd, 'inside the same body:not(...) block');
+});
+
