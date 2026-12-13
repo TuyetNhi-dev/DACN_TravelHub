@@ -15,7 +15,8 @@ public sealed record DepartureTermsInput(string? DepartureLocationId, string? Op
 /// <param name="InfantPrice">Empty means the departure takes no infants (migration 018).</param>
 public sealed record CreateDepartureRequest(DateOnly? DepartureDate, string? DepartureLocationId,
     string? OperatingBranchId, int? Capacity, int? MinGuests, decimal? AdultPrice, decimal? ChildPrice,
-    decimal? InfantPrice = null, bool IsNonRefundable = false)
+    decimal? InfantPrice = null, bool IsNonRefundable = false, string? MeetingPoint = null,
+    string? MeetingTime = null)
 {
     public DepartureTermsInput Terms => new(DepartureLocationId, OperatingBranchId, Capacity, MinGuests, AdultPrice,
         ChildPrice, InfantPrice, IsNonRefundable);
@@ -24,7 +25,8 @@ public sealed record CreateDepartureRequest(DateOnly? DepartureDate, string? Dep
 /// <summary>Weekdays use .NET's numbering: 0 = Sunday … 6 = Saturday.</summary>
 public sealed record BulkDeparturesRequest(DateOnly? FromDate, DateOnly? ToDate, IReadOnlyList<int>? Weekdays,
     string? DepartureLocationId, string? OperatingBranchId, int? Capacity, int? MinGuests, decimal? AdultPrice,
-    decimal? ChildPrice, decimal? InfantPrice = null, bool IsNonRefundable = false)
+    decimal? ChildPrice, decimal? InfantPrice = null, bool IsNonRefundable = false, string? MeetingPoint = null,
+    string? MeetingTime = null)
 {
     public DepartureTermsInput Terms => new(DepartureLocationId, OperatingBranchId, Capacity, MinGuests, AdultPrice,
         ChildPrice, InfantPrice, IsNonRefundable);

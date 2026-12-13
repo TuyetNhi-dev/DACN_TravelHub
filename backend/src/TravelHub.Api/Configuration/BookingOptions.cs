@@ -31,7 +31,15 @@ public sealed class BookingOptions
     public TimeSpan HoldSweep =>
         TimeSpan.FromSeconds(HoldSweepSeconds > 0 ? HoldSweepSeconds : DefaultHoldSweepSeconds);
 
-    /// <summary>Confirmed tour orders leaving within this many days (from tomorrow, Vietnam time) get a reminder.</summary>
+    /// <summary>
+    /// Off by default: the local database may hold real people's accounts, so the reminder job neither looks for
+    /// orders nor sends anything until the demo machine turns it on (user-secrets). The admin test send still works.
+    /// </summary>
+    public bool ReminderEnabled { get; set; }
+
+    /// <summary>
+    /// Confirmed tour orders leaving within this many days (from tomorrow, Vietnam time) get a reminder.
+    /// </summary>
     public int ReminderDaysBefore { get; set; } = DefaultReminderDaysBefore;
 
     /// <summary>How often the reminder job looks for orders to remind.</summary>

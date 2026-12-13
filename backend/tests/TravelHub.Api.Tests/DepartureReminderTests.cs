@@ -1,4 +1,8 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using TravelHub.Api.Common.Errors;
+using TravelHub.Api.Configuration;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Bookings;
 
@@ -13,7 +17,8 @@ public sealed class DepartureReminderTests
     private static BookingDetailDto Booking() => new(
         "7", "SH261201ABC", ServiceType.Tour, "confirmed", "confirmed", "Đà Lạt 3N2Đ", null,
         new DateOnly(2026, 12, 20), null, 3_980_000m, 0m, 3_980_000m, null, null,
-        new DateTime(2026, 12, 1, 3, 0, 0, DateTimeKind.Utc), null, new DateTime(2026, 12, 1, 3, 5, 0, DateTimeKind.Utc),
+        new DateTime(2026, 12, 1, 3, 0, 0, DateTimeKind.Utc), null,
+        new DateTime(2026, 12, 1, 3, 5, 0, DateTimeKind.Utc),
         [], [new PassengerDto("A", "adult", null, SecretNote), new PassengerDto("B", "adult", null)], Customer, false,
         false);
 
@@ -76,5 +81,39 @@ public sealed class DepartureReminderTests
         var failure = Assert.Throws<ApiValidationException>(errors.ThrowIfAny);
         Assert.Contains("meetingPoint", failure.Errors.Keys);
         Assert.Contains("meetingTime", failure.Errors.Keys);
+    }
+
+    [Fact]
+    public void Reminders_are_off_unless_turned_on()
+    {
+        Assert.False(new BookingOptions().ReminderEnabled);
+        var appsettings = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
+        Assert.Contains("\"ReminderEnabled\": false", appsettings);
+    }
+
+    [Fact]
+    public async Task Switched_off_the_job_stops_at_once_without_opening_a_scope()
+    {
+        var scopes = new CountingScopes();
+        using var job = new DepartureReminderJob(scopes, Options.Create(new BookingOptions { ReminderEnabled = false }),
+            NullLogger<DepartureReminderJob>.Instance);
+
+        await job.StartAsync(CancellationToken.None);
+        await job.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.True(job.ExecuteTask.IsCompletedSuccessfully);
+        Assert.Equal(0, scopes.Created);
+    }
+
+    /// <summary>Counts scopes and then fails: a sweep that starts at all would show up here.</summary>
+    private sealed class CountingScopes : IServiceScopeFactory
+    {
+        public int Created { get; private set; }
+
+        public IServiceScope CreateScope()
+        {
+            Created++;
+            throw new InvalidOperationException("The reminder job must not run while switched off.");
+        }
     }
 }

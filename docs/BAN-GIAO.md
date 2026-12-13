@@ -120,6 +120,19 @@ DEMO_PASSWORD="$(cat /dev/clipboard)" scripts/demo/set-demo-password.sh         
 
 Kết quả đúng: "Đã đặt mật khẩu demo cho 7/7 tài khoản". Mật khẩu cần 12–128 ký tự.
 
+**Email nhắc trước khởi hành (chỉ máy demo).** Tác vụ nền gửi email nhắc **mặc định tắt**, vì DB local có thể chứa
+tài khoản người thật (thành viên nhóm, người thử): bật nhầm là họ nhận email thật. Chỉ bật trên máy demo, bằng
+user-secrets (không sửa `appsettings.json`), rồi khởi động lại backend:
+
+```bash
+cd backend/src/TravelHub.Api
+dotnet user-secrets set "Booking:ReminderEnabled" "true"     # bật
+dotnet user-secrets remove "Booking:ReminderEnabled"         # tắt lại sau buổi demo
+```
+
+Tắt thì backend ghi log "Departure reminders are off" và không quét DB; nút "Gửi nhắc thử" của ADMIN vẫn dùng được
+(chỉ gửi tới email của admin).
+
 | Tài khoản (`@saihanh.example`) | Vai trò |
 |---|---|
 | `demo01` … `demo04` | Khách (CUSTOMER) |
@@ -249,5 +262,5 @@ Quy tắc viết code của nhóm: [AGENTS.md](../AGENTS.md).
 | Seed không đặt giá em bé cho lịch nào | Phải đặt tay trong admin trước khi demo em bé | Mục 3 |
 | Bản nháp trang đặt tour lưu trong sessionStorage | Đăng xuất mà không đóng tab thì bản nháp vẫn còn trong tab đó | Đóng tab là mất |
 | Thống kê: ngày hoàn tiền là ngày tạo khoản hoàn | Khoản hoàn VNPAY/SePay xác nhận ở kỳ sau vẫn trừ vào kỳ tạo yêu cầu; doanh thu thuần có thể âm | [api.md](architecture/api.md), mục Quản trị đơn |
-| Email nhắc trước khởi hành do tác vụ nền gửi ngay khi backend chạy | Chạy backend với `Email` thật là khách có đơn đã thanh toán khởi hành trong 2 ngày tới nhận email (một lần mỗi đơn); tài khoản demo `.example` không nhận được thư | [api.md](architecture/api.md), mục email nhắc |
+| Email nhắc trước khởi hành **mặc định tắt** (`Booking:ReminderEnabled` = `false`) | Bật lên thì tác vụ nền gửi ngay khi backend chạy, một lần mỗi đơn đã thanh toán khởi hành trong 2 ngày tới; tài khoản demo `.example` không nhận được thư | Mục 3, [backend.md](setup/backend.md) |
 | Deploy lên máy chủ thật chưa làm | Nếu có proxy khác máy, phải cấu hình `KnownProxies` (ROADMAP 10.5) | Demo chạy trên Mac |

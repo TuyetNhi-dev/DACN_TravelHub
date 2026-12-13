@@ -26,7 +26,9 @@ public static class DepartureReminderRules
     public static (DateOnly From, DateOnly To) DueDates(DateOnly today, int daysBefore) =>
         (today.AddDays(1), today.AddDays(Math.Max(1, daysBefore)));
 
-    /// <summary>DATETIME(6) keeps microseconds: the claim time is cut to that, so releasing it matches exactly.</summary>
+    /// <summary>
+    /// DATETIME(6) keeps microseconds: the claim time is cut to that, so releasing it matches exactly.
+    /// </summary>
     public static DateTime ClaimTime(DateTime utcNow) =>
         new(utcNow.Ticks - utcNow.Ticks % TimeSpan.TicksPerMicrosecond, DateTimeKind.Utc);
 }
@@ -133,18 +135,27 @@ public sealed class DepartureReminderService(DepartureReminderRepository reposit
                 continue;
             }
             await repository.ReleaseAsync(due.ItemId, claimedAt, ct);
-            logger.LogWarning("Departure reminder for booking {BookingId} not sent; retrying next sweep", due.BookingId);
+            logger.LogWarning("Departure reminder for booking {BookingId} not sent; retrying next sweep",
+                due.BookingId);
         }
         return sent;
     }
 }
 
-/// <summary>Runs the reminder sweep at start-up and then every Booking:ReminderSweepMinutes (default hourly).</summary>
+/// <summary>
+/// Runs the reminder sweep at start-up and then every Booking:ReminderSweepMinutes (default hourly), only when
+/// Booking:ReminderEnabled is true; otherwise it stops at once without touching the database.
+/// </summary>
 public sealed class DepartureReminderJob(IServiceScopeFactory scopes, IOptions<BookingOptions> options,
     ILogger<DepartureReminderJob> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!options.Value.ReminderEnabled)
+        {
+            logger.LogInformation("Departure reminders are off (Booking:ReminderEnabled is false)");
+            return;
+        }
         using var timer = new PeriodicTimer(options.Value.ReminderSweep);
         do
         {

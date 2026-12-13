@@ -31,3 +31,15 @@ test('the test send is ADMIN-only, tour-only, and has its own audit label', () =
   const action = [...labels.AUDIT_ACTIONS].find(item => item.value === 'booking.reminder_preview');
   assert.equal(action.label, 'Gửi thử email nhắc khởi hành');
 });
+
+test('the create and edit forms share the meeting fields, and empty inputs are sent as null', () => {
+  const fields = loadTs('src/components/admin/departures/MeetingFields.tsx', {
+    '@/components/services/ServiceFields': { FieldShell: () => null }, 'react/jsx-runtime': { jsx: () => null },
+  });
+  assert.deepEqual({ ...fields.meetingInput({ point: '  Nhà hát Lớn ', time: '05:30' }) },
+    { meetingPoint: 'Nhà hát Lớn', meetingTime: '05:30' });
+  assert.deepEqual({ ...fields.meetingInput(fields.EMPTY_MEETING) }, { meetingPoint: null, meetingTime: null });
+  for (const form of ['TourDeparturesSection', 'DepartureEditPanel']) {
+    assert.match(readFileSync(`src/components/admin/departures/${form}.tsx`, 'utf8'), /<MeetingFields /);
+  }
+});
