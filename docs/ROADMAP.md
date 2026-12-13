@@ -27,7 +27,7 @@
 
 ## Lộ trình tới khi chốt tính năng (hạn chót 20/12)
 
-Cập nhật 11/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
+Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
 
 **Mốc cố định**
 
@@ -62,6 +62,9 @@ Cập nhật 11/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 7 | Rà bảo mật (`/agent-skills:security-and-hardening`), sửa lỗi nặng | | ✅ Xong 08/12/2026: không có lỗi nặng; sửa thanh toán trùng, security header, ẩn tên DB, `npm audit fix`; đăng nhập chưa khóa theo tài khoản ghi là hạn chế đã biết. Xem [security-review.md](architecture/security-review.md) |
 | 8 | Ảnh cho tour còn thiếu; sửa lỗi từ đợt kiểm thử | | 🟡 Ảnh xong 08/12/2026 (seed 012, còn 15 tour dùng ảnh minh họa). 11/12/2026: 8b trợ lý Hành chống prompt injection (scope-05; 5 câu tấn công mới, đánh giá 42/45 → 43/45, xem [assistant-eval-report.md](testing/assistant-eval-report.md)); lịch trình ngày cuối của TOUR001–050 đưa khách về nơi khởi hành (seed 013). Còn lại: các lỗi khác trong danh sách của Hải |
 | 9 | Dự phòng: chỉ sửa lỗi, cập nhật tài liệu, chụp ảnh cho báo cáo | | 🟡 09/12/2026: sửa câu chữ giữ chỗ, VNPAY trả 409 cho đơn không giữ chỗ. 11/12/2026: trang đặt tour riêng `/dat-tour` (Điền thông tin → Xác nhận, giá từ `POST /api/bookings/tours/quote`); tài khoản demo ADMIN `quantri@saihanh.example`; kịch bản demo bước 4–9 chạy thử qua API đều đúng; [BAN-GIAO.md](BAN-GIAO.md) cho người tiếp quản (kèm lưu ý ngày demo); nút "In phiếu xác nhận" trên trang đơn (`window.print`); trợ lý truyền khoảng ngày khi khách nêu tháng (search-03); ô tìm kiếm chỉ hiện viền focus khi dùng bàn phím (Tab), không hiện khi click; nút "Lên đầu trang" trong cột nút nổi. Chưa: chạy trọn kịch bản trên trình duyệt, chụp ảnh báo cáo |
+| 10 | Gợi ý lịch gần nhất khi lịch đã chọn hết chỗ hoặc không đủ chỗ (`feat/nearby-departures`) | Không thêm endpoint: lấy từ lịch trong `GET /api/tours/{id}`; không có lịch gần thì dùng gợi ý 9.3 | 🟡 Code xong 13/12/2026, chưa merge: trang tour và `/dat-tour` hiện lý do và tối đa 3 lịch cùng tour (±30 ngày, gần ngày nhất trước) còn đủ chỗ, bấm để chọn, giữ số khách; 409 khi bấm "Xác nhận & thanh toán" thì tải lại số chỗ và hiện cùng khối; bản nháp đặt tour lưu theo tour. Kịch bản demo bước 3b, FAQ `het-cho`. Chưa xem trên trình duyệt |
+| 11 | Ghi chú pháp lý (`chore/legal-notice`) | Không ghi giấy phép, mã số thuế hay số đăng ký Bộ Công Thương giả; không đổi email | 🟡 Code xong 13/12/2026, chưa merge: dòng "Đồ án chuyên ngành – sinh viên HUTECH…" ở footer, phiếu xác nhận in và vé điện tử; trang Về chúng tôi thêm mục "Nếu vận hành thật, SàiHành cần"; Chính sách riêng tư thêm bản nháp đặt tour (sessionStorage) và trợ lý Hành (gửi tin nhắn tới Gemini, không lưu) |
+| 12 | Trang thống kê admin `/admin/thong-ke` (`feat/admin-stats`) | Chỉ BRANCH_MANAGER và ADMIN; migration 024 chỉ thêm index | 🟡 Đang làm, tạm dừng: đã có API `GET /api/admin/stats` và test quy tắc; còn test DB, giao diện, seed `002_demo_stats.sql`, tài liệu. Migration 024 chưa chạy trên DB local |
 
 **Phân công**
 
@@ -78,10 +81,19 @@ Cập nhật 11/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 - Đánh giá sau chuyến đi: chỉ khách có đơn tour đã hoàn tất mới được đánh giá (mỗi đơn một lần), nhân viên kiểm
   duyệt trước khi hiện, trang tour hiện điểm trung bình; sau đó AI tóm tắt các đánh giá đã duyệt (10.2). Bảng
   `reviews` đã có từ migration 001.
+- Đặt cọc tour rồi thanh toán phần còn lại trước ngày khởi hành (nhắc hạn, tự hủy khi quá hạn).
+- Điều hành tour: phân công hướng dẫn viên, đặt xe và nhà hàng cho từng lịch khởi hành.
+- Vé máy bay: đổi chuyến, mua thêm hành lý ký gửi sau khi đã đặt.
+- Khách sạn: xử lý khách không đến nhận phòng (no-show) và phí phát sinh.
+- Khách sạn theo mô hình quỹ phòng (allotment) theo hợp đồng, giữ phòng như vé deal, thay cho báo giá chờ xác nhận.
 
 **Nhánh (11/12/2026):** mọi nhánh của đợt này đã merge vào `main`, gồm `fix/search-focus-ring` (ô tìm kiếm chỉ hiện
 viền focus khi dùng bàn phím) và `feat/back-to-top` (nút "Lên đầu trang"); sau đó thêm `fix/search-ring-specificity`
-và `fix/search-ring-all` (áp dụng cho mọi ô tìm kiếm phía khách). Không còn nhánh nào chưa merge.
+và `fix/search-ring-all` (áp dụng cho mọi ô tìm kiếm phía khách).
+
+**Nhánh chưa merge (13/12/2026):** `feat/nearby-departures` (việc 10), `chore/legal-notice` (việc 11),
+`feat/admin-stats` (việc 12, đang làm). Merge việc 10 và 11 xong thì chạy lại
+`npm run export:assistant-knowledge` vì cả hai cùng sinh lại `assistant-knowledge.json`.
 
 ---
 

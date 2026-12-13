@@ -99,6 +99,8 @@
   border-radius: var(--radius-sm); background: var(--sun-soft); color: var(--sun-ink); font-size: var(--text-small);
   line-height: var(--leading-snug); }
 .ticket-guide-warn svg { flex-shrink: 0; margin-top: 1px; }
+.ticket-notice { margin: 0; padding: 0 28px 20px; color: var(--muted); font-size: var(--text-small);
+  line-height: var(--leading-snug); }
 
 @media (max-width: 960px) {
   .ticket-layout { grid-template-columns: minmax(0, 1fr); }
@@ -106,7 +108,7 @@
 @media (max-width: 640px) {
   .ticket-head, .ticket-route { padding-inline: 20px; }
   .ticket-stub { grid-template-columns: minmax(0, 1fr); padding-inline: 20px; }
-  .ticket-actions { padding-inline: 20px; }
+  .ticket-actions, .ticket-notice { padding-inline: 20px; }
   .ticket-actions .btn { flex: 1 1 auto; }
 }
 
@@ -119,7 +121,7 @@
   .ticket-head { background: none; color: #000; border-bottom: 2px solid #000; }
   .ticket-head p, .ticket-head p strong, .ticket-route dt, .ticket-route dd, .ticket-route-sub,
   .ticket-qr figcaption span, .ticket-qr figcaption strong, .ticket-passengers-block h3,
-  .ticket-passenger-name small, .ticket-boarded { color: #000; }
+  .ticket-passenger-name small, .ticket-boarded, .ticket-notice { color: #000; }
   .ticket-status { border-color: #000; background: none; }
   .ticket-perforation::after { display: none; }
   .ticket-passengers li, .ticket-passenger-index { background: none; border: 1px solid #000; }

@@ -70,6 +70,7 @@ export function PrintFooter({ booking }: { booking: BookingDetail }) {
         </>
       )}
       <p className="sh-hint">In lúc {formatDateTime(new Date().toISOString())} · Hotline {SITE_CONTACT.hotline}</p>
+      <p className="sh-hint">{SITE_CONTACT.projectNotice}</p>
     </section>
   );
 }

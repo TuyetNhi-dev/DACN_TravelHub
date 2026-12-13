@@ -40,6 +40,9 @@ export const SITE_CONTACT = {
   hours: "08:00 – 22:00 hằng ngày",
   /** Footer hotline line, kept short so it stays on one line. */
   hoursShort: "08:00–22:00",
+  /** Course-project notice: footer, printed confirmation, e-ticket. No licence or tax number exists. */
+  projectNotice: "Đồ án chuyên ngành – sinh viên HUTECH. Dữ liệu tour, khách sạn, giá và thông tin liên hệ chỉ mang "
+    + "tính minh họa.",
   simulatedNote: "Thông tin liên hệ mô phỏng của đồ án sinh viên, không phải số điện thoại, email hay địa chỉ thật.",
   githubUrl: "https://github.com/TuyetNhi-dev/DACN_TravelHub",
   /** Where the hotline button leads: the help page section that explains the simulated contact. */

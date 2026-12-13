@@ -10,6 +10,7 @@ import { passengerTypeLabel } from "@/lib/admin/departures";
 import { ticketStatusLabel } from "@/lib/admin/check-in";
 import { weekdayName } from "@/lib/flights/calendar";
 import { formatDate } from "@/lib/format";
+import { SITE_CONTACT } from "@/data/site-contact";
 import { getMyTicket } from "@/services/tickets";
 import type { TicketPassenger, TourTicket } from "@/types/ticket";
 import { TicketQr } from "./TicketQr";
@@ -56,6 +57,7 @@ function TicketCard({ ticket, bookingHref }: { ticket: TourTicket; bookingHref: 
           <TicketQr payload={ticket.qrPayload} code={ticket.ticketCode} />
           <TicketPassengers passengers={ticket.passengers} />
         </div>
+        <p className="ticket-notice">{SITE_CONTACT.projectNotice}</p>
         <div className="ticket-actions ticket-no-print">
           <button type="button" className="btn btn-primary" onClick={() => window.print()}>
             <Icon name="printer" size={18} />In vé
