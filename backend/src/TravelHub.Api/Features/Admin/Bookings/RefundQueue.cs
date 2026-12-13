@@ -74,6 +74,17 @@ public sealed class RefundQueueRepository(MySqlConnectionFactory connections)
         return Convert.ToInt32(await command.ExecuteScalarAsync(ct));
     }
 
+    /// <summary>The pending queue as one figure for the stats page: how many refunds and how much money.</summary>
+    public async Task<(int Count, decimal Amount)> PendingTotalsAsync(ScopeSet scope, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand { Connection = connection };
+        command.CommandText = "SELECT COUNT(*) AS n, COALESCE(SUM(r.amount), 0) AS amount FROM refunds r "
+            + "JOIN payments p ON p.id = r.payment_id JOIN bookings b ON b.id = p.booking_id"
+            + Where(scope, RefundStatus.Pending, command);
+        return (await command.ReadAllAsync(r => (Convert.ToInt32(r.GetValue(0)), r.GetDecimal("amount")), ct)).Single();
+    }
+
     private static string Where(ScopeSet scope, string? status, MySqlCommand command)
     {
         var sql = new StringBuilder(" WHERE 1 = 1");
