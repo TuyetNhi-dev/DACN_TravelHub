@@ -11,6 +11,7 @@ import { AdminBookingActions } from "./AdminBookingActions";
 import { AdminInvoicePanel } from "./AdminInvoicePanel";
 import { BookingRefunds } from "./BookingRefunds";
 import { PaidCancelPanel } from "./PaidCancelPanel";
+import { ReminderPreviewPanel } from "./ReminderPreviewPanel";
 import { useAdmin } from "./shell/AdminProvider";
 
 export function AdminBookingPage({ bookingId }: { bookingId: string }) {
@@ -40,6 +41,7 @@ function AdminBookingDetail({ bookingId }: { bookingId: string }) {
       {canCancelPaid(state.data, vietnamToday(), capabilities) &&
         <PaidCancelPanel key={state.data.itemStatus} booking={state.data} onChanged={replace} />}
       <AdminInvoicePanel booking={state.data} onChanged={replace} />
+      <ReminderPreviewPanel booking={state.data} />
       <BookingRefunds key={state.data.itemStatus} bookingId={bookingId} />
     </>
   );

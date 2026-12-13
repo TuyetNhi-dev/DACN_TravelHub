@@ -130,7 +130,7 @@ public static class BookingRequestValidator
             // Required here so the age check after loading the departure always has a date to compare.
             errors.AddIf(type == PassengerType.Infant && passenger.BirthDate is null, field + ".birthDate",
                 "Vui lòng nhập ngày sinh của em bé.");
-            var note = PassengerNote(passenger.Note);
+            var note = SingleLine(passenger.Note);
             errors.AddIf(note is { Length: > BookingLimits.MaxPassengerNoteLength }, field + ".note",
                 $"Ghi chú tối đa {BookingLimits.MaxPassengerNoteLength} ký tự.");
             if (name is not null && knownType) result.Add(new ValidPassenger(name, type!, passenger.BirthDate, note));
@@ -159,7 +159,7 @@ public static class BookingRequestValidator
     /// One line of plain text: line breaks and other control characters become spaces, runs of spaces collapse, and
     /// an empty note is stored as NULL.
     /// </summary>
-    public static string? PassengerNote(string? raw)
+    public static string? SingleLine(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return null;
         var text = string.Join(' ', new string(raw.Select(c => char.IsControl(c) ? ' ' : c).ToArray())

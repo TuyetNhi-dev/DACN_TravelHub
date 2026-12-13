@@ -83,6 +83,8 @@ public static class ServiceRegistration
         services.AddScoped<PromotionService>();
         services.AddScoped<BookingEmailNotifier>();
         services.AddHostedService<TourHoldExpiryJob>();
+        services.AddScoped<DepartureReminderRepository>().AddScoped<DepartureReminderService>();
+        services.AddHostedService<DepartureReminderJob>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddScoped<AuthRepository>().AddScoped<AuthService>();
         services.AddScoped<EmailVerificationRepository>().AddScoped<EmailVerificationService>();
@@ -117,7 +119,7 @@ public static class ServiceRegistration
             .AddScoped<AdminDepartureService>();
         services.AddScoped<AdminHotelRepository>().AddScoped<AdminHotelWriter>().AddScoped<AdminHotelService>();
         services.AddScoped<AdminCustomerRepository>().AddScoped<AdminCustomerService>();
-        services.AddScoped<InvoiceService>();
+        services.AddScoped<InvoiceService>().AddScoped<ReminderPreviewService>();
         services.AddScoped<PaidCancellationService>().AddScoped<RefundQueueRepository>()
             .AddScoped<RefundQueueService>();
         services.AddScoped<AdminPromotionRepository>().AddScoped<AdminPromotionService>();

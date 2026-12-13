@@ -142,6 +142,7 @@ export function decodeDeparture(r: Row): AdminDeparture {
     paidBookings: typeof r.paidBookings === "number" ? r.paidBookings : 0,
     paidTotal: typeof r.paidTotal === "number" ? r.paidTotal : 0,
     cancelReason: optStr(r, "cancelReason", R),
+    meetingPoint: optStr(r, "meetingPoint", R), meetingTime: optStr(r, "meetingTime", R),
   };
 }
 

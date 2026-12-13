@@ -1,5 +1,7 @@
+using System.Globalization;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
+using TravelHub.Api.Features.Bookings;
 
 namespace TravelHub.Api.Features.Admin.Departures;
 
@@ -10,6 +12,8 @@ public static class DepartureRules
     public const int MaxBulkSpanDays = 366;
     public const int MaxCapacity = 500;
     public const decimal MaxPrice = 1_000_000_000m;
+    public const int MaxMeetingPointLength = 255;
+    public const string MeetingTimeFormat = "HH:mm";
 
     /// <summary>A tour of N days returns on day N: a 3-day tour leaving on the 1st returns on the 3rd.</summary>
     public static DateOnly ReturnDate(DateOnly departure, int durationDays) =>
@@ -31,6 +35,23 @@ public static class DepartureRules
         errors.AddIf(input.InfantPrice > input.AdultPrice, "infantPrice", "Giá em bé không cao hơn giá người lớn.");
         return new ValidDepartureTerms(location, branch, capacity, minGuests, input.AdultPrice ?? 0, input.ChildPrice,
             input.InfantPrice, input.IsNonRefundable);
+    }
+
+    /// <summary>One line of text up to 255 characters, and a time written "HH:mm"; empty values clear them.</summary>
+    public static MeetingPlan Meeting(string? point, string? time, ValidationErrors errors)
+    {
+        var place = BookingRequestValidator.SingleLine(point);
+        errors.AddIf(place is { Length: > MaxMeetingPointLength }, "meetingPoint",
+            $"Điểm tập trung tối đa {MaxMeetingPointLength} ký tự.");
+        TimeOnly? at = null;
+        if (!string.IsNullOrWhiteSpace(time))
+        {
+            var valid = TimeOnly.TryParseExact(time.Trim(), MeetingTimeFormat, CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var parsed);
+            errors.AddIf(!valid, "meetingTime", "Giờ tập trung có dạng HH:mm, ví dụ 05:30.");
+            if (valid) at = parsed;
+        }
+        return new MeetingPlan(place, at);
     }
 
     /// <summary>Sales open only for a future day, as on the booking side (departure_date &gt; today).</summary>

@@ -3,6 +3,7 @@
 -- CHỈ DÙNG CHO DB LOCAL. DỮ LIỆU MÔ PHỎNG cho buổi demo, không phải khách hay đơn hàng thật.
 -- =============================================================================================================
 -- Tạo:
+--   - Điểm và giờ tập trung cho lịch check-in và lịch của DEMO-0010.
 --   - 4 khách demo: demo01…demo04@saihanh.example (tên miền dành riêng, không thuộc ai), tên "Khách Demo 0N",
 --     số điện thoại đầu 0123 (đầu số đã ngừng dùng). Mật khẩu chung KHÔNG ghi ở đây; file chỉ chứa hash PBKDF2
 --     tạo bằng PasswordHasher của ASP.NET Core (210.000 vòng, như AuthOptions.PasswordHashIterations).
@@ -10,16 +11,17 @@
 --     quanly.hn@saihanh.example (BRANCH_MANAGER), và 1 quản trị toàn quốc quantri@saihanh.example (ADMIN).
 --     Chỉ tạo khi chưa có; reset KHÔNG xóa vì audit_logs trỏ tới họ.
 --   - 3 mã giảm giá: DEMOGIAM10 (10%, tối đa 300.000 ₫), DEMO500K (giảm 500.000 ₫), DEMOFLASH15 (đã hết hạn).
---   - 9 đơn DEMO-0001…0009:
+--   - 10 đơn DEMO-0001…0010:
 --       0001 Đà Lạt, đã thanh toán            0002 Phú Quốc, đã thanh toán, dùng DEMOGIAM10
 --       0003 Hội An, hủy vì quá hạn giữ chỗ   0004 Hạ Long, đã thanh toán rồi hủy, đã hoàn tiền (trừ phí theo bậc)
 --       0005–0007 cùng chuyến Hạ Long – Cát Bà khởi hành NGÀY MAI, đã thanh toán, 6 khách: demo check-in;
 --                 khách đầu của 0005 ghi chú "Ăn chay", bé của 0006 ghi chú dị ứng (danh sách đoàn)
 --       0008 khách sạn, chờ đối tác xác nhận  0009 vé máy bay (báo giá thường), chờ đối tác xác nhận
+--       0010 Đà Lạt khởi hành sau 2 NGÀY, đã thanh toán: email nhắc trước khởi hành (tác vụ nền gửi khi backend chạy)
 --     Không có đơn đang giữ chỗ: hạn giữ chỗ 10 phút, nên tạo trực tiếp trên web lúc demo.
 -- Mọi ngày tính tương đối theo ngày Việt Nam lúc chạy (@today, không dùng CURDATE() vì đồng hồ MySQL chạy UTC: trước
 -- 7 giờ sáng giờ VN, CURDATE() vẫn là hôm qua):
---   check-in = @today + 1 · Hội An (hủy quá hạn) = +20 · khách sạn = +20…+22 · Đà Lạt, Hạ Long (hoàn tiền) = +25
+--   check-in = @today + 1 · nhắc khởi hành (DEMO-0010) = +2 · Hội An (hủy quá hạn) = +20 · khách sạn = +20…+22 · Đà Lạt, Hạ Long (hoàn tiền) = +25
 --   Phú Quốc = +30 · vé máy bay = chuyến báo giá thường đầu tiên từ +14.
 -- Lịch tour đúng ngày đó chưa có thì seed TẠO lịch mới (giá, nơi khởi hành, chi nhánh chép từ lịch gần nhất của
 -- tour) và ghi cancel_reason = '[DEMO] …' làm dấu để 000_reset_demo.sql xóa; đã có lịch thật đang mở thì dùng lịch
@@ -291,6 +293,7 @@ CALL demo_departure('SH-MN-004', 30, @dep_phuquoc);
 CALL demo_departure('SH-MT-002', 20, @dep_hoian);
 CALL demo_departure('SH-MB-003', 25, @dep_halong);
 CALL demo_departure('SH-MB-013', 1, @dep_checkin);
+CALL demo_departure('SH-MT-016', 2, @dep_reminder);
 CALL demo_tour_booking('DEMO-0001', @u1, @dep_dalat, 2, 0, 'paid', 3, NULL);
 CALL demo_tour_booking('DEMO-0002', @u2, @dep_phuquoc, 2, 1, 'paid', 2, @promo10);
 CALL demo_tour_booking('DEMO-0003', @u3, @dep_hoian, 2, 0, 'expired', 4, NULL);
@@ -298,6 +301,12 @@ CALL demo_tour_booking('DEMO-0004', @u4, @dep_halong, 2, 0, 'refunded', 5, NULL)
 CALL demo_tour_booking('DEMO-0005', @u1, @dep_checkin, 2, 0, 'paid', 6, NULL);
 CALL demo_tour_booking('DEMO-0006', @u4, @dep_checkin, 1, 1, 'paid', 5, NULL);
 CALL demo_tour_booking('DEMO-0007', @u3, @dep_checkin, 2, 0, 'paid', 4, NULL);
+CALL demo_tour_booking('DEMO-0010', @u2, @dep_reminder, 2, 0, 'paid', 1, NULL);
+-- Meeting point of the check-in and reminder trips (migration 025); other departures keep the "staff will call" text.
+UPDATE tour_departures SET meeting_point = 'Sảnh chính Nhà hát Lớn Hà Nội (mô phỏng)', meeting_time = '05:30:00'
+WHERE id = @dep_checkin;
+UPDATE tour_departures SET meeting_point = 'Cổng chính Công viên 23/9, Quận 1 (mô phỏng)', meeting_time = '06:00:00'
+WHERE id = @dep_reminder;
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- DEMO-0008: hotel, 1 room × 2 nights, waiting for the partner (awaiting_supplier, nothing promised).

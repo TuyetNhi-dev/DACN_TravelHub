@@ -7,6 +7,8 @@ public sealed class BookingOptions
     public const int DefaultTourHoldMinutes = 10;
     public const int DefaultDealHoldMinutes = 10;
     public const int DefaultHoldSweepSeconds = 30;
+    public const int DefaultReminderDaysBefore = 2;
+    public const int DefaultReminderSweepMinutes = 60;
 
     /// <summary>How long tour seats stay held before an unpaid order is cancelled. Computed on the server.</summary>
     public int TourHoldMinutes { get; set; } = DefaultTourHoldMinutes;
@@ -28,6 +30,17 @@ public sealed class BookingOptions
 
     public TimeSpan HoldSweep =>
         TimeSpan.FromSeconds(HoldSweepSeconds > 0 ? HoldSweepSeconds : DefaultHoldSweepSeconds);
+
+    /// <summary>Confirmed tour orders leaving within this many days (from tomorrow, Vietnam time) get a reminder.</summary>
+    public int ReminderDaysBefore { get; set; } = DefaultReminderDaysBefore;
+
+    /// <summary>How often the reminder job looks for orders to remind.</summary>
+    public int ReminderSweepMinutes { get; set; } = DefaultReminderSweepMinutes;
+
+    public int ReminderDays => ReminderDaysBefore > 0 ? ReminderDaysBefore : DefaultReminderDaysBefore;
+
+    public TimeSpan ReminderSweep =>
+        TimeSpan.FromMinutes(ReminderSweepMinutes > 0 ? ReminderSweepMinutes : DefaultReminderSweepMinutes);
 
     /// <summary>
     /// Fee for cancelling a paid tour, by days left before departure. Empty by default on purpose: the

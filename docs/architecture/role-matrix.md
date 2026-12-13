@@ -64,6 +64,8 @@ chi nhánh/khu vực được gán (ngoài phạm vi: 404). Nhân viên toàn qu
 | Xác nhận đối tác / từ chối / hoàn tất / hủy đơn chưa thanh toán | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Ghi chú nội bộ trên đơn, ghi số hóa đơn VAT | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Hủy đơn đã thanh toán, xử lý hoàn tiền (đã hoàn / thất bại) | — | — | — | ✓ phạm vi | ✓ |
+| Nhập điểm và giờ tập trung của lịch (form "Sửa" lịch) | — | — | — | ✓ phạm vi | ✓ |
+| "Gửi nhắc thử" email nhắc khởi hành (gửi tới email của chính mình) | — | — | — | — | ✓ |
 | Xem hàng đợi hoàn tiền | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Xem tour, lịch khởi hành | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Thêm/sửa/ẩn/nhân bản tour, ảnh, lịch trình, bao gồm | — | — | — | ✓ phạm vi | ✓ |

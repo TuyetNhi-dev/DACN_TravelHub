@@ -16,6 +16,9 @@ public static class BookingEmail
     private const string DateTimeFormat = "HH:mm dd/MM/yyyy";
     private const string TicketPathSuffix = "/ve";
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+    // Same simulated hotline as the site (frontend SITE_CONTACT, AssistantRules).
+    private const string SupportHotline = Assistant.AssistantRules.Hotline;
+    private const string SupportHours = Assistant.AssistantRules.HotlineHours;
 
     private sealed record Link(string Label, string Url);
 
@@ -93,6 +96,36 @@ public static class BookingEmail
             [.. Details(booking), ("Số tiền đã hoàn", Money(amount))],
             OwnerLinks(booking, customer, [new Link("Xem đơn", BookingUrl(booking, frontendBaseUrl))]),
             "Tiền có thể mất vài ngày làm việc để về tài khoản, tùy ngân hàng của bạn."));
+
+    /// <summary>
+    /// Sent once, a few days before a confirmed tour leaves: when and where to meet (or that staff will call), what
+    /// to bring, the hotline and the e-ticket. Passenger notes are never part of it.
+    /// </summary>
+    public static EmailMessage BuildDepartureReminder(BookingDetailDto booking, BookingCustomerDto customer,
+        ReminderTrip trip, string frontendBaseUrl)
+    {
+        var day = trip.DepartureDate.ToString(DateFormat, Vietnamese);
+        var bookingUrl = BookingUrl(booking, frontendBaseUrl);
+        var meetingTime = trip.MeetingTime?.ToString("HH:mm", Vietnamese);
+        List<(string Label, string Value)> rows =
+        [
+            ("Mã đơn", booking.Code), ("Tour", booking.Title), ("Ngày khởi hành", day),
+            ("Khởi hành từ", trip.DepartureFrom),
+            ("Điểm tập trung", trip.MeetingPoint ?? ReminderTrip.MeetingFallback),
+        ];
+        if (meetingTime is not null) rows.Add(("Giờ tập trung", $"{meetingTime} ngày {day}"));
+        if (booking.Passengers.Count > 0) rows.Add(("Số khách", booking.Passengers.Count.ToString(Vietnamese)));
+        rows.Add(("Hotline", $"{SupportHotline} ({SupportHours})"));
+        return Compose(customer, new Content(
+            $"Nhắc lịch: {booking.Title} khởi hành ngày {day}",
+            "Sắp tới ngày khởi hành",
+            $"Chuyến đi của đơn {booking.Code} khởi hành ngày {day}. Dưới đây là thông tin tập trung và giấy tờ cần mang.",
+            rows,
+            OwnerLinks(booking, customer, [new Link("Xem vé điện tử", bookingUrl + TicketPathSuffix),
+                new Link("Xem đơn", bookingUrl)]),
+            "Giấy tờ cần mang: căn cước công dân hoặc hộ chiếu còn hạn của từng khách; trẻ em mang giấy khai sinh "
+                + "(bản sao). Mang vé điện tử (mã QR) hoặc mã đơn để check-in. Có thay đổi, hãy gọi hotline."));
+    }
 
     /// <summary>
     /// The account holder always gets the email; on an order booked for someone else (đặt hộ) the contact gets it too,

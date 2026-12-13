@@ -94,6 +94,7 @@ Quy ước chung:
 | POST | `/api/admin/bookings/{id}/cancel` | Hủy đơn **chưa thanh toán** (mọi nhân viên trong phạm vi); ghế giữ được trả lại; gửi email báo hủy |
 | POST | `/api/admin/bookings/{id}/cancel-paid` | Hủy đơn **đã thanh toán** thay khách (BRANCH_MANAGER/ADMIN trong phạm vi; đơn khách sạn/vé cần phạm vi toàn quốc; STAFF 403). Body `{ refundAmount, reason }`: tour hoàn ít nhất theo bảng phí, tối đa 100%; khách sạn/vé 0 tới số đã trả; lý do 5–400 ký tự (nội bộ, không gửi khách). Chưa thanh toán hoặc đã tới ngày dùng dịch vụ: 409. Ghi `refunds` và `audit_logs`, gửi email báo hủy |
 | POST | `/api/admin/bookings/{id}/invoice` | Mọi nhân viên trong phạm vi ghi số hóa đơn VAT đã xuất trên phần mềm hóa đơn điện tử bên ngoài: `{ invoiceNumber }` (tối đa 50 ký tự). Chỉ đơn đã thanh toán và có yêu cầu hóa đơn, chưa ghi lần nào (409). Ghi `audit_logs` (`booking.invoice`). Danh sách `GET /api/admin/bookings?invoice=pending` lọc đơn chờ xuất hóa đơn |
+| POST | `/api/admin/bookings/{id}/reminder-preview` | "Gửi nhắc thử": chỉ ADMIN (người khác 403). Gửi email nhắc trước khởi hành của đơn tour này tới **email của admin đang đăng nhập** (tiêu đề có "[Thử]"), không gửi khách, không đặt `reminder_sent_at`. Ghi `audit_logs` (`booking.reminder_preview`). Đơn không phải tour 409; gửi email lỗi 503. Trả `{ sentTo }` |
 | GET | `/api/admin/stats` | Trang `/admin/thong-ke`, chỉ đọc. BRANCH_MANAGER (phạm vi quản lý) và ADMIN; STAFF nhận 403. Tham số `from`, `to` (ngày Việt Nam, gồm cả hai đầu; mặc định 30 ngày tới hôm nay; tối đa 400 ngày, sai thì 400), `serviceType` (`tour`, `hotel`, `flight`), `scope`. Trả thẻ số (doanh thu thuần, số đơn, đơn đã xác nhận, tỉ lệ hủy, giá trị TB đơn đã thanh toán) kèm kỳ trước cùng độ dài và % thay đổi (`null` khi kỳ trước bằng 0); doanh thu theo ngày (≤62 ngày) hoặc tháng; đơn theo trạng thái; tiền thu theo kênh; 10 tour thu nhiều nhất; lịch 14 ngày tới lấp đầy dưới 30%; tổng hoàn tiền đang chờ. Không trả tên, email hay số điện thoại khách. Cache 60 giây theo phạm vi và bộ lọc |
 | GET | `/api/admin/dashboard` | Dashboard theo phạm vi xem (`scope`). Có `underMinimum`: lịch `open`/`closed` khởi hành từ ngày mai tới 7 ngày tới (giờ VN) mà số khách của đơn **đã xác nhận hoặc hoàn tất** (người lớn + trẻ em) nhỏ hơn `min_guests`; đơn đang giữ chỗ chưa thanh toán không tính. Lọc theo chi nhánh điều hành, tối đa 30 dòng; `todo.departuresBelowMinimum` là số dòng này. `/api/admin/stats` trả cùng danh sách (`underMinimum`) theo phạm vi quản lý. Không tự hủy lịch: xử lý bằng "Chốt đoàn" hoặc "Hủy chuyến" ở trang lịch khởi hành |
 | GET | `/api/admin/refunds` | Hàng đợi hoàn tiền theo phạm vi (`scope`, `status`, `page`), khoản chờ hoàn xếp trước; `canResolve` cho biết người xem có đóng được khoản đó không |
@@ -104,6 +105,16 @@ khởi hành theo chi nhánh điều hành. Doanh thu thuần = tổng `payments
 thanh toán trùng hay trễ, trạng thái `refund_needed`, không bao giờ là doanh thu). Doanh thu có thể **âm** và được
 hiện đúng như vậy. Hạn chế: ngày hoàn là ngày tạo khoản hoàn (`refunds.created_at`), vì bảng chưa có cột ngày hoàn
 xong; khoản hoàn VNPAY/SePay được nhân viên xác nhận ở kỳ sau vẫn tính vào kỳ tạo yêu cầu.
+
+**Email nhắc trước khởi hành (migration 025).** Tác vụ nền `DepartureReminderJob` chạy lúc khởi động và mỗi
+`Booking:ReminderSweepMinutes` phút (mặc định 60): chọn đơn tour `confirmed` của lịch không bị hủy hay đã hoàn thành,
+ngày đi từ ngày mai tới hôm nay + `Booking:ReminderDaysBefore` (mặc định 2, giờ VN; nhắc bù nếu máy chủ từng tắt), và
+`booking_items.reminder_sent_at` còn trống. Mỗi đơn được "nhận" bằng `UPDATE … SET reminder_sent_at = now WHERE
+reminder_sent_at IS NULL` trước khi gửi (đúng một lần kể cả khi hai tiến trình chạy cùng lúc); gửi tới chủ tài khoản
+lỗi thì đặt lại NULL để lượt sau gửi lại; email người liên hệ (đặt hộ) lỗi chỉ ghi log. Nội dung: tour, ngày đi, nơi
+khởi hành, điểm và giờ tập trung (`tour_departures.meeting_point`, `meeting_time`; thiếu thì "Nhân viên sẽ liên hệ báo
+điểm đón"), số khách, hotline, giấy tờ cần mang, link vé điện tử. Không có ghi chú khách. `PUT
+/api/admin/departures/{id}` nhận thêm `meetingPoint` (tối đa 255 ký tự) và `meetingTime` (`HH:mm`); bỏ trống thì xóa.
 
 Hủy lịch khởi hành (`POST /api/admin/departures/{id}/status` với `cancelled`) đóng luôn mọi đơn của lịch trong cùng
 transaction: đơn giữ chỗ bị hủy, đơn đã thanh toán bị hủy và hoàn 100% (kể cả lịch giá ưu đãi), mỗi đơn một dòng
