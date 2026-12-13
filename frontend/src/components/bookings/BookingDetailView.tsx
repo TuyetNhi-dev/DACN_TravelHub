@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { departureStatusLabel } from "@/lib/booking/departure-status";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PASSENGER_LABELS, SERVICE_LABELS, itemStatusMeta } from "@/lib/booking/rules";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
@@ -55,11 +56,13 @@ function ContactPanel({ contact }: { contact: BookingContact }) {
 
 function BookingOverview({ booking }: { booking: BookingDetail }) {
   const meta = itemStatusMeta(booking.itemStatus);
+  const trip = departureStatusLabel(booking.departureStatus, booking.itemStatus);
   const hotel = booking.serviceType === "hotel";
   return (
     <section className="sh-panel">
       <div className="sh-booking-meta">
         <StatusBadge status={booking.itemStatus} />
+        {trip && <Badge tone={trip.tone}>{trip.text}</Badge>}
         <span>{SERVICE_LABELS[booking.serviceType]}</span>
         <span>Mã đơn <b>{booking.code}</b></span>
       </div>

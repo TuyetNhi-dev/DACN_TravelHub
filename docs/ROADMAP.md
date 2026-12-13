@@ -18,7 +18,7 @@ Cập nhật 13/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 | Tài khoản: đăng ký bằng mã email, đăng nhập Google; 5 tác nhân (Vãng lai, CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN) theo phạm vi chi nhánh, xem [role-matrix.md](architecture/role-matrix.md) | ✅ Xong |
 | Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
 | Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
-| Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | 🟡 Đang làm |
+| Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
 | DB: MySQL Docker local, migration 001–025, seed 001–013, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
 | Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | ⬜ Chưa làm |
 
@@ -82,7 +82,7 @@ Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 13 | Ghi chú đặc biệt từng khách (`feat/passenger-notes`) | Migration 025 (gộp cột của việc 13–16); dữ liệu nhạy cảm | ✅ Xong, đã merge 13/12/2026: ô "Ghi chú (ăn chay, dị ứng, sức khỏe…)" tùy chọn từng khách ở `/dat-tour` (tối đa 200 ký tự, server gộp một dòng), hiện ở Xác nhận, trang đơn, danh sách đoàn và cột "Ghi chú" của Excel; Excel chống công thức (CSV/formula injection); không vào email, thống kê, trợ lý. Chính sách riêng tư và bảo vệ dữ liệu ghi rõ dữ liệu nhạy cảm, tự nguyện, xóa cùng đơn. Migration 025 đã chạy DB local; seed demo ghi chú cho DEMO-0005, 0006 |
 | 14 | Lịch sắp đi chưa đủ khách (`feat/min-participants`) | Dùng lại `min_guests` (migration 015), không thêm cột | ✅ Xong, đã merge 13/12/2026: khung "Lịch sắp đi chưa đủ khách" trên `/admin` và `/admin/thong-ke` (7 ngày tới, lịch open/closed, chỉ đếm khách của đơn đã xác nhận, theo chi nhánh điều hành), link danh sách đoàn và trang lịch để Chốt đoàn / Hủy chuyến, không tự hủy; mục "Việc cần xử lý" dùng cùng số. `GET /api/tours/{id}` thêm `minGuests`; trang tour ghi "Cần tối thiểu N khách để khởi hành" (open, N > 1) hoặc "Đã chốt đoàn – chắc chắn khởi hành". Test DB: đơn giữ chỗ không tính, phạm vi chi nhánh, lịch đã chốt đoàn không báo. Chưa xem trên trình duyệt |
 | 15 | Email nhắc trước khởi hành (`feat/departure-reminder`) | Cột của migration 025 | ✅ Xong, đã merge 13/12/2026: tác vụ nền mỗi giờ (và lúc khởi động) gửi email nhắc cho đơn tour đã xác nhận khởi hành từ ngày mai tới hôm nay + `Booking:ReminderDaysBefore` (mặc định 2, giờ VN, có nhắc bù), lịch không bị hủy; đúng một lần nhờ `reminder_sent_at` + UPDATE có điều kiện, gửi lỗi tới chủ tài khoản thì không đánh dấu. Email: tour, ngày đi, điểm/giờ tập trung (admin nhập ở "Sửa" lịch; thiếu thì "Nhân viên sẽ liên hệ báo điểm đón"), hotline, giấy tờ, link vé; không có ghi chú khách. Nút "Gửi nhắc thử" (chỉ ADMIN, gửi tới email của admin, ghi audit, không đánh dấu). Test DB: hai lượt quét chạy cùng lúc chỉ gửi 1 email, gửi lỗi không đánh dấu. Seed demo DEMO-0010 (khởi hành sau 2 ngày). Chưa gửi thử email thật, chưa xem trên trình duyệt |
-| 16 | Khách thấy trạng thái lịch (`feat/departure-status-customer`) | Không đổi DB | ⬜ Chưa làm |
+| 16 | Khách thấy trạng thái lịch (`feat/departure-status-customer`) | Không đổi DB | ✅ Xong, đã merge 13/12/2026: `GET /api/bookings/me` và `/api/bookings/{id}` thêm `departureStatus`; một hàm dùng chung `departureStatusLabel` (có test) hiện "Đã chốt đoàn", "Đang diễn ra", "Chuyến đi đã hoàn tất" ở "Đơn của tôi" và trang đơn, chỉ khi đơn đã xác nhận hoặc hoàn tất. Seed demo DEMO-0011…0013 trên ba lịch `[DEMO]` riêng (reset xóa được); đã thử chuỗi 000 → 001 → 002 → 002 rồi reset trên DB local và khôi phục bản sao lưu. Chưa xem trên trình duyệt |
 
 **Phân công**
 
@@ -110,7 +110,8 @@ viền focus khi dùng bàn phím) và `feat/back-to-top` (nút "Lên đầu tra
 và `fix/search-ring-all` (áp dụng cho mọi ô tìm kiếm phía khách).
 
 **Nhánh (13/12/2026):** `feat/nearby-departures`, `chore/legal-notice`, `feat/admin-stats` đã merge vào `main`.
-Việc 13 (`feat/passenger-notes`), 14 (`feat/min-participants`) và 15 (`feat/departure-reminder`) đã merge.
+Việc 13–16 (`feat/passenger-notes`, `feat/min-participants`, `feat/departure-reminder`,
+`feat/departure-status-customer`) đã merge. Không còn nhánh nào chưa merge.
 
 ---
 
