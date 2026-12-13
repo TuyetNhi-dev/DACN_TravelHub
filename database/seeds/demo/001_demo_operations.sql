@@ -13,7 +13,8 @@
 --   - 9 đơn DEMO-0001…0009:
 --       0001 Đà Lạt, đã thanh toán            0002 Phú Quốc, đã thanh toán, dùng DEMOGIAM10
 --       0003 Hội An, hủy vì quá hạn giữ chỗ   0004 Hạ Long, đã thanh toán rồi hủy, đã hoàn tiền (trừ phí theo bậc)
---       0005–0007 cùng chuyến Hạ Long – Cát Bà khởi hành NGÀY MAI, đã thanh toán, 6 khách: demo check-in
+--       0005–0007 cùng chuyến Hạ Long – Cát Bà khởi hành NGÀY MAI, đã thanh toán, 6 khách: demo check-in;
+--                 khách đầu của 0005 ghi chú "Ăn chay", bé của 0006 ghi chú dị ứng (danh sách đoàn)
 --       0008 khách sạn, chờ đối tác xác nhận  0009 vé máy bay (báo giá thường), chờ đối tác xác nhận
 --     Không có đơn đang giữ chỗ: hạn giữ chỗ 10 phút, nên tạo trực tiếp trên web lúc demo.
 -- Mọi ngày tính tương đối theo ngày Việt Nam lúc chạy (@today, không dùng CURDATE() vì đồng hồ MySQL chạy UTC: trước
@@ -24,7 +25,7 @@
 -- tour) và ghi cancel_reason = '[DEMO] …' làm dấu để 000_reset_demo.sql xóa; đã có lịch thật đang mở thì dùng lịch
 -- đó (reset không xóa lịch thật). Mọi đơn tour dùng tour CÓ ẢNH. Sáng ngày demo: chạy 000_reset_demo.sql rồi file này.
 --
--- Cần trước: migrations 001–022, seeds 001–010.
+-- Cần trước: migrations 001–025, seeds 001–010.
 --   docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' \
 --     < database/seeds/demo/001_demo_operations.sql
 
@@ -147,13 +148,16 @@ BEGIN
 
   -- The customer travels first; companions and children get clearly simulated names.
   WHILE v_n <= v_seats DO
-    INSERT INTO booking_passengers (booking_item_id, full_name, passenger_type, birth_date)
+    INSERT INTO booking_passengers (booking_item_id, full_name, passenger_type, birth_date, note)
     VALUES (v_item,
       CASE WHEN v_n = 1 THEN v_name
            WHEN v_n <= p_adults THEN CONCAT('Người đi cùng ', RIGHT(p_code, 2), '-', v_n)
            ELSE CONCAT('Bé Demo ', RIGHT(p_code, 2), '-', v_n) END,
       IF(v_n <= p_adults, 'adult', 'child'),
-      IF(v_n <= p_adults, NULL, v_start - INTERVAL 8 YEAR));
+      IF(v_n <= p_adults, NULL, v_start - INTERVAL 8 YEAR),
+      -- Special-need notes for the group list of the check-in trip (migration 025).
+      CASE WHEN p_code = 'DEMO-0005' AND v_n = 1 THEN 'Ăn chay'
+           WHEN p_code = 'DEMO-0006' AND v_n = 2 THEN 'Dị ứng hải sản, bé có mang thuốc theo' ELSE NULL END);
     SET v_n = v_n + 1;
   END WHILE;
 

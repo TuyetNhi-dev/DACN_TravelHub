@@ -17,6 +17,8 @@ export const PASSENGER_LABELS: Record<PassengerType, string> = {
 };
 /** Same as BookingLimits.InfantMaxAgeYears: an infant is under this age on the departure date. */
 export const INFANT_MAX_AGE_YEARS = 2;
+/** Same limit as BookingLimits.MaxPassengerNoteLength (booking_passengers.note). */
+export const MAX_PASSENGER_NOTE_LENGTH = 200;
 
 export type StatusTone = "info" | "warning" | "success" | "danger" | "neutral";
 
@@ -120,7 +122,9 @@ export function nameIssue(name: string): string | null {
 
 export function passengersIssue(passengers: PassengerInput[]): string | null {
   const index = passengers.findIndex(passenger => nameIssue(passenger.fullName));
-  return index < 0 ? null : `Vui lòng nhập họ tên hợp lệ cho khách thứ ${index + 1}.`;
+  if (index >= 0) return `Vui lòng nhập họ tên hợp lệ cho khách thứ ${index + 1}.`;
+  const long = passengers.findIndex(passenger => (passenger.note?.trim().length ?? 0) > MAX_PASSENGER_NOTE_LENGTH);
+  return long < 0 ? null : `Ghi chú của khách thứ ${long + 1} tối đa ${MAX_PASSENGER_NOTE_LENGTH} ký tự.`;
 }
 
 /**
@@ -139,5 +143,7 @@ export function infantBirthIssue(passengers: PassengerInput[], departureDate: st
 }
 
 export function trimPassengers(passengers: PassengerInput[]): PassengerInput[] {
-  return passengers.map(passenger => ({ ...passenger, fullName: passenger.fullName.trim() }));
+  return passengers.map(passenger => ({
+    ...passenger, fullName: passenger.fullName.trim(), note: passenger.note?.trim() || null,
+  }));
 }

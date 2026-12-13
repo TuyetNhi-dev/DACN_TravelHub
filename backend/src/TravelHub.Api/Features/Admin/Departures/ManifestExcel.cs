@@ -13,8 +13,12 @@ public static class ManifestExcel
     public const double MaxColumnWidth = 40;
 
     public static readonly string[] Columns =
-        ["STT", "Mã đơn", "Họ tên hành khách", "Loại khách", "Ngày sinh", "Người liên hệ", "Điện thoại", "Email",
-            "Trạng thái thanh toán"];
+        ["STT", "Mã đơn", "Họ tên hành khách", "Loại khách", "Ngày sinh", "Ghi chú", "Người liên hệ", "Điện thoại",
+            "Email", "Trạng thái thanh toán"];
+
+    // A cell starting with one of these is read as a formula by Excel, LibreOffice or Google Sheets (CSV/formula
+    // injection, OWASP); names, notes and emails are typed by customers.
+    private static readonly char[] FormulaStarts = ['=', '+', '-', '@', '\t', '\r', '\n'];
 
     private static readonly IReadOnlyDictionary<string, string> PassengerTypes = new Dictionary<string, string>
     {
@@ -53,20 +57,29 @@ public static class ManifestExcel
         $"SH-{departure.TourCode}-{departure.DepartureDate:yyyy-MM-dd}.xlsx";
 
     /// <summary>One line per named passenger; an order without names still gets a line with its head count.</summary>
-    private static IEnumerable<(ManifestBookingDto Booking, string Name, string Type, DateOnly? Birth)> Lines(
-        ManifestDto manifest) => manifest.Bookings.SelectMany(b => b.Passengers.Count > 0
-        ? b.Passengers.Select(p => (b, p.FullName, PassengerTypes.GetValueOrDefault(p.Type, p.Type), p.BirthDate))
-        : [(b, $"(chưa có tên – {b.Adults} người lớn, {b.Children} trẻ em, {b.Infants} em bé)", "", (DateOnly?)null)]);
+    private static IEnumerable<ManifestLine> Lines(ManifestDto manifest) =>
+        manifest.Bookings.SelectMany(b => b.Passengers.Count > 0
+            ? b.Passengers.Select(p =>
+                new ManifestLine(b, p.FullName, PassengerTypes.GetValueOrDefault(p.Type, p.Type), p.BirthDate, p.Note))
+            : [new ManifestLine(b, $"(chưa có tên – {b.Adults} người lớn, {b.Children} trẻ em, {b.Infants} em bé)",
+                "", null, null)]);
 
-    private static void WriteRow(IXLWorksheet sheet, int row, int number,
-        (ManifestBookingDto Booking, string Name, string Type, DateOnly? Birth) line)
+    private static void WriteRow(IXLWorksheet sheet, int row, int number, ManifestLine line)
     {
         var b = line.Booking;
         string[] values = [number.ToString(CultureInfo.InvariantCulture), b.Code, line.Name, line.Type,
-            line.Birth is { } birth ? Day(birth) : "", b.ContactName, b.ContactPhone ?? "", b.ContactEmail,
-            Statuses.GetValueOrDefault(b.Status, b.Status)];
-        for (var c = 0; c < values.Length; c++) sheet.Cell(row, c + 1).Value = values[c];
+            line.Birth is { } birth ? Day(birth) : "", line.Note ?? "", b.ContactName, b.ContactPhone ?? "",
+            b.ContactEmail, Statuses.GetValueOrDefault(b.Status, b.Status)];
+        for (var c = 0; c < values.Length; c++) sheet.Cell(row, c + 1).Value = SafeText(values[c]);
     }
+
+    /// <summary>Text that no spreadsheet will run: a leading formula character gets an apostrophe in front (ClosedXML
+    /// stores it as Excel's quote prefix, so the cell is text).</summary>
+    public static string SafeText(string value) =>
+        value.Length > 0 && FormulaStarts.Contains(value[0]) ? "'" + value : value;
+
+    private sealed record ManifestLine(ManifestBookingDto Booking, string Name, string Type, DateOnly? Birth,
+        string? Note);
 
     private static string Day(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 }

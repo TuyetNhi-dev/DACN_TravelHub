@@ -1,6 +1,8 @@
 namespace TravelHub.Api.Features.Bookings;
 
-public sealed record PassengerInput(string? FullName, string? PassengerType, DateOnly? BirthDate);
+/// <param name="Note">Optional special need (diet, allergy, health), at most 200 characters. Sensitive: shown only on
+/// the customer's order and the group list, never in emails, statistics or the assistant.</param>
+public sealed record PassengerInput(string? FullName, string? PassengerType, DateOnly? BirthDate, string? Note = null);
 
 /// <param name="InfantCount">Optional for older clients; infants need a birth date in Passengers.</param>
 public sealed record CreateTourBookingRequest(string? DepartureId, int AdultCount, int ChildCount,
@@ -32,7 +34,7 @@ public sealed record BookingContactDto(string FullName, string Phone, string? Em
 
 public sealed record PriceLineDto(string Label, int Quantity, decimal UnitPrice, decimal Amount);
 
-public sealed record PassengerDto(string FullName, string PassengerType, DateOnly? BirthDate);
+public sealed record PassengerDto(string FullName, string PassengerType, DateOnly? BirthDate, string? Note = null);
 
 public sealed record BookingCustomerDto(string Id, string FullName, string Email, string? Phone);
 

@@ -3,7 +3,7 @@ using TravelHub.Api.Data;
 
 namespace TravelHub.Api.Features.Admin.Departures;
 
-public sealed record ManifestPassengerDto(string FullName, string Type, DateOnly? BirthDate);
+public sealed record ManifestPassengerDto(string FullName, string Type, DateOnly? BirthDate, string? Note = null);
 
 public sealed record ManifestBookingDto(string BookingId, string Code, string Status, string ContactName,
     string? ContactPhone, string ContactEmail, int Adults, int Children,
@@ -46,7 +46,7 @@ public sealed class ManifestRepository(MySqlConnectionFactory connections)
         MySqlConnection connection, ulong departureId, CancellationToken ct)
     {
         await using var command = new MySqlCommand("""
-            SELECT p.booking_item_id, p.full_name, p.passenger_type, p.birth_date
+            SELECT p.booking_item_id, p.full_name, p.passenger_type, p.birth_date, p.note
             FROM booking_passengers p JOIN tour_booking_details td ON td.booking_item_id = p.booking_item_id
             WHERE td.tour_departure_id = @id
             ORDER BY p.id
@@ -54,7 +54,7 @@ public sealed class ManifestRepository(MySqlConnectionFactory connections)
         command.Parameters.AddWithValue("@id", departureId);
         var rows = await command.ReadAllAsync(r => (Item: r.GetUInt64("booking_item_id"),
             Passenger: new ManifestPassengerDto(r.GetString("full_name"), r.GetString("passenger_type"),
-                r.GetNullableDateOnly("birth_date"))), ct);
+                r.GetNullableDateOnly("birth_date"), r.GetNullableString("note"))), ct);
         return rows.GroupBy(row => row.Item).ToDictionary(g => g.Key, g => g.Select(row => row.Passenger).ToList());
     }
 }

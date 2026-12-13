@@ -55,6 +55,7 @@ function PassengerList({ booking }: { booking: ManifestBooking }) {
             {passengerTypeLabel(passenger.type)}
             {passenger.birthDate && ` · sinh ${formatDate(passenger.birthDate)}`}
           </small>
+          {passenger.note && <small className="adm-passenger-note">Ghi chú: {passenger.note}</small>}
         </li>
       ))}
     </ol>

@@ -272,8 +272,8 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     public async Task InsertPassengersAsync(ulong itemId, IEnumerable<ValidPassenger> passengers, CancellationToken ct)
     {
         await using var command = Command("""
-            INSERT INTO booking_passengers (booking_item_id, full_name, passenger_type, birth_date)
-            VALUES (@item, @name, @type, @birthDate)
+            INSERT INTO booking_passengers (booking_item_id, full_name, passenger_type, birth_date, note)
+            VALUES (@item, @name, @type, @birthDate, @note)
             """);
         foreach (var passenger in passengers)
         {
@@ -282,6 +282,7 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
             command.Parameters.AddWithValue("@name", passenger.FullName);
             command.Parameters.AddWithValue("@type", passenger.PassengerType);
             command.Parameters.AddWithValue("@birthDate", passenger.BirthDate);
+            command.Parameters.AddWithValue("@note", passenger.Note);
             await command.ExecuteNonQueryAsync(ct);
         }
     }

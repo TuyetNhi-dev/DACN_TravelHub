@@ -54,7 +54,7 @@ export function CheckoutInfoStep(props: CheckoutInfoStepProps) {
     <form className="sh-form" onSubmit={handleSubmit} noValidate>
       <section className="sh-panel" aria-labelledby="checkout-travellers-title">
         <h2 id="checkout-travellers-title">Thông tin khách</h2>
-        <PassengerFields passengers={draft.passengers} idPrefix="checkout-passenger"
+        <PassengerFields passengers={draft.passengers} idPrefix="checkout-passenger" withNote
           onChange={passengers => onDraftChange({ ...draft, passengers })} />
       </section>
       <CheckoutContactFields contact={draft.contact} account={account}

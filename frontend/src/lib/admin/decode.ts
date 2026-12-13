@@ -139,6 +139,7 @@ const manifestBooking = (b: Row): ManifestBooking => ({
   infants: num(b, "infants", R),
   passengers: list(b.passengers, p => ({
     fullName: str(p, "fullName", R), type: str(p, "type", R), birthDate: optIsoDate(p, "birthDate", R),
+    note: optStr(p, "note", R),
   }), R),
 });
 

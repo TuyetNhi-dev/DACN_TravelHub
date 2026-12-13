@@ -13,7 +13,10 @@ public sealed class BookingEmailTests
         "7", "SH261201ABC", serviceType, "pending", "pending", "Đà Lạt 3N2Đ", null,
         new DateOnly(2026, 12, 20), null, 3_980_000m, 0m, 3_980_000m, null, null,
         HoldUtc.AddMinutes(-10), HoldUtc, new DateTime(2026, 12, 1, 3, 5, 0, DateTimeKind.Utc),
-        [], [new PassengerDto("A", "adult", null), new PassengerDto("B", "adult", null)], null, false, true);
+        [], [new PassengerDto("A", "adult", null, SecretNote), new PassengerDto("B", "adult", null)], null, false, true);
+
+    // Special needs are sensitive: no email may carry them.
+    private const string SecretNote = "Dị ứng hải sản nặng";
 
     [Fact]
     public void Hold_email_states_deadline_in_vietnam_time_amount_and_payment_link()
@@ -25,6 +28,20 @@ public sealed class BookingEmailTests
         Assert.Contains("3.980.000 ₫", mail.TextBody);
         Assert.Contains("Số khách: 2", mail.TextBody);
         Assert.Contains("https://saihanh.example/don-hang/7", mail.TextBody);
+    }
+
+    [Fact]
+    public void No_booking_email_carries_a_passenger_note()
+    {
+        var booking = Booking();
+        var mails = new[]
+        {
+            BookingEmail.BuildHoldCreated(booking, Customer, HoldUtc, BaseUrl),
+            BookingEmail.BuildPaymentReceived(booking, Customer, BaseUrl),
+            BookingEmail.BuildCancelled(booking, Customer, 100_000m, "Lý do", BaseUrl),
+            BookingEmail.BuildRefundCompleted(booking, Customer, 100_000m, BaseUrl),
+        };
+        Assert.All(mails, mail => Assert.DoesNotContain(SecretNote, mail.TextBody + mail.HtmlBody + mail.Subject));
     }
 
     [Fact]

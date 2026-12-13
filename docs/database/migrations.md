@@ -197,6 +197,7 @@ Script kiểm tra 002–023 (001 là nền, có thì mới chạy được các 
 | 022 | Sáu cột `bookings.invoice_*` (thông tin hóa đơn VAT, số và ngày xuất) |
 | 023 | Cột `locations.latitude`, `longitude` |
 | 024 | Index `payments (status, paid_at)`, `refunds (status, created_at)`, `bookings (created_at)` cho trang Thống kê |
+| 025 | Cột `booking_passengers.note`, `tour_departures.meeting_point`, `meeting_time`, `booking_items.reminder_sent_at`; index `booking_items (status, reminder_sent_at)` |
 
 Kiểm tra seed: `SELECT COUNT(*) FROM tours;` (seed 002 và 005 cho 70 tour) và
 `SELECT code FROM roles ORDER BY code;` (seed 001 cho `ADMIN`, `CUSTOMER`, `STAFF`).

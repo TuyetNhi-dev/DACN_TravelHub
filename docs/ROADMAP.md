@@ -7,8 +7,22 @@
 
 ## Trạng thái hiện tại
 
-| Việc | Trạng thái |
+Cập nhật 13/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới.
+
+| Phần | Trạng thái |
 |---|---|
+| Tour: tìm, lọc, sắp xếp ở server; lịch âm và ngày lễ; thời tiết; bản đồ lộ trình; gợi ý tour (9.3, theo ngân sách) | ✅ Xong |
+| Đặt tour `/dat-tour`: giữ chỗ 10 phút bằng UPDATE có điều kiện, tác vụ nền trả chỗ đúng 1 lần, giá do server tính, gợi ý lịch gần khi hết chỗ | ✅ Xong |
+| Khách sạn, vé máy bay: báo giá của đối tác, chờ nhân viên xác nhận; vé deal có quỹ ghế, giữ ghế như tour | ✅ Xong |
+| Thanh toán: mô phỏng (mặc định), VNPAY sandbox (đã chạy thử), SePay (code xong, chưa chạy sandbox thật) | ✅ / 🟡 SePay |
+| Tài khoản: đăng ký bằng mã email, đăng nhập Google; 5 tác nhân (Vãng lai, CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN) theo phạm vi chi nhánh, xem [role-matrix.md](architecture/role-matrix.md) | ✅ Xong |
+| Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
+| Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
+| Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | 🟡 Đang làm |
+| DB: MySQL Docker local, migration 001–025, seed 001–013, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
+| Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | ⬜ Chưa làm |
+
+---|---|
 | Schema nền + seed tour (20 tour seasonal) | ✅ Xong |
 | Giữ chỗ tour 10 phút — atomic UPDATE chống oversell | ✅ Xong |
 | TourHoldExpiryJob — trả ghế đúng 1 lần có FOR UPDATE | ✅ Xong |
@@ -65,6 +79,10 @@ Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 10 | Gợi ý lịch gần nhất khi lịch đã chọn hết chỗ hoặc không đủ chỗ (`feat/nearby-departures`) | Không thêm endpoint: lấy từ lịch trong `GET /api/tours/{id}`; không có lịch gần thì dùng gợi ý 9.3 | ✅ Xong, đã merge 13/12/2026: trang tour và `/dat-tour` hiện lý do và tối đa 3 lịch cùng tour (±30 ngày, gần ngày nhất trước) còn đủ chỗ, bấm để chọn, giữ số khách; 409 khi bấm "Xác nhận & thanh toán" thì tải lại số chỗ và hiện cùng khối; bản nháp đặt tour lưu theo tour. Kịch bản demo bước 3b, FAQ `het-cho`. Chưa xem trên trình duyệt |
 | 11 | Ghi chú pháp lý (`chore/legal-notice`) | Không ghi giấy phép, mã số thuế hay số đăng ký Bộ Công Thương giả; không đổi email | ✅ Xong, đã merge 13/12/2026: dòng "Đồ án chuyên ngành – sinh viên HUTECH…" ở footer, phiếu xác nhận in và vé điện tử; trang Về chúng tôi thêm mục "Nếu vận hành thật, SàiHành cần"; Chính sách riêng tư thêm bản nháp đặt tour (sessionStorage) và trợ lý Hành (gửi tin nhắn tới Gemini, không lưu) |
 | 12 | Trang thống kê admin `/admin/thong-ke` (`feat/admin-stats`) | Chỉ BRANCH_MANAGER và ADMIN (STAFF 403); migration 024 chỉ thêm index | ✅ Xong, đã merge 13/12/2026: `GET /api/admin/stats` (doanh thu thuần = thu − hoàn, có thể âm; so với kỳ trước; theo ngày/tháng; theo trạng thái, kênh thanh toán; top tour; lịch 14 ngày tới dưới 30%; hoàn tiền chờ), trang có bộ lọc 7/30/90 ngày, khoảng ngày, dịch vụ, biểu đồ SVG kèm bảng số liệu, menu "Thống kê". Migration 024 và seed `002_demo_stats.sql` đã chạy DB local (đã thử chuỗi 000 → 001 → 002 → chạy lại 002). Test DB doanh thu (hoàn tiền, thanh toán trùng, phạm vi chi nhánh) qua với `SAIHANH_DB_TESTS=1`. Hạn chế: ngày hoàn = ngày tạo khoản hoàn. Kịch bản demo bước 10–11. Chưa xem trên trình duyệt |
+| 13 | Ghi chú đặc biệt từng khách (`feat/passenger-notes`) | Migration 025 (gộp cột của việc 13–16); dữ liệu nhạy cảm | 🟡 Code xong 13/12/2026, chưa merge: ô "Ghi chú (ăn chay, dị ứng, sức khỏe…)" tùy chọn từng khách ở `/dat-tour` (tối đa 200 ký tự, server gộp một dòng), hiện ở Xác nhận, trang đơn, danh sách đoàn và cột "Ghi chú" của Excel; Excel chống công thức (CSV/formula injection); không vào email, thống kê, trợ lý. Chính sách riêng tư và bảo vệ dữ liệu ghi rõ dữ liệu nhạy cảm, tự nguyện, xóa cùng đơn. Migration 025 đã chạy DB local; seed demo ghi chú cho DEMO-0005, 0006 |
+| 14 | Lịch sắp đi chưa đủ khách (`feat/min-participants`) | Dùng lại `min_guests` (migration 015) | ⬜ Chưa làm |
+| 15 | Email nhắc trước khởi hành (`feat/departure-reminder`) | Cột của migration 025 | ⬜ Chưa làm |
+| 16 | Khách thấy trạng thái lịch (`feat/departure-status-customer`) | Không đổi DB | ⬜ Chưa làm |
 
 **Phân công**
 
@@ -91,8 +109,8 @@ Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 viền focus khi dùng bàn phím) và `feat/back-to-top` (nút "Lên đầu trang"); sau đó thêm `fix/search-ring-specificity`
 và `fix/search-ring-all` (áp dụng cho mọi ô tìm kiếm phía khách).
 
-**Nhánh (13/12/2026):** mọi nhánh đã merge vào `main` (`feat/nearby-departures`, `chore/legal-notice`,
-`feat/admin-stats`). Không còn nhánh nào chưa merge.
+**Nhánh (13/12/2026):** `feat/nearby-departures`, `chore/legal-notice`, `feat/admin-stats` đã merge vào `main`.
+Đang làm: `feat/passenger-notes` (việc 13, chưa merge).
 
 ---
 

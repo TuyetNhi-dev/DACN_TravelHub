@@ -126,6 +126,8 @@ export interface ManifestPassenger {
   fullName: string;
   type: string;
   birthDate: string | null;
+  /** Special need typed by the customer (sensitive: staff of this departure only). */
+  note: string | null;
 }
 
 export interface ManifestBooking {

@@ -24,6 +24,7 @@ export function BookingDetailView({ booking, actions }: BookingDetailViewProps) 
               <li key={`${passenger.fullName}-${index}`}>
                 {passenger.fullName} · {PASSENGER_LABELS[passenger.passengerType]}
                 {passenger.birthDate && ` · sinh ngày ${formatDate(passenger.birthDate)}`}
+                {passenger.note && <small className="sh-passenger-note-text">Ghi chú: {passenger.note}</small>}
               </li>
             ))}
           </ol>

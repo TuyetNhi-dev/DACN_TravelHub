@@ -185,14 +185,23 @@ docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroo
 Ghi vào bảng thứ tự trong [database/migrations.md](database/migrations.md).
 
 ### 6.2. Thứ tự hiện tại
-Migration 001–024, seed 001–013, seed demo `database/seeds/demo/000` → `001` → `002`.
+Migration 001–025, seed 001–013, seed demo `database/seeds/demo/000` → `001` → `002`.
 
-**Máy đã cài từ trước** (DB tạo trước ngày 13/12/2026) phải chạy tay migration 024 (chỉ thêm index cho trang Thống
-kê), sau khi sao lưu (mục 6.3). Máy mới không cần: `init-db.sh` tự chạy.
+**Máy đã cài từ trước** phải chạy tay các migration mới, theo thứ tự, sau khi sao lưu (mục 6.3). Máy mới không cần:
+`init-db.sh` tự chạy.
+
+| Migration | Thêm gì | Thiếu thì |
+|---|---|---|
+| 024 | Index cho trang Thống kê | Trang Thống kê chậm hơn, vẫn chạy |
+| 025 | Ghi chú từng khách, điểm/giờ tập trung của lịch, mốc đã gửi email nhắc | **Đặt tour lỗi** (backend ghi cột `booking_passengers.note`) |
 
 ```bash
 docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' < database/migrations/024_stats_indexes.sql
+docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' < database/migrations/025_tour_operations.sql
 ```
+
+Chạy tay câu SQL có chữ tiếng Việt thì thêm `--default-character-set=utf8mb4` cho lệnh `mysql`, nếu không chữ bị lưu
+sai mã (file seed và migration đã có `SET NAMES utf8mb4`).
 
 ### 6.3. Sao lưu và khôi phục
 
