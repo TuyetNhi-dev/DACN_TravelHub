@@ -31,30 +31,59 @@ public sealed class BookingEmailNotifier(
         SendAsync(bookingId, "refund", (booking, customer, baseUrl) =>
             BookingEmail.BuildRefundCompleted(booking, customer, amount, baseUrl), ct);
 
-    private async Task SendAsync(ulong bookingId, string kind,
+    /// <summary>True when the account holder's email went out (the reminder job marks the order on that).</summary>
+    public Task<bool> SendDepartureReminderAsync(ulong bookingId, ReminderTrip trip, CancellationToken ct) =>
+        SendAsync(bookingId, "reminder", (booking, customer, baseUrl) =>
+            BookingEmail.BuildDepartureReminder(booking, customer, trip, baseUrl), ct);
+
+    /// <summary>
+    /// Admin "Gửi nhắc thử": the reminder the account holder would get, sent to the admin's own address only and
+    /// marked as a test. Nothing on the order changes.
+    /// </summary>
+    public async Task<bool> SendReminderPreviewAsync(ulong bookingId, ReminderTrip trip, string toEmail,
+        string toName, CancellationToken ct)
+    {
+        var booking = await LoadAsync(bookingId, ct);
+        if (booking?.Customer is not { } owner) return false;
+        var mail = BookingEmail.BuildDepartureReminder(booking, owner, trip, options.Value.FrontendBaseUrl);
+        return await sender.SendAsync(mail with { ToAddress = toEmail, ToName = toName, Subject = "[Thử] " + mail.Subject },
+            ct);
+    }
+
+    /// <returns>Whether the account holder's email was sent; the đặt hộ contact's result is only logged.</returns>
+    private async Task<bool> SendAsync(ulong bookingId, string kind,
         Func<BookingDetailDto, BookingCustomerDto, string, EmailMessage?> build, CancellationToken ct)
     {
         try
         {
-            var row = await repository.FindDetailAsync(bookingId, ct);
-            var booking = row is null ? null : BookingMapper.ToDetail(row, false, false, includeCustomer: true);
+            var booking = await LoadAsync(bookingId, ct);
             if (booking?.Customer is not { } owner)
             {
                 logger.LogWarning("Booking {Kind} email for booking {BookingId} was not sent", kind, bookingId);
-                return;
+                return false;
             }
+            var ownerSent = false;
             foreach (var recipient in BookingEmail.Recipients(owner, booking.Contact))
             {
                 var message = build(booking, recipient, options.Value.FrontendBaseUrl);
                 // One failed address must not stop the other one; neither address is logged.
-                if (message is null || !await sender.SendAsync(message, ct))
-                    logger.LogWarning("Booking {Kind} email for booking {BookingId} was not sent", kind, bookingId);
+                var sent = message is not null && await sender.SendAsync(message, ct);
+                if (!sent) logger.LogWarning("Booking {Kind} email for booking {BookingId} was not sent", kind, bookingId);
+                if (ReferenceEquals(recipient, owner)) ownerSent = sent;
             }
+            return ownerSent;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // The order is already committed; failing the request now would make the customer retry and double-book.
             logger.LogError(ex, "Booking {Kind} email for booking {BookingId} failed", kind, bookingId);
+            return false;
         }
+    }
+
+    private async Task<BookingDetailDto?> LoadAsync(ulong bookingId, CancellationToken ct)
+    {
+        var row = await repository.FindDetailAsync(bookingId, ct);
+        return row is null ? null : BookingMapper.ToDetail(row, false, false, includeCustomer: true);
     }
 }

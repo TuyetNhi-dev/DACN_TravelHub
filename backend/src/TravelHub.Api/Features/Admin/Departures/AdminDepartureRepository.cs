@@ -16,7 +16,7 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         SELECT d.id, d.tour_id, t.code AS tour_code, t.title AS tour_title, d.operating_branch_id,
             b.name AS branch_name, d.departure_location_id, l.name AS departure_from, d.departure_date, d.return_date,
             d.capacity, d.reserved_seats, d.min_guests, d.adult_price, d.child_price, d.status, d.cancel_reason,
-            d.infant_price, d.is_non_refundable,
+            d.infant_price, d.is_non_refundable, d.meeting_point, d.meeting_time,
             (SELECT COUNT(*) FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
              WHERE td.tour_departure_id = d.id AND i.status NOT IN ('cancelled', 'failed')) AS active_bookings,
             (SELECT COUNT(*) FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
@@ -89,17 +89,19 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         }, ct);
 
     /// <summary>False when the new capacity is below the seats already reserved (checked in the same UPDATE).</summary>
-    public Task<bool> UpdateAsync(ulong id, ValidDepartureTerms terms, AuditEntry audit, CancellationToken ct) =>
+    public Task<bool> UpdateAsync(ulong id, ValidDepartureTerms terms, MeetingPlan meeting, AuditEntry audit,
+        CancellationToken ct) =>
         connections.InTransactionAsync(async tx =>
         {
             var rows = await tx.ExecuteAsync("""
                 UPDATE tour_departures SET operating_branch_id = @branch, capacity = @capacity, min_guests = @min,
                     adult_price = @adult, child_price = @child, infant_price = @infant,
-                    is_non_refundable = @nonRefundable
+                    is_non_refundable = @nonRefundable, meeting_point = @meetingPoint, meeting_time = @meetingTime
                 WHERE id = @id AND reserved_seats <= @capacity
                 """, ct, ("@branch", terms.OperatingBranchId), ("@capacity", terms.Capacity),
                 ("@min", terms.MinGuests), ("@adult", terms.AdultPrice), ("@child", terms.ChildPrice),
-                ("@infant", terms.InfantPrice), ("@nonRefundable", terms.IsNonRefundable), ("@id", id));
+                ("@infant", terms.InfantPrice), ("@nonRefundable", terms.IsNonRefundable),
+                ("@meetingPoint", meeting.Point), ("@meetingTime", meeting.Time?.ToTimeSpan()), ("@id", id));
             if (rows > 0) await AuditLogWriter.WriteAsync(tx.Connection, tx.Inner, audit, ct);
             return rows > 0;
         }, ct);
@@ -147,6 +149,15 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         r.GetInt32("reserved_seats"), r.GetInt32("min_guests"), r.GetDecimal("adult_price"),
         r.GetNullableDecimal("child_price"), r.GetString("status"), false, r.GetInt32("active_bookings"),
         r.GetNullableString("cancel_reason"), r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable"),
-        r.GetInt32("paid_bookings"), r.GetDecimal("paid_total")),
+        r.GetInt32("paid_bookings"), r.GetDecimal("paid_total"), r.GetNullableString("meeting_point"),
+        MeetingTimeText(r)),
         r.GetUInt64("operating_branch_id"));
+
+    /// <summary>TIME column as "HH:mm"; null when no time is set.</summary>
+    private static string? MeetingTimeText(MySqlDataReader r)
+    {
+        var ordinal = r.GetOrdinal("meeting_time");
+        return r.IsDBNull(ordinal) ? null : TimeOnly.FromTimeSpan(r.GetTimeSpan(ordinal))
+            .ToString(DepartureRules.MeetingTimeFormat, System.Globalization.CultureInfo.InvariantCulture);
+    }
 }

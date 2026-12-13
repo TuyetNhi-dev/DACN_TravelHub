@@ -104,6 +104,15 @@ export interface AdminDeparture {
   paidBookings: number;
   paidTotal: number;
   cancelReason: string | null;
+  /** Where and when the group meets ("HH:mm", Vietnam time); used by the reminder email. */
+  meetingPoint: string | null;
+  meetingTime: string | null;
+}
+
+/** Sent with PUT /departures/{id}; empty clears it. */
+export interface DepartureMeeting {
+  meetingPoint: string | null;
+  meetingTime: string | null;
 }
 
 export interface DepartureTerms {

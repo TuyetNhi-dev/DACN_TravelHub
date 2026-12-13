@@ -1,5 +1,5 @@
 import { apiGet, apiPost } from "@/lib/api-client";
-import { itemEnvelope, listEnvelope, pagedListEnvelope } from "@/lib/decode";
+import { itemEnvelope, listEnvelope, pagedListEnvelope, str } from "@/lib/decode";
 import { decodeBookingActivity, decodeRefundQueueItem } from "@/lib/admin/ops-decode";
 import { query } from "@/services/admin-catalog";
 import { decodeBookingDetail, decodeBookingSummary } from "@/services/bookings";
@@ -83,4 +83,10 @@ export async function getRefundQueue(filter: RefundFilter, scope: string, signal
 export async function markInvoiceIssued(id: string, invoiceNumber: string): Promise<BookingDetail> {
   const value = await apiPost(`${BASE}/${encodeURIComponent(id)}/invoice`, { invoiceNumber: invoiceNumber.trim() });
   return itemEnvelope(value, decodeBookingDetail, RESOURCE);
+}
+
+/** ADMIN only: emails this tour order's departure reminder to the admin's own address; returns that address. */
+export async function sendReminderPreview(id: string): Promise<string> {
+  const value = await apiPost(`${BASE}/${encodeURIComponent(id)}/reminder-preview`, {});
+  return itemEnvelope(value, row => str(row, "sentTo", RESOURCE), RESOURCE);
 }

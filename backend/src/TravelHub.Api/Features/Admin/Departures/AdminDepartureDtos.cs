@@ -4,7 +4,8 @@ public sealed record AdminDepartureDto(string Id, string TourId, string TourCode
     string BranchName, string DepartureLocationId, string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate,
     int Capacity, int ReservedSeats, int MinGuests, decimal AdultPrice, decimal? ChildPrice, string Status,
     bool CanEdit, int ActiveBookings = 0, string? CancelReason = null, decimal? InfantPrice = null,
-    bool IsNonRefundable = false, int PaidBookings = 0, decimal PaidTotal = 0);
+    bool IsNonRefundable = false, int PaidBookings = 0, decimal PaidTotal = 0, string? MeetingPoint = null,
+    string? MeetingTime = null);
 
 /// <summary>Fields shared by one-day and weekly creation.</summary>
 public sealed record DepartureTermsInput(string? DepartureLocationId, string? OperatingBranchId, int? Capacity,
@@ -29,9 +30,15 @@ public sealed record BulkDeparturesRequest(DateOnly? FromDate, DateOnly? ToDate,
         ChildPrice, InfantPrice, IsNonRefundable);
 }
 
-/// <summary>Replaces every term, as for ChildPrice: an omitted InfantPrice stops selling infants.</summary>
+/// <summary>Replaces every term, as for ChildPrice: an omitted InfantPrice stops selling infants, and an omitted
+/// meeting point or time clears it (the reminder email then says staff will call).</summary>
+/// <param name="MeetingTime">"HH:mm", Vietnam time on the departure day.</param>
 public sealed record UpdateDepartureRequest(string? OperatingBranchId, int? Capacity, int? MinGuests,
-    decimal? AdultPrice, decimal? ChildPrice, decimal? InfantPrice = null, bool IsNonRefundable = false);
+    decimal? AdultPrice, decimal? ChildPrice, decimal? InfantPrice = null, bool IsNonRefundable = false,
+    string? MeetingPoint = null, string? MeetingTime = null);
+
+/// <summary>Where and when the group meets (migration 025); both optional.</summary>
+public sealed record MeetingPlan(string? Point, TimeOnly? Time);
 
 /// <summary>Reason is required when cancelling; it is shown to staff and kept in the audit log.</summary>
 public sealed record DepartureStatusRequest(string? Status, string? Reason = null);

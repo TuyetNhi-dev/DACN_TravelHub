@@ -66,6 +66,7 @@ export const AUDIT_ACTIONS: { value: string; label: string }[] = [
   { value: "booking.refund", label: "Hoàn tiền" },
   { value: "booking.check_in", label: "Check-in khách" },
   { value: "booking.check_in_undo", label: "Hoàn tác check-in" },
+  { value: "booking.reminder_preview", label: "Gửi thử email nhắc khởi hành" },
   { value: "service_request.status", label: "Đổi trạng thái yêu cầu" },
   { value: "service_request.note", label: "Ghi chú yêu cầu" },
   { value: "service_request.assign", label: "Nhận/trả yêu cầu" }, { value: "staff.assign", label: "Gán vai trò" },

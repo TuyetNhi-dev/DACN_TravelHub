@@ -6,7 +6,7 @@ import {
 } from "@/lib/admin/decode";
 import type { AdminContext, AdminLookups, Dashboard, Paged } from "@/types/admin";
 import type {
-  AdminDeparture, AdminTourDetail, AdminTourSummary, BulkResult, DepartureStatus, DepartureTerms, Inclusion, ItineraryDay, Manifest, SaveTourInput, TourImageInput, TourStatus,
+  AdminDeparture, AdminTourDetail, AdminTourSummary, BulkResult, DepartureMeeting, DepartureStatus, DepartureTerms, Inclusion, ItineraryDay, Manifest, SaveTourInput, TourImageInput, TourStatus,
 } from "@/types/admin-catalog";
 
 const R = "quản trị";
@@ -123,8 +123,8 @@ export async function createWeeklyDepartures(tourId: string, weekly: WeeklyInput
   }), R);
 }
 
-export async function updateDeparture(departureId: string, terms: Omit<DepartureTerms, "departureLocationId">)
-  : Promise<AdminDeparture> {
+export async function updateDeparture(departureId: string,
+  terms: Omit<DepartureTerms, "departureLocationId"> & DepartureMeeting): Promise<AdminDeparture> {
   return itemEnvelope(await apiPut(`${BASE}/departures/${id(departureId)}`, terms), decodeDeparture, R);
 }
 

@@ -70,14 +70,15 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var terms = DepartureRules.Terms(new DepartureTermsInput(current.DepartureLocationId,
             request.OperatingBranchId, request.Capacity, request.MinGuests, request.AdultPrice, request.ChildPrice,
             request.InfantPrice, request.IsNonRefundable), errors);
+        var meeting = DepartureRules.Meeting(request.MeetingPoint, request.MeetingTime, errors);
         errors.ThrowIfAny();
         DepartureRules.EnsureCapacityCoversReserved(terms.Capacity, current.ReservedSeats);
         if (Id(current.BranchId) != terms.OperatingBranchId)
             await accessService.RequireManagedBranchAsync(access, terms.OperatingBranchId, ct);
         var audit = await accessService.AuditAsync(access, A.DepartureUpdate, AuditEntities.Departure, current.Id,
             terms.OperatingBranchId, $"Sửa lịch {current.TourCode} ngày {Day(current.DepartureDate)}",
-            AuditChanges.Diff(Fields(current), Fields(terms)), ct);
-        if (!await repository.UpdateAsync(Id(current.Id), terms, audit, ct))
+            AuditChanges.Diff(Fields(current), Fields(terms, meeting)), ct);
+        if (!await repository.UpdateAsync(Id(current.Id), terms, meeting, audit, ct))
             throw ApiException.Conflict($"Đã có {current.ReservedSeats} chỗ được đặt, số chỗ không thể thấp hơn.");
         return await GetAsync(access, current.Id, ct);
     }
@@ -159,14 +160,15 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
     {
         ["operatingBranchId"] = d.BranchId, ["capacity"] = d.Capacity, ["minGuests"] = d.MinGuests,
         ["adultPrice"] = d.AdultPrice, ["childPrice"] = d.ChildPrice, ["infantPrice"] = d.InfantPrice,
-        ["isNonRefundable"] = d.IsNonRefundable,
+        ["isNonRefundable"] = d.IsNonRefundable, ["meetingPoint"] = d.MeetingPoint, ["meetingTime"] = d.MeetingTime,
     };
 
-    private static Dictionary<string, object?> Fields(ValidDepartureTerms t) => new()
+    private static Dictionary<string, object?> Fields(ValidDepartureTerms t, MeetingPlan meeting) => new()
     {
         ["operatingBranchId"] = ResourceId.Format(t.OperatingBranchId), ["capacity"] = t.Capacity,
         ["minGuests"] = t.MinGuests, ["adultPrice"] = t.AdultPrice, ["childPrice"] = t.ChildPrice,
-        ["infantPrice"] = t.InfantPrice, ["isNonRefundable"] = t.IsNonRefundable,
+        ["infantPrice"] = t.InfantPrice, ["isNonRefundable"] = t.IsNonRefundable, ["meetingPoint"] = meeting.Point,
+        ["meetingTime"] = meeting.Time?.ToString(DepartureRules.MeetingTimeFormat, CultureInfo.InvariantCulture),
     };
 
     private static string Day(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);

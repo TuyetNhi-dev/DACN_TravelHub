@@ -212,6 +212,9 @@ public sealed class AdminEndpointAuthorizationTests
                 (s, a) => Get<AdminPromotionService>(s).CreateAsync(a, Promotion, Ct)),
             ["PUT /api/admin/promotions/{id}"] = (Need.NationwideManage,
                 (s, a) => Get<AdminPromotionService>(s).UpdateAsync(a, "1", Promotion, Ct)),
+            // Sends an email, even if only to the admin's own address: admins only.
+            ["POST /api/admin/bookings/{id}/reminder-preview"] = (Need.Admin,
+                (s, a) => Get<ReminderPreviewService>(s).SendAsync(a, "1", Ct)),
             ["GET /api/admin/staff"] = (Need.Admin, (s, a) => Get<StaffService>(s).ListAsync(a, Ct)),
             ["POST /api/admin/staff/assignments"] = (Need.Admin, (s, a) => Get<StaffService>(s).AssignAsync(a,
                 new AssignStaffRequest("nv@example.invalid", RoleCodes.Staff, RoleScopes.Global, null, null), Ct)),

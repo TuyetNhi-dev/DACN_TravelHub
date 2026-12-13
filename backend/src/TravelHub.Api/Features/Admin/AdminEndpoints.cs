@@ -50,6 +50,10 @@ public static class AdminEndpoints
         admin.MapPost("/bookings/{id}/invoice", async (string id, IssueInvoiceRequest request, HttpContext http,
             InvoiceService service, CancellationToken ct) =>
             Item(await service.MarkIssuedAsync(http.GetRequiredAccount(), id, request, ct)));
+        admin.MapPost("/bookings/{id}/reminder-preview", async (string id, HttpContext http,
+            ReminderPreviewService service, CancellationToken ct) =>
+            Results.Ok(new ItemResponse<ReminderPreviewResultDto>(await service.SendAsync(http.GetRequiredAccount(), id,
+                ct))));
         admin.MapPost("/bookings/{id}/cancel-paid", async (string id, PaidCancelRequest request, HttpContext http,
             PaidCancellationService service, CancellationToken ct) =>
             Item(await service.CancelAsync(http.GetRequiredAccount(), id, request, ct)));

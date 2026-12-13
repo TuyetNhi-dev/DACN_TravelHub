@@ -48,6 +48,8 @@ Khóa không bí mật, có giá trị mặc định (chỉ đặt khi cần đ�
 | `Booking:TourHoldMinutes` | `10` | Thời gian giữ chỗ tour trước khi đơn chưa thanh toán bị hủy |
 | `Booking:DealHoldMinutes` | `10` | Thời gian giữ ghế vé deal |
 | `Booking:HoldSweepSeconds` | `30` | Chu kỳ tác vụ nền quét đơn quá hạn |
+| `Booking:ReminderDaysBefore` | `2` | Gửi email nhắc cho đơn tour đã xác nhận khởi hành từ ngày mai tới hôm nay + số ngày này (giờ VN) |
+| `Booking:ReminderSweepMinutes` | `60` | Chu kỳ tác vụ nền gửi email nhắc trước khởi hành |
 | `Cors:AllowedOrigins` | `http://localhost:3000` | Origin được phép gọi API trực tiếp |
 
 Thứ tự nạp cấu hình (sau ghi đè trước): `appsettings.json` → `appsettings.{Environment}.json` → user-secrets

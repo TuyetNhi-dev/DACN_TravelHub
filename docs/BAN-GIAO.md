@@ -249,4 +249,5 @@ Quy tắc viết code của nhóm: [AGENTS.md](../AGENTS.md).
 | Seed không đặt giá em bé cho lịch nào | Phải đặt tay trong admin trước khi demo em bé | Mục 3 |
 | Bản nháp trang đặt tour lưu trong sessionStorage | Đăng xuất mà không đóng tab thì bản nháp vẫn còn trong tab đó | Đóng tab là mất |
 | Thống kê: ngày hoàn tiền là ngày tạo khoản hoàn | Khoản hoàn VNPAY/SePay xác nhận ở kỳ sau vẫn trừ vào kỳ tạo yêu cầu; doanh thu thuần có thể âm | [api.md](architecture/api.md), mục Quản trị đơn |
+| Email nhắc trước khởi hành do tác vụ nền gửi ngay khi backend chạy | Chạy backend với `Email` thật là khách có đơn đã thanh toán khởi hành trong 2 ngày tới nhận email (một lần mỗi đơn); tài khoản demo `.example` không nhận được thư | [api.md](architecture/api.md), mục email nhắc |
 | Deploy lên máy chủ thật chưa làm | Nếu có proxy khác máy, phải cấu hình `KnownProxies` (ROADMAP 10.5) | Demo chạy trên Mac |
