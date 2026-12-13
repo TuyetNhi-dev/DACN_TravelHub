@@ -24,6 +24,7 @@
 .adm-stats-stack > span { height: 100%; }
 .adm-stats-legend { display: grid; gap: 6px; }
 .adm-stats-queue { margin: 0 0 6px; color: var(--text-secondary); }
+.adm-under-minimum-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .adm-stats-queue strong { color: var(--ink); font-size: 20px; }
 
 @media (max-width: 1279px) {

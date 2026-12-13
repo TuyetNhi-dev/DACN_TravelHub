@@ -91,6 +91,21 @@ export interface Dashboard {
   revenueByRegion: RegionRevenue[];
   revenueSeries: MonthRevenue[];
   todo: DashboardTodo | null;
+  /** Next 7 days, confirmed guests under the minimum (open or closed departures). */
+  underMinimum: UnderMinimumDeparture[];
+}
+
+export interface UnderMinimumDeparture {
+  departureId: string;
+  tourId: string;
+  tourCode: string;
+  tourTitle: string;
+  departureDate: string;
+  branchName: string;
+  status: string;
+  confirmedGuests: number;
+  minGuests: number;
+  capacity: number;
 }
 
 export interface AuditChange {

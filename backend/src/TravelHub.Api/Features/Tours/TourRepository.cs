@@ -302,7 +302,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         await using var command = new MySqlCommand("""
             SELECT d.id, l.name AS departure_from, l.latitude, l.longitude, d.departure_date, d.return_date,
                 d.capacity, d.reserved_seats, d.adult_price, d.child_price, d.infant_price, d.is_non_refundable,
-                d.status
+                d.status, d.min_guests
             FROM tour_departures d JOIN locations l ON l.id = d.departure_location_id
             WHERE d.tour_id = @id AND d.departure_date >= @today AND d.status <> 'cancelled'
             ORDER BY d.departure_date, d.id
@@ -384,7 +384,8 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         reader.GetNullableDecimal("infant_price"),
         reader.GetBoolean("is_non_refundable"),
         MapPointDto.From(reader.GetString("departure_from"), reader.GetNullableDecimal("latitude"),
-            reader.GetNullableDecimal("longitude")));
+            reader.GetNullableDecimal("longitude")),
+        reader.GetInt32("min_guests"));
 
     /// <summary>The tour's destination with its coordinates; null when the tour has none set.</summary>
     public async Task<MapPointDto?> FindDestinationPointAsync(ulong tourId, CancellationToken ct)

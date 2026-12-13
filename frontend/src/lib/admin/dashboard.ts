@@ -2,6 +2,8 @@
 import type { DashboardTodo, MonthRevenue } from "@/types/admin";
 
 const TICK_COUNT = 4;
+/** Id of the "Lịch sắp đi chưa đủ khách" panel, so the to-do item can jump to it. */
+export const UNDER_MINIMUM_ANCHOR = "lich-chua-du-khach";
 const NICE_STEPS = [1, 2, 2.5, 5, 10];
 const BILLION = 1_000_000_000;
 const MILLION = 1_000_000;
@@ -87,8 +89,8 @@ export function todoItems(todo: DashboardTodo | null): TodoItem[] {
       href: "/admin/bookings?status=awaiting_supplier" },
     { label: "Yêu cầu dịch vụ mới chưa liên hệ", count: todo.newServiceRequests,
       href: "/admin/service-requests?trang-thai=new" },
-    { label: "Chuyến 14 ngày tới chưa đủ khách tối thiểu", count: todo.departuresBelowMinimum,
-      href: "/admin/departures?view=table" },
+    { label: "Lịch 7 ngày tới chưa đủ khách đã xác nhận", count: todo.departuresBelowMinimum,
+      href: `/admin#${UNDER_MINIMUM_ANCHOR}` },
     { label: "Khoản hoàn tiền chờ xử lý trên VNPAY", count: todo.pendingRefunds, href: "/admin/refunds" },
   ].filter(item => item.count > 0);
 }

@@ -59,7 +59,9 @@ public sealed record TourDepartureDto(
     /// <summary>Promotional departure: cancelling refunds nothing (migration 019).</summary>
     bool IsNonRefundable,
     /// <summary>Where this departure leaves from, for the route map; null without coordinates.</summary>
-    MapPointDto? DeparturePoint = null);
+    MapPointDto? DeparturePoint = null,
+    /// <summary>Guests needed for the trip to run (tour_departures.min_guests); the page shows it while open.</summary>
+    int MinGuests = 0);
 
 /// <summary>
 /// One bookable departure leaving soon (home "Sắp khởi hành"). Seats and price are this departure's own values
@@ -130,7 +132,8 @@ public sealed record TourDepartureRow(
     string Status,
     decimal? InfantPrice = null,
     bool IsNonRefundable = false,
-    MapPointDto? DeparturePoint = null);
+    MapPointDto? DeparturePoint = null,
+    int MinGuests = 0);
 
 public static class DepartureStatus
 {

@@ -14,6 +14,7 @@ import type { AdminStats, StatFigure, StatsFilter } from "@/types/admin-stats";
 import {
   LowFillDepartures, OrdersByStatus, PaymentShares, RefundQueue, TopTours,
 } from "./StatsBreakdowns";
+import { UnderMinimumPanel } from "@/components/admin/departures/UnderMinimumPanel";
 import { StatsRevenueChart } from "./StatsRevenueChart";
 
 const FORBIDDEN = 403;
@@ -81,6 +82,7 @@ function StatsBody({ stats }: { stats: AdminStats }) {
       <OrdersByStatus rows={stats.ordersByStatus} />
       <PaymentShares rows={stats.paymentsByProvider} />
     </div>
+    <UnderMinimumPanel rows={stats.underMinimum} />
     <TopTours rows={stats.topTours} />
     <div className="adm-stats-columns">
       <LowFillDepartures rows={stats.lowFillDepartures} />

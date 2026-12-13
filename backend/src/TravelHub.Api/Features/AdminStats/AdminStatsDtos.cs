@@ -1,3 +1,5 @@
+using TravelHub.Api.Features.Admin.Departures;
+
 namespace TravelHub.Api.Features.AdminStats;
 
 /// <summary>GET /api/admin/stats query. Dates are Vietnamese calendar days, both included.</summary>
@@ -31,7 +33,7 @@ public sealed record AdminStatsDto(DateOnly From, DateOnly To, DateOnly Previous
     string GroupBy, string? ServiceType, StatsCardsDto Cards, IReadOnlyList<RevenuePointDto> Revenue,
     IReadOnlyList<CountByKeyDto> OrdersByStatus, IReadOnlyList<AmountByKeyDto> PaymentsByProvider,
     IReadOnlyList<TopTourDto> TopTours, IReadOnlyList<LowFillDepartureDto> LowFillDepartures,
-    RefundQueueTotalsDto RefundQueue);
+    RefundQueueTotalsDto RefundQueue, IReadOnlyList<UnderMinimumDepartureDto> UnderMinimum);
 
 /// <summary>Order counts of one period, read in one query.</summary>
 public sealed record OrderTotals(int Orders, int Confirmed, int Cancelled, int PaidOrders, decimal PaidTotal);

@@ -1,12 +1,13 @@
 using TravelHub.Api.Common.Time;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Bookings;
+using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Auth;
 
 namespace TravelHub.Api.Features.Admin.Dashboard;
 
 public sealed class DashboardService(AdminAccessService accessService, DashboardRepository repository,
-    RefundQueueRepository refunds, VietnamClock clock)
+    RefundQueueRepository refunds, UnderMinimumRepository underMinimum, VietnamClock clock)
 {
     public async Task<DashboardDto> GetAsync(Account account, string? scopeValue, CancellationToken ct)
     {
@@ -18,16 +19,17 @@ public sealed class DashboardService(AdminAccessService accessService, Dashboard
         var thisMonth = series[^1].Regions.Sum(r => r.Revenue);
         var lastMonth = series[^2].Regions.Sum(r => r.Revenue);
         var upcoming = await repository.UpcomingAsync(scope, today, ct);
+        var belowMinimum = await underMinimum.ListAsync(scope, today, ct);
         var seats = await repository.SeatTotalsAsync(scope, today, today.AddDays(DashboardRules.OccupancyDays), ct);
         var todo = new DashboardTodoDto(
             await repository.OverduePendingItemsAsync(scope,
                 clock.UtcNow.AddHours(-DashboardRules.PendingOverdueHours), ct),
             await repository.NewServiceRequestsAsync(ct),
-            upcoming.Count(d => d.BelowMinimum), await refunds.CountPendingAsync(scope, ct));
+            belowMinimum.Count, await refunds.CountPendingAsync(scope, ct));
         return new DashboardDto(
             await repository.OrdersCreatedAsync(scope, dayStart, dayEnd, ct), thisMonth, lastMonth,
             DashboardRules.ChangePercent(thisMonth, lastMonth), await repository.PendingItemsAsync(scope, ct),
-            DashboardRules.OccupancyPercent(seats), upcoming, series[^1].Regions, series, todo);
+            DashboardRules.OccupancyPercent(seats), upcoming, series[^1].Regions, series, todo, belowMinimum);
     }
 
     /// <summary>Revenue per region for each of the last six months, oldest first (this month last).</summary>

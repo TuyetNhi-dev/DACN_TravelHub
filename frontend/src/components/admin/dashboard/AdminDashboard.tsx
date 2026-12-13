@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessa
 import { getDashboard } from "@/services/admin-catalog";
 import { compactMoney, occupancyText, revenueChange, todoItems } from "@/lib/admin/dashboard";
 import type { Dashboard } from "@/types/admin";
+import { UnderMinimumPanel } from "@/components/admin/departures/UnderMinimumPanel";
 import { RevenueChart } from "./RevenueChart";
 
 const MONEY_FORMAT = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND",
@@ -29,6 +30,7 @@ export function AdminDashboard() {
       <MetricGrid dashboard={dashboard} />
       <RevenuePanel dashboard={dashboard} />
       <DashboardQueues dashboard={dashboard} />
+      <UnderMinimumPanel rows={dashboard.underMinimum} />
     </main>
   );
 }

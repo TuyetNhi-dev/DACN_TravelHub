@@ -1,3 +1,5 @@
+import type { UnderMinimumDeparture } from "@/types/admin";
+
 /** GET /api/admin/stats (see docs/architecture/api.md). Money in VND, dates as Vietnamese calendar days. */
 export interface StatFigure {
   value: number | null;
@@ -57,6 +59,7 @@ export interface AdminStats {
   topTours: TopTour[];
   lowFillDepartures: LowFillDeparture[];
   refundQueue: { count: number; amount: number };
+  underMinimum: UnderMinimumDeparture[];
 }
 
 /** "" = every service; dates "yyyy-mm-dd", both included. */
