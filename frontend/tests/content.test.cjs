@@ -68,3 +68,13 @@ test('the data protection page cites the law in force and the decree that replac
   assert.match(text, /356\/2025\/NĐ-CP/);
   assert.match(text, /13\/2023\/NĐ-CP[^"]*hết hiệu lực/);
 });
+
+test('the course-project notice is set and no licence, tax or ministry number is claimed anywhere', () => {
+  assert.match(contact.SITE_CONTACT.projectNotice, /^Đồ án chuyên ngành – sinh viên HUTECH\./);
+  const operating = about.aboutPage.sections.find(section => section.id === 'van-hanh-that');
+  assert.equal(operating.items.length, 3);
+  const pages = JSON.stringify(DOCUMENTS) + JSON.stringify(contact.SITE_CONTACT);
+  assert.doesNotMatch(pages, /mã số thuế\s*:?\s*\d|MST\s*:?\s*\d|GPKD|số giấy phép\s*:?\s*\d/i);
+  assert.doesNotMatch(JSON.stringify(operating), /\d+\/\d{4}\//);
+  assert.match(JSON.stringify(policies.privacyPolicy), /sessionStorage/);
+});
