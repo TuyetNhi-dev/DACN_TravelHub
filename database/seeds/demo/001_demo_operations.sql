@@ -11,13 +11,15 @@
 --     quanly.hn@saihanh.example (BRANCH_MANAGER), và 1 quản trị toàn quốc quantri@saihanh.example (ADMIN).
 --     Chỉ tạo khi chưa có; reset KHÔNG xóa vì audit_logs trỏ tới họ.
 --   - 3 mã giảm giá: DEMOGIAM10 (10%, tối đa 300.000 ₫), DEMO500K (giảm 500.000 ₫), DEMOFLASH15 (đã hết hạn).
---   - 10 đơn DEMO-0001…0010:
+--   - 13 đơn DEMO-0001…0013:
 --       0001 Đà Lạt, đã thanh toán            0002 Phú Quốc, đã thanh toán, dùng DEMOGIAM10
 --       0003 Hội An, hủy vì quá hạn giữ chỗ   0004 Hạ Long, đã thanh toán rồi hủy, đã hoàn tiền (trừ phí theo bậc)
 --       0005–0007 cùng chuyến Hạ Long – Cát Bà khởi hành NGÀY MAI, đã thanh toán, 6 khách: demo check-in;
 --                 khách đầu của 0005 ghi chú "Ăn chay", bé của 0006 ghi chú dị ứng (danh sách đoàn)
 --       0008 khách sạn, chờ đối tác xác nhận  0009 vé máy bay (báo giá thường), chờ đối tác xác nhận
 --       0010 Đà Lạt khởi hành sau 2 NGÀY, đã thanh toán: email nhắc trước khởi hành (tác vụ nền gửi khi backend chạy)
+--       0011 Phú Quốc, lịch "Đã chốt đoàn" (+5…+14)  0012 Hạ Long – Cát Bà, lịch "Đang diễn ra" (đi từ hôm qua)
+--       0013 Đà Lạt, lịch "Chuyến đi đã hoàn tất" (đi 10 ngày trước): ba lịch này luôn là lịch [DEMO] mới
 --     Không có đơn đang giữ chỗ: hạn giữ chỗ 10 phút, nên tạo trực tiếp trên web lúc demo.
 -- Mọi ngày tính tương đối theo ngày Việt Nam lúc chạy (@today, không dùng CURDATE() vì đồng hồ MySQL chạy UTC: trước
 -- 7 giờ sáng giờ VN, CURDATE() vẫn là hôm qua):
@@ -49,6 +51,7 @@ SET @supplier_terms =
 DROP PROCEDURE IF EXISTS demo_guard;
 DROP PROCEDURE IF EXISTS demo_tour_booking;
 DROP PROCEDURE IF EXISTS demo_departure;
+DROP PROCEDURE IF EXISTS demo_status_departure;
 DELIMITER //
 CREATE PROCEDURE demo_guard(IN passed BOOLEAN, IN message VARCHAR(255))
 BEGIN
@@ -85,6 +88,37 @@ BEGIN
     CALL demo_guard((SELECT status = 'open' AND is_non_refundable = 0 FROM tour_departures WHERE id = p_id),
       CONCAT('Dừng: lịch ', p_tour_code, ' ngày ', v_date, ' đã có nhưng không mở bán hoặc không hoàn tiền'));
   END IF;
+END//
+
+-- A NEW departure marked for 000_reset_demo.sql, in the given status, on the first day from @today + p_offset (up
+-- to p_span days later) that the tour has no departure from the same place yet. Never touches a real departure, so
+-- the statuses shown to customers (Đã chốt đoàn, Đang diễn ra, Chuyến đi đã hoàn tất) vanish with the reset.
+CREATE PROCEDURE demo_status_departure(IN p_tour_code VARCHAR(30), IN p_offset INT, IN p_span INT,
+  IN p_status VARCHAR(20), OUT p_id BIGINT UNSIGNED)
+BEGIN
+  DECLARE v_tour, v_template, v_location BIGINT UNSIGNED;
+  DECLARE v_date DATE;
+  DECLARE v_try INT DEFAULT 0;
+  SELECT t.id INTO v_tour FROM tours t
+  WHERE t.code = p_tour_code AND t.status = 'published' AND EXISTS (SELECT 1 FROM tour_images i WHERE i.tour_id = t.id);
+  CALL demo_guard(v_tour IS NOT NULL, CONCAT('Dừng: không có tour có ảnh mã ', p_tour_code));
+  SELECT d.id, d.departure_location_id INTO v_template, v_location FROM tour_departures d
+  WHERE d.tour_id = v_tour AND d.status <> 'cancelled' ORDER BY d.departure_date DESC, d.id LIMIT 1;
+  CALL demo_guard(v_template IS NOT NULL, CONCAT('Dừng: tour ', p_tour_code, ' chưa có lịch nào để chép giá'));
+  SET v_date = @today + INTERVAL p_offset DAY;
+  WHILE v_try < p_span AND EXISTS (SELECT 1 FROM tour_departures WHERE tour_id = v_tour
+      AND departure_location_id = v_location AND departure_date = v_date) DO
+    SET v_try = v_try + 1, v_date = v_date + INTERVAL 1 DAY;
+  END WHILE;
+  CALL demo_guard(v_try < p_span, CONCAT('Dừng: tour ', p_tour_code, ' không còn ngày trống cho lịch demo'));
+  INSERT INTO tour_departures (tour_id, operating_branch_id, departure_location_id, departure_date, return_date,
+    capacity, min_guests, reserved_seats, adult_price, child_price, infant_price, is_non_refundable, status,
+    cancel_reason, meeting_point, meeting_time)
+  SELECT tpl.tour_id, tpl.operating_branch_id, tpl.departure_location_id, v_date,
+    v_date + INTERVAL (t.duration_days - 1) DAY, 20, tpl.min_guests, 0, tpl.adult_price, tpl.child_price,
+    tpl.infant_price, 0, p_status, @demo_marker, tpl.meeting_point, tpl.meeting_time
+  FROM tour_departures tpl JOIN tours t ON t.id = tpl.tour_id WHERE tpl.id = v_template;
+  SET p_id = LAST_INSERT_ID();
 END//
 
 -- One tour order the way BookingService writes it. p_kind: 'paid' (confirmed, seats held), 'expired' (cancelled
@@ -302,6 +336,13 @@ CALL demo_tour_booking('DEMO-0005', @u1, @dep_checkin, 2, 0, 'paid', 6, NULL);
 CALL demo_tour_booking('DEMO-0006', @u4, @dep_checkin, 1, 1, 'paid', 5, NULL);
 CALL demo_tour_booking('DEMO-0007', @u3, @dep_checkin, 2, 0, 'paid', 4, NULL);
 CALL demo_tour_booking('DEMO-0010', @u2, @dep_reminder, 2, 0, 'paid', 1, NULL);
+-- Departure statuses the customer sees on "Đơn của tôi" (feat/departure-status-customer).
+CALL demo_status_departure('SH-MN-004', 5, 10, 'guaranteed', @dep_guaranteed);
+CALL demo_status_departure('SH-MB-013', -1, 2, 'in_progress', @dep_in_progress);
+CALL demo_status_departure('SH-MT-016', -10, 5, 'completed', @dep_completed);
+CALL demo_tour_booking('DEMO-0011', @u1, @dep_guaranteed, 2, 0, 'paid', 7, NULL);
+CALL demo_tour_booking('DEMO-0012', @u3, @dep_in_progress, 2, 0, 'paid', 8, NULL);
+CALL demo_tour_booking('DEMO-0013', @u4, @dep_completed, 2, 0, 'paid', 20, NULL);
 -- Meeting point of the check-in and reminder trips (migration 025); other departures keep the "staff will call" text.
 UPDATE tour_departures SET meeting_point = 'Sảnh chính Nhà hát Lớn Hà Nội (mô phỏng)', meeting_time = '05:30:00'
 WHERE id = @dep_checkin;
@@ -373,6 +414,7 @@ INSERT INTO booking_passengers (booking_item_id, full_name, passenger_type) VALU
 COMMIT;
 
 DROP PROCEDURE demo_tour_booking;
+DROP PROCEDURE demo_status_departure;
 DROP PROCEDURE demo_departure;
 DROP PROCEDURE demo_guard;
 

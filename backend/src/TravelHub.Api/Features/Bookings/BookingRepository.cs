@@ -31,7 +31,9 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             b.invoice_company_name, b.invoice_tax_code, b.invoice_address, b.invoice_email, b.invoice_number,
             b.invoice_issued_at,
             (SELECT d.tour_id FROM tour_booking_details td JOIN tour_departures d ON d.id = td.tour_departure_id
-             WHERE td.booking_item_id = i.id) AS tour_id
+             WHERE td.booking_item_id = i.id) AS tour_id,
+            (SELECT d.status FROM tour_booking_details td JOIN tour_departures d ON d.id = td.tour_departure_id
+             WHERE td.booking_item_id = i.id) AS departure_status
         FROM bookings b
         JOIN booking_items i ON i.id = (SELECT MIN(x.id) FROM booking_items x WHERE x.booking_id = b.id)
         JOIN users u ON u.id = b.customer_id
@@ -161,7 +163,7 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             reader.GetString("service_type"), reader.GetString("status"), reader.GetString("item_status"),
             snapshot?.Title ?? reader.GetString("booking_code"), snapshot?.Subtitle, snapshot?.StartDate,
             reader.GetDecimal("total"), reader.GetUtcDateTime("created_at"),
-            reader.GetNullableUtcDateTime("hold_expires_at"), customer);
+            reader.GetNullableUtcDateTime("hold_expires_at"), customer, reader.GetNullableString("departure_status"));
     }
 
     /// <summary>

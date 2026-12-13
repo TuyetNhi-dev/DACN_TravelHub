@@ -34,6 +34,7 @@ public static class BookingMapper
             row.Contact,
             row.Invoice,
             row.TourId,
-            serverNow);
+            serverNow,
+            DepartureStatus: summary.DepartureStatus);
     }
 }

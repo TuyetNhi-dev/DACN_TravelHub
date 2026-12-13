@@ -50,7 +50,9 @@ public sealed record BookingSummaryDto(
     decimal Total,
     DateTime CreatedAt,
     DateTime? HoldExpiresAt,
-    BookingCustomerDto? Customer);
+    BookingCustomerDto? Customer,
+    /// <summary>Tours: the departure's status (open, guaranteed, in_progress, completed…); null otherwise.</summary>
+    string? DepartureStatus = null);
 
 public sealed record BookingDetailDto(
     string Id,
@@ -90,7 +92,9 @@ public sealed record BookingDetailDto(
     /// </summary>
     DateTime? ServerNow = null,
     /// <summary>Hold length (minutes) for orders that hold seats, from the server setting; null otherwise.</summary>
-    int? HoldMinutes = null);
+    int? HoldMinutes = null,
+    /// <summary>Tours: the departure's status, so the customer sees "Đã chốt đoàn" and the like.</summary>
+    string? DepartureStatus = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.

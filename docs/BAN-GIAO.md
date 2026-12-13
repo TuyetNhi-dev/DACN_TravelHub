@@ -107,7 +107,7 @@ docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroo
 docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' < database/seeds/demo/002_demo_stats.sql
 ```
 
-Thứ tự bắt buộc: **000 → 001 → 002 → đặt mật khẩu demo** (bên dưới). 002 tạo 28 đơn DEMO-S… rải trong 58 ngày qua
+Thứ tự bắt buộc: **000 → 001 → 002 → đặt mật khẩu demo** (bên dưới). Seed 001 cần migration 025 (mục 6.2). 002 tạo 28 đơn DEMO-S… rải trong 58 ngày qua
 trên 4 chi nhánh cho trang Thống kê; cần khách demo của 001; chạy lại khi đã có thì không thêm gì.
 
 Sau đó **đặt lại mật khẩu demo** (reset tạo lại 4 khách demo với mật khẩu cũ trong seed). Chép mật khẩu demo của nhóm

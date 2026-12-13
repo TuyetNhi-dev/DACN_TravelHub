@@ -37,6 +37,7 @@ DROP PROCEDURE demo_guard;
 -- Helpers 001_demo_operations.sql leaves behind when it stops on an error.
 DROP PROCEDURE IF EXISTS demo_departure;
 DROP PROCEDURE IF EXISTS demo_tour_booking;
+DROP PROCEDURE IF EXISTS demo_status_departure;
 
 START TRANSACTION;
 

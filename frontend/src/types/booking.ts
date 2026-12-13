@@ -44,6 +44,8 @@ export interface BookingSummary {
   /** UTC instant when an unpaid tour hold is released; null for hotels, flights and paid orders. */
   holdExpiresAt: string | null;
   customer: BookingCustomer | null;
+  /** Tours: the departure's status (guaranteed, in_progress, completed…); null otherwise or from an older API. */
+  departureStatus: string | null;
 }
 
 export interface PriceLine {
