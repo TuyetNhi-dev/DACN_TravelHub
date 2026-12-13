@@ -47,7 +47,7 @@ Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | Trợ lý Hành | Gemini + tool calling, bộ 40 câu đánh giá ([ai-assistant.md](setup/ai-assistant.md)) |
 | Gợi ý tour 9.3 | PR #8 `feat/tour-suggestions` |
 | Gợi ý tour theo ngân sách | Tab "Theo ngân sách" trong ô tìm kiếm trang chủ → trang `/tour/ngan-sach`; `GET /api/tours/budget`, tool `budget_tours` |
-| Seed demo | `database/seeds/demo/` (000 reset, 001 dữ liệu demo) |
+| Seed demo | `database/seeds/demo/`: 000 reset, 001 dữ liệu demo, 002 đơn cho trang Thống kê (28 đơn DEMO-S… trong 58 ngày, 4 chi nhánh). Thứ tự: 000 → 001 → 002 → đặt mật khẩu demo ([BAN-GIAO.md](BAN-GIAO.md) mục 3) |
 
 **Việc còn lại, theo thứ tự**
 
