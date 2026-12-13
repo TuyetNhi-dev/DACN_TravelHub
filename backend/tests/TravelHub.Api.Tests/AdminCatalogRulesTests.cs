@@ -333,7 +333,7 @@ public sealed class ManifestExcelTests
     {
         var manifest = new ManifestDto(Departure, [
             new("1", "SH261120ABCDEF", "confirmed", "Nguyễn An", "0912345678", "an@example.com", 1, 1, [
-                new("Nguyễn An", "adult", new DateOnly(1990, 1, 2)), new("Nguyễn Bé", "child", null),
+                new("Nguyễn An", "adult", new DateOnly(1990, 1, 2), "Ăn chay"), new("Nguyễn Bé", "child", null),
             ]),
             new("2", "SH261120GHJKLM", "pending", "Trần Bình", null, "binh@example.com", 1, 0, []),
         ], 3);
@@ -343,11 +343,43 @@ public sealed class ManifestExcelTests
         Assert.Equal("Họ tên hành khách", sheet.Cell(ManifestExcel.HeaderRow, 3).GetString());
         Assert.Equal("Nguyễn An", sheet.Cell(ManifestExcel.HeaderRow + 1, 3).GetString());
         Assert.Equal("02/01/1990", sheet.Cell(ManifestExcel.HeaderRow + 1, 5).GetString());
+        Assert.Equal("Ghi chú", sheet.Cell(ManifestExcel.HeaderRow, 6).GetString());
+        Assert.Equal("Ăn chay", sheet.Cell(ManifestExcel.HeaderRow + 1, 6).GetString());
         Assert.Equal("Trẻ em", sheet.Cell(ManifestExcel.HeaderRow + 2, 4).GetString());
         Assert.StartsWith("(chưa có tên", sheet.Cell(ManifestExcel.HeaderRow + 3, 3).GetString());
-        Assert.Equal("Chưa thanh toán (đang giữ chỗ)", sheet.Cell(ManifestExcel.HeaderRow + 3, 9).GetString());
-        Assert.Equal("Đã thanh toán", sheet.Cell(ManifestExcel.HeaderRow + 1, 9).GetString());
+        Assert.Equal("Chưa thanh toán (đang giữ chỗ)", sheet.Cell(ManifestExcel.HeaderRow + 3, 10).GetString());
+        Assert.Equal("Đã thanh toán", sheet.Cell(ManifestExcel.HeaderRow + 1, 10).GetString());
         Assert.Equal("SH-TOUR001-2026-12-05.xlsx", ManifestExcel.FileName(Departure));
+    }
+
+    [Theory]
+    [InlineData("=HYPERLINK(\"http://x\")", "'=HYPERLINK(\"http://x\")")]
+    [InlineData("+84 912", "'+84 912")]
+    [InlineData("-1+1", "'-1+1")]
+    [InlineData("@SUM(A1)", "'@SUM(A1)")]
+    [InlineData("Nguyễn An", "Nguyễn An")]
+    [InlineData("", "")]
+    public void Text_starting_like_a_formula_is_written_as_plain_text(string value, string expected) =>
+        Assert.Equal(expected, ManifestExcel.SafeText(value));
+
+    [Fact]
+    public void A_customer_note_written_as_a_formula_lands_in_the_workbook_as_text()
+    {
+        var manifest = new ManifestDto(Departure, [
+            new("1", "SH1", "confirmed", "=cmd|' /C calc'!A0", "0900000000", "a@example.com", 1, 0,
+                [new("Khách", "adult", null, "=1+1")]),
+        ], 1);
+        using var stream = new MemoryStream(ManifestExcel.Build(manifest));
+        using var workbook = new XLWorkbook(stream);
+        var sheet = workbook.Worksheet(ManifestExcel.SheetName);
+        var note = sheet.Cell(ManifestExcel.HeaderRow + 1, 6);
+        // ClosedXML stores the leading apostrophe as Excel's "quote prefix": a text cell that is never evaluated.
+        Assert.False(note.HasFormula);
+        Assert.Equal(XLDataType.Text, note.DataType);
+        Assert.True(note.Style.IncludeQuotePrefix);
+        Assert.Equal("=1+1", note.GetString());
+        Assert.True(sheet.Cell(ManifestExcel.HeaderRow + 1, 7).Style.IncludeQuotePrefix);
+        Assert.False(sheet.Cell(ManifestExcel.HeaderRow + 1, 3).Style.IncludeQuotePrefix);
     }
 
     [Fact]

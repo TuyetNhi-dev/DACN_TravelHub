@@ -19,6 +19,8 @@ export interface PassengerInput {
   fullName: string;
   passengerType: PassengerType;
   birthDate: string | null;
+  /** Optional special need (diet, allergy, health): sensitive, at most MAX_PASSENGER_NOTE_LENGTH characters. */
+  note?: string | null;
 }
 
 export interface BookingCustomer {

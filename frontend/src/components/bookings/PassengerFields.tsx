@@ -1,6 +1,6 @@
 "use client";
 
-import { INFANT_MAX_AGE_YEARS, PASSENGER_LABELS } from "@/lib/booking/rules";
+import { INFANT_MAX_AGE_YEARS, MAX_PASSENGER_NOTE_LENGTH, PASSENGER_LABELS } from "@/lib/booking/rules";
 import { vietnamToday } from "@/lib/format";
 import type { PassengerInput, PassengerType } from "@/types/booking";
 
@@ -10,12 +10,16 @@ interface PassengerFieldsProps {
   idPrefix: string;
   /** Flights let each traveller be adult or child; tours fix the mix through the counters instead. */
   typeEditable?: boolean;
+  /** Tours only: a special-need note per traveller for the tour staff (diet, allergy, health). */
+  withNote?: boolean;
 }
 
 // Only tours take infants, and tours never show this selector.
 const EDITABLE_TYPES: PassengerType[] = ["adult", "child"];
 
-export function PassengerFields({ passengers, onChange, idPrefix, typeEditable = false }: PassengerFieldsProps) {
+export function PassengerFields({
+  passengers, onChange, idPrefix, typeEditable = false, withNote = false,
+}: PassengerFieldsProps) {
   function update(index: number, patch: Partial<PassengerInput>) {
     onChange(passengers.map((passenger, i) => (i === index ? { ...passenger, ...patch } : passenger)));
   }
@@ -42,6 +46,8 @@ export function PassengerFields({ passengers, onChange, idPrefix, typeEditable =
             </label>
             <BirthDateField id={`${id}-birth`} infant={passenger.passengerType === "infant"}
               value={passenger.birthDate} onChange={birthDate => update(index, { birthDate })} />
+            {withNote && <NoteField id={`${id}-note`} value={passenger.note ?? ""}
+              onChange={note => update(index, { note })} />}
           </div>
         );
       })}
@@ -84,6 +90,28 @@ function BirthDateField({ id, infant, value, onChange }: BirthDateFieldProps) {
       <small>{infant ? ` (bắt buộc, dưới ${INFANT_MAX_AGE_YEARS} tuổi vào ngày đi)` : " (không bắt buộc)"}</small>
       <input id={id} type="date" max={vietnamToday()} value={value ?? ""} required={infant}
         onChange={event => onChange(event.target.value || null)} />
+    </label>
+  );
+}
+
+interface NoteFieldProps {
+  id: string;
+  value: string;
+  onChange: (note: string) => void;
+}
+
+/** Optional; who sees it and why is said right under the box, as the privacy policy promises. */
+function NoteField({ id, value, onChange }: NoteFieldProps) {
+  return (
+    <label className="sh-field sh-passenger-note" htmlFor={id}>
+      Ghi chú (ăn chay, dị ứng, sức khỏe…)
+      <input id={id} value={value} maxLength={MAX_PASSENGER_NOTE_LENGTH} autoComplete="off"
+        placeholder="Ví dụ: ăn chay, dị ứng hải sản…" aria-describedby={`${id}-hint`}
+        onChange={event => onChange(event.target.value)} />
+      <small id={`${id}-hint`}>
+        Tùy chọn. Chỉ nhân viên phụ trách chuyến đi xem được, dùng để chuẩn bị bữa ăn và hỗ trợ bạn trong chuyến đi.
+        {value.length > 0 && ` (${value.length}/${MAX_PASSENGER_NOTE_LENGTH})`}
+      </small>
     </label>
   );
 }

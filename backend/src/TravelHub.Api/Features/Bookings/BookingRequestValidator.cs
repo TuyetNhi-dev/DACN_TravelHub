@@ -4,7 +4,7 @@ using TravelHub.Api.Features.Auth;
 
 namespace TravelHub.Api.Features.Bookings;
 
-public sealed record ValidPassenger(string FullName, string PassengerType, DateOnly? BirthDate);
+public sealed record ValidPassenger(string FullName, string PassengerType, DateOnly? BirthDate, string? Note = null);
 
 public sealed record ValidTourRequest(ulong DepartureId, int Adults, int Children, int Infants,
     IReadOnlyList<ValidPassenger> Passengers);
@@ -130,7 +130,10 @@ public static class BookingRequestValidator
             // Required here so the age check after loading the departure always has a date to compare.
             errors.AddIf(type == PassengerType.Infant && passenger.BirthDate is null, field + ".birthDate",
                 "Vui lòng nhập ngày sinh của em bé.");
-            if (name is not null && knownType) result.Add(new ValidPassenger(name, type!, passenger.BirthDate));
+            var note = PassengerNote(passenger.Note);
+            errors.AddIf(note is { Length: > BookingLimits.MaxPassengerNoteLength }, field + ".note",
+                $"Ghi chú tối đa {BookingLimits.MaxPassengerNoteLength} ký tự.");
+            if (name is not null && knownType) result.Add(new ValidPassenger(name, type!, passenger.BirthDate, note));
         }
         return result;
     }
@@ -150,6 +153,18 @@ public static class BookingRequestValidator
         errors.AddIf(hasEmail && !AuthService.IsValidEmail(input.Email), "contact.email", "Email không hợp lệ.");
         errors.ThrowIfAny();
         return new BookingContactDto(name!, phone!, hasEmail ? AuthService.NormalizeEmail(input.Email!) : null);
+    }
+
+    /// <summary>
+    /// One line of plain text: line breaks and other control characters become spaces, runs of spaces collapse, and
+    /// an empty note is stored as NULL.
+    /// </summary>
+    public static string? PassengerNote(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        var text = string.Join(' ', new string(raw.Select(c => char.IsControl(c) ? ' ' : c).ToArray())
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return text.Length == 0 ? null : text;
     }
 
     private static string? ValidName(string? raw, string field, ValidationErrors errors)

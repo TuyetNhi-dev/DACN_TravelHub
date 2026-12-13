@@ -141,13 +141,13 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         ulong bookingId, CancellationToken ct)
     {
         await using var command = new MySqlCommand("""
-            SELECT p.full_name, p.passenger_type, p.birth_date
+            SELECT p.full_name, p.passenger_type, p.birth_date, p.note
             FROM booking_passengers p JOIN booking_items i ON i.id = p.booking_item_id
             WHERE i.booking_id = @id ORDER BY p.id
             """, connection);
         command.Parameters.AddWithValue("@id", bookingId);
         return await command.ReadAllAsync(r => new PassengerDto(r.GetString("full_name"),
-            r.GetString("passenger_type"), r.GetNullableDateOnly("birth_date")), ct);
+            r.GetString("passenger_type"), r.GetNullableDateOnly("birth_date"), r.GetNullableString("note")), ct);
     }
 
     private static BookingSummaryDto ReadSummary(MySqlDataReader reader, bool includeCustomer)

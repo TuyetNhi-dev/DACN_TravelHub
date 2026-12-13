@@ -58,6 +58,7 @@ function decodePassenger(row: Row): PassengerInput {
     fullName: str(row, "fullName", RESOURCE),
     passengerType: oneOf(row, "passengerType", PASSENGER_TYPES),
     birthDate: optIsoDate(row, "birthDate", RESOURCE),
+    note: optStr(row, "note", RESOURCE),
   };
 }
 

@@ -20,6 +20,22 @@ public sealed class BookingRequestValidatorTests
     }
 
     [Fact]
+    public void Passenger_note_is_optional_one_line_and_at_most_200_characters()
+    {
+        var result = BookingRequestValidator.Tour(new CreateTourBookingRequest("12", 2, 0, [
+            Adult() with { Note = "  Ăn chay,\n  dị ứng\thải sản  " }, Adult("Trần Bình") with { Note = "   " },
+        ]));
+        Assert.Equal("Ăn chay, dị ứng hải sản", result.Passengers[0].Note);
+        Assert.Null(result.Passengers[1].Note);
+
+        Assert.Equal(new string('a', 200), BookingRequestValidator.Tour(new CreateTourBookingRequest("12", 1, 0,
+            [Adult() with { Note = new string('a', 200) }])).Passengers[0].Note);
+        var error = Assert.Throws<ApiValidationException>(() => BookingRequestValidator.Tour(
+            new CreateTourBookingRequest("12", 1, 0, [Adult() with { Note = new string('a', 201) }])));
+        Assert.Contains("passengers[0].note", error.Errors.Keys);
+    }
+
+    [Fact]
     public void Tour_rejects_passenger_list_that_does_not_match_counts()
     {
         var error = Assert.Throws<ApiValidationException>(() =>

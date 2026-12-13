@@ -24,6 +24,10 @@ export const privacyPolicy: ContentDocument = {
         + "cũng được lưu.",
       "Đơn đặt chỗ: dịch vụ bạn chọn, ngày đi, số khách, giá đã tính, trạng thái đơn và thời điểm thanh toán.",
       "Hành khách: họ tên từng người, loại khách (người lớn/trẻ em) và ngày sinh nếu bạn nhập (không bắt buộc).",
+      "Ghi chú đặc biệt của từng khách đi tour (ví dụ ăn chay, dị ứng, tình trạng sức khỏe), nếu bạn tự nguyện nhập. "
+        + "Đây là dữ liệu cá nhân nhạy cảm: không bắt buộc, chỉ nhân viên phụ trách chuyến đi xem được, dùng để chuẩn "
+        + "bị bữa ăn và hỗ trợ bạn trong chuyến đi; không đưa vào email, thống kê hay trợ lý Hành, và được xóa cùng "
+        + "đơn.",
       "Yêu cầu dịch vụ cộng thêm (vé tham quan, thuê xe, visa, tour đoàn): họ tên, số điện thoại, email nếu có, "
         + "ghi chú và các thông tin của từng dịch vụ (ví dụ ngày đi, số người). Chúng tôi không hỏi và không lưu số "
         + "hộ chiếu hay số căn cước, và không lưu địa chỉ IP của bạn.",
@@ -41,9 +45,9 @@ export const privacyPolicy: ContentDocument = {
         + "hàng khi chưa đăng nhập. Khi bạn đăng nhập, giỏ hàng này được chuyển vào tài khoản rồi xóa "
         + "khỏi trình duyệt. "
         + "Bạn có thể xóa dữ liệu này bất cứ lúc nào trong cài đặt trình duyệt.",
-      "Bản nháp đặt tour (sessionStorage, chỉ trong tab đang mở): họ tên hành khách và thông tin liên hệ bạn đã điền "
-        + "ở trang đặt tour, để tải lại trang không mất. Bản nháp bị xóa khi đơn được tạo hoặc khi bạn đóng tab, và "
-        + "không gửi lên máy chủ cho tới khi bạn bấm đặt.",
+      "Bản nháp đặt tour (sessionStorage, chỉ trong tab đang mở): họ tên, ghi chú hành khách và thông tin liên hệ "
+        + "đã điền ở trang đặt tour, để tải lại trang không mất. Bản nháp bị xóa khi đơn được tạo hoặc khi bạn đóng "
+        + "tab, và không gửi lên máy chủ cho tới khi bạn bấm đặt.",
     ] },
     { id: "muc-dich", heading: "3. Chúng tôi dùng dữ liệu để làm gì", items: [
       "Tạo và bảo vệ tài khoản, gửi mã xác nhận qua email.",
@@ -97,9 +101,13 @@ export const dataProtectionPolicy: ContentDocument = {
     ] },
     { id: "loai-du-lieu", heading: "2. Loại dữ liệu được xử lý", paragraphs: [
       "Website chỉ xử lý dữ liệu cá nhân cơ bản: họ tên, email, số điện thoại, ngày sinh của hành khách (nếu bạn "
-        + "nhập), thông tin đơn đặt chỗ và yêu cầu dịch vụ. Website không chủ động thu thập dữ liệu cá nhân nhạy cảm "
-        + "(sức khỏe, tài chính, sinh trắc học, vị trí…), không hỏi số căn cước, hộ chiếu hay thông tin thẻ. Danh sách "
-        + "đầy đủ từng trường dữ liệu có ở trang Chính sách riêng tư.",
+        + "nhập), thông tin đơn đặt chỗ và yêu cầu dịch vụ. Website không thu thập dữ liệu tài chính, sinh trắc học "
+        + "hay vị trí, không hỏi số căn cước, hộ chiếu hay thông tin thẻ. Danh sách đầy đủ từng trường dữ liệu có ở "
+        + "trang Chính sách riêng tư.",
+      "Dữ liệu nhạy cảm duy nhất là ô \"Ghi chú\" của từng khách đi tour (ăn chay, dị ứng, sức khỏe…). Ô này không "
+        + "bắt buộc: bạn tự nguyện cung cấp, và việc nhập ghi chú là sự đồng ý cho đúng mục đích chuẩn bị bữa ăn và hỗ "
+        + "trợ bạn trong chuyến đi. Chỉ nhân viên phụ trách chuyến đi (danh sách đoàn của chi nhánh điều hành) xem "
+        + "được; ghi chú không được gửi qua email, không vào thống kê, không gửi cho trợ lý AI, và được xóa cùng đơn.",
     ] },
     { id: "muc-dich", heading: "3. Mục đích và cơ sở xử lý", items: [
       "Thực hiện dịch vụ bạn yêu cầu: tạo tài khoản, đặt chỗ, liên hệ xác nhận đơn và hỗ trợ.",

@@ -92,7 +92,12 @@ function ReviewDetails({ departure, account, draft }: CheckoutReviewProps) {
         {draft.passengers.map((passenger, index) => (
           <div key={index}>
             <dt>Khách {index + 1}</dt>
-            <dd>{passenger.fullName}{passenger.birthDate ? ` · ${formatDate(passenger.birthDate)}` : ""}</dd>
+            <dd>
+              {passenger.fullName}{passenger.birthDate ? ` · ${formatDate(passenger.birthDate)}` : ""}
+              {passenger.note?.trim() && (
+                <small className="sh-passenger-note-text">Ghi chú: {passenger.note.trim()}</small>
+              )}
+            </dd>
           </div>
         ))}
         <div>

@@ -116,6 +116,8 @@ public static class BookingLimits
     public const int MaxRooms = 10;
     public const int MinNameLength = 2;
     public const int MaxNameLength = 160;
+    /// <summary>booking_passengers.note (migration 025).</summary>
+    public const int MaxPassengerNoteLength = 200;
     public const int MaxConfirmationCodeLength = 120;
     public const int MaxStaffListSize = 200;
     public const int MaxIdempotencyKeyLength = 160;
