@@ -22,7 +22,14 @@ export interface AdminNavGroup {
 }
 
 export const ADMIN_NAV: AdminNavGroup[] = [
-  { title: "Tổng quan", items: [{ href: ADMIN_ROOT, label: "Dashboard", icon: "grid" }] },
+  {
+    title: "Tổng quan",
+    items: [
+      { href: ADMIN_ROOT, label: "Dashboard", icon: "grid" },
+      // Revenue and cancel rates are business figures: branch managers and admins only (the API refuses staff).
+      { href: "/admin/thong-ke", label: "Thống kê", icon: "chart", allowed: c => c.manageCatalog },
+    ],
+  },
   {
     title: "Sản phẩm",
     items: [

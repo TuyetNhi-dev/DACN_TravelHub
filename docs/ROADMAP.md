@@ -64,7 +64,7 @@ Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 9 | Dự phòng: chỉ sửa lỗi, cập nhật tài liệu, chụp ảnh cho báo cáo | | 🟡 09/12/2026: sửa câu chữ giữ chỗ, VNPAY trả 409 cho đơn không giữ chỗ. 11/12/2026: trang đặt tour riêng `/dat-tour` (Điền thông tin → Xác nhận, giá từ `POST /api/bookings/tours/quote`); tài khoản demo ADMIN `quantri@saihanh.example`; kịch bản demo bước 4–9 chạy thử qua API đều đúng; [BAN-GIAO.md](BAN-GIAO.md) cho người tiếp quản (kèm lưu ý ngày demo); nút "In phiếu xác nhận" trên trang đơn (`window.print`); trợ lý truyền khoảng ngày khi khách nêu tháng (search-03); ô tìm kiếm chỉ hiện viền focus khi dùng bàn phím (Tab), không hiện khi click; nút "Lên đầu trang" trong cột nút nổi. Chưa: chạy trọn kịch bản trên trình duyệt, chụp ảnh báo cáo |
 | 10 | Gợi ý lịch gần nhất khi lịch đã chọn hết chỗ hoặc không đủ chỗ (`feat/nearby-departures`) | Không thêm endpoint: lấy từ lịch trong `GET /api/tours/{id}`; không có lịch gần thì dùng gợi ý 9.3 | ✅ Xong, đã merge 13/12/2026: trang tour và `/dat-tour` hiện lý do và tối đa 3 lịch cùng tour (±30 ngày, gần ngày nhất trước) còn đủ chỗ, bấm để chọn, giữ số khách; 409 khi bấm "Xác nhận & thanh toán" thì tải lại số chỗ và hiện cùng khối; bản nháp đặt tour lưu theo tour. Kịch bản demo bước 3b, FAQ `het-cho`. Chưa xem trên trình duyệt |
 | 11 | Ghi chú pháp lý (`chore/legal-notice`) | Không ghi giấy phép, mã số thuế hay số đăng ký Bộ Công Thương giả; không đổi email | ✅ Xong, đã merge 13/12/2026: dòng "Đồ án chuyên ngành – sinh viên HUTECH…" ở footer, phiếu xác nhận in và vé điện tử; trang Về chúng tôi thêm mục "Nếu vận hành thật, SàiHành cần"; Chính sách riêng tư thêm bản nháp đặt tour (sessionStorage) và trợ lý Hành (gửi tin nhắn tới Gemini, không lưu) |
-| 12 | Trang thống kê admin `/admin/thong-ke` (`feat/admin-stats`) | Chỉ BRANCH_MANAGER và ADMIN; migration 024 chỉ thêm index | 🟡 Đang làm, tạm dừng: đã có API `GET /api/admin/stats` và test quy tắc; còn test DB, giao diện, seed `002_demo_stats.sql`, tài liệu. Migration 024 chưa chạy trên DB local |
+| 12 | Trang thống kê admin `/admin/thong-ke` (`feat/admin-stats`) | Chỉ BRANCH_MANAGER và ADMIN (STAFF 403); migration 024 chỉ thêm index | 🟡 Code xong 13/12/2026, chưa merge: `GET /api/admin/stats` (doanh thu thuần = thu − hoàn, có thể âm; so với kỳ trước; theo ngày/tháng; theo trạng thái, kênh thanh toán; top tour; lịch 14 ngày tới dưới 30%; hoàn tiền chờ), trang có bộ lọc 7/30/90 ngày, khoảng ngày, dịch vụ, biểu đồ SVG kèm bảng số liệu, menu "Thống kê". Migration 024 và seed `002_demo_stats.sql` đã chạy DB local (đã thử chuỗi 000 → 001 → 002 → chạy lại 002). Test DB doanh thu (hoàn tiền, thanh toán trùng, phạm vi chi nhánh) qua với `SAIHANH_DB_TESTS=1`. Hạn chế: ngày hoàn = ngày tạo khoản hoàn. Kịch bản demo bước 10–11. Chưa xem trên trình duyệt |
 
 **Phân công**
 
@@ -91,7 +91,7 @@ Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 viền focus khi dùng bàn phím) và `feat/back-to-top` (nút "Lên đầu trang"); sau đó thêm `fix/search-ring-specificity`
 và `fix/search-ring-all` (áp dụng cho mọi ô tìm kiếm phía khách).
 
-**Nhánh chưa merge (13/12/2026):** `feat/admin-stats` (việc 12, đang làm). `feat/nearby-departures` và
+**Nhánh chưa merge (13/12/2026):** `feat/admin-stats` (việc 12, code xong, chờ xem trên trình duyệt). `feat/nearby-departures` và
 `chore/legal-notice` đã merge vào `main` 13/12/2026.
 
 ---
