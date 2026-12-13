@@ -47,8 +47,7 @@ export function Footer() {
       </div>
       <div className="container site-footer-bottom">
         <div className="site-footer-bottom-start">
-          <p>© {COPYRIGHT_YEAR} {SITE_CONTACT.brand} · Website đồ án sinh viên HUTECH - dữ liệu mô phỏng, không phải
-            doanh nghiệp thật</p>
+          <p>© {COPYRIGHT_YEAR} {SITE_CONTACT.brand} · {SITE_CONTACT.projectNotice}</p>
           <p className="site-footer-simulated">{SITE_CONTACT.simulatedNote}</p>
         </div>
         <p className="site-footer-bottom-end">

@@ -42,9 +42,10 @@ interface TourDetailContentProps {
 function TourDetailContent({ detail, prefill }: TourDetailContentProps) {
   const { tour, itinerary, departures, images, inclusions, holdMinutes, destinationPoint } = detail;
   // Shared by the departure table and the booking panel's dropdown so both always agree.
-  // A departure pre-filled from the cart is used only while it can still be booked.
+  // A departure pre-filled from the cart (or "Đổi" on /dat-tour) stays chosen even when it can no longer take the
+  // party: the booking panel then says why and offers nearby dates, instead of silently switching dates.
   const [departureId, setDepartureId] = useState<string | null>(() =>
-    departures.find(departure => departure.isBookable && departure.id === prefill.departureId)?.id
+    departures.find(departure => departure.id === prefill.departureId)?.id
       ?? departures.find(departure => departure.isBookable)?.id ?? null);
   const selected = departures.find(departure => departure.id === departureId) ?? null;
   return (

@@ -13,7 +13,7 @@ const CONTACT_LINE = `Email: ${SITE_CONTACT.email} · Tổng đài: ${SITE_CONTA
 
 export const privacyPolicy: ContentDocument = {
   title: "Chính sách riêng tư",
-  updated: UPDATED,
+  updated: "13/12/2026",
   intro: "Trang này nói ngắn gọn SàiHành thu thập gì khi bạn dùng website, dùng để làm gì và lưu ở đâu. "
     + "Phần chi tiết theo pháp luật về bảo vệ dữ liệu cá nhân nằm ở trang Chính sách bảo vệ dữ liệu cá nhân.",
   sections: [
@@ -29,6 +29,8 @@ export const privacyPolicy: ContentDocument = {
         + "hộ chiếu hay số căn cước, và không lưu địa chỉ IP của bạn.",
       "Giỏ hàng: tour, lịch khởi hành và số khách bạn đã lưu; khi đã đăng nhập, giỏ lưu theo tài khoản.",
       "Mã xác nhận email: chỉ lưu dạng băm, hết hạn sau 10 phút.",
+      "Trợ lý Hành: tin nhắn bạn gõ chỉ dùng để trả lời trong cuộc trò chuyện đó; SàiHành không lưu nội dung trò "
+        + "chuyện vào cơ sở dữ liệu.",
     ] },
     { id: "cookie", heading: "2. Cookie và bộ nhớ trình duyệt", paragraphs: [
       "Chúng tôi chỉ dùng cookie cần thiết để website hoạt động, không dùng cookie quảng cáo hay theo dõi:",
@@ -39,6 +41,9 @@ export const privacyPolicy: ContentDocument = {
         + "hàng khi chưa đăng nhập. Khi bạn đăng nhập, giỏ hàng này được chuyển vào tài khoản rồi xóa "
         + "khỏi trình duyệt. "
         + "Bạn có thể xóa dữ liệu này bất cứ lúc nào trong cài đặt trình duyệt.",
+      "Bản nháp đặt tour (sessionStorage, chỉ trong tab đang mở): họ tên hành khách và thông tin liên hệ bạn đã điền "
+        + "ở trang đặt tour, để tải lại trang không mất. Bản nháp bị xóa khi đơn được tạo hoặc khi bạn đóng tab, và "
+        + "không gửi lên máy chủ cho tới khi bạn bấm đặt.",
     ] },
     { id: "muc-dich", heading: "3. Chúng tôi dùng dữ liệu để làm gì", items: [
       "Tạo và bảo vệ tài khoản, gửi mã xác nhận qua email.",
@@ -51,6 +56,8 @@ export const privacyPolicy: ContentDocument = {
         + "của chính mình.",
       "Dịch vụ gửi email (Gmail SMTP) nhận địa chỉ email và nội dung thư chứa mã xác nhận.",
       "Google nhận yêu cầu đăng nhập khi bạn chọn \"Tiếp tục với Google\".",
+      "Trợ lý Hành gửi tin nhắn của cuộc trò chuyện tới Google Gemini để tạo câu trả lời. Vui lòng không gõ thông tin "
+        + "cá nhân như số điện thoại hay mã đơn vào khung trò chuyện.",
       "Thanh toán: bạn chọn thanh toán mô phỏng (không trừ tiền) hoặc cổng VNPAY, SePay (môi trường thử nghiệm). "
         + "Với VNPAY và SePay, bạn nhập thông tin thẻ hoặc chuyển khoản trên trang của cổng; SàiHành không nhận và "
         + "không lưu số thẻ, chỉ lưu mã giao dịch và kết quả thanh toán cổng gửi về.",

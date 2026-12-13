@@ -12,7 +12,7 @@ export const PROJECT_TEAM = {
 
 export const aboutPage: ContentDocument = {
   title: "Về chúng tôi",
-  updated: "21/11/2026",
+  updated: "13/12/2026",
   intro: "SàiHành là website đặt tour, khách sạn và vé máy bay nội địa do một nhóm sinh viên xây dựng cho đồ án "
     + "chuyên ngành. Tên gọi đi kèm câu \"Đi để cảm nhiều hơn\": mỗi chuyến đi nên để lại cảm nhận, không chỉ là "
     + "những điểm đã đánh dấu.",
@@ -35,6 +35,17 @@ export const aboutPage: ContentDocument = {
       "Minh bạch: tổng tiền do hệ thống tính lại, không dựa trên con số hiển thị trên trình duyệt.",
       "Tôn trọng dữ liệu: chỉ hỏi thông tin cần cho việc đặt chỗ, không hỏi số căn cước hay thông tin thẻ.",
       "Dùng tốt trên điện thoại: mọi trang được kiểm tra trên màn hình điện thoại, máy tính bảng và máy tính.",
+    ] },
+    { id: "van-hanh-that", heading: "Nếu vận hành thật, SàiHành cần", paragraphs: [
+      "SàiHành hiện là đồ án sinh viên: không kinh doanh, không thu tiền thật và chưa có giấy phép nào. Một doanh "
+        + "nghiệp muốn vận hành website như thế này cần tối thiểu:",
+    ], items: [
+      "Giấy phép kinh doanh dịch vụ lữ hành theo Luật Du lịch, kèm các điều kiện đi theo giấy phép như ký quỹ và "
+        + "người phụ trách kinh doanh lữ hành đủ điều kiện.",
+      "Thông báo hoặc đăng ký website thương mại điện tử với Bộ Công Thương, và công bố thông tin doanh nghiệp, "
+        + "điều kiện giao dịch trên website theo quy định về thương mại điện tử.",
+      "Chính sách bảo vệ dữ liệu cá nhân áp dụng thật theo pháp luật hiện hành: người chịu trách nhiệm, quy trình xử "
+        + "lý yêu cầu của khách và hợp đồng xử lý dữ liệu với các đối tác như cổng thanh toán, dịch vụ email.",
     ] },
     { id: "nhom", heading: "Nhóm thực hiện", items: [
       `Trường: ${PROJECT_TEAM.school}.`,

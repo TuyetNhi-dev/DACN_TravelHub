@@ -63,6 +63,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
         + "thanh toán (số phút ghi dưới nút, đồng hồ đếm ngược ở khung Thanh toán). Thanh toán trong thời gian này thì "
         + "đơn được xác nhận; quá giờ chưa thanh toán, đơn tự hủy và chỗ được trả lại cho người khác.",
     ] },
+    { id: "het-cho", question: "Lịch tôi chọn hết chỗ hoặc không đủ chỗ thì sao?", answer: [
+      "Trang tour và trang đặt tour sẽ báo lý do và gợi ý tối đa 3 lịch gần nhất (trong vòng 30 ngày) của cùng tour "
+        + "còn đủ chỗ cho số khách của bạn. Bấm vào một lịch để chọn, số khách và thông tin đã nhập được giữ nguyên. "
+        + "Không có lịch gần thì website gợi ý tour tương tự còn chỗ. Nếu lịch hết chỗ đúng lúc bạn bấm Xác nhận & "
+        + "thanh toán, bạn cũng thấy các gợi ý này và chưa có đơn nào được tạo.",
+    ] },
     { id: "so-khach", question: "Một đơn đặt được tối đa bao nhiêu khách?", answer: [
       "Tối đa 20 khách và không vượt quá số chỗ còn lại của lịch khởi hành. Đoàn lớn hơn vui lòng gửi yêu "
         + "cầu Tour đoàn "
