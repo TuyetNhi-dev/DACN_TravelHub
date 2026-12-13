@@ -14,6 +14,7 @@ using TravelHub.Api.Features.Admin.CheckIn;
 using TravelHub.Api.Features.Admin.Context;
 using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Admin.Dashboard;
+using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
 using TravelHub.Api.Features.Admin.Hotels;
@@ -109,6 +110,7 @@ public static class ServiceRegistration
             .AddScoped<AdminAccessService>();
         services.AddScoped<AuditLogRepository>().AddScoped<AuditLogService>();
         services.AddScoped<AdminContextService>().AddScoped<DashboardRepository>().AddScoped<DashboardService>();
+        services.AddScoped<AdminStatsRepository>().AddScoped<AdminStatsService>();
         services.AddScoped<AdminTourRepository>().AddScoped<AdminTourWriter>().AddScoped<AdminTourService>();
         services.AddScoped<AdminDepartureRepository>().AddScoped<DepartureCancellation>()
             .AddScoped<AdminDepartureService>();
@@ -160,6 +162,7 @@ public static class ServiceRegistration
         app.MapAdminEndpoints();
         app.MapAdminCatalogEndpoints();
         app.MapAdminSystemEndpoints();
+        app.MapAdminStatsEndpoints();
         app.MapServiceRequestEndpoints();
         app.MapCartEndpoints();
         app.MapAssistantEndpoints();

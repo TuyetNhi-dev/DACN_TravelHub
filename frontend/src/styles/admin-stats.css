@@ -1,0 +1,41 @@
+/* /admin/thong-ke: five cards, a line chart, bars and a stacked share; one column on phones. */
+.adm-stats { display: grid; gap: 16px; }
+.adm-stats-filters { align-items: end; }
+.adm-stats-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-metrics.adm-stats-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.adm-metric small[data-tone="good"] { color: var(--green); }
+.adm-metric small[data-tone="bad"] { color: var(--blue-dark); font-weight: 600; }
+.adm-stats-hint { line-height: 1.45; }
+.adm-stats-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.adm-chart-zero { stroke: var(--muted); stroke-dasharray: 6 4; }
+.adm-stats-line { fill: none; stroke: #2563eb; stroke-width: 2; stroke-linejoin: round; }
+.adm-stats-dot { fill: #2563eb; }
+.adm-stats-dot.negative { fill: var(--blue-dark); }
+.adm-stats-data { margin-top: 10px; }
+.adm-stats-data summary { cursor: pointer; color: var(--blue); font-size: 14px; }
+.adm-stats-data .sh-table-wrap { max-height: 320px; margin-top: 8px; overflow: auto; }
+.adm-stats-bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.adm-stats-bars li { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr) auto; gap: 10px;
+  align-items: center; color: var(--text-secondary); font-size: 14px; }
+.adm-stats-bars strong { color: var(--ink); }
+.adm-stats-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.adm-stats-bar > span { display: block; height: 100%; border-radius: inherit; background: #2563eb; }
+.adm-stats-stack { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.adm-stats-stack > span { height: 100%; }
+.adm-stats-legend { display: grid; gap: 6px; }
+.adm-stats-queue { margin: 0 0 6px; color: var(--text-secondary); }
+.adm-stats-queue strong { color: var(--ink); font-size: 20px; }
+
+@media (max-width: 1279px) {
+  .adm-metrics.adm-stats-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .adm-metrics.adm-stats-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-stats-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .adm-metrics.adm-stats-cards { grid-template-columns: minmax(0, 1fr); }
+  .adm-stats-filters .sh-field { flex: 1 1 140px; }
+  .adm-stats-bars li { grid-template-columns: minmax(0, 1fr) auto; }
+  .adm-stats-bar { grid-column: 1 / -1; grid-row: 2; }
+}

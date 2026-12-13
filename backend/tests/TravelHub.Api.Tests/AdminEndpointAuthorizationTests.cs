@@ -20,6 +20,7 @@ using TravelHub.Api.Features.Admin.Hotels;
 using TravelHub.Api.Features.Admin.Promotions;
 using TravelHub.Api.Features.Admin.Staff;
 using TravelHub.Api.Features.Admin.Tours;
+using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.ServiceRequests;
@@ -83,6 +84,9 @@ public sealed class AdminEndpointAuthorizationTests
             ["GET /api/admin/context"] = (Need.Operator, (s, a) => Get<AdminContextService>(s).GetAsync(a, Ct)),
             ["GET /api/admin/lookups"] = (Need.Operator, (s, a) => Get<AdminContextService>(s).LookupsAsync(a, Ct)),
             ["GET /api/admin/dashboard"] = (Need.Operator, (s, a) => Get<DashboardService>(s).GetAsync(a, null, Ct)),
+            // Revenue and cancellation rates: branch managers and admins only (role-matrix.md).
+            ["GET /api/admin/stats"] = (Need.Manager, (s, a) => Get<AdminStatsService>(s).GetAsync(a,
+                new AdminStatsQuery(null, null, null, null), Ct)),
             ["GET /api/admin/tours"] = (Need.Operator, (s, a) => Get<AdminTourService>(s).ListAsync(a,
                 new AdminTourQuery(null, null, null, null, null), Ct)),
             ["GET /api/admin/tours/{id}"] = (Need.Operator, (s, a) => Get<AdminTourService>(s).GetAsync(a, "1", Ct)),

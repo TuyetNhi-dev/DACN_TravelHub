@@ -104,7 +104,11 @@ Sao lưu trước (mục 6.3), rồi:
 ```bash
 docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' < database/seeds/demo/000_reset_demo.sql
 docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' < database/seeds/demo/001_demo_operations.sql
+docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' < database/seeds/demo/002_demo_stats.sql
 ```
+
+Thứ tự bắt buộc: **000 → 001 → 002 → đặt mật khẩu demo** (bên dưới). 002 tạo 28 đơn DEMO-S… rải trong 58 ngày qua
+trên 4 chi nhánh cho trang Thống kê; cần khách demo của 001; chạy lại khi đã có thì không thêm gì.
 
 Sau đó **đặt lại mật khẩu demo** (reset tạo lại 4 khách demo với mật khẩu cũ trong seed). Chép mật khẩu demo của nhóm
 vào clipboard rồi chạy (mật khẩu không hiện ra màn hình, không vào lịch sử lệnh; clipboard được xóa sau):
@@ -181,7 +185,14 @@ docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroo
 Ghi vào bảng thứ tự trong [database/migrations.md](database/migrations.md).
 
 ### 6.2. Thứ tự hiện tại
-Migration 001–023, seed 001–013, seed demo `database/seeds/demo/000` rồi `001`.
+Migration 001–024, seed 001–013, seed demo `database/seeds/demo/000` → `001` → `002`.
+
+**Máy đã cài từ trước** (DB tạo trước ngày 13/12/2026) phải chạy tay migration 024 (chỉ thêm index cho trang Thống
+kê), sau khi sao lưu (mục 6.3). Máy mới không cần: `init-db.sh` tự chạy.
+
+```bash
+docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' < database/migrations/024_stats_indexes.sql
+```
 
 ### 6.3. Sao lưu và khôi phục
 
@@ -228,4 +239,5 @@ Quy tắc viết code của nhóm: [AGENTS.md](../AGENTS.md).
 | 15 tour vẫn dùng ảnh minh họa (Buôn Ma Thuột, Mộc Châu, Pleiku, Tam Đảo, Bạc Liêu, Kiên Giang) | | [design/image-credits.md](design/image-credits.md) |
 | Seed không đặt giá em bé cho lịch nào | Phải đặt tay trong admin trước khi demo em bé | Mục 3 |
 | Bản nháp trang đặt tour lưu trong sessionStorage | Đăng xuất mà không đóng tab thì bản nháp vẫn còn trong tab đó | Đóng tab là mất |
+| Thống kê: ngày hoàn tiền là ngày tạo khoản hoàn | Khoản hoàn VNPAY/SePay xác nhận ở kỳ sau vẫn trừ vào kỳ tạo yêu cầu; doanh thu thuần có thể âm | [api.md](architecture/api.md), mục Quản trị đơn |
 | Deploy lên máy chủ thật chưa làm | Nếu có proxy khác máy, phải cấu hình `KnownProxies` (ROADMAP 10.5) | Demo chạy trên Mac |

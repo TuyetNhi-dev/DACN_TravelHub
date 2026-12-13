@@ -38,6 +38,8 @@ cho lịch khởi hành thật không bị reset demo xóa.
 | 7 | Cửa sổ nhân viên: `/admin/departures/[id]/check-in` | Nhập mã vé, bấm **"Kiểm tra vé"** | Khách được đánh dấu đã check-in; thanh tiến độ tăng |
 | 8 | `/admin/departures/[id]/manifest` | Mở danh sách đoàn | Đơn đặt hộ hiện tên và số điện thoại người liên hệ |
 | 9 | Cửa sổ khách: đơn đã thanh toán sẵn ở bước chuẩn bị | Bấm **"Hủy đơn"**, xem rồi bấm "Đồng ý hủy" | Trước khi xác nhận đã hiện phí hủy theo số ngày còn lại (bảng "Mẫu A") và số tiền hoàn; tiền hoàn do nhân viên xử lý thủ công |
+| 10 | Cửa sổ nhân viên: đăng nhập `quanly.hn@`, menu **Thống kê** (`/admin/thong-ke`) | Bấm "30 ngày", rồi "90 ngày"; đổi "Dịch vụ" sang Tour | Chỉ số liệu chi nhánh Hà Nội (bán ở HN): doanh thu thuần (thu − hoàn, có thể âm, ghi chú ngay dưới thẻ), số đơn, tỉ lệ hủy, so với kỳ trước; biểu đồ doanh thu theo ngày (≤62 ngày) hoặc tháng, "Xem bảng số liệu"; đơn theo trạng thái; tiền theo kênh; top tour; lịch 14 ngày tới dưới 30% chỗ. `nhanvien.hn@` (STAFF) không thấy mục này |
+| 11 | Đăng xuất, đăng nhập `quantri@`, `/admin/thong-ke` | Ở ô phạm vi trên thanh trên cùng, chọn toàn quốc rồi từng chi nhánh | Toàn quốc là tổng 4 chi nhánh; chọn chi nhánh thì số liệu đổi theo. Cần seed `002_demo_stats.sql` để có số liệu 58 ngày |
 
 Câu chốt: khách sạn và vé máy bay là **báo giá của đối tác**, không giữ chỗ; đơn chờ nhân viên xác nhận với đối tác
 rồi khách mới thanh toán. Chỉ tour và vé deal (quỹ ghế của SàiHành) giữ chỗ ngay.

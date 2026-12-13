@@ -57,6 +57,7 @@ chi nhánh/khu vực được gán (ngoài phạm vi: 404). Nhân viên toàn qu
 | Chức năng | Vãng lai | CUSTOMER | STAFF | BRANCH_MANAGER | ADMIN |
 |---|---|---|---|---|---|
 | Vào trang quản trị, dashboard | — | — | ✓ phạm vi | ✓ phạm vi | ✓ toàn quốc |
+| Thống kê kinh doanh `/admin/thong-ke` (doanh thu, tỉ lệ hủy) | — | — | — | ✓ phạm vi quản lý | ✓ |
 | Xem đơn, lọc, xem lịch sử đơn | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Đơn khách sạn/vé (không thuộc chi nhánh) | — | — | chỉ toàn quốc | chỉ toàn quốc | ✓ |
 | Xác nhận đối tác / từ chối / hoàn tất / hủy đơn chưa thanh toán | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
