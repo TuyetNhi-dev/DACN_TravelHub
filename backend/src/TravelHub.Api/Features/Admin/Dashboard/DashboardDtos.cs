@@ -1,5 +1,6 @@
 using TravelHub.Api.Common.Time;
 using TravelHub.Api.Features.Admin.Access;
+using TravelHub.Api.Features.Admin.Departures;
 
 namespace TravelHub.Api.Features.Admin.Dashboard;
 
@@ -12,6 +13,8 @@ public sealed record RegionRevenueDto(string Code, string Name, decimal Revenue)
 public sealed record MonthRevenueDto(string Month, IReadOnlyList<RegionRevenueDto> Regions);
 
 /// <summary>"Việc cần làm": counts that each link to a filtered list.</summary>
+/// <param name="DeparturesBelowMinimum">Departures of the next 7 days whose confirmed guests are under their minimum
+/// (the "Lịch sắp đi chưa đủ khách" panel).</param>
 /// <param name="PendingRefunds">Refunds still to be made on the VNPAY portal (the "Hoàn tiền" queue).</param>
 public sealed record DashboardTodoDto(int OverduePendingItems, int NewServiceRequests, int DeparturesBelowMinimum,
     int PendingRefunds = 0);
@@ -19,7 +22,8 @@ public sealed record DashboardTodoDto(int OverduePendingItems, int NewServiceReq
 public sealed record DashboardDto(int OrdersToday, decimal RevenueThisMonth, decimal RevenueLastMonth,
     decimal? RevenueChangePercent, int PendingItems, decimal? OccupancyPercent,
     IReadOnlyList<UpcomingDepartureDto> Upcoming, IReadOnlyList<RegionRevenueDto> RevenueByRegion,
-    IReadOnlyList<MonthRevenueDto> RevenueSeries, DashboardTodoDto Todo);
+    IReadOnlyList<MonthRevenueDto> RevenueSeries, DashboardTodoDto Todo,
+    IReadOnlyList<UnderMinimumDepartureDto> UnderMinimum);
 
 /// <summary>Seats sold and offered over a period, for the occupancy card.</summary>
 public sealed record SeatTotals(int Reserved, int Capacity);

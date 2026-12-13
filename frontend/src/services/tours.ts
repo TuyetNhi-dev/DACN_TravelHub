@@ -45,6 +45,7 @@ function decodeDeparture(row: Row): TourDeparture {
     status: str(row, "status", RESOURCE),
     isBookable: bool(row, "isBookable", RESOURCE),
     departurePoint: decodeMapPoint(row.departurePoint),
+    minGuests: optNum(row, "minGuests", RESOURCE) ?? 0,
   };
 }
 

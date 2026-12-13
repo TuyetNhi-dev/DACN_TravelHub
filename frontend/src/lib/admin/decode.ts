@@ -4,6 +4,7 @@ import {
 } from "@/lib/decode";
 import type {
   AdminContext, AdminLookups, AuditLog, BranchLookup, Dashboard, Lookup, RegionRevenue, ScopeOption, StaffMember,
+  UnderMinimumDeparture,
 } from "@/types/admin";
 import type {
   AdminDeparture, AdminTourDetail, AdminTourSummary, DepartureStatus, InclusionType, Manifest, ManifestBooking, TourStatus,
@@ -69,12 +70,24 @@ export function decodeDashboard(row: Row): Dashboard {
       minGuests: num(u, "minGuests", R), capacity: num(u, "capacity", R), belowMinimum: bool(u, "belowMinimum", R),
     }), R),
     revenueByRegion, revenueSeries,
+    // Older APIs had no such list: treat it as empty rather than failing the whole dashboard.
+    underMinimum: Array.isArray(row.underMinimum) ? list(row.underMinimum, decodeUnderMinimum, R) : [],
     todo: todo ? {
       overduePendingItems: num(todo, "overduePendingItems", R),
       newServiceRequests: num(todo, "newServiceRequests", R),
       departuresBelowMinimum: num(todo, "departuresBelowMinimum", R),
       pendingRefunds: typeof todo.pendingRefunds === "number" ? todo.pendingRefunds : 0,
     } : null,
+  };
+}
+
+/** One row of "Lịch sắp đi chưa đủ khách" (dashboard and statistics page share it). */
+export function decodeUnderMinimum(d: Row): UnderMinimumDeparture {
+  return {
+    departureId: str(d, "departureId", R), tourId: str(d, "tourId", R), tourCode: str(d, "tourCode", R),
+    tourTitle: str(d, "tourTitle", R), departureDate: isoDate(d, "departureDate", R),
+    branchName: str(d, "branchName", R), status: str(d, "status", R),
+    confirmedGuests: num(d, "confirmedGuests", R), minGuests: num(d, "minGuests", R), capacity: num(d, "capacity", R),
   };
 }
 

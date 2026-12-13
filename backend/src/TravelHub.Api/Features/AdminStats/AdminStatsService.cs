@@ -2,6 +2,7 @@ using Microsoft.Extensions.Caching.Memory;
 using TravelHub.Api.Common.Time;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Bookings;
+using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
 
@@ -12,7 +13,7 @@ namespace TravelHub.Api.Features.AdminStats;
 /// cancellation rates are business figures. Read-only; cached for a minute per scope and filter.
 /// </summary>
 public sealed class AdminStatsService(AdminAccessService accessService, AdminStatsRepository repository,
-    RefundQueueRepository refunds, IMemoryCache cache, VietnamClock clock)
+    RefundQueueRepository refunds, UnderMinimumRepository underMinimum, IMemoryCache cache, VietnamClock clock)
 {
     public async Task<AdminStatsDto> GetAsync(Account account, AdminStatsQuery query, CancellationToken ct)
     {
@@ -57,7 +58,7 @@ public sealed class AdminStatsService(AdminAccessService accessService, AdminSta
                 ? await repository.LowFillDeparturesAsync(scope, today, today.AddDays(AdminStatsRules.UpcomingDays),
                     AdminStatsRules.LowFillPercent, AdminStatsRules.MaxLowFillRows, ct)
                 : [],
-            new RefundQueueTotalsDto(refundCount, refundAmount));
+            new RefundQueueTotalsDto(refundCount, refundAmount), await underMinimum.ListAsync(scope, today, ct));
     }
 
     private async Task<StatsCardsDto> CardsAsync(StatsFilter current, StatsFilter before, CancellationToken ct)

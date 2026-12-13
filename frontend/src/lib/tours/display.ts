@@ -138,3 +138,15 @@ export function bookableCounts(counts: TravelerCounts): TravelerCounts {
   return { ...counts, infantCount: Math.min(counts.infantCount, counts.adultCount) };
 }
 
+
+/**
+ * Whether the trip is sure to run: guaranteed → said so; open with a minimum above one → the minimum; otherwise
+ * nothing (a minimum of 1 says nothing, and closed or past departures are not on sale).
+ */
+export function departureRunText(departure: Pick<TourDeparture, "status" | "minGuests">): string | null {
+  if (departure.status === "guaranteed") return "Đã chốt đoàn – chắc chắn khởi hành";
+  if (departure.status === "open" && departure.minGuests > 1) {
+    return `Cần tối thiểu ${departure.minGuests} khách để khởi hành`;
+  }
+  return null;
+}

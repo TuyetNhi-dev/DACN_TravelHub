@@ -1,5 +1,6 @@
 /** Runtime decoder of GET /api/admin/stats (see lib/decode.ts for why every response is checked). */
 import { isoDate, isRecord, invalid, list, num, optNum, optStr, str, type Row } from "@/lib/decode";
+import { decodeUnderMinimum } from "@/lib/admin/decode";
 import type { AdminStats, StatFigure } from "@/types/admin-stats";
 
 const R = "thống kê";
@@ -41,5 +42,6 @@ export function decodeAdminStats(row: Row): AdminStats {
       capacity: num(d, "capacity", R), fillPercent: num(d, "fillPercent", R),
     }), R),
     refundQueue: { count: num(refundQueue, "count", R), amount: num(refundQueue, "amount", R) },
+    underMinimum: list(row.underMinimum, decodeUnderMinimum, R),
   };
 }

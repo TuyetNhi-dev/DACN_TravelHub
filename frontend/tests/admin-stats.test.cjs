@@ -6,7 +6,9 @@ const { loadTs, plain } = require('./load-ts.cjs');
 const dashboard = loadTs('src/lib/admin/dashboard.ts');
 const stats = loadTs('src/lib/admin/stats.ts', { '@/lib/admin/dashboard': dashboard });
 const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError: Error } });
-const statsDecode = loadTs('src/lib/admin/stats-decode.ts', { '@/lib/decode': decode });
+const adminDecode = loadTs('src/lib/admin/decode.ts', { '@/lib/decode': decode });
+const statsDecode = loadTs('src/lib/admin/stats-decode.ts', { '@/lib/decode': decode,
+  '@/lib/admin/decode': adminDecode });
 const nav = loadTs('src/lib/admin/nav.ts');
 
 const figure = (value, previous, changePercent) => ({ value, previous, changePercent });
@@ -75,11 +77,15 @@ test('the decoder keeps negative revenue and null comparisons as sent', () => {
     revenue: [{ bucket: '2026-12-13', collected: 0, refunded: 500000, revenue: -500000 }],
     ordersByStatus: [{ key: 'cancelled', count: 1 }], paymentsByProvider: [], topTours: [], lowFillDepartures: [],
     refundQueue: { count: 0, amount: 0 },
+    underMinimum: [{ departureId: '9', tourId: '2', tourCode: 'TOUR002', tourTitle: 'Sa Pa',
+      departureDate: '2026-12-18', branchName: 'Chi nhánh Hà Nội (DEMO)', status: 'open', confirmedGuests: 3,
+      minGuests: 10, capacity: 25 }],
   });
   assert.equal(decoded.cards.revenue.value, -500000);
   assert.equal(decoded.cards.revenue.changePercent, null);
   assert.equal(decoded.cards.averageOrder.value, null);
   assert.equal(decoded.revenue[0].revenue, -500000);
+  assert.deepEqual([decoded.underMinimum[0].confirmedGuests, decoded.underMinimum[0].minGuests], [3, 10]);
   assert.throws(() => statsDecode.decodeAdminStats({ from: '2026-11-14' }));
 });
 
@@ -91,4 +97,13 @@ test('the menu shows Thống kê to managers and admins only', () => {
   assert.ok(!hrefs(caps(false)).includes('/admin/thong-ke'));
   assert.deepEqual(plain(nav.adminBreadcrumb('/admin/thong-ke')),
     [{ label: 'Quản trị', href: '/admin' }, { label: 'Thống kê' }]);
+});
+
+test('the under-minimum to-do jumps to its dashboard panel; an older dashboard API decodes as an empty list', () => {
+  const todo = { overduePendingItems: 0, newServiceRequests: 0, departuresBelowMinimum: 2, pendingRefunds: 0 };
+  assert.deepEqual(plain(dashboard.todoItems(todo)).map(item => [item.label, item.count, item.href]),
+    [['Lịch 7 ngày tới chưa đủ khách đã xác nhận', 2, '/admin#lich-chua-du-khach']]);
+  const old = adminDecode.decodeDashboard({ ordersToday: 0, revenueThisMonth: 0, pendingItems: 0, upcoming: [],
+    revenueByRegion: [] });
+  assert.deepEqual(plain(old.underMinimum), []);
 });

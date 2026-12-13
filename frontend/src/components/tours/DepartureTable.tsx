@@ -1,5 +1,5 @@
 import { formatCurrency, formatDate } from "@/lib/format";
-import { lunarDateLabel, seatLabel, tripHolidayNames } from "@/lib/tours/display";
+import { departureRunText, lunarDateLabel, seatLabel, tripHolidayNames } from "@/lib/tours/display";
 import type { TourDeparture } from "@/types/tour";
 
 // Header cells and the phone card labels (td[data-label]) share these names.
@@ -66,6 +66,7 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
       </td>
       <td data-label={SEATS}>
         {departure.isBookable ? seatLabel(departure) : `Không nhận đặt · ${seatLabel(departure)}`}
+        <DepartureRunNote departure={departure} />
       </td>
       <td data-label={PICK}>
         {departure.isBookable && (
@@ -83,4 +84,10 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
 function LunarDate({ iso }: { iso: string }) {
   const label = lunarDateLabel(iso);
   return label ? <span className="departure-lunar">{label}</span> : null;
+}
+
+/** "Cần tối thiểu N khách để khởi hành" (open) or "Đã chốt đoàn – chắc chắn khởi hành" (guaranteed). */
+export function DepartureRunNote({ departure }: { departure: TourDeparture }) {
+  const text = departureRunText(departure);
+  return text ? <span className="departure-run">{text}</span> : null;
 }

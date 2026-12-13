@@ -62,3 +62,11 @@ test('departure rows show the lunar date, mùng 1 Tết included', () => {
   assert.equal(lib.lunarDateLabel('2025-01-29'), 'Âm lịch 1/1');
   assert.equal(lib.lunarDateLabel('2025-07-25'), 'Âm lịch 1/6 nhuận');
 });
+
+test('the run note shows the minimum only on open departures needing more than one guest, and guaranteed trips', () => {
+  assert.equal(lib.departureRunText({ status: 'open', minGuests: 10 }), 'Cần tối thiểu 10 khách để khởi hành');
+  assert.equal(lib.departureRunText({ status: 'open', minGuests: 1 }), null);
+  assert.equal(lib.departureRunText({ status: 'open', minGuests: 0 }), null);
+  assert.equal(lib.departureRunText({ status: 'closed', minGuests: 10 }), null);
+  assert.equal(lib.departureRunText({ status: 'guaranteed', minGuests: 10 }), 'Đã chốt đoàn – chắc chắn khởi hành');
+});

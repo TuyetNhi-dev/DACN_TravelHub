@@ -1,7 +1,7 @@
 "use client";
 
 import { formatCurrency, formatDate } from "@/lib/format";
-import { seatLabel } from "@/lib/tours/display";
+import { departureRunText, seatLabel } from "@/lib/tours/display";
 import type { TourDeparture, TravelerCounts } from "@/types/tour";
 
 interface TourChoiceFieldsProps {
@@ -18,6 +18,7 @@ interface TourChoiceFieldsProps {
 export function TourChoiceFields(props: TourChoiceFieldsProps) {
   const { departures, departure, counts, maxTravelers, onDepartureChange, onCountsChange } = props;
   const { adultCount, childCount, infantCount } = counts;
+  const runText = departureRunText(departure);
   return (
     <>
       <label className="sh-field">
@@ -49,6 +50,7 @@ export function TourChoiceFields(props: TourChoiceFieldsProps) {
       {departure.isNonRefundable && (
         <p className="sh-hint" role="note">Lịch giá ưu đãi: vẫn hủy được nhưng không được hoàn tiền.</p>
       )}
+      {runText && <p className="sh-hint" role="note">{runText}</p>}
     </>
   );
 }

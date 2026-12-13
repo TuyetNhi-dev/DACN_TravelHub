@@ -82,6 +82,8 @@ export interface TourDeparture {
   isBookable: boolean;
   /** Where this departure leaves from, for the route map; null without coordinates. */
   departurePoint: MapPoint | null;
+  /** Guests needed for the trip to run (0 from an older API). */
+  minGuests: number;
 }
 
 /** A public place (city or landmark) on the tour map. */
