@@ -61,5 +61,5 @@ test('a stored draft is used only when it has the expected shape', () => {
   assert.equal(checkout.parseDraft(null), null);
   assert.equal(checkout.parseDraft('{not json'), null);
   assert.equal(checkout.parseDraft(JSON.stringify({ passengers: 'x' })), null);
-  assert.equal(checkout.draftKey('240'), 'sh-checkout:240');
+  assert.equal(checkout.draftKey('92'), 'sh-checkout:92', 'per tour: another date keeps the draft');
 });

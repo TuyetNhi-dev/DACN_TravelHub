@@ -16,11 +16,14 @@ export function useBookingSubmit() {
   const { refresh } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  /** HTTP status of the last failure (409: seats or the promotion ran out meanwhile), null otherwise. */
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
 
   async function submit(create: () => Promise<BookingDetail>, onCreated?: (booking: BookingDetail) => void) {
     if (busy) return;
     setBusy(true);
     setError("");
+    setErrorStatus(null);
     try {
       const booking = await create();
       if (onCreated) {
@@ -31,11 +34,12 @@ export function useBookingSubmit() {
       router.push(`/don-hang/${encodeURIComponent(booking.id)}?created=1`);
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : "Không thể tạo đơn. Vui lòng thử lại.");
+      setErrorStatus(failure instanceof ApiError ? failure.status ?? null : null);
       // The saved phone was removed elsewhere: reload the account so the contact block asks for it again.
       if (failure instanceof ApiError && failure.code === PHONE_REQUIRED) await refresh();
       setBusy(false);
     }
   }
 
-  return { submit, busy, error, setError };
+  return { submit, busy, error, errorStatus, setError };
 }

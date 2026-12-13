@@ -4,11 +4,11 @@ import { useState } from "react";
 import { draftKey, parseDraft, type CheckoutDraft } from "@/lib/booking/checkout";
 
 /**
- * The checkout draft of one departure, mirrored to sessionStorage (this tab only, gone when it closes) so a reload
+ * The checkout draft of one tour, mirrored to sessionStorage (this tab only, gone when it closes) so a reload
  * or Back loses nothing. Personal details never go to localStorage. `clear` runs once the order exists.
  */
-export function useCheckoutDraft(departureId: string, fresh: () => CheckoutDraft) {
-  const key = draftKey(departureId);
+export function useCheckoutDraft(tourId: string, fresh: () => CheckoutDraft) {
+  const key = draftKey(tourId);
   const [draft, setState] = useState<CheckoutDraft>(() =>
     (typeof window === "undefined" ? null : parseDraft(window.sessionStorage.getItem(key))) ?? fresh());
 

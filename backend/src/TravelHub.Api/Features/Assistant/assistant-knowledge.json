@@ -66,6 +66,14 @@
       "text": "Bấm Xác nhận & thanh toán là đơn được tạo: số chỗ của bạn được trừ khỏi lịch khởi hành và giữ trong lúc bạn thanh toán (số phút ghi dưới nút, đồng hồ đếm ngược ở khung Thanh toán). Thanh toán trong thời gian này thì đơn được xác nhận; quá giờ chưa thanh toán, đơn tự hủy và chỗ được trả lại cho người khác."
     },
     {
+      "id": "faq:het-cho",
+      "kind": "faq",
+      "title": "Lịch tôi chọn hết chỗ hoặc không đủ chỗ thì sao?",
+      "section": "Đặt tour và giữ chỗ khi thanh toán",
+      "url": "/tro-giup#het-cho",
+      "text": "Trang tour và trang đặt tour sẽ báo lý do và gợi ý tối đa 3 lịch gần nhất (trong vòng 30 ngày) của cùng tour còn đủ chỗ cho số khách của bạn. Bấm vào một lịch để chọn, số khách và thông tin đã nhập được giữ nguyên. Không có lịch gần thì website gợi ý tour tương tự còn chỗ. Nếu lịch hết chỗ đúng lúc bạn bấm Xác nhận & thanh toán, bạn cũng thấy các gợi ý này và chưa có đơn nào được tạo."
+    },
+    {
       "id": "faq:so-khach",
       "kind": "faq",
       "title": "Một đơn đặt được tối đa bao nhiêu khách?",
