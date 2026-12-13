@@ -65,7 +65,7 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
 
     /// <summary>Inserts the dates not taken yet for this tour and departure point; returns the skipped ones.</summary>
     public Task<IReadOnlyList<DateOnly>> InsertAsync(ulong tourId, int durationDays, ValidDepartureTerms terms,
-        IReadOnlyList<DateOnly> dates, Func<int, AuditEntry> audit, CancellationToken ct) =>
+        MeetingPlan meeting, IReadOnlyList<DateOnly> dates, Func<int, AuditEntry> audit, CancellationToken ct) =>
         connections.InTransactionAsync(async tx =>
         {
             var taken = await TakenDatesAsync(tx, tourId, terms.DepartureLocationId, ct);
@@ -75,14 +75,15 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
                 await tx.ExecuteAsync("""
                     INSERT INTO tour_departures (tour_id, operating_branch_id, departure_location_id, departure_date,
                         return_date, capacity, min_guests, adult_price, child_price, infant_price, is_non_refundable,
-                        status)
+                        status, meeting_point, meeting_time)
                     VALUES (@tour, @branch, @location, @date, @return, @capacity, @min, @adult, @child, @infant,
-                        @nonRefundable, 'open')
+                        @nonRefundable, 'open', @meetingPoint, @meetingTime)
                     """, ct, ("@tour", tourId), ("@branch", terms.OperatingBranchId),
                     ("@location", terms.DepartureLocationId), ("@date", date),
                     ("@return", DepartureRules.ReturnDate(date, durationDays)), ("@capacity", terms.Capacity),
                     ("@min", terms.MinGuests), ("@adult", terms.AdultPrice), ("@child", terms.ChildPrice),
-                    ("@infant", terms.InfantPrice), ("@nonRefundable", terms.IsNonRefundable));
+                    ("@infant", terms.InfantPrice), ("@nonRefundable", terms.IsNonRefundable),
+                    ("@meetingPoint", meeting.Point), ("@meetingTime", meeting.Time?.ToTimeSpan()));
             }
             if (free.Count > 0) await AuditLogWriter.WriteAsync(tx.Connection, tx.Inner, audit(free.Count), ct);
             return (IReadOnlyList<DateOnly>)dates.Where(taken.Contains).ToList();

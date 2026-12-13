@@ -106,7 +106,9 @@ thanh toán trùng hay trễ, trạng thái `refund_needed`, không bao giờ l�
 hiện đúng như vậy. Hạn chế: ngày hoàn là ngày tạo khoản hoàn (`refunds.created_at`), vì bảng chưa có cột ngày hoàn
 xong; khoản hoàn VNPAY/SePay được nhân viên xác nhận ở kỳ sau vẫn tính vào kỳ tạo yêu cầu.
 
-**Email nhắc trước khởi hành (migration 025).** Tác vụ nền `DepartureReminderJob` chạy lúc khởi động và mỗi
+**Email nhắc trước khởi hành (migration 025).** Mặc định **tắt** (`Booking:ReminderEnabled` = `false`, xem
+[backend.md](../setup/backend.md)); khi tắt, tác vụ không quét DB và không gửi, "Gửi nhắc thử" vẫn dùng được. Khi bật,
+tác vụ nền `DepartureReminderJob` chạy lúc khởi động và mỗi
 `Booking:ReminderSweepMinutes` phút (mặc định 60): chọn đơn tour `confirmed` của lịch không bị hủy hay đã hoàn thành,
 ngày đi từ ngày mai tới hôm nay + `Booking:ReminderDaysBefore` (mặc định 2, giờ VN; nhắc bù nếu máy chủ từng tắt), và
 `booking_items.reminder_sent_at` còn trống. Mỗi đơn được "nhận" bằng `UPDATE … SET reminder_sent_at = now WHERE
@@ -114,7 +116,8 @@ reminder_sent_at IS NULL` trước khi gửi (đúng một lần kể cả khi h
 lỗi thì đặt lại NULL để lượt sau gửi lại; email người liên hệ (đặt hộ) lỗi chỉ ghi log. Nội dung: tour, ngày đi, nơi
 khởi hành, điểm và giờ tập trung (`tour_departures.meeting_point`, `meeting_time`; thiếu thì "Nhân viên sẽ liên hệ báo
 điểm đón"), số khách, hotline, giấy tờ cần mang, link vé điện tử. Không có ghi chú khách. `PUT
-/api/admin/departures/{id}` nhận thêm `meetingPoint` (tối đa 255 ký tự) và `meetingTime` (`HH:mm`); bỏ trống thì xóa.
+/api/admin/departures/{id}`, `POST /api/admin/tours/{id}/departures` và `/departures/bulk` nhận thêm `meetingPoint`
+(tối đa 255 ký tự) và `meetingTime` (`HH:mm`); bỏ trống thì không có (khi sửa: xóa).
 
 Hủy lịch khởi hành (`POST /api/admin/departures/{id}/status` với `cancelled`) đóng luôn mọi đơn của lịch trong cùng
 transaction: đơn giữ chỗ bị hủy, đơn đã thanh toán bị hủy và hoàn 100% (kể cả lịch giá ưu đãi), mỗi đơn một dòng

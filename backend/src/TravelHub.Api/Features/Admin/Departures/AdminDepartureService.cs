@@ -47,8 +47,8 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
     {
         var errors = new ValidationErrors();
         DepartureRules.AddFutureDate(request.DepartureDate, clock.Today, "departureDate", errors);
-        var result = await InsertAsync(account, rawTourId, request.Terms, errors,
-            _ => request.DepartureDate is { } day ? [day] : [], A.DepartureCreate, ct);
+        var result = await InsertAsync(account, rawTourId, request.Terms, (request.MeetingPoint, request.MeetingTime),
+            errors, _ => request.DepartureDate is { } day ? [day] : [], A.DepartureCreate, ct);
         if (result.SkippedDates.Count > 0)
             throw ApiException.Conflict("Tour đã có lịch khởi hành ngày này từ cùng điểm khởi hành.");
         var (rows, _) = await repository.ListAsync(new AdminDepartureFilter(ResourceId.Parse(rawTourId, "tourId"),
@@ -59,8 +59,9 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
 
     public Task<BulkDeparturesResultDto> CreateWeeklyAsync(Account account, string rawTourId,
         BulkDeparturesRequest request, CancellationToken ct) =>
-        InsertAsync(account, rawTourId, request.Terms, new ValidationErrors(),
-            errors => DepartureRules.WeeklyDates(request, clock.Today, errors), A.DepartureBulkCreate, ct);
+        InsertAsync(account, rawTourId, request.Terms, (request.MeetingPoint, request.MeetingTime),
+            new ValidationErrors(), errors => DepartureRules.WeeklyDates(request, clock.Today, errors),
+            A.DepartureBulkCreate, ct);
 
     public async Task<AdminDepartureDto> UpdateAsync(Account account, string rawId, UpdateDepartureRequest request,
         CancellationToken ct)
@@ -113,13 +114,14 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
             [new AuditChange("status", item.Status, BookingItemStatus.Cancelled)], ct);
 
     private async Task<BulkDeparturesResultDto> InsertAsync(Account account, string rawTourId,
-        DepartureTermsInput input, ValidationErrors errors, Func<ValidationErrors, IReadOnlyList<DateOnly>> dates,
-        string action, CancellationToken ct)
+        DepartureTermsInput input, (string? Point, string? Time) meetingInput, ValidationErrors errors,
+        Func<ValidationErrors, IReadOnlyList<DateOnly>> dates, string action, CancellationToken ct)
     {
         var access = await accessService.RequireManagerAsync(account, ct);
         var tourId = ResourceId.Parse(rawTourId, "tourId");
         var tour = await repository.FindTourAsync(tourId, ct) ?? throw ApiException.NotFound("Không tìm thấy tour.");
         var terms = DepartureRules.Terms(input, errors);
+        var meeting = DepartureRules.Meeting(meetingInput.Point, meetingInput.Time, errors);
         var days = dates(errors);
         errors.ThrowIfAny();
         if (tour.Status == AdminTourStatus.Archived) throw ApiException.Conflict("Tour đã lưu trữ, không thêm lịch.");
@@ -128,10 +130,11 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
             terms.OperatingBranchId, "", null, ct);
         try
         {
-            var skipped = await repository.InsertAsync(tourId, tour.DurationDays, terms, days, created => audit with
+            AuditEntry Audit(int created) => audit with
             {
                 Summary = $"Tạo {created} lịch khởi hành cho tour {tour.Code} ({Day(days[0])} – {Day(days[^1])})",
-            }, ct);
+            };
+            var skipped = await repository.InsertAsync(tourId, tour.DurationDays, terms, meeting, days, Audit, ct);
             return new BulkDeparturesResultDto(days.Count - skipped.Count, skipped);
         }
         catch (MySqlException error) when (error.Number == MissingReference)

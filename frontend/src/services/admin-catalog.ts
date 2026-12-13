@@ -102,8 +102,8 @@ export async function getAdminDepartures(filter: DepartureFilter, scope: string,
   return pagedListEnvelope(await apiGet(url, signal), decodeDeparture, R);
 }
 
-export async function createDeparture(tourId: string, departureDate: string, terms: DepartureTerms)
-  : Promise<AdminDeparture> {
+export async function createDeparture(tourId: string, departureDate: string,
+  terms: DepartureTerms & DepartureMeeting): Promise<AdminDeparture> {
   const value = await apiPost(`${BASE}/tours/${id(tourId)}/departures`, { departureDate, ...terms });
   return itemEnvelope(value, decodeDeparture, R);
 }
@@ -114,8 +114,8 @@ export interface WeeklyInput {
   weekdays: number[];
 }
 
-export async function createWeeklyDepartures(tourId: string, weekly: WeeklyInput, terms: DepartureTerms)
-  : Promise<BulkResult> {
+export async function createWeeklyDepartures(tourId: string, weekly: WeeklyInput,
+  terms: DepartureTerms & DepartureMeeting): Promise<BulkResult> {
   const value = await apiPost(`${BASE}/tours/${id(tourId)}/departures/bulk`, { ...weekly, ...terms });
   return itemEnvelope(value, r => ({
     created: typeof r.created === "number" ? r.created : 0,

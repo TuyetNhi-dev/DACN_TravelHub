@@ -13,6 +13,7 @@ import type { AdminLookups } from "@/types/admin";
 import type { AdminTourDetail } from "@/types/admin-catalog";
 import { DepartureScheduleFields, type Schedule } from "./DepartureScheduleFields";
 import { DepartureTermsFields } from "./DepartureTermsFields";
+import { EMPTY_MEETING, MeetingFields, meetingInput } from "./MeetingFields";
 
 const EMPTY_SCHEDULE: Schedule = { mode: "one", date: "", fromDate: "", toDate: "", weekdays: [] };
 
@@ -25,12 +26,13 @@ interface SectionProps {
 export function TourDeparturesSection({ tour, lookups }: SectionProps) {
   const [schedule, setSchedule] = useState<Schedule>(EMPTY_SCHEDULE);
   const [terms, setTerms] = useState<TermsForm>(() => newTermsForm(tour));
+  const [meeting, setMeeting] = useState(EMPTY_MEETING);
   const { busy, fieldErrors, message, save } = useSectionSave();
   const errorOf = (key: string) => fieldErrors[key]?.[0];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const input = toTerms(terms);
+    const input = { ...toTerms(terms), ...meetingInput(meeting) };
     const { date, fromDate, toDate, weekdays } = schedule;
     const done = schedule.mode === "one"
       ? await save(() => createDeparture(tour.id, date, input), `Đã thêm lịch ${formatDate(date)}.`)
@@ -51,6 +53,8 @@ export function TourDeparturesSection({ tour, lookups }: SectionProps) {
           onChange={patch => setSchedule(current => ({ ...current, ...patch }))} />
         <DepartureTermsFields idPrefix="new-dep" form={terms} lookups={lookups} withLocation errorOf={errorOf}
           onChange={(key, value) => setTerms(current => ({ ...current, [key]: value }))} />
+        <MeetingFields idPrefix="new-dep" meeting={meeting} errorOf={errorOf}
+          onChange={patch => setMeeting(current => ({ ...current, ...patch }))} />
         <button type="submit" className="btn btn-primary btn-small" disabled={busy}>
           {busy ? "Đang tạo…" : "Tạo lịch"}
         </button>
