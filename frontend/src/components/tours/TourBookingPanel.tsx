@@ -7,7 +7,9 @@ import { checkoutHref } from "@/lib/booking/checkout";
 import { holdButtonHint } from "@/lib/booking/hold";
 import { MAX_TOUR_TRAVELERS } from "@/lib/booking/rules";
 import { bookableCounts } from "@/lib/tours/display";
+import { seatsNeeded, shortageText } from "@/lib/tours/nearby-departures";
 import type { TourDeparture, TravelerCounts } from "@/types/tour";
+import { NearbyDepartures, SimilarTours } from "./NearbyDepartures";
 import { TourChoiceFields } from "./TourChoiceFields";
 import { TourEstimate } from "./TourEstimate";
 
@@ -27,13 +29,14 @@ export function TourBookingPanel(props: TourBookingPanelProps) {
   const bookable = props.departures.filter(departure => departure.isBookable);
   if (bookable.length === 0) {
     return (
-      <div className="sh-state">
+      <div className="sh-state nearby-departures" aria-live="polite">
         <h3>Chưa có lịch mở bán</h3>
-        <p>Tour hiện chưa có ngày khởi hành nhận khách. Vui lòng quay lại sau hoặc liên hệ tổng đài.</p>
+        <p>Tour hiện chưa có ngày khởi hành nhận khách.</p>
+        <SimilarTours tourId={props.tourId} />
       </div>
     );
   }
-  return <TourChoicePanel {...props} departures={bookable} />;
+  return <TourChoicePanel {...props} bookable={bookable} />;
 }
 
 /**
@@ -46,27 +49,28 @@ function startCounts(initial: TourBookingPanelProps["initialCounts"]): TravelerC
   return { adultCount, childCount, infantCount: Math.max(initial?.infantCount ?? 0, 0) };
 }
 
-/** Departure, head count and the estimate; the travellers' details are asked on /dat-tour. */
-function TourChoicePanel(props: TourBookingPanelProps) {
-  const { tourId, departures, departureId, onDepartureChange, initialCounts, holdMinutes } = props;
-  const departure = departures.find(item => item.id === departureId) ?? departures[0];
+/**
+ * Departure, head count and the estimate; the travellers' details are asked on /dat-tour. A departure that cannot
+ * take the party (full, closed, too few seats) stays chosen so the customer sees why, with nearby dates to pick.
+ */
+function TourChoicePanel(props: TourBookingPanelProps & { bookable: TourDeparture[] }) {
+  const { tourId, departures, bookable, departureId, onDepartureChange, initialCounts, holdMinutes } = props;
+  const departure = departures.find(item => item.id === departureId) ?? bookable[0];
+  const options = bookable.includes(departure) ? bookable : [departure, ...bookable];
   const maxTravelers = Math.min(MAX_TOUR_TRAVELERS, departure.availableSeats);
   const [chosenCounts, setChosenCounts] = useState(() => startCounts(initialCounts));
   const counts = bookableCounts(chosenCounts);
-  const tooMany = counts.adultCount + counts.childCount > maxTravelers;
+  const shortage = shortageText(departure, seatsNeeded(counts));
   const noInfants = counts.infantCount > 0 && departure.infantPrice === null;
-  const blocked = tooMany || noInfants;
+  const blocked = shortage !== null || noInfants;
   const choice = { tourId, departureId: departure.id, ...counts };
   const prices = { adult: departure.adultPrice, child: departure.childPrice, infant: departure.infantPrice };
   return (
     <div className="sh-form">
-      <TourChoiceFields departures={departures} departure={departure} counts={counts} maxTravelers={maxTravelers}
+      <TourChoiceFields departures={options} departure={departure} counts={counts} maxTravelers={maxTravelers}
         onDepartureChange={onDepartureChange} onCountsChange={setChosenCounts} />
-      {tooMany && (
-        <p className="sh-hint" role="status">
-          Lịch này chỉ còn nhận tối đa {maxTravelers} khách cho một đơn. Vui lòng giảm số khách hoặc chọn ngày khác.
-        </p>
-      )}
+      <NearbyDepartures tourId={tourId} departures={departures} chosen={departure} seats={seatsNeeded(counts)}
+        onPick={onDepartureChange} />
       {!blocked && <TourEstimate departure={departure} counts={counts} />}
       <div className="tour-booking-actions">
         <div className="tour-booking-hold">

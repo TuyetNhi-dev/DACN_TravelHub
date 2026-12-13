@@ -88,8 +88,11 @@ export function emptyDraft(account: AccountContact): CheckoutDraft {
   return { passengers: [], contact: contactFromAccount(account), invoice: EMPTY_INVOICE_FORM, promotionCode: "" };
 }
 
-/** One draft per departure and per tab (sessionStorage); deleted once the order exists. */
-export const draftKey = (departureId: string) => `sh-checkout:${departureId}`;
+/**
+ * One draft per tour and per tab (sessionStorage), so picking another date (a nearby departure after "hết chỗ")
+ * keeps what was typed; deleted once the order exists.
+ */
+export const draftKey = (tourId: string) => `sh-checkout:${tourId}`;
 
 /** A stored draft, or null when there is none or it no longer has the expected shape. */
 export function parseDraft(raw: string | null): CheckoutDraft | null {

@@ -123,3 +123,20 @@
   .cart-summary-total span::after { content: " (ước tính)"; }
   .cart-summary-total strong { font-size: 22px; }
 }
+
+/* ---------- Nearby departures: the chosen date cannot take the party (tour panel and /dat-tour) ---------- */
+.nearby-departures { display: grid; gap: 10px; }
+.nearby-lead { margin: 0; color: var(--text-secondary); font-size: max(13px, var(--text-min)); }
+.nearby-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nearby-option { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel);
+  color: var(--ink); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+.nearby-option strong { grid-row: span 3; color: var(--blue); }
+.nearby-option span { color: var(--text-secondary); font-size: max(13px, var(--text-min)); }
+.nearby-option:hover { border-color: var(--blue); }
+.nearby-option:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 480px) {
+  .nearby-option { grid-template-columns: 1fr; }
+  .nearby-option strong { grid-row: auto; }
+}
+.checkout-shortage { display: grid; gap: 14px; }
