@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/StateMessage";
 import { percentText, providerShares, statusLabel } from "@/lib/admin/stats";
+import { chartColor } from "@/lib/admin/dashboard";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { AdminStats } from "@/types/admin-stats";
-
-const SHARE_COLORS = ["#2563eb", "#0f9f8f", "#f59e0b", "#8b5cf6"];
 
 /** Orders created in the period per status, as bars scaled to the largest count. */
 export function OrdersByStatus({ rows }: { rows: AdminStats["ordersByStatus"] }) {
@@ -29,10 +28,10 @@ export function PaymentShares({ rows }: { rows: AdminStats["paymentsByProvider"]
     <div className="adm-panel-head"><h2 id="stats-provider-title">Tiền thu theo kênh thanh toán</h2></div>
     {shares.length === 0 ? <p className="adm-note">Chưa có khoản thanh toán nào trong kỳ.</p> : <>
       <div className="adm-stats-stack" aria-hidden="true">{shares.map((share, index) =>
-        <span key={share.key} style={{ width: `${share.percent}%`, backgroundColor: SHARE_COLORS[index % 4] }} />)}
+        <span key={share.key} style={{ width: `${share.percent}%`, backgroundColor: chartColor(index) }} />)}
       </div>
       <ul className="adm-chart-legend adm-stats-legend">{shares.map((share, index) => <li key={share.key}>
-        <span style={{ backgroundColor: SHARE_COLORS[index % 4] }} />
+        <span style={{ backgroundColor: chartColor(index) }} />
         {share.label}: {formatCurrency(share.amount)} ({percentText(share.percent)})
       </li>)}</ul>
     </>}

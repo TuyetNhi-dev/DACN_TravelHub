@@ -80,9 +80,9 @@
 .checkin-feedback.is-success { border-color: color-mix(in srgb, var(--green) 40%, transparent);
   background: var(--success-bg); }
 .checkin-feedback.is-success svg { color: var(--green); }
-.checkin-feedback.is-error { border-color: color-mix(in srgb, var(--blue-dark) 35%, transparent);
+.checkin-feedback.is-error { border-color: color-mix(in srgb, var(--danger) 35%, transparent);
   background: var(--danger-bg); }
-.checkin-feedback.is-error svg { color: var(--blue-dark); }
+.checkin-feedback.is-error svg { color: var(--danger); }
 
 /* ---------- Search and filter ---------- */
 .checkin-search { gap: 12px; }
@@ -152,7 +152,7 @@
 .checkin-name small { color: var(--muted); font-size: var(--text-caption); font-weight: var(--weight-regular); }
 .checkin-boarded-mark { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
   border-radius: 50%;
-  background: var(--success-bg); color: var(--green); }
+  background: var(--success-bg); color: var(--success); }
 .checkin-passengers li .btn { margin-left: auto; flex-shrink: 0; }
 .checkin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 

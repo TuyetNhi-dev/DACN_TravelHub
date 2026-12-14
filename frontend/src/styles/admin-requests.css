@@ -11,7 +11,7 @@
 .admin-service-tile { width: 28px; height: 28px; border-radius: 8px; }
 .admin-phone { font-variant-numeric: tabular-nums; }
 .admin-muted { color: var(--muted); }
-.admin-error-text { color: var(--blue-dark); font-weight: 600; }
+.admin-error-text { color: var(--danger); font-weight: 600; }
 
 .admin-request { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
 .admin-request-main, .admin-request-side { display: grid; gap: 16px; min-width: 0; }

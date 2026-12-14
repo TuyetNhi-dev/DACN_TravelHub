@@ -10,6 +10,7 @@ import { AdminUserMenu } from "./AdminUserMenu";
 import { AdminBreadcrumb } from "./AdminBreadcrumb";
 import { adminBreadcrumb } from "@/lib/admin/nav";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 /**
  * Frame of every /admin page. The gate runs first so a customer never calls GET /api/admin/context; the provider
@@ -49,6 +50,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
         <strong className="adm-topbar-title">{pageTitle}</strong>
         <AdminScopePicker />
         <AdminUserMenu />
+        <ThemeToggle />
       </header>
       {menuOpen && <button type="button" className="adm-sidebar-backdrop" aria-label="Đóng menu"
         onClick={() => setMenuOpen(false)} />}

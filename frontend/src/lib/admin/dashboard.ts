@@ -4,6 +4,13 @@ import type { DashboardTodo, MonthRevenue } from "@/types/admin";
 const TICK_COUNT = 4;
 /** Id of the "Lịch sắp đi chưa đủ khách" panel, so the to-do item can jump to it. */
 export const UNDER_MINIMUM_ANCHOR = "lich-chua-du-khach";
+
+/** Chart series colours, from tokens.css (brand first; each has a light and a dark value). */
+export const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"] as const;
+
+export function chartColor(index: number): string {
+  return CHART_COLORS[index % CHART_COLORS.length];
+}
 const NICE_STEPS = [1, 2, 2.5, 5, 10];
 const BILLION = 1_000_000_000;
 const MILLION = 1_000_000;

@@ -129,6 +129,52 @@ và trang luôn ghi rõ điều đó ngay trên danh sách. Không trình bày d
 Ảnh chụp các trang ở 390, 768 và 1440px, cả giao diện sáng và tối, lưu trong `docs/design/screenshots/before`
 và `docs/design/screenshots/after`.
 
+## Trang quản trị (cập nhật 14/12/2026)
+
+`/admin/*` dùng chung token của trang khách (`tokens.css`), sáng và tối. Trước đây `.adm-layout` ghi đè token bằng bộ
+màu teal riêng và gõ cứng khoảng 50 mã màu, nên admin luôn sáng và vài chỗ dưới chuẩn AA. Bố cục không đổi.
+
+- Nút sáng/tối: `ThemeToggle` dùng chung, đặt trên thanh trên cùng cạnh tên người dùng; cùng key `travelhub-theme`.
+- Logo: logo ngang trên ô nền `--logo-surface` ở đầu thanh menu (chữ xanh đậm của logo cần nền sáng, như footer).
+- Thanh menu luôn xanh biển đậm (`--footer-bg`) ở cả hai chế độ, nên mục đang chọn dùng `--brand-on-dark`
+  (`#ef90c5`): `--brand` chỉ đạt 2.6:1 trên nền này.
+- Token riêng của admin chỉ là biến trỏ về token chung, khai báo ở đầu `.adm-layout` trong `admin-shell.css`
+  (`--adm-sidebar`, `--adm-sidebar-text`, `--adm-accent`, `--adm-workspace`…). Không gõ mã màu trong quy tắc `adm-`.
+- Biểu đồ dùng `--chart-1…4` qua `chartColor()` (`lib/admin/dashboard.ts`). Màu đặt bằng `style`, không bằng thuộc
+  tính SVG `fill=`, vì `var()` chỉ chạy trong CSS.
+- In trang admin: ẩn thanh menu, thanh trên cùng, breadcrumb; ép chữ đen nền trắng dù đang ở chế độ tối. File Excel
+  danh sách đoàn không phụ thuộc giao diện.
+
+### Ánh xạ màu
+
+| Thành phần | Trước | Sau (sáng) | Sau (tối) | Tương phản sau (sáng / tối) |
+|---|---|---|---|---|
+| Nền vùng làm việc | `#f4f5f9` | `--surface` `#f5f9fa` | `--canvas` `#0b1b24` | chữ `--ink` 13.2 / 16.1 |
+| Panel, thẻ số liệu, thanh trên | `#fff` | `--panel` | `--panel` `#132b37` | `--muted` 5.29 / 7.25 |
+| Thanh menu | `#151a2d` | `--footer-bg` `#102c39` | `#08171f` | chữ `--footer-muted` 7.80 / 9.76 |
+| Mục menu đang chọn | teal `#35c9b2` | `--brand-on-dark` `#ef90c5` | như sáng | 5.16 / 8.21 (trên nền nổi) |
+| Nút chính | trắng trên `#168f7f` (3.99) | `--on-brand` trên `--brand` `#bd267e` | như sáng | 5.61 |
+| Nút phụ, link, breadcrumb | `#147d72`, `#858b9d` (3.12) | `--blue` `#0079ad` | `#70cdf3` | 4.57 / 8.20 |
+| Tiêu đề cột bảng | `#777e91` (3.91) | `--text-secondary` trên `--surface` | token tối | 6.19 / 10.8 |
+| Hàng bảng xen kẽ / hover | không có / không | `--surface` 60% / `--blue-soft` | token tối | chữ 13.4 / 12.8 |
+| Viền focus | teal 2px | `--focus-ring` 3px `--blue` | như sáng | 4.57 / 9.79 (≥ 3) |
+| Đường biểu đồ chính | `#2563eb` | `--chart-1` = `--brand` | `#ef90c5` | 5.61 / 6.63 |
+| Nhãn "Phạm vi" | `#777e91` (4.06) | `--text-secondary` | token tối | 6.57 / 9.84 |
+
+### Màu trạng thái (dùng cho cả trang khách)
+
+| Trạng thái | Token chữ / nền | Sáng | Tối |
+|---|---|---|---|
+| Thành công | `--success` / `--success-soft` | `#0f7a52`, 4.53:1 trên nền nhạt | `#4cd8a0`, 6.25:1 |
+| Lỗi | `--danger` / `--danger-soft` | `#b42318`, 5.58:1 | `#ff8a80`, 5.53:1 |
+| Cảnh báo | `--sun-ink` / `--sun-soft` | `#8a4b00`, 6.19:1 | `#ffc978`, 7.33:1 |
+| Thông tin | `--info` / `--blue-soft` | xanh đậm hơn `--blue`, 5.47:1 | `--blue`, 6.55:1 |
+
+Trước đây badge cảnh báo màu hồng (`--accent-warm`), lỗi màu tím hồng (`--blue-dark`), thành công `--green` chỉ
+3.13:1 trên nền nhạt. `--success-bg`, `--danger-bg`, `--warning-bg` giờ trỏ về các token trên.
+Trang khách có badge trạng thái: "Đơn của tôi" (`/don-hang`), trang đơn (`/don-hang/[id]`), thẻ loại phòng ở chi tiết
+khách sạn (cảnh báo). Vé điện tử và giỏ hàng dùng nhãn riêng, không đổi.
+
 ## Quy ước CSS (cập nhật 01/12/2026)
 
 Ghi lại cách code đang làm, để người mới thêm CSS đúng chỗ. Áp dụng cho cả trang khách hàng và `/admin`.

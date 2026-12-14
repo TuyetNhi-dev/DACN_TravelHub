@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -9,6 +10,7 @@ import { useSignOut } from "@/hooks/useSignOut";
 import { activeAdminHref, visibleNav } from "@/lib/admin/nav";
 import { NewRequestBadge } from "../NewRequestBadge";
 import { useAdmin } from "./AdminProvider";
+import horizontalLogo from "../../../../public/branding/saihanh-logo-horizontal.png";
 
 export function AdminSidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { context } = useAdmin();
@@ -24,8 +26,10 @@ export function AdminSidebar({ open, onNavigate }: { open: boolean; onNavigate: 
   return (
     <nav id="admin-sidebar" className={open ? "adm-sidebar open" : "adm-sidebar"} aria-label="Quản trị">
       <Link href="/admin" className="adm-brand" onClick={onNavigate}>
-        <span className="adm-brand-mark" aria-hidden="true">SH</span>
-        <span>SàiHành<small>QUẢN TRỊ</small></span>
+        <span className="adm-brand-logo">
+          <Image src={horizontalLogo} alt="SàiHành" sizes="132px" priority />
+        </span>
+        <small>QUẢN TRỊ</small>
       </Link>
       <div className="adm-nav-scroll" ref={scroller}>
         {groups.map(group => <div key={group.title} className="adm-group">
