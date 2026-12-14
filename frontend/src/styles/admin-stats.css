@@ -1,5 +1,5 @@
 /* /admin/thong-ke: five cards, a line chart, bars and a stacked share; one column on phones. */
-.adm-stats { display: grid; gap: 16px; }
+.adm-stats-page { display: grid; gap: 16px; }
 .adm-stats-filters { align-items: end; }
 .adm-stats-presets { display: flex; flex-wrap: wrap; gap: 8px; }
 .adm-metrics.adm-stats-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }

@@ -33,7 +33,7 @@ export function AdminStatsPage() {
     return <ErrorState error={new ApiError("Chỉ quản lý chi nhánh và quản trị viên xem được thống kê.", FORBIDDEN)} />;
   }
   const scopeLabel = context.scopeOptions.find(option => option.value === scope)?.label ?? "phạm vi của bạn";
-  return <main id="main-content" className="sh-page adm-page adm-stats">
+  return <main id="main-content" className="sh-page adm-page adm-stats-page">
     <header className="sh-page-head">
       <h1>Thống kê kinh doanh</h1>
       <p>Số liệu theo phạm vi {scopeLabel}, tính theo chi nhánh bán đơn. Cập nhật mỗi phút.</p>
