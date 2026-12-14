@@ -102,11 +102,12 @@
 .adm-sidebar { grid-area: side; position: sticky; top: 0; display: flex; flex-direction: column; gap: 20px;
   width: 258px; height: 100vh; min-height: 620px; overflow: hidden; padding: 0 12px 14px;
   background: var(--adm-sidebar); color: var(--adm-sidebar-text); }
-.adm-brand { display: flex; align-items: center; gap: 11px; min-height: 82px; padding: 0 10px;
-  border-bottom: 1px solid var(--adm-sidebar-line); color: var(--adm-sidebar-strong); font-size: 18px;
-  font-weight: 750; }
-.adm-brand > span:last-child { display: grid; gap: 2px; }
-.adm-brand small { color: var(--adm-sidebar-text); font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+/* Logo chip on top, "QUẢN TRỊ" under it: side by side they are wider than the 258px menu and the label wraps. */
+.adm-brand { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px;
+  min-height: 82px; padding: 12px 10px; border-bottom: 1px solid var(--adm-sidebar-line);
+  color: var(--adm-sidebar-strong); font-size: 18px; font-weight: 750; }
+.adm-brand small { color: var(--adm-sidebar-text); font-size: 10px; font-weight: 700; letter-spacing: .16em;
+  white-space: nowrap; }
 /* The logo's navy lettering needs a light ground on the dark sidebar, as in the site footer. */
 .adm-brand-logo { display: grid; place-items: center; padding: 6px 10px; border-radius: var(--radius-sm);
   background: var(--logo-surface); }
