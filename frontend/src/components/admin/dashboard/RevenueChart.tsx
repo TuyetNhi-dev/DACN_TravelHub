@@ -1,7 +1,7 @@
 "use client";
 
 import { useElementWidth } from "@/hooks/useElementWidth";
-import { compactMoney, monthLabel, revenueChart } from "@/lib/admin/dashboard";
+import { chartColor, compactMoney, monthLabel, revenueChart } from "@/lib/admin/dashboard";
 import type { MonthRevenue } from "@/types/admin";
 
 // The SVG is drawn at the width it is shown at, so 11px labels stay 11px and all six months fit on a phone;
@@ -13,7 +13,6 @@ const LEFT = 62;
 const RIGHT = 12;
 const TOP = 14;
 const BOTTOM = 38;
-const COLORS = ["#2563eb", "#0f9f8f", "#f59e0b", "#8b5cf6"];
 
 export function RevenueChart({ rows }: { rows: MonthRevenue[] }) {
   const { ref, width: measuredWidth } = useElementWidth<HTMLDivElement>(DEFAULT_WIDTH);
@@ -37,7 +36,7 @@ export function RevenueChart({ rows }: { rows: MonthRevenue[] }) {
       </svg>
       <ul className="adm-chart-legend" aria-label="Khu vực">
         {chart.series.map((series, index) => (
-          <li key={series.code}><span style={{ backgroundColor: COLORS[index % COLORS.length] }} />{series.name}</li>
+          <li key={series.code}><span style={{ backgroundColor: chartColor(index) }} />{series.name}</li>
         ))}
       </ul>
     </div>
@@ -68,7 +67,7 @@ function MonthBars({ month, index, chart, groupWidth, barWidth, plotHeight }: {
       const height = (value / chart.max) * plotHeight;
       return <rect key={series.code} x={center - barsWidth / 2 + seriesIndex * barWidth}
         y={TOP + plotHeight - height} width={Math.max(barWidth - 2, 1)} height={height}
-        rx="3" fill={COLORS[seriesIndex % COLORS.length]}>
+        rx="3" style={{ fill: chartColor(seriesIndex) }}>
         <title>{`${series.name}, ${monthLabel(month)}: ${value.toLocaleString("vi-VN")} ₫`}</title>
       </rect>;
     })}

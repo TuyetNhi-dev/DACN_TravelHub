@@ -40,10 +40,10 @@
 /* Status badges */
 .sh-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
   font-size: max(12px, var(--text-min)); font-weight: 700; white-space: nowrap; border: 1px solid currentColor; }
-.sh-badge--info { color: var(--blue); background: var(--blue-soft); }
-.sh-badge--success { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
-.sh-badge--warning { color: var(--accent-warm); background: color-mix(in srgb, var(--accent-warm) 10%, transparent); }
-.sh-badge--danger { color: var(--blue-dark); background: color-mix(in srgb, var(--blue-dark) 10%, transparent); }
+.sh-badge--info { color: var(--info); background: var(--blue-soft); }
+.sh-badge--success { color: var(--success); background: var(--success-soft); }
+.sh-badge--warning { color: var(--sun-ink); background: var(--sun-soft); }
+.sh-badge--danger { color: var(--danger); background: var(--danger-soft); }
 .sh-badge--neutral { color: var(--muted); background: var(--surface); }
 
 /* Reference-price notice for partner quotes */
