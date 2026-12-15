@@ -99,6 +99,8 @@ export interface BookingDetail extends BookingSummary {
   paidAt: string | null;
   canCancel: boolean;
   canPay: boolean;
+  /** canPay and the server allows simulated payment (off outside Development). */
+  canPaySimulated: boolean;
   /** Set only when cancelling costs a fee (a paid tour); the cancel request must echo its refund. */
   cancellationQuote: CancellationQuote | null;
   /** Ordered at a "giá ưu đãi, không hoàn hủy" rate. */

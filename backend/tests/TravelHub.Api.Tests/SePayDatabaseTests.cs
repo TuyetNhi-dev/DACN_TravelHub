@@ -35,7 +35,8 @@ public sealed class SePayDatabaseTests
                 NullLogger<SePayOrderClient>.Instance);
             var payments = new BookingPaymentService(repository, bookings, Clock,
                 NullLogger<BookingPaymentService>.Instance, new VnPayPaymentGateway(Options.Create(new VnPayOptions())),
-                new SePayPaymentGateway(options), orders, emails);
+                new SePayPaymentGateway(options), orders, emails,
+                Options.Create(new BookingOptions()));
 
             Assert.True(await payments.HandleSePayIpnAsync(Ipn(booking), CancellationToken.None));
             var after = await payments.VerifySePayAsync(customerId, booking.Id, CancellationToken.None);

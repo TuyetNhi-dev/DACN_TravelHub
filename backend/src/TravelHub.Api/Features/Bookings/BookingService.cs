@@ -237,6 +237,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         return BookingMapper.ToDetail(row, canCancel, canPay, includeCustomer: false, quote, clock.UtcNow) with
         {
             HoldMinutes = holdsSeats ? options.Value.HoldMinutesFor(summary.ServiceType) : null,
+            CanPaySimulated = canPay && options.Value.SimulatedPaymentEnabled,
         };
     }
 

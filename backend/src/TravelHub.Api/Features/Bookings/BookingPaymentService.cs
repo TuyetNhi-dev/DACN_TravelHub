@@ -1,7 +1,9 @@
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Options;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Common.Time;
+using TravelHub.Api.Configuration;
 using TravelHub.Api.Features.Payments;
 
 namespace TravelHub.Api.Features.Bookings;
@@ -19,13 +21,24 @@ public sealed partial class BookingPaymentService(
     VnPayPaymentGateway vnPayGateway,
     SePayPaymentGateway sePayGateway,
     SePayOrderClient sePayOrders,
-    BookingEmailNotifier emails)
+    BookingEmailNotifier emails,
+    IOptions<BookingOptions> options)
 {
     public const string HoldExpiredCode = "hold_expired";
+    public const string SimulatedPaymentDisabledCode = "simulated_payment_disabled";
+
+    /// <summary>Refuses simulated payment unless the server turned it on, so a customer cannot confirm for free.</summary>
+    public static void EnsureSimulatedPaymentEnabled(BookingOptions settings)
+    {
+        if (!settings.SimulatedPaymentEnabled)
+            throw ApiException.Forbidden("Thanh toán mô phỏng đã tắt. Vui lòng chọn VNPAY hoặc SePay.",
+                SimulatedPaymentDisabledCode);
+    }
 
     public async Task<BookingDetailDto> PayAsync(ulong customerId, string rawId, PayBookingRequest request,
         CancellationToken ct)
     {
+        EnsureSimulatedPaymentEnabled(options.Value);
         var bookingId = ResourceId.Parse(rawId, "id");
         var key = IdempotencyKey(request.IdempotencyKey);
         var now = clock.UtcNow;
