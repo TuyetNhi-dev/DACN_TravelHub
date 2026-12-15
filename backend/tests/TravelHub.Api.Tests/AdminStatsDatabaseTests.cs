@@ -12,6 +12,7 @@ namespace TravelHub.Api.Tests;
 /// into March 2001 (no other data there) so the sums are exact. Real database, opt-in (see
 /// <see cref="LocalTestDatabase"/>).
 /// </summary>
+[Collection(LocalTestDatabase.Collection)]
 public sealed class AdminStatsDatabaseTests
 {
     private const ulong Hanoi = 1;

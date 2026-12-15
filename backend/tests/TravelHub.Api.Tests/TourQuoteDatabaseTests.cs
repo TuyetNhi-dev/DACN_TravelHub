@@ -8,6 +8,7 @@ namespace TravelHub.Api.Tests;
 /// The checkout's "Xác nhận" step shows the quote; the order must then cost exactly that. Real database, opt-in
 /// (see <see cref="LocalTestDatabase"/>); needs the demo promotion DEMOGIAM10 (10%, orders from 3,000,000 ₫).
 /// </summary>
+[Collection(LocalTestDatabase.Collection)]
 public sealed class TourQuoteDatabaseTests
 {
     private const string DemoPromotion = "DEMOGIAM10";

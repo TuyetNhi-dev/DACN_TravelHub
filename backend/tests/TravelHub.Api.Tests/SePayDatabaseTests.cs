@@ -14,6 +14,7 @@ namespace TravelHub.Api.Tests;
 /// The SePay IPN and the result-page check report the same payment with different transaction ids: it must be
 /// recorded once, with no refund. Real database, opt-in (see <see cref="LocalTestDatabase"/>).
 /// </summary>
+[Collection(LocalTestDatabase.Collection)]
 public sealed class SePayDatabaseTests
 {
     [DatabaseFact]
