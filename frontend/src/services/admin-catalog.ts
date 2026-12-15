@@ -6,7 +6,8 @@ import {
 } from "@/lib/admin/decode";
 import type { AdminContext, AdminLookups, Dashboard, Paged } from "@/types/admin";
 import type {
-  AdminDeparture, AdminTourDetail, AdminTourSummary, BulkResult, DepartureMeeting, DepartureStatus, DepartureTerms, Inclusion, ItineraryDay, Manifest, SaveTourInput, TourImageInput, TourStatus,
+  AdminDeparture, AdminTourDetail, AdminTourSummary, BulkResult, DepartureMeeting, DepartureStatus, DepartureTerms,
+  Inclusion, ItineraryDay, Manifest, SaveTourInput, TourImageInput, TourStatus,
 } from "@/types/admin-catalog";
 
 const R = "quản trị";

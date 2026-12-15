@@ -6,6 +6,7 @@ using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Bookings;
 using static TravelHub.Api.Tests.LocalTestDatabase;
+using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Tests;
 

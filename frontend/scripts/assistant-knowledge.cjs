@@ -22,9 +22,12 @@ function load() {
   const at = file => path.join(root, file);
   const contact = loadTs(at('src/data/site-contact.ts'));
   const deps = { '@/data/site-contact': contact };
+  const privacy = loadTs(at('src/data/policies.ts'), deps);
+  // Terms of use and the cancellation policy moved to terms.ts; the knowledge base still sees all four documents.
+  const terms = loadTs(at('src/data/terms.ts'), { '@/data/policies': privacy });
   return {
     faq: loadTs(at('src/data/help-faq.ts'), deps),
-    policies: loadTs(at('src/data/policies.ts'), deps),
+    policies: { ...privacy, ...terms },
     guides: loadTs(at('src/data/travel-guides.ts'), deps),
   };
 }

@@ -3,6 +3,7 @@ using MySqlConnector;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Bookings;
+using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Admin.Departures;
 
