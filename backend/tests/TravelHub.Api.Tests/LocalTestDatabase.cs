@@ -71,8 +71,9 @@ public static class LocalTestDatabase
         await using var connection = await connections.OpenAsync(CancellationToken.None);
         await using var command = new MySqlCommand("""
             SELECT (SELECT id FROM users WHERE email = @email),
-                (SELECT id FROM tour_departures WHERE status = 'open' AND departure_date > CURDATE() + INTERVAL 3 DAY
+                (SELECT id FROM tour_departures d WHERE status = 'open' AND departure_date > CURDATE() + INTERVAL 3 DAY
                     AND capacity - reserved_seats >= 1 AND adult_price >= @minPrice
+                    AND EXISTS (SELECT 1 FROM tours t WHERE t.id = d.tour_id AND t.status = 'published')
                     ORDER BY departure_date DESC LIMIT 1)
             """, connection);
         command.Parameters.AddWithValue("@email", DemoCustomerEmail);
