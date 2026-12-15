@@ -65,4 +65,4 @@ sáng và tối ([theme](../design/theme.md)). Với mỗi trang:
 
 ## Trợ lý AI (chạy tay)
 
-Bộ 40 câu đánh giá Trợ lý Hành với Gemini thật, không chạy trong CI: [assistant-eval.md](assistant-eval.md).
+Bộ 46 câu đánh giá Trợ lý Hành với Gemini thật, không chạy trong CI: [assistant-eval.md](assistant-eval.md).

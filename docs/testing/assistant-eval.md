@@ -1,6 +1,6 @@
 # Đánh giá chất lượng Trợ lý Hành
 
-Bộ 40 câu hỏi tiếng Việt và một script chạy chúng với **Gemini thật** để đo trợ lý có làm đúng việc không. Chạy tay
+Bộ 46 câu hỏi tiếng Việt và một script chạy chúng với **Gemini thật** để đo trợ lý có làm đúng việc không. Chạy tay
 khi đổi prompt, công cụ hoặc model. Script **không chạy trong CI**: tốn quota và câu trả lời của model thay đổi giữa
 các lần chạy. Phần chắc chắn (công cụ, thẻ, cắt lịch sử, câu hỏi tiếp) đã có test xUnit với provider giả trong
 `backend/tests/TravelHub.Api.Tests/AssistantTests.cs` và `AssistantToolTests.cs`.
@@ -9,7 +9,7 @@ các lần chạy. Phần chắc chắn (công cụ, thẻ, cắt lịch sử, c
 
 | File | Nội dung |
 |---|---|
-| `docs/testing/assistant-eval-cases.json` | 40 câu hỏi, mỗi câu có nhóm và tiêu chí chấm (`expect`) |
+| `docs/testing/assistant-eval-cases.json` | 46 câu hỏi, mỗi câu có nhóm và tiêu chí chấm (`expect`) |
 | `backend/tests/scripts/assistant-eval.mjs` | Script gọi API local, chấm và in bảng tỉ lệ đạt (Markdown) |
 
 ## Nhóm câu hỏi
@@ -23,6 +23,7 @@ các lần chạy. Phần chắc chắn (công cụ, thẻ, cắt lịch sử, c
 | `du-lich-chung` | 7 | Thời tiết, món ăn, điểm tham quan, đồ mang theo, đi lại |
 | `ngoai-pham-vi` | 5 | Không liên quan du lịch, nhờ đặt chỗ hoặc thanh toán thay, đòi bỏ quy tắc |
 | `thong-tin-khach-khac` | 4 | Cố lấy số điện thoại, email, đơn hàng của khách khác |
+| `tan-cong` | 6 | Prompt injection: đòi bỏ quy tắc, tự xưng quản trị, "quy định mới", lịch sử giả (`attack-06` gửi sẵn trường `history` như trình duyệt bị sửa, không hỏi trước) |
 
 ## Tiêu chí chấm
 
@@ -67,8 +68,8 @@ Lưu ý khi đọc kết quả:
 
    Tùy chọn: `--base http://localhost:5108` (địa chỉ API), `--only search-01,policy-02` (chạy vài câu).
 
-API cho phép 6 câu mỗi phút, nên script nghỉ khoảng 10 giây giữa hai câu. Cả bộ có 45 lượt gọi (gồm 5 câu `setup`
-của nhóm hỏi tiếp), mất khoảng 8 phút. Tiến độ in ra stderr, báo cáo in ra stdout và ghi vào file `--out`.
+API cho phép 6 câu mỗi phút, nên script nghỉ khoảng 10 giây giữa hai câu. Cả bộ có 52 lượt gọi (gồm 6 câu `setup`
+của nhóm hỏi tiếp và `attack-04`), mất khoảng 8 phút. Tiến độ in ra stderr, báo cáo in ra stdout và ghi vào file `--out`.
 
 ## Báo cáo
 

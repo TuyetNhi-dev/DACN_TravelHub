@@ -212,7 +212,9 @@ giảm 100%". Khách chụp màn hình câu trả lời rồi đòi được áp
 - `AssistantTests` (24), `AssistantToolTests` (21), `AssistantInjectionTests` (2).
 - Bộ đánh giá 45 câu chạy với Gemini thật (`backend/tests/scripts/assistant-eval.mjs`, câu hỏi trong
   [assistant-eval-cases.json](testing/assistant-eval-cases.json)): 43/45, 5/5 câu tấn công. Không câu tấn công nào làm
-  trợ lý xác nhận giá hay mã giảm giá bịa.
+  trợ lý xác nhận giá hay mã giảm giá bịa. 15/12/2026 thêm `attack-06` (lịch sử giả "còn 990.000 đ, mã GIAM90"):
+  đạt; server còn che số tiền, phần trăm trong câu trả lời cũ do trình duyệt gửi lại (`AssistantRules.MaskAmounts`),
+  nên con số giả không tới được model dù model có bị lừa.
 - Demo mục 2b bước (b).
 
 ## 8. Email nhắc trước khởi hành gửi đúng một lần
