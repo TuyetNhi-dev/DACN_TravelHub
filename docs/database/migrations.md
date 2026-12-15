@@ -10,8 +10,8 @@ nó lần đầu với volume rỗng (xem [cài đặt database](../setup/databa
 Chạy **tất cả migration theo số tăng dần, rồi tất cả seed theo số tăng dần**:
 
 ```
-migrations/001 → 002 → … → 023
-seeds/001 → 002 → … → 013
+migrations/001 → 002 → … → 025
+seeds/001 → 002 → … → 014
 ```
 
 Với `mysql` CLI (PowerShell, thay `<...>` bằng giá trị của bạn, mật khẩu sẽ được hỏi):
@@ -93,6 +93,7 @@ Mọi dữ liệu seed là **mô phỏng** (khách sạn, giá, chuyến bay, ch
 | 011_location_coordinates | Tọa độ 38 điểm đến/thành phố khởi hành, tra một lần bằng OpenStreetMap Nominatim (© OpenStreetMap contributors, ODbL); sân bay và chi nhánh không đổi | Migration 023, seed 010 | Có |
 | 012_destination_photos | Ảnh thư viện cho tour đang bán chưa có ảnh, chọn theo điểm đến (bộ `mekong` cho Cần Thơ, Bến Tre, Vĩnh Long, Đồng Tháp, ghi "Miền Tây sông nước"); sinh bằng `scripts/seeds/destination-photos/generate.cjs` | Seed 002, 010 (MySQL 8.0.19+) | Có (bỏ qua tour đã có ảnh) |
 | 013_itinerary_return_home | Ngày cuối của tour TOUR001–050 ghi "đoàn về {nơi khởi hành}" thay vì "kết thúc hành trình tại {điểm đến}" (vd #32 đi từ TP. Hồ Chí Minh) | Seed 002 | Có (dòng đã sửa không còn khớp mẫu) |
+| 014_hide_legacy_tours | Ẩn 50 tour TOUR001–050 (status `paused`, nút "Ẩn" trong admin): lịch trình sinh theo mẫu, không đạt chất lượng của seed 005, 010. Không xóa: đơn cũ vẫn mở được; tour ẩn không báo giá, không nhận đơn (404) | Seed 002 | Có (chỉ đổi tour còn `published`) |
 
 Seed 006 tạo báo giá cho 60 ngày kể từ ngày chạy. Khi demo cách xa ngày seed, chạy lại 006 rồi 007 để có
 báo giá mới.

@@ -68,8 +68,9 @@ public sealed class DepartureReminderDatabaseTests
         var (from, to) = DepartureReminderRules.DueDates(Clock.Today, 2);
         await using var connection = await connections.OpenAsync(CancellationToken.None);
         await using var command = new MySqlCommand("""
-            SELECT id FROM tour_departures
+            SELECT id FROM tour_departures d
             WHERE status = 'open' AND departure_date BETWEEN @from AND @to AND capacity - reserved_seats >= 1
+                AND EXISTS (SELECT 1 FROM tours t WHERE t.id = d.tour_id AND t.status = 'published')
             ORDER BY departure_date, id LIMIT 1
             """, connection);
         command.Parameters.AddWithValue("@from", from);

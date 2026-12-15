@@ -70,6 +70,7 @@ public sealed class UnderMinimumDatabaseTests
             FROM tour_departures d
             WHERE d.status = 'open' AND d.departure_date > @today AND d.departure_date <= @until
                 AND d.capacity - d.reserved_seats >= 1
+                AND EXISTS (SELECT 1 FROM tours t WHERE t.id = d.tour_id AND t.status = 'published')
             ORDER BY d.departure_date, d.id LIMIT 1
             """, connection);
         command.Parameters.AddWithValue("@today", today);
