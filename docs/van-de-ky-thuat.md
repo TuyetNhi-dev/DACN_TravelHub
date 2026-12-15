@@ -186,9 +186,13 @@ không bị thiếu dòng, và không có dòng nào cho thao tác thực ra đ�
 và giao dịch** với thao tác. Thao tác thành công thì nhật ký cũng được lưu; thao tác lỗi thì cả hai cùng bị hủy.
 Bảng `audit_logs` chỉ được thêm dòng, không có code sửa hay xóa. Mỗi dòng có người làm, hành động, đối tượng và phần
 thay đổi (`AuditChanges`). Trang `/admin/audit-logs` lọc theo loại đối tượng, hành động, người thao tác và khoảng ngày.
+Riêng danh sách đoàn (có ghi chú sức khỏe, dị ứng của khách) là thao tác **đọc** nhưng vẫn được ghi: mỗi lần xem
+(`departure.manifest_view`) hay tải Excel (`departure.manifest_export`) có một dòng ghi người xem, lịch và số khách,
+không ghi nội dung; ghi nhật ký lỗi thì không trả dữ liệu.
 
 **Cách kiểm chứng.**
-- `AdminAuditAndSystemTests` (10).
+- `AdminAuditAndSystemTests` (10); `ManifestAuditDatabaseTests` (xem và tải Excel danh sách đoàn mỗi lần đúng một dòng);
+  `audit-actions.test.cjs` (mọi hành động server ghi đều có nhãn ở bộ lọc).
 - Ngày 14/12/2026, khi chạy thử trên trình duyệt: sửa lịch ghi `departure.update`, check-in ghi `booking.check_in`,
   gửi nhắc thử ghi `booking.reminder_preview`.
 - Demo mục 2b bước (c).
