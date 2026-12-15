@@ -26,6 +26,7 @@
 -- file này cho ngày đó) chỉ còn 1–4 chỗ: mục "Sắp khởi hành" lấy 8 lịch sớm nhất theo (ngày, id), nên demo vào ngày
 -- nào cũng có thẻ "Còn N chỗ". Lịch khác luôn còn ít nhất 6 chỗ.
 -- Danh sách hành khách (manifest) của các lịch này vì vậy sẽ ít hơn số chỗ đã giữ.
+-- Seed 016 hạ reserved_seats của các lịch này về đúng số chỗ của đơn thật (15/12/2026).
 --
 -- Ảnh: CHỈ dùng ảnh Unsplash trong thư viện đã ghi nguồn frontend/src/data/photo-library.ts (cùng nguồn với seed
 -- 008), và chỉ cho tour có ghé địa điểm mà bộ ảnh mang tên. Ảnh được chọn theo kết quả tìm kiếm tên địa điểm và

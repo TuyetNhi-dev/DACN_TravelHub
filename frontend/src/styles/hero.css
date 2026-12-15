@@ -99,7 +99,6 @@ body .hero.hero--immersive::before { display: none; }
   backdrop-filter: blur(12px); transition: background .25s, transform .25s var(--ease-out); }
 .hero-round:hover { background: rgba(255, 255, 255, .26); transform: scale(1.06); }
 .hero-flip { display: grid; transform: rotate(180deg); }
-.hero-pause-glyph { font-size: max(11px, var(--text-min)); }
 
 /* ---------- Right side: glass badge + fanned card deck ---------- */
 .hero-side { position: relative; height: 400px; }

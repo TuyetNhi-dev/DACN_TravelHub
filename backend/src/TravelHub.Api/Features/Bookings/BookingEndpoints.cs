@@ -47,7 +47,7 @@ public static class BookingEndpoints
             .RequireRateLimiting(CreateRateLimitPolicy);
         group.MapPost("/{id}/pay/vnpay", async (string id, HttpContext http, BookingPaymentService service,
                 CancellationToken ct) => Results.Ok(new ItemResponse<PayBookingResponse>(
-                await service.InitiateVnPayAsync(http.GetRequiredUserId(), id, ClientIp(http), ct))))
+                await service.InitiateVnPayAsync(http.GetRequiredUserId(), id, ClientIp.Of(http), ct))))
             .RequireRateLimiting(CreateRateLimitPolicy);
         group.MapPost("/{id}/pay/sepay", async (string id, HttpContext http, BookingPaymentService service,
                 CancellationToken ct) => Results.Ok(new ItemResponse<PayBookingResponse>(
@@ -70,14 +70,6 @@ public static class BookingEndpoints
                 Results.Ok(ListResponse<CancellationTierDto>.From(options.Value.EffectiveCancellationTiers
                     .Select(tier => new CancellationTierDto(tier.MinDaysBefore, tier.FeePercent)).ToList())))
             .WithTags("Bookings");
-    }
-
-    /// <summary>VNPAY expects a dotted IPv4 in vnp_IpAddr; Kestrel reports IPv4 clients as IPv6-mapped.</summary>
-    private static string ClientIp(HttpContext http)
-    {
-        var ip = http.Connection.RemoteIpAddress;
-        if (ip is null) return "127.0.0.1";
-        return (ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip).ToString();
     }
 
     private static IResult Created(BookingDetailDto booking) =>

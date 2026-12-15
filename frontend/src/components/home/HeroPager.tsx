@@ -34,7 +34,7 @@ export function HeroPager({ index, paused, onPrev, onNext, onTogglePause }: Hero
       </button>
       <button type="button" className="hero-round" onClick={onTogglePause}
         aria-label={paused ? "Tiếp tục trình chiếu" : "Tạm dừng trình chiếu"}>
-        <span className="hero-pause-glyph" aria-hidden="true">{paused ? "▶" : "❚❚"}</span>
+        <Icon name={paused ? "play" : "pause"} size={16} />
       </button>
     </div>
   );

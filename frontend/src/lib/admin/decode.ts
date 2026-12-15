@@ -7,7 +7,8 @@ import type {
   UnderMinimumDeparture,
 } from "@/types/admin";
 import type {
-  AdminDeparture, AdminTourDetail, AdminTourSummary, DepartureStatus, InclusionType, Manifest, ManifestBooking, TourStatus,
+  AdminDeparture, AdminTourDetail, AdminTourSummary, DepartureStatus, InclusionType, Manifest, ManifestBooking,
+  TourStatus,
 } from "@/types/admin-catalog";
 
 const R = "quản trị";

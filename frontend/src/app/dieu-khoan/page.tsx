@@ -1,5 +1,5 @@
 import { ContentPage } from "@/components/content/ContentPage";
-import { termsOfUse } from "@/data/policies";
+import { termsOfUse } from "@/data/terms";
 
 export const metadata = { title: "Thỏa thuận sử dụng | SàiHành" };
 

@@ -7,6 +7,7 @@ import {
 } from "@/lib/flights/search";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { FlightOffer, FlightSearch } from "@/types/flight";
+import { Icon } from "@/components/ui/Icon";
 import { FlexibleMatrix } from "./FlexibleMatrix";
 import { FlightLegOffers } from "./FlightList";
 
@@ -64,7 +65,7 @@ function LegSection({ title, search, chosen, actionLabel, onChoose }: LegSection
         return (
           <button type="button" className={selected ? "btn btn-primary" : "btn btn-outline"} aria-pressed={selected}
             onClick={() => onChoose(offer)}>
-            {selected ? "✓ Đã chọn" : actionLabel}
+            {selected ? <><Icon name="check" size={16} /> Đã chọn</> : actionLabel}
           </button>
         );
       }} />

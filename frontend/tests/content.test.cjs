@@ -8,12 +8,13 @@ const format = loadTs('src/lib/format.ts');
 const contact = loadTs('src/data/site-contact.ts');
 const faq = loadTs('src/data/help-faq.ts', { '@/data/site-contact': contact });
 const policies = loadTs('src/data/policies.ts', { '@/data/site-contact': contact });
+const terms = loadTs('src/data/terms.ts', { '@/data/policies': policies });
 const about = loadTs('src/data/about.ts');
 const guides = loadTs('src/data/travel-guides.ts');
 const search = loadTs('src/lib/content-search.ts', { '@/lib/format': format });
 
-const DOCUMENTS = [policies.privacyPolicy, policies.dataProtectionPolicy, policies.termsOfUse,
-  policies.cancellationPolicy, about.aboutPage];
+const DOCUMENTS = [policies.privacyPolicy, policies.dataProtectionPolicy, terms.termsOfUse,
+  terms.cancellationPolicy, about.aboutPage];
 
 test('the FAQ filter ignores accents and case and needs every word', () => {
   const hits = search.filterFaq(faq.FAQ_GROUPS, 'huy DON');

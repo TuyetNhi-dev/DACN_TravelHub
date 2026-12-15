@@ -9,7 +9,6 @@ using TravelHub.Api.Features.Admin.Staff;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Tours;
-using DepartureStatus = TravelHub.Api.Features.Admin.Departures.DepartureStatus;
 
 namespace TravelHub.Api.Tests;
 

@@ -198,7 +198,7 @@ lịch sẽ demo (seed không đặt). Buổi demo dùng **thanh toán mô phỏ
 | Frontend: lint, kiểu, test, build | `cd frontend && npm run lint && npx tsc --noEmit && node --test tests/*.test.cjs && npm run build` |
 | Đánh giá trợ lý Hành với Gemini thật (tốn hạn mức, ~10 phút) | Backend đang chạy, rồi `node backend/tests/scripts/assistant-eval.mjs` ([assistant-eval.md](testing/assistant-eval.md)) |
 
-`lint` có sẵn khoảng 44 cảnh báo cũ (độ dài dòng, file dài); chỉ cần không tăng thêm. Hướng dẫn kiểm thử đầy đủ:
+`lint` không còn cảnh báo nào (15/12/2026); giữ ở 0. Hướng dẫn kiểm thử đầy đủ:
 [testing/README.md](testing/README.md).
 
 ## 6. Database
@@ -213,7 +213,7 @@ docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroo
 Ghi vào bảng thứ tự trong [database/migrations.md](database/migrations.md).
 
 ### 6.2. Thứ tự hiện tại
-Migration 001–025, seed 001–014, seed demo `database/seeds/demo/000` → `001` → `002`.
+Migration 001–025, seed 001–016, seed demo `database/seeds/demo/000` → `001` → `002`.
 
 **Máy đã cài từ trước** phải chạy tay các migration mới, theo thứ tự, sau khi sao lưu (mục 6.3). Máy mới không cần:
 `init-db.sh` tự chạy.

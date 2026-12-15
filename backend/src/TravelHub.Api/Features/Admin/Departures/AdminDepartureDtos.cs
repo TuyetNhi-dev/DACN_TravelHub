@@ -57,27 +57,3 @@ public sealed record AdminDepartureFilter(ulong? TourId, DateOnly? From, DateOnl
 /// Life of a departure: open (on sale) ⇄ closed (sale paused) → guaranteed ("chốt đoàn", no more sales) →
 /// in_progress (on the road) → completed; any state before in_progress may end in cancelled (migration 016).
 /// </summary>
-public static class DepartureStatus
-{
-    public const string Open = "open";
-    public const string Closed = "closed";
-    public const string Guaranteed = "guaranteed";
-    public const string InProgress = "in_progress";
-    public const string Completed = "completed";
-    public const string Cancelled = "cancelled";
-
-    public static readonly IReadOnlySet<string> All =
-        new HashSet<string> { Open, Closed, Guaranteed, InProgress, Completed, Cancelled };
-
-    /// <summary>Allowed next states; completed and cancelled are final.</summary>
-    public static readonly IReadOnlyDictionary<string, IReadOnlySet<string>> Next =
-        new Dictionary<string, IReadOnlySet<string>>
-        {
-            [Open] = new HashSet<string> { Closed, Guaranteed, Cancelled },
-            [Closed] = new HashSet<string> { Open, Guaranteed, Cancelled },
-            [Guaranteed] = new HashSet<string> { InProgress, Cancelled },
-            [InProgress] = new HashSet<string> { Completed },
-            [Completed] = new HashSet<string>(),
-            [Cancelled] = new HashSet<string>(),
-        };
-}

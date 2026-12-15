@@ -11,7 +11,7 @@ Chạy **tất cả migration theo số tăng dần, rồi tất cả seed theo 
 
 ```
 migrations/001 → 002 → … → 025
-seeds/001 → 002 → … → 014
+seeds/001 → 002 → … → 016
 ```
 
 Với `mysql` CLI (PowerShell, thay `<...>` bằng giá trị của bạn, mật khẩu sẽ được hỏi):
@@ -94,6 +94,8 @@ Mọi dữ liệu seed là **mô phỏng** (khách sạn, giá, chuyến bay, ch
 | 012_destination_photos | Ảnh thư viện cho tour đang bán chưa có ảnh, chọn theo điểm đến (bộ `mekong` cho Cần Thơ, Bến Tre, Vĩnh Long, Đồng Tháp, ghi "Miền Tây sông nước"); sinh bằng `scripts/seeds/destination-photos/generate.cjs` | Seed 002, 010 (MySQL 8.0.19+) | Có (bỏ qua tour đã có ảnh) |
 | 013_itinerary_return_home | Ngày cuối của tour TOUR001–050 ghi "đoàn về {nơi khởi hành}" thay vì "kết thúc hành trình tại {điểm đến}" (vd #32 đi từ TP. Hồ Chí Minh) | Seed 002 | Có (dòng đã sửa không còn khớp mẫu) |
 | 014_hide_legacy_tours | Ẩn 50 tour TOUR001–050 (status `paused`, nút "Ẩn" trong admin): lịch trình sinh theo mẫu, không đạt chất lượng của seed 005, 010. Không xóa: đơn cũ vẫn mở được; tour ẩn không báo giá, không nhận đơn (404) | Seed 002 | Có (chỉ đổi tour còn `published`) |
+| 015_hotel_names | Tên 100 khách sạn mẫu: bỏ tiền tố "TravelHub", đổi "Ocean" thành "Lotus" ở 10 nơi không có biển; giữ "(DEMO)"; đổi cả tên đối tác. Đơn cũ giữ tên trong `price_snapshot` | Seed 002 | Có (chỉ đổi tên còn khớp mẫu cũ) |
+| 016_real_reserved_seats | `reserved_seats` của lịch tour SH-* (seed 010 ghi số đã bán giả lập) hạ về đúng số chỗ người lớn + trẻ em của đơn pending/confirmed/completed; chỉ hạ, không tăng | Seed 010 và mọi đơn hiện có | Có (lần sau không còn gì để hạ) |
 
 Seed 006 tạo báo giá cho 60 ngày kể từ ngày chạy. Khi demo cách xa ngày seed, chạy lại 006 rồi 007 để có
 báo giá mới.

@@ -80,8 +80,8 @@ Bảng đầy đủ theo code (5 tác nhân, kể cả khách vãng lai) và k�
 
 Tạo tour mới hoặc chuyển chi nhánh điều hành: chi nhánh đích phải thuộc phạm vi người làm.
 
-**Kiểm tra ở backend:** mọi endpoint `/api/admin/*` đi qua một `AdminScope` (thay `StaffScope`) dựng từ phân quyền
-đọc lại từ database mỗi request. Repository nhận danh sách `branchId` được phép và lọc trong SQL (`WHERE ... IN`
+**Kiểm tra ở backend:** mọi endpoint `/api/admin/*` đi qua `AdminAccessService` (quyền xem/quản lý theo
+chi nhánh, `AdminScopeRules`) dựng từ phân quyền đọc lại từ database mỗi request. Repository nhận danh sách `branchId` được phép và lọc trong SQL (`WHERE ... IN`
 tham số hóa). Mã lỗi: không phải nhân viên → 403; tham số `scope` vượt phạm vi → 403; đối tượng ngoài phạm vi → 404
 (không lộ là có tồn tại); thiếu quyền chức năng → 403.
 
