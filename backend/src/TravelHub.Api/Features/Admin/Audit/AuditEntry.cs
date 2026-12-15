@@ -39,6 +39,9 @@ public static class AuditActions
     public const string DepartureBulkCreate = "departure.bulk_create";
     public const string DepartureUpdate = "departure.update";
     public const string DepartureStatus = "departure.status";
+    /// <summary>Reads, not changes: the group list holds passengers' personal and health notes.</summary>
+    public const string ManifestView = "departure.manifest_view";
+    public const string ManifestExport = "departure.manifest_export";
     public const string BookingConfirm = "booking.confirm";
     public const string BookingReject = "booking.reject";
     public const string BookingComplete = "booking.complete";
@@ -71,7 +74,7 @@ public static class AuditActions
     public static readonly IReadOnlySet<string> All = new HashSet<string>
     {
         TourCreate, TourUpdate, TourStatus, TourClone, TourImages, TourItinerary, TourInclusions, DepartureCreate,
-        DepartureBulkCreate, DepartureUpdate, DepartureStatus, BookingConfirm, BookingReject, BookingComplete,
+        DepartureBulkCreate, DepartureUpdate, DepartureStatus, ManifestView, ManifestExport, BookingConfirm, BookingReject, BookingComplete,
         BookingCancel, BookingNote, BookingRefund,
         BookingInvoice, BookingCheckIn, BookingCheckInUndo, BookingReminderPreview, RequestStatus, RequestNote,
         RequestAssign, StaffAssign, StaffRevoke, UserLock, UserUnlock, HotelCreate, HotelUpdate, RoomTypeCreate,

@@ -1,5 +1,6 @@
 using MySqlConnector;
 using TravelHub.Api.Data;
+using TravelHub.Api.Features.Admin.Audit;
 
 namespace TravelHub.Api.Features.Admin.Departures;
 
@@ -57,4 +58,11 @@ public sealed class ManifestRepository(MySqlConnectionFactory connections)
                 r.GetNullableDateOnly("birth_date"), r.GetNullableString("note"))), ct);
         return rows.GroupBy(row => row.Item).ToDictionary(g => g.Key, g => g.Select(row => row.Passenger).ToList());
     }
+
+    public Task WriteAuditAsync(AuditEntry audit, CancellationToken ct) =>
+        connections.InTransactionAsync(async tx =>
+        {
+            await AuditLogWriter.WriteAsync(tx.Connection, tx.Inner, audit, ct);
+            return true;
+        }, ct);
 }

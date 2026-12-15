@@ -71,7 +71,7 @@ chi nhánh/khu vực được gán (ngoài phạm vi: 404). Nhân viên toàn qu
 | Xem tour, lịch khởi hành | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Thêm/sửa/ẩn/nhân bản tour, ảnh, lịch trình, bao gồm | — | — | — | ✓ phạm vi | ✓ |
 | Tạo/sửa lịch khởi hành, mở/đóng/hủy lịch | — | — | — | ✓ phạm vi | ✓ |
-| Danh sách đoàn, xuất Excel (kèm ghi chú đặc biệt từng khách) | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
+| Danh sách đoàn, xuất Excel (kèm ghi chú đặc biệt từng khách; mỗi lần xem, tải đều ghi nhật ký) | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Xem ghi chú đặc biệt (ăn chay, dị ứng, sức khỏe) của khách | — | chỉ đơn của mình | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Check-in: quét QR, đánh dấu lên xe | — | — | ✓ phạm vi | ✓ phạm vi | ✓ |
 | Check-in: hoàn tác | — | — | — | ✓ phạm vi | ✓ |
