@@ -11,23 +11,43 @@
 .detail-title p { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:14px; margin:0; }
 .detail-price { text-align:right; flex-shrink:0; }
 .detail-price small { display:block; color:var(--muted); font-size:max(12px, var(--text-min)); margin-bottom:6px; }
-.detail-price strong { color:var(--blue); font-size:24px; margin-right:5px; }
+/* Prices are brand pink everywhere (cards, booking panel, bottom bar); --focus-brand keeps 6.6:1 in dark. */
+.detail-price strong { color:var(--focus-brand); font-size:24px; margin-right:5px; }
 .detail-price > span { color:var(--muted); font-size:max(12px, var(--text-min)); }
-.detail-layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:28px; align-items:start; }
+.detail-layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:var(--space-6); align-items:start; }
 .detail-content { min-width:0; }
-.detail-content > section { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:18px; }
-.detail-content section h2 { font-size:20px; line-height:1.4; margin:0 0 16px; font-weight:600; }
+.detail-content > section { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-lg);
+  padding:var(--space-6); margin-bottom:var(--space-4); }
+.detail-content section h2 { font-size:var(--text-h3); line-height:var(--leading-snug); margin:0 0 var(--space-4);
+  font-weight:var(--weight-bold); }
 .detail-content section > p { color:var(--text-secondary); line-height:1.8; margin:0 0 8px; }
-.overview-strip { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:18px; gap:12px; }
+.overview-strip { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-lg);
+  padding:var(--space-4); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:18px; gap:12px; }
 .overview-strip > span { display:grid; grid-template-columns:24px minmax(0,1fr); column-gap:8px; border-right:1px solid var(--line); padding-right:8px; }
 .overview-strip > span:last-child { border:0; }
 .overview-strip svg { grid-row:1/3; color:var(--blue); align-self:center; }
 .overview-strip small { color:var(--muted); font-size:max(11px, var(--text-min)); }
 .overview-strip b { font-size:max(12px, var(--text-min)); line-height:1.6; overflow-wrap:anywhere; }
-.detail-booking { position:sticky; top:110px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; box-shadow:0 10px 30px var(--card-shadow); }
-.detail-booking h2 { font-size:20px; line-height:1.4; margin:0 0 18px; font-weight:600; }
+.detail-booking { position:sticky; top:110px; background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius-lg); padding:22px; box-shadow:0 10px 30px var(--card-shadow); }
+.detail-booking h2 { font-size:var(--text-h3); line-height:var(--leading-snug); margin:0 0 var(--space-4);
+  font-weight:var(--weight-bold); }
 .detail-booking > label { display:flex; flex-direction:column; gap:8px; font-size:max(12px, var(--text-min)); font-weight:600; }
 .detail-booking select { width:100%; min-width:0; border:1px solid var(--line); border-radius:8px; padding:10px; background:var(--panel); font-size:max(12px, var(--text-min)); }
+/* Sticky panel beside the content (wider than 700px): it never grows past the screen. Its fields scroll inside and
+   "Đặt tour" / "Thêm vào giỏ" stay pinned to its bottom edge, so a long panel (infants, nearby dates) never pushes
+   the buttons out of view on a short laptop screen. Padding moves from the panel to its content so the pinned row
+   sits flush at the bottom; scroll-padding keeps a field reached with Tab clear of that row. */
+@media (min-width:701px) {
+ .detail-booking { --booking-pad:22px; max-height:calc(100dvh - 126px); overflow-y:auto; overscroll-behavior:contain;
+  padding-bottom:0; scroll-padding-bottom:150px; }
+ .detail-booking > :last-child { padding-bottom:var(--booking-pad); }
+ .detail-booking .tour-booking-actions { position:sticky; z-index:1; bottom:0;
+  margin-inline:calc(-1 * var(--booking-pad)); padding:12px var(--booking-pad) 14px; border-top:1px solid var(--line-subtle); background:var(--panel); }
+ /* The floating contact buttons sit 20px from the right edge, 56px wide: on screens up to about 1340px they would
+    cover the panel's bottom corner, so the layout keeps 84px clear on the right (0 on wider screens). */
+ .detail-page .detail-layout { padding-right:max(0px, calc(84px - (100% - min(1180px, 100% - 48px)) / 2)); }
+}
 @media(max-width:1000px) {
  .detail-layout { grid-template-columns:minmax(0,1fr) 290px; gap:18px; }
  .overview-strip { grid-template-columns:1fr; }

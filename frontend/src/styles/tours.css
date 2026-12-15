@@ -7,17 +7,28 @@
 .pagination button.active { background:var(--brand); color:var(--on-brand); }
 .pagination button:disabled { opacity:.4; cursor:not-allowed; }
 .detail-illustration { margin-block:0 28px; }
-.detail-illustration img { height:340px; object-fit:cover; border-radius:16px; }
+.detail-illustration img { height:340px; object-fit:cover; border-radius:var(--radius-lg); }
 .detail-illustration figcaption { font-size:max(12px, var(--text-min)); color:var(--muted); margin-top:8px; }
 .departure-table-wrap { overflow-x:auto; }
-.departure-table { width:100%; border-collapse:collapse; font-size:max(12px, var(--text-min)); text-align:left; }
+.departure-table { width:100%; border-collapse:collapse; font-size:var(--text-small); text-align:left; }
 .departure-table caption { text-align:left; color:var(--muted); margin-bottom:10px; }
-.departure-table th,.departure-table td { padding:12px 8px; border-bottom:1px solid var(--line); }
+.departure-table th,.departure-table td { padding:12px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+.departure-table th { color:var(--text-secondary); font-size:var(--text-caption); font-weight:var(--weight-semibold); }
+/* Beside the 340px booking panel the table is narrow: dates and prices keep to one line, the notes under the seat
+   count read as small captions, and the "Chọn" column takes only its button's width. */
+@media (min-width:768px) {
+ .departure-table td:nth-child(-n+2), .departure-table td:nth-child(n+4):nth-child(-n+6) { white-space:nowrap; }
+ .departure-table td:nth-child(7) { min-width:150px; }
+ .departure-table td:last-child, .departure-table th:last-child { width:1%; }
+}
 /* "Chọn" fills the booking panel; the chosen row stays marked so the table and the dropdown visibly agree. */
 .departure-table tr.is-selected td { background:var(--blue-soft); }
-.departure-run { display:block; margin-top:4px; font-size:max(12px, var(--text-min)); color:var(--muted); }
-.departure-holiday { display:block; margin-top:4px; font-size:max(12px, var(--text-min)); font-weight:600; color:var(--accent-warm); }
-.departure-lunar { display:block; margin-top:2px; font-size:max(12px, var(--text-min)); color:var(--muted); }
+.departure-run { display:block; margin-top:4px; font-size:var(--text-caption); line-height:var(--leading-snug);
+  color:var(--muted); }
+/* --accent-warm was 4.25:1 on white; --focus-brand is --brand in light (5.6:1) and a 6.6:1 pink in dark. */
+.departure-holiday { display:block; margin-top:4px; font-size:var(--text-caption); font-weight:600;
+  color:var(--focus-brand); }
+.departure-lunar { display:block; margin-top:2px; font-size:var(--text-caption); color:var(--muted); }
 .departure-pick { min-height:44px; padding:0 18px; white-space:nowrap; }
 @media (max-width:767px) { .departure-pick { width:100%; } }
 .detail-booking > p { font-size:max(12px, var(--text-min)); line-height:1.7; }
@@ -29,10 +40,10 @@
 /* ---------- Chi phí tour: "Giá tour bao gồm" / "Không bao gồm" (TourInclusions.tsx) ---------- */
 /* auto-fit: two columns when the content column is wide, stacked on phones and beside the tablet sidebar. */
 .tour-inclusions-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:16px; align-items:start; }
-.tour-inclusion { border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.tour-inclusion { border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface); }
 .tour-inclusion summary { display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 16px; list-style:none; cursor:pointer; }
 .tour-inclusion summary::-webkit-details-marker { display:none; }
-.tour-inclusion summary:focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:12px; }
+.tour-inclusion summary:focus-visible { outline:var(--focus-ring); outline-offset:2px; border-radius:var(--radius-md); }
 .tour-inclusion summary h3 { flex:1; margin:0; font-size:16px; font-weight:600; }
 .tour-inclusion-count { color:var(--muted); font-size:14px; }
 .tour-inclusion-chevron { display:grid; color:var(--muted); transition:transform .2s ease; }

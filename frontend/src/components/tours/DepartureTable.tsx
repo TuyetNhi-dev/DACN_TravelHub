@@ -1,5 +1,5 @@
 import { formatCurrency, formatDate } from "@/lib/format";
-import { departureRunText, lunarDateLabel, seatLabel, tripHolidayNames } from "@/lib/tours/display";
+import { departureRunText, lunarDateLabel, departureSeatText, tripHolidayNames } from "@/lib/tours/display";
 import type { TourDeparture } from "@/types/tour";
 
 // Header cells and the phone card labels (td[data-label]) share these names.
@@ -65,7 +65,7 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
         {departure.infantPrice === null ? "Không nhận" : formatCurrency(departure.infantPrice)}
       </td>
       <td data-label={SEATS}>
-        {departure.isBookable ? seatLabel(departure) : `Không nhận đặt · ${seatLabel(departure)}`}
+        {departureSeatText(departure)}
         <DepartureRunNote departure={departure} />
       </td>
       <td data-label={PICK}>

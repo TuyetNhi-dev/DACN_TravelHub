@@ -1,7 +1,13 @@
 /* Home page sections below the hero, plus the site footer. */
 
+/* Phones: 48px instead of 64px between sections; the page has about fifteen of them. */
+.home { --section-gap: clamp(48px, 8vw, 96px); }
 .home-section { padding-block: var(--section-gap); }
 .home-section:first-of-type { padding-top: calc(var(--section-gap) + 40px); }
+/* Two plain sections in a row (no tint, sun or deep background) stacked two full gaps of empty space: the second
+   one keeps only its bottom gap, so plain-to-plain reads as one rhythm like the coloured bands. */
+.home-section:not(.home-section--tint, .home-section--sun, .home-section--deep)
+  + .home-section:not(.home-section--tint, .home-section--sun, .home-section--deep) { padding-top: 0; }
 .home-section--tint { background: var(--surface); }
 
 /* ---------- Search box floating over the hero ---------- */

@@ -8,7 +8,9 @@ import { CardSkeletons } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateMessage";
 import type { ApiError } from "@/lib/api-client";
 import { regionLabel, type Region } from "@/lib/tours/departure-region";
-import { activeTourFilters, EMPTY_TOUR_FILTERS, type PriceSort, type TourFilters } from "@/lib/tours/display";
+import {
+  activeTourFilters, EMPTY_TOUR_FILTERS, searchedByCode, type PriceSort, type TourFilters,
+} from "@/lib/tours/display";
 import type { TourSummary } from "@/types/tour";
 import type { DateFilterData } from "./TourDateFilter";
 import { TourFiltersPanel } from "./TourFiltersPanel";
@@ -95,16 +97,17 @@ function ResultsToolbar({ filters, onChange }: {
   );
 }
 
-function ResultsBody({ results, page, onPage, region, showAll, onReset }: TourResultsViewProps & {
-  onReset: () => void;
-}) {
+function ResultsBody(
+  { filters, results, page, onPage, region, showAll, onReset }: TourResultsViewProps & { onReset: () => void },
+) {
   if (results.status === "loading") return <CardSkeletons count={SKELETON_COUNT} label="Đang tải danh sách tour…" />;
   if (results.status === "error") return <ErrorState error={results.error} onRetry={results.retry} />;
   if (results.total === 0) return <NoTours region={region} onReset={onReset} showAll={showAll} />;
   return (
     <>
       <div className="listing-grid">
-        {results.rows.map(tour => <TourCard key={tour.id} tour={tour} sizes={LISTING_CARD_SIZES} />)}
+        {results.rows.map(tour => <TourCard key={tour.id} tour={tour} sizes={LISTING_CARD_SIZES}
+          showCode={searchedByCode(filters.query, tour.code)} />)}
       </div>
       <Pagination page={page} pageCount={results.pageCount} onChange={onPage} label="Phân trang tour" />
     </>
