@@ -22,6 +22,13 @@ public sealed class DatabaseFactAttribute : FactAttribute
 }
 
 /// <summary>
+/// Every database test class joins this collection, so they run one after another: several borrow the same real
+/// departure (and change its capacity or minimum for a moment), which races when xUnit runs classes in parallel.
+/// </summary>
+[CollectionDefinition(LocalTestDatabase.Collection, DisableParallelization = true)]
+public sealed class LocalDatabaseCollection;
+
+/// <summary>
 /// The API's own database settings (user-secrets), refused unless the database is on this machine: these tests
 /// write rows, so they must never reach a shared or cloud database. Each test deletes the orders it created.
 /// Run: SAIHANH_DB_TESTS=1 dotnet test --filter Database (back the database up first).
@@ -29,6 +36,7 @@ public sealed class DatabaseFactAttribute : FactAttribute
 public static class LocalTestDatabase
 {
     public const string OptInVariable = "SAIHANH_DB_TESTS";
+    public const string Collection = "Local database";
     public const string DemoCustomerEmail = "demo01@saihanh.example";
     private static readonly string[] LocalHosts = ["127.0.0.1", "localhost"];
 

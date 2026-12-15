@@ -11,7 +11,7 @@
 --     quanly.hn@saihanh.example (BRANCH_MANAGER), và 1 quản trị toàn quốc quantri@saihanh.example (ADMIN).
 --     Chỉ tạo khi chưa có; reset KHÔNG xóa vì audit_logs trỏ tới họ.
 --   - 3 mã giảm giá: DEMOGIAM10 (10%, tối đa 300.000 ₫), DEMO500K (giảm 500.000 ₫), DEMOFLASH15 (đã hết hạn).
---   - 13 đơn DEMO-0001…0013:
+--   - 14 đơn DEMO-0001…0014:
 --       0001 Đà Lạt, đã thanh toán            0002 Phú Quốc, đã thanh toán, dùng DEMOGIAM10
 --       0003 Hội An, hủy vì quá hạn giữ chỗ   0004 Hạ Long, đã thanh toán rồi hủy, đã hoàn tiền (trừ phí theo bậc)
 --       0005–0007 cùng chuyến Hạ Long – Cát Bà khởi hành NGÀY MAI, đã thanh toán, 6 khách: demo check-in;
@@ -20,6 +20,9 @@
 --       0010 Đà Lạt khởi hành sau 2 NGÀY, đã thanh toán: email nhắc trước khởi hành (tác vụ nền gửi khi backend chạy)
 --       0011 Phú Quốc, lịch "Đã chốt đoàn" (+5…+14)  0012 Hạ Long – Cát Bà, lịch "Đang diễn ra" (đi từ hôm qua)
 --       0013 Đà Lạt, lịch "Chuyến đi đã hoàn tất" (đi 10 ngày trước): ba lịch này luôn là lịch [DEMO] mới
+--       0014 Du thuyền Hạ Long – Lan Hạ (SEA008), đoàn 3 khách của demo04 trên lịch [DEMO] 4 chỗ (+10…+19), nên lịch
+--            CÒN ĐÚNG 1 CHỖ; cùng tour có thêm 1 lịch [DEMO] 20 chỗ ngay sau đó (+12…+21). Dùng cho "Khoảnh khắc kỹ
+--            thuật" (a) trong kịch bản demo: hai người cùng giành chỗ cuối.
 --     Không có đơn đang giữ chỗ: hạn giữ chỗ 10 phút, nên tạo trực tiếp trên web lúc demo.
 -- Mọi ngày tính tương đối theo ngày Việt Nam lúc chạy (@today, không dùng CURDATE() vì đồng hồ MySQL chạy UTC: trước
 -- 7 giờ sáng giờ VN, CURDATE() vẫn là hôm qua):
@@ -343,6 +346,14 @@ CALL demo_status_departure('SH-MT-016', -10, 5, 'completed', @dep_completed);
 CALL demo_tour_booking('DEMO-0011', @u1, @dep_guaranteed, 2, 0, 'paid', 7, NULL);
 CALL demo_tour_booking('DEMO-0012', @u3, @dep_in_progress, 2, 0, 'paid', 8, NULL);
 CALL demo_tour_booking('DEMO-0013', @u4, @dep_completed, 2, 0, 'paid', 20, NULL);
+-- "Giành chỗ cuối cùng": a small cruise with exactly one seat left, and a later departure of the same tour with room,
+-- so the browser that loses the race gets "hết chỗ" and the nearby-dates block. Both are new [DEMO] departures.
+CALL demo_status_departure('SEA008', 10, 10, 'open', @dep_last_seat);
+UPDATE tour_departures SET capacity = 4, min_guests = LEAST(min_guests, 4) WHERE id = @dep_last_seat;
+CALL demo_tour_booking('DEMO-0014', @u4, @dep_last_seat, 3, 0, 'paid', 2, NULL);
+CALL demo_status_departure('SEA008', 12, 10, 'open', @dep_more_seats);
+CALL demo_guard((SELECT capacity - reserved_seats = 1 FROM tour_departures WHERE id = @dep_last_seat),
+  'Dừng: lịch "giành chỗ cuối" không còn đúng 1 chỗ');
 -- Meeting point of the check-in and reminder trips (migration 025); other departures keep the "staff will call" text.
 UPDATE tour_departures SET meeting_point = 'Sảnh chính Nhà hát Lớn Hà Nội (mô phỏng)', meeting_time = '05:30:00'
 WHERE id = @dep_checkin;
@@ -424,3 +435,13 @@ SELECT b.booking_code, b.status, i.service_type, i.status AS item_status, b.tota
   JSON_UNQUOTE(JSON_EXTRACT(i.price_snapshot, '$.startDate')) AS start_date, u.email
 FROM bookings b JOIN booking_items i ON i.booking_id = b.id JOIN users u ON u.id = b.customer_id
 WHERE b.booking_code LIKE 'DEMO-%' ORDER BY b.booking_code;
+
+-- Links for "Khoảnh khắc kỹ thuật" in docs/demo/kich-ban-demo.md: ids change on every reset, so they are printed here.
+SELECT 'a: hai người cùng đặt chỗ cuối' AS buoc, CONCAT('http://localhost:3000/dat-tour?tour=', d.tour_id,
+  '&departure=', d.id, '&adults=1&children=0&infants=0') AS link,
+  CONCAT(DATE_FORMAT(d.departure_date, '%d/%m/%Y'), ' · còn ', d.capacity - d.reserved_seats, ' chỗ') AS ghi_chu
+FROM tour_departures d WHERE d.id = @dep_last_seat
+UNION ALL
+SELECT 'c: nhanvien.hn@ mở đơn của chi nhánh HCM (phải 404)',
+  CONCAT('http://localhost:3000/admin/bookings/', b.id), b.booking_code
+FROM bookings b WHERE b.booking_code = 'DEMO-0002';

@@ -13,6 +13,7 @@ namespace TravelHub.Api.Tests;
 /// departures. Borrows one real open departure of the next 7 days and puts its minimum and status back afterwards.
 /// Real database, opt-in (see <see cref="LocalTestDatabase"/>).
 /// </summary>
+[Collection(LocalTestDatabase.Collection)]
 public sealed class UnderMinimumDatabaseTests
 {
     [DatabaseFact]

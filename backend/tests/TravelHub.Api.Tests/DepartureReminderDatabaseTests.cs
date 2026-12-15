@@ -16,6 +16,7 @@ namespace TravelHub.Api.Tests;
 /// sweep. Emails go to a fake sender only. Other orders the sweep marks are put back afterwards. Real database
 /// (needs migration 025), opt-in (see <see cref="LocalTestDatabase"/>).
 /// </summary>
+[Collection(LocalTestDatabase.Collection)]
 public sealed class DepartureReminderDatabaseTests
 {
     [DatabaseFact]

@@ -8,6 +8,7 @@ namespace TravelHub.Api.Tests;
 /// A passenger note typed at checkout is stored once, cleaned, and read back on the customer's order and the
 /// group list. Real database (needs migration 025), opt-in (see <see cref="LocalTestDatabase"/>).
 /// </summary>
+[Collection(LocalTestDatabase.Collection)]
 public sealed class PassengerNoteDatabaseTests
 {
     [DatabaseFact]
