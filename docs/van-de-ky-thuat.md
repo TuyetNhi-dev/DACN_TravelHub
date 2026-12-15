@@ -3,18 +3,18 @@
 Tài liệu cho chương báo cáo về thiết kế và kiểm thử của SàiHành. Mỗi mục gồm: **vấn đề** (kèm ví dụ dễ hiểu),
 **cách giải quyết** (trỏ tới file, class có thật trong repo) và **cách kiểm chứng** (test tự động, bước demo).
 
-## Số liệu (đo ngày 15/12/2026)
+## Số liệu (đo lại tối 15/12/2026, sau các việc 21–32 của ROADMAP)
 
 | Chỉ số | Giá trị | Cách đo |
 |---|---|---|
-| Test backend (xUnit) | 942 qua, 0 lỗi, 7 bỏ qua | `scripts/demo/run-tests.sh` |
-| Test chạm database thật | 7/7 qua (chạy 3 lượt liền), DB trả lại như cũ | `SAIHANH_DB_TESTS=1 dotnet test --filter DatabaseTests` |
-| Test frontend (`node --test`) | 357 qua, 0 lỗi, trong 65 file | `scripts/demo/run-tests.sh` |
-| Thời gian chạy cả hai bộ test | 40 giây | `scripts/demo/run-tests.sh` |
-| Lớp test backend | 68 | `dotnet test --list-tests` |
+| Test backend (xUnit) | 947 qua, 0 lỗi, 10 bỏ qua (test DB) | `scripts/demo/run-tests.sh` |
+| Test chạm database thật | 10/10 qua, DB trả lại như cũ (đếm đơn, nhật ký, số chỗ trước và sau) | `SAIHANH_DB_TESTS=1 dotnet test --filter DatabaseTests` |
+| Test frontend (`node --test`) | 360 qua, 0 lỗi, trong 66 file | `scripts/demo/run-tests.sh` |
+| Thời gian chạy cả hai bộ test | 45 giây | `scripts/demo/run-tests.sh` |
+| Lớp test backend | 72 | `dotnet test --list-tests` |
 | Khai báo route API (`MapGet`/`MapPost`/…) | 129, trong đó 64 ở trang quản trị | `grep` trong `backend/src` |
 | Migration database | 25 file đánh số | `database/migrations/` |
-| Câu đánh giá trợ lý AI | 45 câu (5 câu tấn công), đạt 43/45 | [assistant-eval-report.md](testing/assistant-eval-report.md), đo 11/12/2026 |
+| Câu đánh giá trợ lý AI | 46 câu (6 câu tấn công); toàn bộ 45 câu cũ đạt 43/45 (11/12), 19 câu liên quan đo lại 15/12 đạt 17/19 | [assistant-eval-report.md](testing/assistant-eval-report.md), đo 11/12/2026 |
 
 Số test của từng lớp trong các mục dưới lấy từ `dotnet test --list-tests`.
 
