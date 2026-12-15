@@ -63,6 +63,17 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         return await command.ExecuteNonQueryAsync(ct) == 1;
     }
 
+    /// <summary>Moves the departure only if it is still in <paramref name="fromStatus"/>.</summary>
+    public async Task<bool> SetDepartureStatusAsync(ulong departureId, string fromStatus, string toStatus,
+        CancellationToken ct)
+    {
+        await using var command = Command("UPDATE tour_departures SET status = @to WHERE id = @id AND status = @from");
+        command.Parameters.AddWithValue("@to", toStatus);
+        command.Parameters.AddWithValue("@id", departureId);
+        command.Parameters.AddWithValue("@from", fromStatus);
+        return await command.ExecuteNonQueryAsync(ct) == 1;
+    }
+
     /// <summary>Orders of a departure still holding seats: unpaid holds and paid, confirmed orders.</summary>
     public async Task<IReadOnlyList<ulong>> ListLiveDepartureBookingsAsync(ulong departureId, CancellationToken ct)
     {

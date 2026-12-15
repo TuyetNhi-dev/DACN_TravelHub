@@ -123,6 +123,10 @@ Hủy lịch khởi hành (`POST /api/admin/departures/{id}/status` với `cance
 transaction: đơn giữ chỗ bị hủy, đơn đã thanh toán bị hủy và hoàn 100% (kể cả lịch giá ưu đãi), mỗi đơn một dòng
 audit và một email kèm lý do hủy. Lịch trả thêm `paidBookings`, `paidTotal` để màn hình báo trước số tiền phải hoàn.
 
+Hoàn thành lịch (`status` = `completed`, chỉ từ `in_progress` và từ ngày về) chuyển luôn mọi đơn **đã xác nhận** của
+lịch sang `completed` trong cùng transaction, mỗi đơn một dòng audit `booking.complete`; đơn ở trạng thái khác giữ
+nguyên, không hoàn tiền, không trả chỗ.
+
 ## Khách sạn và vé máy bay deal (phạm vi toàn quốc)
 
 Khách sạn và đơn vé không thuộc chi nhánh nào, nên chỉ nhân viên phạm vi toàn quốc xem (STAFF trở lên) và sửa
