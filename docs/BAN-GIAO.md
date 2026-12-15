@@ -198,7 +198,7 @@ lịch sẽ demo (seed không đặt). Buổi demo dùng **thanh toán mô phỏ
 | Frontend: lint, kiểu, test, build | `cd frontend && npm run lint && npx tsc --noEmit && node --test tests/*.test.cjs && npm run build` |
 | Đánh giá trợ lý Hành với Gemini thật (tốn hạn mức, ~10 phút) | Backend đang chạy, rồi `node backend/tests/scripts/assistant-eval.mjs` ([assistant-eval.md](testing/assistant-eval.md)) |
 
-`lint` có sẵn khoảng 44 cảnh báo cũ (độ dài dòng, file dài); chỉ cần không tăng thêm. Hướng dẫn kiểm thử đầy đủ:
+`lint` không còn cảnh báo nào (15/12/2026); giữ ở 0. Hướng dẫn kiểm thử đầy đủ:
 [testing/README.md](testing/README.md).
 
 ## 6. Database

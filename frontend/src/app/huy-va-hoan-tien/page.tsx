@@ -1,6 +1,6 @@
 import { CancellationTiersTable } from "@/components/bookings/CancellationTiersTable";
 import { ContentPage } from "@/components/content/ContentPage";
-import { cancellationPolicy } from "@/data/policies";
+import { cancellationPolicy } from "@/data/terms";
 
 export const metadata = { title: "Chính sách hủy & hoàn tiền | SàiHành" };
 

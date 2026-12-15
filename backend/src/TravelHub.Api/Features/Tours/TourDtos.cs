@@ -135,11 +135,30 @@ public sealed record TourDepartureRow(
     MapPointDto? DeparturePoint = null,
     int MinGuests = 0);
 
+/// <summary>tour_departures.status (migration 015): the one list for the catalogue, bookings and admin.</summary>
 public static class DepartureStatus
 {
     public const string Open = "open";
     public const string Closed = "closed";
+    public const string Guaranteed = "guaranteed";
+    public const string InProgress = "in_progress";
+    public const string Completed = "completed";
     public const string Cancelled = "cancelled";
+
+    public static readonly IReadOnlySet<string> All =
+        new HashSet<string> { Open, Closed, Guaranteed, InProgress, Completed, Cancelled };
+
+    /// <summary>Allowed next states; completed and cancelled are final.</summary>
+    public static readonly IReadOnlyDictionary<string, IReadOnlySet<string>> Next =
+        new Dictionary<string, IReadOnlySet<string>>
+        {
+            [Open] = new HashSet<string> { Closed, Guaranteed, Cancelled },
+            [Closed] = new HashSet<string> { Open, Guaranteed, Cancelled },
+            [Guaranteed] = new HashSet<string> { InProgress, Cancelled },
+            [InProgress] = new HashSet<string> { Completed },
+            [Completed] = new HashSet<string>(),
+            [Cancelled] = new HashSet<string>(),
+        };
 }
 
 /// <summary>Seats left on one bookable departure, keyed by tour (API id form).</summary>

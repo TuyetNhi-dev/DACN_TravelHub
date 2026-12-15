@@ -24,6 +24,7 @@ using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.ServiceRequests;
+using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Tests;
 

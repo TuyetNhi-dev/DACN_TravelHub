@@ -9,6 +9,7 @@ using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
 using A = TravelHub.Api.Features.Admin.Audit.AuditActions;
+using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Admin.Departures;
 
