@@ -6,7 +6,7 @@ export type IconName =
   | "wifi" | "bed" | "bath" | "utensils" | "bell" | "waves" | "car" | "briefcase" | "accessibility" | "leaf"
   | "passport" | "cart" | "code" | "mail" | "compass" | "alert" | "lock" | "book" | "quote" | "sun"
   | "grid" | "logout" | "list" | "printer" | "download" | "panel" | "history" | "camera" | "scan" | "chat"
-  | "trash" | "expand" | "shrink" | "phone" | "chart";
+  | "trash" | "expand" | "shrink" | "phone" | "chart" | "play" | "pause";
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -84,6 +84,8 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     download: <path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" />,
     panel: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /></>,
     chart: <path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-8" />,
+    play: <path d="M7 4v16l13-8Z" />,
+    pause: <path d="M8 5v14M16 5v14" />,
     history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
