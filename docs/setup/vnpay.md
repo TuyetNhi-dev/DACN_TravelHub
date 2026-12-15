@@ -1,7 +1,7 @@
 # Thanh toán VNPAY (sandbox)
 
-Thanh toán mặc định của dự án là **mô phỏng** (`SimulatedPaymentGateway`), chạy được không cần mạng.
-VNPAY sandbox là cổng thứ hai, đang làm dở:
+Thanh toán **mô phỏng** chạy được không cần mạng, nhưng chỉ bật khi `Booking:SimulatedPaymentEnabled` (Development bật
+sẵn, xem [BAN-GIAO.md](../BAN-GIAO.md) mục 3). VNPAY sandbox là cổng thanh toán thật đã chạy thử, cả bốn phần đã xong:
 
 | Phần | Nội dung | Trạng thái |
 |---|---|---|

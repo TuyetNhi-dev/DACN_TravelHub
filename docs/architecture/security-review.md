@@ -32,7 +32,7 @@ Cách làm: lập mô hình mối đe dọa theo STRIDE cho từng ranh giới t
 
 **Giới hạn đăng nhập theo tài khoản (lỗi 3).** Hiện chỉ có giới hạn 20 yêu cầu/phút mỗi IP. Kẻ tấn công dùng nhiều IP
 có thể thử mật khẩu một tài khoản nhiều lần. Rủi ro được giảm nhờ: mật khẩu băm PBKDF2 làm chậm mỗi lần thử, cùng một
-thông báo lỗi cho mọi trường hợp, OTP có giới hạn riêng. Không sửa trước hạn chốt 20/12 vì là thay đổi logic đăng nhập.
+thông báo lỗi cho mọi trường hợp, OTP có giới hạn riêng. Không sửa trước hạn chốt 18/12 vì là thay đổi logic đăng nhập.
 Hướng sửa: đếm số lần sai theo email (ví dụ khóa tạm sau 10 lần trong 15 phút), lưu ở bộ nhớ dùng chung (Redis) khi
 chạy nhiều máy chủ, vì bộ đếm trong bộ nhớ của từng tiến trình sẽ không chính xác.
 

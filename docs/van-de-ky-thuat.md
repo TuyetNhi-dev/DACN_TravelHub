@@ -262,7 +262,7 @@ giống nhau. Ngược lại, gửi lỗi mà vẫn đánh dấu "đã nhắc" t
 | Lộ dữ liệu nhạy cảm (ghi chú sức khỏe, ăn uống của khách) | Ghi chú tối đa 200 ký tự, chỉ nhân viên chi nhánh điều hành xem, không có trong email, bị xóa cùng đơn; không ghi log thông tin cá nhân | `PassengerNoteDatabaseTests`, `BookingRequestValidatorTests` (10) |
 | Tin giá hoặc vai trò do trình duyệt gửi | Server tính lại giá và đọc vai trò, phạm vi từ database ở mỗi request | Mục 1, 5, 9 |
 
-Hạn chế đã biết (không sửa trước hạn chốt 20/12/2026):
+Hạn chế đã biết (không sửa trước hạn chốt 18/12/2026):
 - chưa khóa đăng nhập theo từng tài khoản, mới giới hạn theo IP;
 - CSP chưa đầy đủ;
 - bộ đếm rate limit nằm trong bộ nhớ, chỉ đúng khi chạy một máy chủ;

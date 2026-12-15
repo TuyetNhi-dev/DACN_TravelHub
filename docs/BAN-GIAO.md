@@ -1,7 +1,7 @@
 # Bàn giao SàiHành (TravelHub)
 
 Tài liệu cho người tiếp quản dự án **không có trợ lý AI**: cài máy mới, chạy, chuẩn bị buổi demo, sửa lỗi thường gặp,
-chạy test và biết sửa code ở đâu. Cập nhật 11/12/2026. Hạn chốt tính năng 20/12/2026; database trên Aiven hết hạn
+chạy test và biết sửa code ở đâu. Cập nhật 15/12/2026. Hạn chốt tính năng 18/12/2026; database trên Aiven hết hạn
 21/12/2026, từ đó **chỉ dùng MySQL Docker trên máy**.
 
 Quy tắc chung: không ghi mật khẩu, khóa hay token vào repo, ảnh chụp hay tin nhắn. Bí mật để ở **user-secrets** (backend)
@@ -193,7 +193,7 @@ lịch sẽ demo (seed không đặt). Buổi demo dùng **thanh toán mô phỏ
 
 | Phần | Lệnh (từ thư mục gốc) |
 |---|---|
-| Backend | `cd backend && dotnet build && dotnet test` (2 test "Skipped" là bình thường, xem dưới) |
+| Backend | `cd backend && dotnet build && dotnet test` (các test ghi database, lớp `*DatabaseTests`, báo "Skipped" là bình thường, xem dòng dưới) |
 | Test ghi database thật (chỉ máy local, sao lưu trước) | `cd backend && SAIHANH_DB_TESTS=1 dotnet test --filter Database` |
 | Frontend: lint, kiểu, test, build | `cd frontend && npm run lint && npx tsc --noEmit && node --test tests/*.test.cjs && npm run build` |
 | Đánh giá trợ lý Hành với Gemini thật (tốn hạn mức, ~10 phút) | Backend đang chạy, rồi `node backend/tests/scripts/assistant-eval.mjs` ([assistant-eval.md](testing/assistant-eval.md)) |
