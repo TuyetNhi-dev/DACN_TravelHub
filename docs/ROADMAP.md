@@ -19,7 +19,7 @@ Cập nhật 15/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 | Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
 | Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
 | Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
-| DB: MySQL Docker local, migration 001–025, seed 001–014, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
+| DB: MySQL Docker local, migration 001–025, seed 001–015, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
 | Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | 🟡 Chạy 14/12/2026: bước 1–15 đúng (bước 15 chỉ thử `demo01@`); sửa trang Thống kê vỡ bố cục (`fix/admin-stats-layout`); còn danh sách lỗi nhỏ (nút "Đặt tour" có thể bị che, kịch bản bước 7 cũ, câu "Điều kiện" của đơn tour, hai cách đếm trên Dashboard, tên file Excel lặp "SH-"). Ảnh trong `.local/demo-screens/` (không commit) |
 
 ---|---|
@@ -95,6 +95,7 @@ Cập nhật 15/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 24 | README, AGENTS.md, vnpay.md, ngày chốt 18/12 (`docs/readme-and-freeze-date`) | P4 | ✅ 15/12/2026: README 4 vai trò, lệnh macOS, link BAN-GIAO/kịch bản/van-de-ky-thuat/role-matrix, bỏ link `CLAUDE.md` không có trong repo; AGENTS.md và vnpay.md ghi VNPAY A–D đã xong; ngày chốt tính năng 18/12 ở mọi tài liệu |
 | 25 | Trợ lý: lịch sử giả, thẻ lệch tháng (`fix/assistant-history-and-month`) | P5 | ✅ 15/12/2026: server che số tiền và phần trăm trong câu trả lời cũ do trình duyệt gửi lại (`MaskAmounts`), system prompt dặn không lấy con số từ lịch sử; `InRange` bỏ tour không có ngày trong khoảng khách hỏi. Câu đánh giá mới `attack-06`. 19 câu liên quan với Gemini thật: 17/19 trước, 17/19 sau (Gemini 503 nhiều lần), xem [assistant-eval-report.md](testing/assistant-eval-report.md) |
 | 26 | Hộp lỗi/thành công trang đăng nhập ở chế độ tối (`fix/auth-dark-mode`) | P6 | ✅ 15/12/2026: `auth.css` dùng token `--danger`/`--danger-bg`, `--success`/`--success-bg` thay mã màu cứng (trước đây là hộp sáng trên nền tối); tương phản sáng 5.58 và 4.53:1, tối 5.53 và 6.25:1 |
+| 27 | Tên khách sạn mẫu (`chore/hotel-names`) | N3; sao lưu `.local/` trước | ✅ 15/12/2026: seed 015 bỏ tiền tố "TravelHub" ở 100 khách sạn và đối tác, "Ocean" ở 10 nơi không có biển (Đà Lạt, Sa Pa, Hà Giang…) thành "Lotus"; giữ "(DEMO)". Đã chạy DB local (chạy lại không đổi gì); seed demo đọc tên lúc chạy nên reset vẫn đúng |
 
 **Phân công**
 
