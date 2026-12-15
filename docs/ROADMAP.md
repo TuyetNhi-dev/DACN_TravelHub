@@ -94,6 +94,7 @@ Cập nhật 15/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 23 | Sửa kịch bản demo (`docs/demo-script-fixes`) | P3 | ✅ 15/12/2026: bước 7 check-in đúng màn hình (lọc DEMO-0005, chọn khách, bấm check-in), điều kiện migration 025 + seed 014, backend Development, seed 006, thời tiết và bản đồ trang tour trong mục cần mạng |
 | 24 | README, AGENTS.md, vnpay.md, ngày chốt 18/12 (`docs/readme-and-freeze-date`) | P4 | ✅ 15/12/2026: README 4 vai trò, lệnh macOS, link BAN-GIAO/kịch bản/van-de-ky-thuat/role-matrix, bỏ link `CLAUDE.md` không có trong repo; AGENTS.md và vnpay.md ghi VNPAY A–D đã xong; ngày chốt tính năng 18/12 ở mọi tài liệu |
 | 25 | Trợ lý: lịch sử giả, thẻ lệch tháng (`fix/assistant-history-and-month`) | P5 | ✅ 15/12/2026: server che số tiền và phần trăm trong câu trả lời cũ do trình duyệt gửi lại (`MaskAmounts`), system prompt dặn không lấy con số từ lịch sử; `InRange` bỏ tour không có ngày trong khoảng khách hỏi. Câu đánh giá mới `attack-06`. 19 câu liên quan với Gemini thật: 17/19 trước, 17/19 sau (Gemini 503 nhiều lần), xem [assistant-eval-report.md](testing/assistant-eval-report.md) |
+| 26 | Hộp lỗi/thành công trang đăng nhập ở chế độ tối (`fix/auth-dark-mode`) | P6 | ✅ 15/12/2026: `auth.css` dùng token `--danger`/`--danger-bg`, `--success`/`--success-bg` thay mã màu cứng (trước đây là hộp sáng trên nền tối); tương phản sáng 5.58 và 4.53:1, tối 5.53 và 6.25:1 |
 
 **Phân công**
 

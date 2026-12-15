@@ -6,8 +6,8 @@
 .auth-card form { gap: 18px; }
 .auth-card input { min-width: 0; width: 100%; padding: 12px; background: var(--canvas); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; }
 .auth-card input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.auth-card .auth-error { color: #b42318; background: #fff1f0; padding: 12px; border-radius: 8px; }
-.auth-card .auth-success { color: #06603b; background: #ecfdf3; padding: 12px; border-radius: 8px; }
+.auth-card .auth-error { color: var(--danger); background: var(--danger-bg); padding: 12px; border-radius: 8px; }
+.auth-card .auth-success { color: var(--success); background: var(--success-bg); padding: 12px; border-radius: 8px; }
 .auth-card p a { color: var(--blue); text-decoration: underline; }
 .auth-card dt { font-weight: 600; margin-top: 16px; }
 .auth-card dd { margin: 4px 0 16px; overflow-wrap: anywhere; }
