@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cabinLabel } from "@/lib/flights/search";
 import { formatCurrency, formatDate, formatDuration, formatTime, vietnamDay } from "@/lib/format";
 import type { FlightOffer } from "@/types/flight";
+import { Icon } from "@/components/ui/Icon";
 import { ConfirmationBadges } from "./DealBadges";
 
 interface FlightCardProps {
@@ -15,7 +16,7 @@ export function FlightCard({ offer, passengers, action, showTerms = false }: Fli
   return (
     <article className="sf-panel sf-card">
       <div className="sf-airline">
-        <span className="sf-airline-mark" aria-hidden="true">✈</span>
+        <span className="sf-airline-mark" aria-hidden="true"><Icon name="plane" size={23} /></span>
         <div>
           <b>{offer.airline}</b>
           <small>{offer.flightNumber} · {cabinLabel(offer.cabinClass)}</small>
@@ -26,7 +27,7 @@ export function FlightCard({ offer, passengers, action, showTerms = false }: Fli
         <div><strong>{formatTime(offer.departAt)}</strong><span>{offer.originCode} · {offer.originCity}</span></div>
         <div className="sf-duration">
           <small>{formatDuration(offer.durationMinutes)}</small>
-          <span aria-hidden="true">──── ✈ ────</span>
+          <span className="sf-duration-line" aria-hidden="true"><Icon name="plane" size={14} /></span>
           <small>{formatDate(vietnamDay(offer.departAt))} · giờ Việt Nam</small>
         </div>
         <div>
