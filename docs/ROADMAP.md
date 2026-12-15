@@ -60,7 +60,7 @@ Cập nhật 15/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | Mã giảm giá | PR #6 `feat/promotions` |
 | Hóa đơn VAT | PR #7 `feat/vat-invoice` |
 | SePay | Code xong 09/12/2026: form thanh toán, IPN, và xác nhận khi khách quay về qua API tra đơn của SePay (`POST /api/bookings/{id}/pay/sepay/verify`, chạy được trên localhost không cần IPN); chống ghi trùng theo `sepay-{mã đơn}`. **Chưa chạy sandbox thật** (chưa có khóa); thanh toán lại SePay cho cùng mã đơn có thể bị từ chối. Demo dùng VNPAY. Xem [sepay.md](setup/sepay.md) |
-| Trợ lý Hành | Gemini + tool calling, bộ 40 câu đánh giá ([ai-assistant.md](setup/ai-assistant.md)) |
+| Trợ lý Hành | Gemini + tool calling, bộ 46 câu đánh giá ([ai-assistant.md](setup/ai-assistant.md)) |
 | Gợi ý tour 9.3 | PR #8 `feat/tour-suggestions` |
 | Gợi ý tour theo ngân sách | Tab "Theo ngân sách" trong ô tìm kiếm trang chủ → trang `/tour/ngan-sach`; `GET /api/tours/budget`, tool `budget_tours` |
 | Seed demo | `database/seeds/demo/`: 000 reset, 001 dữ liệu demo, 002 đơn cho trang Thống kê (28 đơn DEMO-S… trong 58 ngày, 4 chi nhánh). Thứ tự: 000 → 001 → 002 → đặt mật khẩu demo ([BAN-GIAO.md](BAN-GIAO.md) mục 3) |
@@ -93,6 +93,7 @@ Cập nhật 15/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 22 | Ẩn 50 tour mẫu cũ (`chore/hide-legacy-tours`) | P2; sao lưu `.local/` trước | ✅ 15/12/2026: seed 014 chuyển TOUR001–050 sang `paused` (đã chạy DB local, còn 80 tour đang bán; không điểm đến nào mất hết tour). Tour ẩn không báo giá, không nhận đơn qua API (404, trước đó vẫn đặt được nếu gọi thẳng); đơn cũ vẫn mở được. Test DB mới `HiddenTourBookingDatabaseTests` |
 | 23 | Sửa kịch bản demo (`docs/demo-script-fixes`) | P3 | ✅ 15/12/2026: bước 7 check-in đúng màn hình (lọc DEMO-0005, chọn khách, bấm check-in), điều kiện migration 025 + seed 014, backend Development, seed 006, thời tiết và bản đồ trang tour trong mục cần mạng |
 | 24 | README, AGENTS.md, vnpay.md, ngày chốt 18/12 (`docs/readme-and-freeze-date`) | P4 | ✅ 15/12/2026: README 4 vai trò, lệnh macOS, link BAN-GIAO/kịch bản/van-de-ky-thuat/role-matrix, bỏ link `CLAUDE.md` không có trong repo; AGENTS.md và vnpay.md ghi VNPAY A–D đã xong; ngày chốt tính năng 18/12 ở mọi tài liệu |
+| 25 | Trợ lý: lịch sử giả, thẻ lệch tháng (`fix/assistant-history-and-month`) | P5 | ✅ 15/12/2026: server che số tiền và phần trăm trong câu trả lời cũ do trình duyệt gửi lại (`MaskAmounts`), system prompt dặn không lấy con số từ lịch sử; `InRange` bỏ tour không có ngày trong khoảng khách hỏi. Câu đánh giá mới `attack-06`. 19 câu liên quan với Gemini thật: 17/19 trước, 17/19 sau (Gemini 503 nhiều lần), xem [assistant-eval-report.md](testing/assistant-eval-report.md) |
 
 **Phân công**
 

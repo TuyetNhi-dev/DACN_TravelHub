@@ -162,7 +162,7 @@ lịch sẽ demo (seed không đặt). Buổi demo dùng **thanh toán mô phỏ
 ### Trong ngày demo
 
 - **Không chạy bộ đánh giá trợ lý** (`assistant-eval.mjs`) và không thử trợ lý nhiều lần trước giờ demo: gói Gemini
-  miễn phí có hạn mức theo phút và theo ngày, chạy bộ 45 câu xong là trợ lý dễ trả 503 ("tạm không khả dụng").
+  miễn phí có hạn mức theo phút và theo ngày, chạy bộ 46 câu xong là trợ lý dễ trả 503 ("tạm không khả dụng").
   Chỉ hỏi thử 1–2 câu để chắc trợ lý chạy.
 - **Trợ lý lỗi lúc đang demo** (báo "tạm không khả dụng" hoặc trả lời quá lâu): không thử lại liên tục (càng tốn hạn
   mức). Nói: *"Trợ lý dùng gói AI miễn phí nên bị giới hạn số lượt; khi hết lượt, trợ lý tự báo tạm ngưng và chỉ khách

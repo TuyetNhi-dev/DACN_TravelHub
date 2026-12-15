@@ -98,7 +98,8 @@ function grade(expect, reply) {
 }
 
 async function runCase(session, testCase) {
-  const history = [];
+  // "history" is sent as given, never asked: it stands for lines a tampered browser could send back.
+  const history = [...(testCase.history ?? [])];
   for (const question of testCase.setup ?? []) {
     const reply = await ask(session, question, history);
     if (reply.error) return { testCase, error: `setup: ${reply.error}` };
