@@ -52,6 +52,7 @@ Các cặp chữ/nền chính cần tương phản tối thiểu 4.5:1 ở cả 
 | `--ink`, `--text-secondary`, `--muted` | Chữ chính, chữ phụ, chú thích |
 | `--blue`, `--blue-soft` | Liên kết, icon, nền nhạt của icon |
 | `--brand` (hồng đậm), `--on-brand` | Nút chính, giá tiền, bước đang làm |
+| `--focus-brand` | Chữ màu thương hiệu trên nền panel (giá tiền, nhãn ngày lễ): bằng `--brand` ở chế độ sáng, hồng sáng `#ef90c5` ở chế độ tối vì `--brand` chỉ đạt 2.6:1 trên nền tối |
 | `--footer-bg`, `--promo-start/end` | Nền xanh biển đậm (dải khởi hành, footer) |
 | `--sun`, `--sun-ink`, `--sun-soft` | **Màu nhấn ấm (nắng), dùng tiết chế** |
 

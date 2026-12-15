@@ -70,3 +70,24 @@ test('the run note shows the minimum only on open departures needing more than o
   assert.equal(lib.departureRunText({ status: 'closed', minGuests: 10 }), null);
   assert.equal(lib.departureRunText({ status: 'guaranteed', minGuests: 10 }), 'Đã chốt đoàn – chắc chắn khởi hành');
 });
+
+test('the seat cell never repeats itself: guaranteed trips leave it to the run note', () => {
+  const departure = changes => ({ status: 'open', isBookable: true, availableSeats: 5, capacity: 20, ...changes });
+  assert.equal(lib.departureSeatText(departure()), 'Còn 5/20 chỗ');
+  assert.equal(lib.departureSeatText(departure({ status: 'guaranteed', isBookable: false })), null);
+  assert.equal(lib.departureSeatText(departure({ status: 'closed', isBookable: false })), 'Ngừng nhận khách');
+  assert.equal(lib.departureSeatText(departure({ isBookable: false, availableSeats: 0 })), 'Hết chỗ');
+  // Open with seats left but no longer taking orders (leaves today): the count alone would look bookable.
+  assert.equal(lib.departureSeatText(departure({ isBookable: false })), 'Không nhận đặt · Còn 5/20 chỗ');
+});
+
+test('result cards show the tour code only when the customer searched by code', () => {
+  assert.equal(lib.searchedByCode('SH-MB-008', 'SH-MB-008'), true);
+  assert.equal(lib.searchedByCode('mb008', 'SH-MB-008'), true);
+  assert.equal(lib.searchedByCode('sh-mb', 'SH-MB-008'), true);
+  assert.equal(lib.searchedByCode('Hà Giang', 'SH-MB-008'), false);
+  // Plain words that sit inside codes (TOUR014, SEA008) are not a code search.
+  assert.equal(lib.searchedByCode('tour', 'TOUR014'), false);
+  assert.equal(lib.searchedByCode('sea', 'SEA008'), false);
+  assert.equal(lib.searchedByCode('', 'SH-MB-008'), false);
+});

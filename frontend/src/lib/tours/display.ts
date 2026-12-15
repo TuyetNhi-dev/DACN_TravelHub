@@ -113,14 +113,39 @@ export function filterTours(tours: TourSummary[], filters: TourFilters): TourSum
   return [...rows].sort((a, b) => (a.basePrice - b.basePrice) * direction);
 }
 
+/**
+ * True when the customer searched by tour code ("SH-MB-008", "mb008", "SH-MB"): result cards then show the code,
+ * which they otherwise leave to the tour page. A digit or a hyphen is required so plain words ("tour", "sea") that
+ * happen to sit inside codes such as TOUR014 or SEA008 do not count.
+ */
+export function searchedByCode(query: string, code: string): boolean {
+  const compact = (text: string) => normalizeSearch(text).replace(/[\s-]+/g, "");
+  const typed = compact(query);
+  return typed.length >= 3 && /[\d-]/.test(query) && compact(code).includes(typed);
+}
+
 export function destinationsOf(tours: TourSummary[]): string[] {
   return [...new Set(tours.map(tour => tour.destination))].sort((a, b) => a.localeCompare(b, "vi"));
 }
 
-export function seatLabel(departure: TourDeparture): string {
+type SeatFacts = Pick<TourDeparture, "status" | "availableSeats" | "capacity">;
+
+export function seatLabel(departure: SeatFacts): string {
   if (departure.status !== "open") return "Ngừng nhận khách";
   if (departure.availableSeats === 0) return "Hết chỗ";
   return `Còn ${departure.availableSeats}/${departure.capacity} chỗ`;
+}
+
+/**
+ * Seat cell of the departure table. Guaranteed departures show nothing here: their run note ("Đã chốt đoàn – chắc
+ * chắn khởi hành") already says it, where "Không nhận đặt · Ngừng nhận khách" said the same thing twice. Only an open
+ * departure that still shows free seats but takes no order (it leaves today) needs "Không nhận đặt".
+ */
+export function departureSeatText(departure: SeatFacts & Pick<TourDeparture, "isBookable">): string | null {
+  if (departure.status === "guaranteed") return null;
+  const seats = seatLabel(departure);
+  const looksBookable = departure.status === "open" && departure.availableSeats > 0;
+  return departure.isBookable || !looksBookable ? seats : `Không nhận đặt · ${seats}`;
 }
 
 /** Display estimate mirroring BookingPricing.ForTour; the server recalculates the real total. */

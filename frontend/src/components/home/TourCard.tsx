@@ -18,14 +18,18 @@ interface TourCardProps {
   /** Package layout: departure city, date chips and a "Xem chi tiết" pill instead of the next date. */
   showDepartureDates?: boolean;
   sizes?: string;
+  /** The tour code is internal-looking on a photo; it shows only when the customer searched by code. */
+  showCode?: boolean;
 }
 
 /** The whole card is one link (stretched title link) so it is a single tab stop. */
-export function TourCard({ tour, showDepartureDates = false, sizes = TOUR_CARD_SIZES }: TourCardProps) {
+export function TourCard(
+  { tour, showDepartureDates = false, sizes = TOUR_CARD_SIZES, showCode = false }: TourCardProps,
+) {
   return (
     <Card className="tour-tile">
       <MediaFrame image={getTourImages(tour)[0]} sizes={sizes}>
-        <Badge tone="image">{tour.code}</Badge>
+        {showCode && <Badge tone="image">{tour.code}</Badge>}
         <Badge tone="image"><Icon name="clock" size={13} />{tourDuration(tour)}</Badge>
       </MediaFrame>
       <div className="tour-tile-body">
