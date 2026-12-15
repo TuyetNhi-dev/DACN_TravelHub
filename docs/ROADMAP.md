@@ -7,7 +7,7 @@
 
 ## Trạng thái hiện tại
 
-Cập nhật 14/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới.
+Cập nhật 15/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới.
 
 | Phần | Trạng thái |
 |---|---|
@@ -19,7 +19,7 @@ Cập nhật 14/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 | Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
 | Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
 | Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
-| DB: MySQL Docker local, migration 001–025, seed 001–013, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
+| DB: MySQL Docker local, migration 001–025, seed 001–014, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
 | Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | 🟡 Chạy 14/12/2026: bước 1–15 đúng (bước 15 chỉ thử `demo01@`); sửa trang Thống kê vỡ bố cục (`fix/admin-stats-layout`); còn danh sách lỗi nhỏ (nút "Đặt tour" có thể bị che, kịch bản bước 7 cũ, câu "Điều kiện" của đơn tour, hai cách đếm trên Dashboard, tên file Excel lặp "SH-"). Ảnh trong `.local/demo-screens/` (không commit) |
 
 ---|---|
@@ -39,16 +39,18 @@ Cập nhật 14/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 
 ---
 
-## Lộ trình tới khi chốt tính năng (hạn chót 20/12)
+## Lộ trình tới khi chốt tính năng (hạn chót 18/12)
 
-Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
+Cập nhật 15/12/2026. Làm theo thứ tự: xong việc trước mới làm việc sau; xong sớm thì làm tiếp việc kế, không chờ ngày.
 
 **Mốc cố định**
 
 | Ngày | Mốc |
 |---|---|
-| 20/12/2026 | **CHỐT TÍNH NĂNG.** Sau ngày này không thêm tính năng, chỉ sửa lỗi và viết tài liệu |
+| 18/12/2026 | **CHỐT TÍNH NĂNG.** Sau ngày này không thêm tính năng, chỉ sửa lỗi và viết tài liệu |
 | 21/12/2026 | **Aiven hết hạn.** Cả nhóm phải chạy DB bằng Docker (10.3) trước ngày này |
+| 21–27/12/2026 | Nộp báo cáo |
+| Từ 28/12/2026 | Bảo vệ trước hội đồng |
 
 **Đã xong**
 
@@ -87,6 +89,10 @@ Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 18 | Dữ liệu và kịch bản "Khoảnh khắc kỹ thuật" (`chore/demo-showcase`) | Không đổi nghiệp vụ, không đổi DB schema | ✅ 15/12/2026: seed demo 001 thêm lịch [DEMO] Du thuyền Hạ Long – Lan Hạ (SEA008) **còn đúng 1 chỗ** (đơn đoàn DEMO-0014) và lịch [DEMO] cùng tour 20 chỗ 2 ngày sau; seed in link cho bước (a), (c). Kịch bản demo mục 2b: giành chỗ cuối, lừa trợ lý, 404 ngoài phạm vi + nhật ký, chạy test. Test DB mới `LastSeatDatabaseTests` (hai khách cùng đặt chỗ cuối: đúng 1 đơn, 1 lần 409). 7 lớp test DB gom vào một collection xUnit chạy tuần tự (trước đó chạy song song thì hai test mượn cùng một lịch giẫm lên nhau); 7/7 qua 3 lượt liền, DB trả lại như cũ. `scripts/demo/run-tests.sh`: 942 + 357 test qua trong 43 giây (15/12/2026). Đã chạy seed 000 → 001 → 002 hai lượt trên DB local |
 | 19 | Tài liệu "Các vấn đề kỹ thuật và cách giải quyết" (`docs/van-de-ky-thuat`) | Chỉ tài liệu, dùng cho báo cáo | ✅ 15/12/2026: [van-de-ky-thuat.md](van-de-ky-thuat.md), 10 vấn đề (bán trùng chỗ, giữ/nhả chỗ, VNPAY, hoàn tiền, phân quyền, nhật ký, trợ lý AI, email nhắc, giờ VN và tiền, bảo mật), mỗi vấn đề trỏ tới file/class và test thật; 3 sơ đồ Mermaid mới + dẫn sơ đồ 3 của diagrams.md; số liệu đo 15/12/2026 (942 + 357 test, 7 test DB, 129 route, 25 migration) |
 | 20 | Làm đẹp trang chủ và trang chi tiết tour (`style/customer-polish`) | Chỉ CSS và bố cục nhỏ, không đổi API | ✅ Xong, đã merge 15/12/2026 (người dùng duyệt giao diện): khung đặt tour không cao quá màn hình, nội dung cuộn bên trong, nút "Đặt tour"/"Thêm vào giỏ" dính ở đáy khung, chừa chỗ cho cụm nút nổi ở màn 1024–1340px; nhãn ngày lễ đạt AA (4.25 → 5.61:1); bảng lịch khởi hành chữ 14px, ngày và giá không xuống dòng; trang chủ bỏ khoảng trắng kép giữa hai khối trơn liền nhau, điện thoại 48px giữa các khối; trang chi tiết dùng token cỡ chữ, bo góc, khoảng cách; giá màu thương hiệu ở mọi nơi và **sửa giá ở chế độ tối trượt AA** (2.6 → 6.6:1); bỏ chữ trùng "Không nhận đặt · Ngừng nhận khách"; thẻ tour chỉ hiện mã khi khách tìm theo mã (có test) |
+| 21 | Cờ thanh toán mô phỏng (`feat/simulated-payment-flag`) | Từ đánh giá toàn diện 15/12/2026 (P1) | ✅ 15/12/2026: `Booking:SimulatedPaymentEnabled` mặc định tắt, Development bật sẵn; tắt thì `POST /api/bookings/{id}/pay` trả 403 `simulated_payment_disabled` và nút mô phỏng ẩn (`canPaySimulated`); xóa `SimulatedPaymentGateway` không dùng. Cách bật/tắt: [BAN-GIAO.md](BAN-GIAO.md) mục 3 |
+| 22 | Ẩn 50 tour mẫu cũ (`chore/hide-legacy-tours`) | P2; sao lưu `.local/` trước | ✅ 15/12/2026: seed 014 chuyển TOUR001–050 sang `paused` (đã chạy DB local, còn 80 tour đang bán; không điểm đến nào mất hết tour). Tour ẩn không báo giá, không nhận đơn qua API (404, trước đó vẫn đặt được nếu gọi thẳng); đơn cũ vẫn mở được. Test DB mới `HiddenTourBookingDatabaseTests` |
+| 23 | Sửa kịch bản demo (`docs/demo-script-fixes`) | P3 | ✅ 15/12/2026: bước 7 check-in đúng màn hình (lọc DEMO-0005, chọn khách, bấm check-in), điều kiện migration 025 + seed 014, backend Development, seed 006, thời tiết và bản đồ trang tour trong mục cần mạng |
+| 24 | README, AGENTS.md, vnpay.md, ngày chốt 18/12 (`docs/readme-and-freeze-date`) | P4 | ✅ 15/12/2026: README 4 vai trò, lệnh macOS, link BAN-GIAO/kịch bản/van-de-ky-thuat/role-matrix, bỏ link `CLAUDE.md` không có trong repo; AGENTS.md và vnpay.md ghi VNPAY A–D đã xong; ngày chốt tính năng 18/12 ở mọi tài liệu |
 
 **Phân công**
 
@@ -108,6 +114,9 @@ Cập nhật 13/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 - Vé máy bay: đổi chuyến, mua thêm hành lý ký gửi sau khi đã đặt.
 - Khách sạn: xử lý khách không đến nhận phòng (no-show) và phí phát sinh.
 - Khách sạn theo mô hình quỹ phòng (allotment) theo hợp đồng, giữ phòng như vé deal, thay cho báo giá chờ xác nhận.
+- Hạn chờ cho đơn khách sạn và vé: tác vụ nền tự hủy đơn quá N giờ ở `awaiting_supplier`/`awaiting_payment` (hiện
+  đơn có thể chờ mãi, Dashboard chỉ đếm số đơn quá hạn).
+- Bổ sung đầy đủ `docs/architecture/api.md` (khoảng 25 route quản trị, VNPAY, nhân viên, nhật ký còn thiếu).
 
 **Nhánh (11/12/2026):** mọi nhánh của đợt này đã merge vào `main`, gồm `fix/search-focus-ring` (ô tìm kiếm chỉ hiện
 viền focus khi dùng bàn phím) và `feat/back-to-top` (nút "Lên đầu trang"); sau đó thêm `fix/search-ring-specificity`
@@ -238,7 +247,7 @@ Các mục dưới đây không làm trước khi luồng tour cốt lõi ổn �
 | AI tóm tắt đánh giá tour (10.2) | Chỉ khi có đánh giá đủ tin cậy; không thay thế đánh giá gốc |
 | So sánh tour | Bổ sung sau luồng tìm kiếm/đặt tour; giới hạn số tour để giao diện dễ đọc |
 | Lịch tháng `/lich` | Lịch hiển thị ngày khởi hành; ưu tiên sau tính năng kỳ nghỉ thông minh |
-| Theo dõi giá vé | Ngoài phạm vi trước 20/12 (Hướng phát triển). Migration 009 đã có bảng; cần hoàn thiện API, màn hình và job nền trước khi bật |
+| Theo dõi giá vé | Ngoài phạm vi trước 18/12 (Hướng phát triển). Migration 009 đã có bảng; cần hoàn thiện API, màn hình và job nền trước khi bật |
 
 ---
 
