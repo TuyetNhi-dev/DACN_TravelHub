@@ -72,13 +72,12 @@ public static class ServiceRegistration
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
         // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment
-        // keeps working and each real gateway reports its own configuration error when called.
+        // (when Booking:SimulatedPaymentEnabled) keeps working and each real gateway reports its own configuration error when called.
         services.Configure<VnPayOptions>(config.GetSection(VnPayOptions.SectionName));
         services.Configure<SePayOptions>(config.GetSection(SePayOptions.SectionName));
         services.AddSingleton<VnPayPaymentGateway>();
         services.AddSingleton<SePayPaymentGateway>();
         services.AddHttpClient<SePayOrderClient>(client => client.Timeout = SePayOrderClient.Timeout);
-        services.AddSingleton<SimulatedPaymentGateway>();
         services.AddScoped<BookingPaymentService>();
         services.AddScoped<PromotionService>();
         services.AddScoped<BookingEmailNotifier>();

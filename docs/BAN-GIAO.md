@@ -133,6 +133,21 @@ dotnet user-secrets remove "Booking:ReminderEnabled"         # tắt lại sau b
 Tắt thì backend ghi log "Departure reminders are off" và không quét DB; nút "Gửi nhắc thử" của ADMIN vẫn dùng được
 (chỉ gửi tới email của admin).
 
+**Thanh toán mô phỏng (`Booking:SimulatedPaymentEnabled`).** Nút "Thanh toán (mô phỏng)" xác nhận đơn mà không trừ
+tiền, nên **mặc định tắt** (`appsettings.json` không bật). Môi trường Development (`npm run dev`, `--launch-profile
+http`) bật sẵn trong `appsettings.Development.json`, nên máy demo không cần làm gì. Khi tắt: nút mô phỏng không hiện
+trên trang đơn, gọi thẳng `POST /api/bookings/{id}/pay` trả 403 `simulated_payment_disabled`; khách chỉ còn VNPAY và
+SePay. Muốn đổi trên một máy mà không sửa file thì dùng user-secrets (chỉ có tác dụng ở Development) rồi khởi động lại
+backend:
+
+```bash
+cd backend/src/TravelHub.Api
+dotnet user-secrets set "Booking:SimulatedPaymentEnabled" "false"   # tắt, thử như khi chạy thật
+dotnet user-secrets remove "Booking:SimulatedPaymentEnabled"        # về mặc định Development (bật)
+```
+
+Chạy thật (Production) thì giữ tắt; nếu buộc phải bật, đặt biến môi trường `Booking__SimulatedPaymentEnabled=true`.
+
 | Tài khoản (`@saihanh.example`) | Vai trò |
 |---|---|
 | `demo01` … `demo04` | Khách (CUSTOMER) |
@@ -263,4 +278,5 @@ Quy tắc viết code của nhóm: [AGENTS.md](../AGENTS.md).
 | Bản nháp trang đặt tour lưu trong sessionStorage | Đăng xuất mà không đóng tab thì bản nháp vẫn còn trong tab đó | Đóng tab là mất |
 | Thống kê: ngày hoàn tiền là ngày tạo khoản hoàn | Khoản hoàn VNPAY/SePay xác nhận ở kỳ sau vẫn trừ vào kỳ tạo yêu cầu; doanh thu thuần có thể âm | [api.md](architecture/api.md), mục Quản trị đơn |
 | Email nhắc trước khởi hành **mặc định tắt** (`Booking:ReminderEnabled` = `false`) | Bật lên thì tác vụ nền gửi ngay khi backend chạy, một lần mỗi đơn đã thanh toán khởi hành trong 2 ngày tới; tài khoản demo `.example` không nhận được thư | Mục 3, [backend.md](setup/backend.md) |
+| Thanh toán mô phỏng chỉ bật ở Development (`Booking:SimulatedPaymentEnabled`) | Chạy bản Production mà không đặt cờ thì không có nút mô phỏng; khách sạn và vé thường chỉ trả được bằng SePay | Mục 3 |
 | Deploy lên máy chủ thật chưa làm | Nếu có proxy khác máy, phải cấu hình `KnownProxies` (ROADMAP 10.5) | Demo chạy trên Mac |

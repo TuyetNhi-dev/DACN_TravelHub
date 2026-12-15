@@ -36,7 +36,8 @@ export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps
       )}
       <p className="payment-total">Số tiền: <strong>{formatCurrency(booking.total)}</strong></p>
       {payment.error && <p className="sh-error" role="alert">{payment.error}</p>}
-      <PaymentButtons canUseVnPay={booking.holdExpiresAt !== null} locked={expired} {...payment} />
+      <PaymentButtons canUseVnPay={booking.holdExpiresAt !== null} canPaySimulated={booking.canPaySimulated}
+        locked={expired} {...payment} />
       {expired && (
         <div className="sh-state-actions">
           <Link className="btn btn-primary" href={rebookHref(booking.tourId)}>Đặt lại</Link>
@@ -44,7 +45,8 @@ export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps
         </div>
       )}
       <p className="sh-hotel-caption">
-        VNPAY và SePay đang chạy ở môi trường thử nghiệm (sandbox). Thanh toán mô phỏng không trừ tiền thật.
+        VNPAY và SePay đang chạy ở môi trường thử nghiệm (sandbox).
+        {booking.canPaySimulated && " Thanh toán mô phỏng không trừ tiền thật."}
       </p>
     </section>
   );
@@ -71,6 +73,8 @@ function HoldTimer({ seconds, deadline }: { seconds: number; deadline: string })
 
 interface PaymentButtonsProps {
   canUseVnPay: boolean;
+  /** Off unless the server allows it (Booking:SimulatedPaymentEnabled). */
+  canPaySimulated: boolean;
   /** The hold ran out: the server would refuse the payment, so the buttons stay disabled. */
   locked: boolean;
   busy: boolean;
@@ -80,7 +84,7 @@ interface PaymentButtonsProps {
 }
 
 function PaymentButtons(props: PaymentButtonsProps) {
-  const { canUseVnPay, locked, busy, paySimulated, payWithVnPay, payWithSePay } = props;
+  const { canUseVnPay, canPaySimulated, locked, busy, paySimulated, payWithVnPay, payWithSePay } = props;
   const disabled = busy || locked;
   return (
     <div className="sh-state-actions">
@@ -92,9 +96,11 @@ function PaymentButtons(props: PaymentButtonsProps) {
       <button type="button" className="btn btn-primary" onClick={() => void payWithSePay()} disabled={disabled}>
         Thanh toán qua SePay (QR ngân hàng hoặc thẻ)
       </button>
-      <button type="button" className="btn btn-outline" onClick={() => void paySimulated()} disabled={disabled}>
-        {busy ? "Đang xử lý…" : "Thanh toán (mô phỏng)"}
-      </button>
+      {canPaySimulated && (
+        <button type="button" className="btn btn-outline" onClick={() => void paySimulated()} disabled={disabled}>
+          {busy ? "Đang xử lý…" : "Thanh toán (mô phỏng)"}
+        </button>
+      )}
     </div>
   );
 }
