@@ -97,6 +97,7 @@ Cập nhật 15/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 26 | Hộp lỗi/thành công trang đăng nhập ở chế độ tối (`fix/auth-dark-mode`) | P6 | ✅ 15/12/2026: `auth.css` dùng token `--danger`/`--danger-bg`, `--success`/`--success-bg` thay mã màu cứng (trước đây là hộp sáng trên nền tối); tương phản sáng 5.58 và 4.53:1, tối 5.53 và 6.25:1 |
 | 27 | Tên khách sạn mẫu (`chore/hotel-names`) | N3; sao lưu `.local/` trước | ✅ 15/12/2026: seed 015 bỏ tiền tố "TravelHub" ở 100 khách sạn và đối tác, "Ocean" ở 10 nơi không có biển (Đà Lạt, Sa Pa, Hà Giang…) thành "Lotus"; giữ "(DEMO)". Đã chạy DB local (chạy lại không đổi gì); seed demo đọc tên lúc chạy nên reset vẫn đúng |
 | 28 | Nhật ký khi xem/tải danh sách đoàn (`feat/manifest-audit`) | N4 | ✅ 15/12/2026: `departure.manifest_view`, `departure.manifest_export` ghi người xem, lịch, số khách (không ghi nội dung) trước khi trả dữ liệu; thay dòng log cũ khi xuất Excel. Thêm nhãn thiếu `booking.invoice` ("Hóa đơn VAT") ở bộ lọc Nhật ký; test frontend đối chiếu mọi hành động của server với nhãn. Test DB `ManifestAuditDatabaseTests` |
+| 29 | Hoàn thành lịch thì hoàn tất đơn (`feat/complete-departure-bookings`) | N2 | ✅ 15/12/2026: `DepartureCompletion`: chuyển lịch sang `completed` và mọi đơn `confirmed` của lịch sang `completed` trong một transaction, audit `booking.complete` từng đơn; đơn khác giữ nguyên. Test DB `DepartureCompletionDatabaseTests` (kể cả hai người cùng bấm: lần sau không đổi gì) |
 
 **Phân công**
 

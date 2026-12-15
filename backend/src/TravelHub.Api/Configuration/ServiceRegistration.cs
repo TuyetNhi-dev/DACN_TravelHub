@@ -114,7 +114,7 @@ public static class ServiceRegistration
         services.AddScoped<AdminStatsRepository>().AddScoped<AdminStatsService>();
         services.AddScoped<UnderMinimumRepository>();
         services.AddScoped<AdminTourRepository>().AddScoped<AdminTourWriter>().AddScoped<AdminTourService>();
-        services.AddScoped<AdminDepartureRepository>().AddScoped<DepartureCancellation>()
+        services.AddScoped<AdminDepartureRepository>().AddScoped<DepartureCancellation>().AddScoped<DepartureCompletion>()
             .AddScoped<AdminDepartureService>();
         services.AddScoped<AdminHotelRepository>().AddScoped<AdminHotelWriter>().AddScoped<AdminHotelService>();
         services.AddScoped<AdminCustomerRepository>().AddScoped<AdminCustomerService>();

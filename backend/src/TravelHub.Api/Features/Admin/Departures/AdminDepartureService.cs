@@ -17,7 +17,7 @@ public sealed record AdminDepartureQuery(string? Scope, string? TourId, DateOnly
 
 /// <summary>Departure calendar. Changes need a branch manager or admin of the branch running the departure.</summary>
 public sealed class AdminDepartureService(AdminAccessService accessService, AdminDepartureRepository repository,
-    DepartureCancellation cancellation, VietnamClock clock)
+    DepartureCancellation cancellation, DepartureCompletion completion, VietnamClock clock)
 {
     public const int DefaultPageSize = 30;
     private const int MissingReference = 1452;
@@ -96,14 +96,24 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
                 + $"được hoàn 100%). Lý do: {reason}");
         var audit = await accessService.AuditAsync(access, A.DepartureStatus, AuditEntities.Departure, current.Id,
             Id(current.BranchId), summary, [new AuditChange("status", current.Status, status)], ct);
-        // Both paths re-check the old status, so two staff acting at once cannot both move the departure.
-        var changed = reason is null
-            ? await repository.SetStatusAsync(Id(current.Id), current.Status, status, null, audit, ct)
-            : await cancellation.CancelAsync(Id(current.Id), current.Status, reason, audit,
-                (item, paid) => OrderAuditAsync(access, current, item, paid, ct), ct);
+        // Every path re-checks the old status, so two staff acting at once cannot both move the departure.
+        var changed = reason is not null
+            ? await cancellation.CancelAsync(Id(current.Id), current.Status, reason, audit,
+                (item, paid) => OrderAuditAsync(access, current, item, paid, ct), ct)
+            : status == DepartureStatus.Completed
+                ? await completion.CompleteAsync(Id(current.Id), current.Status, audit,
+                    item => CompletedOrderAuditAsync(access, current, item, ct), ct)
+                : await repository.SetStatusAsync(Id(current.Id), current.Status, status, null, audit, ct);
         if (!changed) throw ApiException.Conflict("Lịch vừa được người khác cập nhật, hãy tải lại.");
         return await GetAsync(access, current.Id, ct);
     }
+
+    /// <summary>One row per order completed with its departure, under the branch that sold it.</summary>
+    private Task<AuditEntry> CompletedOrderAuditAsync(AdminAccess access, AdminDepartureDto departure,
+        LockedItem item, CancellationToken ct) =>
+        accessService.AuditAsync(access, A.BookingComplete, AuditEntities.Booking, ResourceId.Format(item.BookingId),
+            item.SellingBranchId, $"Hoàn tất đơn cùng lịch {departure.TourCode} ngày {Day(departure.DepartureDate)}",
+            [new AuditChange("status", item.Status, BookingItemStatus.Completed)], ct);
 
     /// <summary>One row per order closed by a cancelled departure, under the branch that sold it.</summary>
     private Task<AuditEntry> OrderAuditAsync(AdminAccess access, AdminDepartureDto departure, LockedItem item,
