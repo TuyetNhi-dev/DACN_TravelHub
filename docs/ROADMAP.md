@@ -19,7 +19,7 @@ Cập nhật 15/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 | Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
 | Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
 | Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
-| DB: MySQL Docker local, migration 001–025, seed 001–015, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
+| DB: MySQL Docker local, migration 001–025, seed 001–016, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
 | Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | 🟡 Chạy 14/12/2026: bước 1–15 đúng (bước 15 chỉ thử `demo01@`); sửa trang Thống kê vỡ bố cục (`fix/admin-stats-layout`); còn danh sách lỗi nhỏ (nút "Đặt tour" có thể bị che, kịch bản bước 7 cũ, câu "Điều kiện" của đơn tour, hai cách đếm trên Dashboard, tên file Excel lặp "SH-"). Ảnh trong `.local/demo-screens/` (không commit) |
 
 ---|---|
@@ -98,6 +98,7 @@ Cập nhật 15/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 | 27 | Tên khách sạn mẫu (`chore/hotel-names`) | N3; sao lưu `.local/` trước | ✅ 15/12/2026: seed 015 bỏ tiền tố "TravelHub" ở 100 khách sạn và đối tác, "Ocean" ở 10 nơi không có biển (Đà Lạt, Sa Pa, Hà Giang…) thành "Lotus"; giữ "(DEMO)". Đã chạy DB local (chạy lại không đổi gì); seed demo đọc tên lúc chạy nên reset vẫn đúng |
 | 28 | Nhật ký khi xem/tải danh sách đoàn (`feat/manifest-audit`) | N4 | ✅ 15/12/2026: `departure.manifest_view`, `departure.manifest_export` ghi người xem, lịch, số khách (không ghi nội dung) trước khi trả dữ liệu; thay dòng log cũ khi xuất Excel. Thêm nhãn thiếu `booking.invoice` ("Hóa đơn VAT") ở bộ lọc Nhật ký; test frontend đối chiếu mọi hành động của server với nhãn. Test DB `ManifestAuditDatabaseTests` |
 | 29 | Hoàn thành lịch thì hoàn tất đơn (`feat/complete-departure-bookings`) | N2 | ✅ 15/12/2026: `DepartureCompletion`: chuyển lịch sang `completed` và mọi đơn `confirmed` của lịch sang `completed` trong một transaction, audit `booking.complete` từng đơn; đơn khác giữ nguyên. Test DB `DepartureCompletionDatabaseTests` (kể cả hai người cùng bấm: lần sau không đổi gì) |
+| 30 | Số chỗ thật (`chore/real-reserved-seats`) | N8; sao lưu `.local/` trước | ✅ 15/12/2026: seed 016 hạ `reserved_seats` của 492 lịch tour SH-* (seed 010 ghi "đã bán giả lập", 68 lịch hiện "còn 1–4 chỗ" không có đơn) về đúng số chỗ của đơn thật; chạy lại không đổi gì. Đã thử chuỗi reset demo 000 → 001 → 002 sau seed 016 (không lỗi, số chỗ vẫn khớp đơn) rồi khôi phục bản sao lưu. Kịch bản bước 3b dùng hai lịch [DEMO] SEA008 |
 
 **Phân công**
 
