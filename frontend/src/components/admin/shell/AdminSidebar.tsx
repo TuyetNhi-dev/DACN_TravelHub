@@ -10,7 +10,7 @@ import { useSignOut } from "@/hooks/useSignOut";
 import { activeAdminHref, visibleNav } from "@/lib/admin/nav";
 import { NewRequestBadge } from "../NewRequestBadge";
 import { useAdmin } from "./AdminProvider";
-import horizontalLogo from "../../../../public/branding/saihanh-logo-horizontal.png";
+import brandSymbol from "../../../../public/branding/saihanh-symbol.png";
 
 export function AdminSidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { context } = useAdmin();
@@ -26,10 +26,9 @@ export function AdminSidebar({ open, onNavigate }: { open: boolean; onNavigate: 
   return (
     <nav id="admin-sidebar" className={open ? "adm-sidebar open" : "adm-sidebar"} aria-label="Quản trị">
       <Link href="/admin" className="adm-brand" onClick={onNavigate}>
-        <span className="adm-brand-logo">
-          <Image src={horizontalLogo} alt="SàiHành" sizes="132px" priority />
-        </span>
-        <small>QUẢN TRỊ</small>
+        {/* The name is written next to the mark, so the image itself is decorative. */}
+        <Image src={brandSymbol} alt="" className="adm-brand-symbol" sizes="40px" priority />
+        <span>SàiHành<small>QUẢN TRỊ</small></span>
       </Link>
       <div className="adm-nav-scroll" ref={scroller}>
         {groups.map(group => <div key={group.title} className="adm-group">

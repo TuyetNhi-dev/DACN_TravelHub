@@ -136,7 +136,8 @@ và `docs/design/screenshots/after`.
 màu teal riêng và gõ cứng khoảng 50 mã màu, nên admin luôn sáng và vài chỗ dưới chuẩn AA. Bố cục không đổi.
 
 - Nút sáng/tối: `ThemeToggle` dùng chung, đặt trên thanh trên cùng cạnh tên người dùng; cùng key `travelhub-theme`.
-- Logo: logo ngang trên ô nền `--logo-surface` ở đầu thanh menu (chữ xanh đậm của logo cần nền sáng, như footer).
+- Logo: biểu tượng `saihanh-symbol.png` 40px, không ô nền, cạnh chữ "SàiHành" trắng và "QUẢN TRỊ". Không dùng logo
+  ngang ở đây: chữ xanh đậm của logo chìm trên nền menu, mà đặt trên ô nền sáng thì khối logo quá to.
 - Thanh menu luôn xanh biển đậm (`--footer-bg`) ở cả hai chế độ, nên mục đang chọn dùng `--brand-on-dark`
   (`#ef90c5`): `--brand` chỉ đạt 2.6:1 trên nền này.
 - Token riêng của admin chỉ là biến trỏ về token chung, khai báo ở đầu `.adm-layout` trong `admin-shell.css`
