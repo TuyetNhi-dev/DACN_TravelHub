@@ -3,6 +3,7 @@
 import { QuoteNotice } from "@/components/ui/QuoteNotice";
 import { validateFlightSearch } from "@/lib/flights/search";
 import type { FlightSearch } from "@/types/flight";
+import { Icon } from "@/components/ui/Icon";
 import { FlightResults } from "./FlightResults";
 import { FlightSearchForm } from "./FlightSearchForm";
 import { FlightTabs } from "./FlightTabs";
@@ -22,7 +23,7 @@ export function FlightPage({ search }: { search: FlightSearch }) {
         <QuoteNotice service="flight" />
         {hasSearch ? <FlightResults search={search} /> : (
           <section className="sf-intro">
-            <span aria-hidden="true">✈</span>
+            <span aria-hidden="true"><Icon name="plane" size={65} /></span>
             <div>
               <h2>Hành trình bắt đầu từ một lựa chọn.</h2>
               <p>Chọn điểm đi, điểm đến và ngày bay để xem các báo giá đang mở bán.</p>

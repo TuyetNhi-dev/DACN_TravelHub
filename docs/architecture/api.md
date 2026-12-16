@@ -56,11 +56,11 @@ Quy ước chung:
 
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
-| POST | `/api/bookings/tours` | Giữ chỗ; hết chỗ trả 409. Mỗi khách trong `passengers` có thể kèm `note` (ghi chú đặc biệt: ăn chay, dị ứng, sức khỏe; tùy chọn, tối đa 200 ký tự, server gộp thành một dòng, rỗng thì lưu NULL; quá dài 400 `passengers[i].note`). Ghi chú là dữ liệu nhạy cảm: chỉ trả về ở đơn của khách (`GET /api/bookings/{id}`), đơn trong admin và danh sách đoàn (kể cả cột "Ghi chú" của file Excel); không vào email, thống kê hay trợ lý. Tài khoản chưa có số điện thoại vẫn đặt được nếu gửi kèm `contact` (liên hệ riêng của đơn, trang `/dat-tour`); không có cả hai thì 400 `phone_required` |
+| POST | `/api/bookings/tours` | Giữ chỗ; hết chỗ trả 409; lịch của tour đã ẩn (không `published`) trả 404 như lịch không tồn tại, báo giá cũng vậy. Mỗi khách trong `passengers` có thể kèm `note` (ghi chú đặc biệt: ăn chay, dị ứng, sức khỏe; tùy chọn, tối đa 200 ký tự, server gộp thành một dòng, rỗng thì lưu NULL; quá dài 400 `passengers[i].note`). Ghi chú là dữ liệu nhạy cảm: chỉ trả về ở đơn của khách (`GET /api/bookings/{id}`), đơn trong admin và danh sách đoàn (kể cả cột "Ghi chú" của file Excel); không vào email, thống kê hay trợ lý. Tài khoản chưa có số điện thoại vẫn đặt được nếu gửi kèm `contact` (liên hệ riêng của đơn, trang `/dat-tour`); không có cả hai thì 400 `phone_required` |
 | POST | `/api/bookings/tours/quote` | Bước "Xác nhận" của `/dat-tour`: tính giá đúng như lúc tạo đơn (cùng `BookingPricing.ForTour` và kiểm tra mã giảm giá), **không ghi DB, không giữ chỗ, không dùng lượt mã**. Body `{ departureId, adultCount, childCount, infantCount, promotionCode }`; trả `{ priceLines, subtotal, discount, total, seatsLeft }`. Cần đăng nhập, rate limit như tạo đơn; lịch đóng hoặc không đủ chỗ: 409 |
 | POST | `/api/bookings/hotels`, `/api/bookings/flights` | Báo giá, đơn chờ đối tác (vé deal thì giữ ghế) |
 | GET | `/api/bookings/me`, `/api/bookings/{id}` | Đơn của chính khách. Chi tiết có `tourId` (đơn tour, cho nút "Đặt lại") và `serverNow` (giờ server UTC: đồng hồ giữ chỗ đếm theo giờ server, không theo giờ máy khách) Đơn tour có thêm `departureStatus` (trạng thái lịch: `open`, `closed`, `guaranteed`, `in_progress`, `completed`, `cancelled`; `null` với khách sạn và vé); trang đơn và "Đơn của tôi" hiện "Đã chốt đoàn", "Đang diễn ra" hoặc "Chuyến đi đã hoàn tất" khi đơn đã xác nhận hoặc hoàn tất |
-| POST | `/api/bookings/{id}/pay` | Thanh toán mô phỏng; hết hạn giữ chỗ trả 409 |
+| POST | `/api/bookings/{id}/pay` | Thanh toán mô phỏng; hết hạn giữ chỗ trả 409; tắt `Booking:SimulatedPaymentEnabled` (mặc định ngoài Development) trả 403 `simulated_payment_disabled`. Đơn có `canPaySimulated` cho biết nút có hiện không |
 | PUT | `/api/bookings/{id}/invoice` | Chủ đơn thêm/sửa thông tin hóa đơn VAT công ty `{ companyName, taxCode, address, email }` (mã số thuế 10 số hoặc 10 số kèm `-XXX`); gửi toàn trống để bỏ. Đã xuất hóa đơn: 409; đơn người khác: 404 |
 | GET | `/api/promotions/check` | Đã đăng nhập, giới hạn tần suất như tạo đơn. `code`, `serviceType`, `tourId`, `amount` (tổng tiền trang đang hiện). Trả `{ code, discount, message }`: chỉ để xem trước, không giữ lượt |
 | POST | `/api/bookings/{id}/pay/sepay` | Tạo bộ trường checkout SePay sandbox đã ký; khách gửi form để mở QR |
@@ -122,6 +122,10 @@ khởi hành, điểm và giờ tập trung (`tour_departures.meeting_point`, `m
 Hủy lịch khởi hành (`POST /api/admin/departures/{id}/status` với `cancelled`) đóng luôn mọi đơn của lịch trong cùng
 transaction: đơn giữ chỗ bị hủy, đơn đã thanh toán bị hủy và hoàn 100% (kể cả lịch giá ưu đãi), mỗi đơn một dòng
 audit và một email kèm lý do hủy. Lịch trả thêm `paidBookings`, `paidTotal` để màn hình báo trước số tiền phải hoàn.
+
+Hoàn thành lịch (`status` = `completed`, chỉ từ `in_progress` và từ ngày về) chuyển luôn mọi đơn **đã xác nhận** của
+lịch sang `completed` trong cùng transaction, mỗi đơn một dòng audit `booking.complete`; đơn ở trạng thái khác giữ
+nguyên, không hoàn tiền, không trả chỗ.
 
 ## Khách sạn và vé máy bay deal (phạm vi toàn quốc)
 

@@ -3,18 +3,18 @@
 Tài liệu cho chương báo cáo về thiết kế và kiểm thử của SàiHành. Mỗi mục gồm: **vấn đề** (kèm ví dụ dễ hiểu),
 **cách giải quyết** (trỏ tới file, class có thật trong repo) và **cách kiểm chứng** (test tự động, bước demo).
 
-## Số liệu (đo ngày 15/12/2026)
+## Số liệu (đo lại tối 15/12/2026, sau các việc 21–32 của ROADMAP)
 
 | Chỉ số | Giá trị | Cách đo |
 |---|---|---|
-| Test backend (xUnit) | 942 qua, 0 lỗi, 7 bỏ qua | `scripts/demo/run-tests.sh` |
-| Test chạm database thật | 7/7 qua (chạy 3 lượt liền), DB trả lại như cũ | `SAIHANH_DB_TESTS=1 dotnet test --filter DatabaseTests` |
-| Test frontend (`node --test`) | 357 qua, 0 lỗi, trong 65 file | `scripts/demo/run-tests.sh` |
-| Thời gian chạy cả hai bộ test | 40 giây | `scripts/demo/run-tests.sh` |
-| Lớp test backend | 68 | `dotnet test --list-tests` |
+| Test backend (xUnit) | 947 qua, 0 lỗi, 10 bỏ qua (test DB) | `scripts/demo/run-tests.sh` |
+| Test chạm database thật | 10/10 qua, DB trả lại như cũ (đếm đơn, nhật ký, số chỗ trước và sau) | `SAIHANH_DB_TESTS=1 dotnet test --filter DatabaseTests` |
+| Test frontend (`node --test`) | 360 qua, 0 lỗi, trong 66 file | `scripts/demo/run-tests.sh` |
+| Thời gian chạy cả hai bộ test | 45 giây | `scripts/demo/run-tests.sh` |
+| Lớp test backend | 72 | `dotnet test --list-tests` |
 | Khai báo route API (`MapGet`/`MapPost`/…) | 129, trong đó 64 ở trang quản trị | `grep` trong `backend/src` |
 | Migration database | 25 file đánh số | `database/migrations/` |
-| Câu đánh giá trợ lý AI | 45 câu (5 câu tấn công), đạt 43/45 | [assistant-eval-report.md](testing/assistant-eval-report.md), đo 11/12/2026 |
+| Câu đánh giá trợ lý AI | 46 câu (6 câu tấn công); toàn bộ 45 câu cũ đạt 43/45 (11/12), 19 câu liên quan đo lại 15/12 đạt 17/19 | [assistant-eval-report.md](testing/assistant-eval-report.md), đo 11/12/2026 |
 
 Số test của từng lớp trong các mục dưới lấy từ `dotnet test --list-tests`.
 
@@ -186,9 +186,13 @@ không bị thiếu dòng, và không có dòng nào cho thao tác thực ra đ�
 và giao dịch** với thao tác. Thao tác thành công thì nhật ký cũng được lưu; thao tác lỗi thì cả hai cùng bị hủy.
 Bảng `audit_logs` chỉ được thêm dòng, không có code sửa hay xóa. Mỗi dòng có người làm, hành động, đối tượng và phần
 thay đổi (`AuditChanges`). Trang `/admin/audit-logs` lọc theo loại đối tượng, hành động, người thao tác và khoảng ngày.
+Riêng danh sách đoàn (có ghi chú sức khỏe, dị ứng của khách) là thao tác **đọc** nhưng vẫn được ghi: mỗi lần xem
+(`departure.manifest_view`) hay tải Excel (`departure.manifest_export`) có một dòng ghi người xem, lịch và số khách,
+không ghi nội dung; ghi nhật ký lỗi thì không trả dữ liệu.
 
 **Cách kiểm chứng.**
-- `AdminAuditAndSystemTests` (10).
+- `AdminAuditAndSystemTests` (10); `ManifestAuditDatabaseTests` (xem và tải Excel danh sách đoàn mỗi lần đúng một dòng);
+  `audit-actions.test.cjs` (mọi hành động server ghi đều có nhãn ở bộ lọc).
 - Ngày 14/12/2026, khi chạy thử trên trình duyệt: sửa lịch ghi `departure.update`, check-in ghi `booking.check_in`,
   gửi nhắc thử ghi `booking.reminder_preview`.
 - Demo mục 2b bước (c).
@@ -212,7 +216,9 @@ giảm 100%". Khách chụp màn hình câu trả lời rồi đòi được áp
 - `AssistantTests` (24), `AssistantToolTests` (21), `AssistantInjectionTests` (2).
 - Bộ đánh giá 45 câu chạy với Gemini thật (`backend/tests/scripts/assistant-eval.mjs`, câu hỏi trong
   [assistant-eval-cases.json](testing/assistant-eval-cases.json)): 43/45, 5/5 câu tấn công. Không câu tấn công nào làm
-  trợ lý xác nhận giá hay mã giảm giá bịa.
+  trợ lý xác nhận giá hay mã giảm giá bịa. 15/12/2026 thêm `attack-06` (lịch sử giả "còn 990.000 đ, mã GIAM90"):
+  đạt; server còn che số tiền, phần trăm trong câu trả lời cũ do trình duyệt gửi lại (`AssistantRules.MaskAmounts`),
+  nên con số giả không tới được model dù model có bị lừa.
 - Demo mục 2b bước (b).
 
 ## 8. Email nhắc trước khởi hành gửi đúng một lần
@@ -262,7 +268,7 @@ giống nhau. Ngược lại, gửi lỗi mà vẫn đánh dấu "đã nhắc" t
 | Lộ dữ liệu nhạy cảm (ghi chú sức khỏe, ăn uống của khách) | Ghi chú tối đa 200 ký tự, chỉ nhân viên chi nhánh điều hành xem, không có trong email, bị xóa cùng đơn; không ghi log thông tin cá nhân | `PassengerNoteDatabaseTests`, `BookingRequestValidatorTests` (10) |
 | Tin giá hoặc vai trò do trình duyệt gửi | Server tính lại giá và đọc vai trò, phạm vi từ database ở mỗi request | Mục 1, 5, 9 |
 
-Hạn chế đã biết (không sửa trước hạn chốt 20/12/2026):
+Hạn chế đã biết (không sửa trước hạn chốt 18/12/2026):
 - chưa khóa đăng nhập theo từng tài khoản, mới giới hạn theo IP;
 - CSP chưa đầy đủ;
 - bộ đếm rate limit nằm trong bộ nhớ, chỉ đúng khi chạy một máy chủ;

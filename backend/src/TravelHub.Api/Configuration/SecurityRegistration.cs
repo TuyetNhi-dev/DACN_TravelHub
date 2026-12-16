@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using TravelHub.Api.Common.Errors;
+using TravelHub.Api.Common.Http;
 using TravelHub.Api.Features.Assistant;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
@@ -89,21 +90,24 @@ public static class SecurityRegistration
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         options.OnRejected = (context, _) => new ValueTask(WriteProblemAsync(context.HttpContext,
             StatusCodes.Status429TooManyRequests, "Bạn thao tác quá nhanh. Vui lòng chờ một phút rồi thử lại."));
-        options.AddPolicy(AuthOptions.RateLimitPolicy, context => FixedWindow(ClientIp(context), AuthRequestsPerMinute));
+        options.AddPolicy(AuthOptions.RateLimitPolicy,
+            context => FixedWindow(ClientIp.Of(context), AuthRequestsPerMinute));
         options.AddPolicy(BookingEndpoints.CreateRateLimitPolicy, context => FixedWindow(
-            context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ClientIp(context), BookingsPerMinute));
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ClientIp.Of(context), BookingsPerMinute));
         options.AddPolicy(ServiceRequestEndpoints.CreateRateLimitPolicy, context => FixedWindow(
-            ClientIp(context), ServiceRequestsPerWindow, ServiceRequestWindow));
+            ClientIp.Of(context), ServiceRequestsPerWindow, ServiceRequestWindow));
         options.AddPolicy(CartEndpoints.QuoteRateLimitPolicy,
-            context => FixedWindow(ClientIp(context), CartQuotesPerMinute));
+            context => FixedWindow(ClientIp.Of(context), CartQuotesPerMinute));
         options.AddPolicy(FlightEndpoints.SandboxRateLimitPolicy,
-            context => FixedWindow(ClientIp(context), SandboxFlightSearchesPerMinute));
+            context => FixedWindow(ClientIp.Of(context), SandboxFlightSearchesPerMinute));
         options.AddPolicy(AssistantEndpoints.RateLimitPolicy, AssistantPartition);
     }
 
     /// <summary>Assistant chats per signed-in user, or per client IP for guests.</summary>
     public static RateLimitPartition<string> AssistantPartition(HttpContext context) => FixedWindow(
-        context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } user ? "user:" + user : "ip:" + ClientIp(context),
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } user
+            ? "user:" + user
+            : "ip:" + ClientIp.Of(context),
         AssistantChatsPerMinute);
 
     /// <summary>
@@ -130,9 +134,6 @@ public static class SecurityRegistration
             Window = window ?? TimeSpan.FromMinutes(1),
             QueueLimit = 0,
         });
-
-    private static string ClientIp(HttpContext context) =>
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
     private static Task WriteProblemAsync(HttpContext context, int status, string detail) =>
         Results.Problem(statusCode: status, title: ProblemTitles.For(status), detail: detail,

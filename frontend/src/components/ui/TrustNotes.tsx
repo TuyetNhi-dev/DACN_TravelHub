@@ -16,7 +16,7 @@ function notesFor(holdMinutes: number | null): TrustNote[] {
     { icon: "clock", title: "Giữ chỗ khi thanh toán",
       text: "Chỗ được trừ ngay khi tạo đơn và giữ trong lúc bạn thanh toán; quá giờ, chỗ tự nhả." },
     { icon: "lock", title: "Thanh toán an toàn",
-      text: "Thanh toán qua VNPAY, SePay (môi trường thử nghiệm) hoặc mô phỏng. SàiHành không lưu thông tin thẻ." },
+      text: "Thanh toán qua VNPAY, SePay (môi trường thử nghiệm). SàiHành không lưu thông tin thẻ." },
     { icon: "shield", title: "Hủy khi chưa xác nhận", text: cancelRuleText(holdMinutes) },
   ];
 }

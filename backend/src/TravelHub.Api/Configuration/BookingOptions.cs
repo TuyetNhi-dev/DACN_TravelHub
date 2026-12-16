@@ -32,6 +32,12 @@ public sealed class BookingOptions
         TimeSpan.FromSeconds(HoldSweepSeconds > 0 ? HoldSweepSeconds : DefaultHoldSweepSeconds);
 
     /// <summary>
+    /// Off by default, so a deployed site cannot be "paid" for free; Development turns it on
+    /// (appsettings.Development.json) for the offline demo, and user-secrets can override either way.
+    /// </summary>
+    public bool SimulatedPaymentEnabled { get; set; }
+
+    /// <summary>
     /// Off by default: the local database may hold real people's accounts, so the reminder job neither looks for
     /// orders nor sends anything until the demo machine turns it on (user-secrets). The admin test send still works.
     /// </summary>

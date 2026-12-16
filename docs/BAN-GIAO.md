@@ -1,7 +1,7 @@
 # Bàn giao SàiHành (TravelHub)
 
 Tài liệu cho người tiếp quản dự án **không có trợ lý AI**: cài máy mới, chạy, chuẩn bị buổi demo, sửa lỗi thường gặp,
-chạy test và biết sửa code ở đâu. Cập nhật 11/12/2026. Hạn chốt tính năng 20/12/2026; database trên Aiven hết hạn
+chạy test và biết sửa code ở đâu. Cập nhật 15/12/2026. Hạn chốt tính năng 18/12/2026; database trên Aiven hết hạn
 21/12/2026, từ đó **chỉ dùng MySQL Docker trên máy**.
 
 Quy tắc chung: không ghi mật khẩu, khóa hay token vào repo, ảnh chụp hay tin nhắn. Bí mật để ở **user-secrets** (backend)
@@ -133,6 +133,21 @@ dotnet user-secrets remove "Booking:ReminderEnabled"         # tắt lại sau b
 Tắt thì backend ghi log "Departure reminders are off" và không quét DB; nút "Gửi nhắc thử" của ADMIN vẫn dùng được
 (chỉ gửi tới email của admin).
 
+**Thanh toán mô phỏng (`Booking:SimulatedPaymentEnabled`).** Nút "Thanh toán (mô phỏng)" xác nhận đơn mà không trừ
+tiền, nên **mặc định tắt** (`appsettings.json` không bật). Môi trường Development (`npm run dev`, `--launch-profile
+http`) bật sẵn trong `appsettings.Development.json`, nên máy demo không cần làm gì. Khi tắt: nút mô phỏng không hiện
+trên trang đơn, gọi thẳng `POST /api/bookings/{id}/pay` trả 403 `simulated_payment_disabled`; khách chỉ còn VNPAY và
+SePay. Muốn đổi trên một máy mà không sửa file thì dùng user-secrets (chỉ có tác dụng ở Development) rồi khởi động lại
+backend:
+
+```bash
+cd backend/src/TravelHub.Api
+dotnet user-secrets set "Booking:SimulatedPaymentEnabled" "false"   # tắt, thử như khi chạy thật
+dotnet user-secrets remove "Booking:SimulatedPaymentEnabled"        # về mặc định Development (bật)
+```
+
+Chạy thật (Production) thì giữ tắt; nếu buộc phải bật, đặt biến môi trường `Booking__SimulatedPaymentEnabled=true`.
+
 | Tài khoản (`@saihanh.example`) | Vai trò |
 |---|---|
 | `demo01` … `demo04` | Khách (CUSTOMER) |
@@ -147,7 +162,7 @@ lịch sẽ demo (seed không đặt). Buổi demo dùng **thanh toán mô phỏ
 ### Trong ngày demo
 
 - **Không chạy bộ đánh giá trợ lý** (`assistant-eval.mjs`) và không thử trợ lý nhiều lần trước giờ demo: gói Gemini
-  miễn phí có hạn mức theo phút và theo ngày, chạy bộ 45 câu xong là trợ lý dễ trả 503 ("tạm không khả dụng").
+  miễn phí có hạn mức theo phút và theo ngày, chạy bộ 46 câu xong là trợ lý dễ trả 503 ("tạm không khả dụng").
   Chỉ hỏi thử 1–2 câu để chắc trợ lý chạy.
 - **Trợ lý lỗi lúc đang demo** (báo "tạm không khả dụng" hoặc trả lời quá lâu): không thử lại liên tục (càng tốn hạn
   mức). Nói: *"Trợ lý dùng gói AI miễn phí nên bị giới hạn số lượt; khi hết lượt, trợ lý tự báo tạm ngưng và chỉ khách
@@ -178,12 +193,12 @@ lịch sẽ demo (seed không đặt). Buổi demo dùng **thanh toán mô phỏ
 
 | Phần | Lệnh (từ thư mục gốc) |
 |---|---|
-| Backend | `cd backend && dotnet build && dotnet test` (2 test "Skipped" là bình thường, xem dưới) |
+| Backend | `cd backend && dotnet build && dotnet test` (các test ghi database, lớp `*DatabaseTests`, báo "Skipped" là bình thường, xem dòng dưới) |
 | Test ghi database thật (chỉ máy local, sao lưu trước) | `cd backend && SAIHANH_DB_TESTS=1 dotnet test --filter Database` |
 | Frontend: lint, kiểu, test, build | `cd frontend && npm run lint && npx tsc --noEmit && node --test tests/*.test.cjs && npm run build` |
 | Đánh giá trợ lý Hành với Gemini thật (tốn hạn mức, ~10 phút) | Backend đang chạy, rồi `node backend/tests/scripts/assistant-eval.mjs` ([assistant-eval.md](testing/assistant-eval.md)) |
 
-`lint` có sẵn khoảng 44 cảnh báo cũ (độ dài dòng, file dài); chỉ cần không tăng thêm. Hướng dẫn kiểm thử đầy đủ:
+`lint` không còn cảnh báo nào (15/12/2026); giữ ở 0. Hướng dẫn kiểm thử đầy đủ:
 [testing/README.md](testing/README.md).
 
 ## 6. Database
@@ -198,7 +213,7 @@ docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroo
 Ghi vào bảng thứ tự trong [database/migrations.md](database/migrations.md).
 
 ### 6.2. Thứ tự hiện tại
-Migration 001–025, seed 001–013, seed demo `database/seeds/demo/000` → `001` → `002`.
+Migration 001–025, seed 001–016, seed demo `database/seeds/demo/000` → `001` → `002`.
 
 **Máy đã cài từ trước** phải chạy tay các migration mới, theo thứ tự, sau khi sao lưu (mục 6.3). Máy mới không cần:
 `init-db.sh` tự chạy.
@@ -263,4 +278,5 @@ Quy tắc viết code của nhóm: [AGENTS.md](../AGENTS.md).
 | Bản nháp trang đặt tour lưu trong sessionStorage | Đăng xuất mà không đóng tab thì bản nháp vẫn còn trong tab đó | Đóng tab là mất |
 | Thống kê: ngày hoàn tiền là ngày tạo khoản hoàn | Khoản hoàn VNPAY/SePay xác nhận ở kỳ sau vẫn trừ vào kỳ tạo yêu cầu; doanh thu thuần có thể âm | [api.md](architecture/api.md), mục Quản trị đơn |
 | Email nhắc trước khởi hành **mặc định tắt** (`Booking:ReminderEnabled` = `false`) | Bật lên thì tác vụ nền gửi ngay khi backend chạy, một lần mỗi đơn đã thanh toán khởi hành trong 2 ngày tới; tài khoản demo `.example` không nhận được thư | Mục 3, [backend.md](setup/backend.md) |
+| Thanh toán mô phỏng chỉ bật ở Development (`Booking:SimulatedPaymentEnabled`) | Chạy bản Production mà không đặt cờ thì không có nút mô phỏng; khách sạn và vé thường chỉ trả được bằng SePay | Mục 3 |
 | Deploy lên máy chủ thật chưa làm | Nếu có proxy khác máy, phải cấu hình `KnownProxies` (ROADMAP 10.5) | Demo chạy trên Mac |

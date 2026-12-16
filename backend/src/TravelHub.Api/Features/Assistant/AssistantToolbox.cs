@@ -115,18 +115,19 @@ public sealed class AssistantToolbox(ITourCatalog catalog, AssistantKnowledge kn
 
     /// <summary>
     /// With a date filter, a card's departure dates are narrowed to that window, so "tháng 12" shows a December date
-    /// rather than an earlier one. Still catalogue data; a tour is only listed when one of its dates is in the window.
+    /// rather than an earlier one. Still catalogue data; a tour with no date in the window is dropped, never shown
+    /// with a date outside it.
     /// </summary>
     public static IReadOnlyList<TourSummaryDto> InRange(IReadOnlyList<TourSummaryDto> tours, DateOnly? from,
         DateOnly? to)
     {
         if (from is null && to is null) return tours;
-        return tours.Select(tour =>
-        {
-            var dates = tour.UpcomingDepartureDates.Where(d => (from is null || d >= from) && (to is null || d <= to))
-                .ToList();
-            return dates.Count == 0 ? tour : tour with { UpcomingDepartureDates = dates };
-        }).ToList();
+        return tours.Select(tour => tour with
+            {
+                UpcomingDepartureDates = tour.UpcomingDepartureDates
+                    .Where(d => (from is null || d >= from) && (to is null || d <= to)).ToList(),
+            })
+            .Where(tour => tour.UpcomingDepartureDates.Count > 0).ToList();
     }
 
     private JsonElement FindPolicy(JsonElement args, AssistantFindings findings)

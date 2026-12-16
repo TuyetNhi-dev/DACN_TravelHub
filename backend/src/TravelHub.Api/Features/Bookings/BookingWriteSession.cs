@@ -19,10 +19,13 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
 
     public async Task<bool> TryReserveSeatsAsync(ulong departureId, int seats, DateOnly today, CancellationToken ct)
     {
-        // Single conditional UPDATE: the row lock makes concurrent bookings unable to oversell.
+        // Single conditional UPDATE: the row lock makes concurrent bookings unable to oversell. A hidden tour
+        // (not published) keeps its departures but takes no new orders, as its page is gone too.
         await using var command = Command("""
-            UPDATE tour_departures SET reserved_seats = reserved_seats + @seats
-            WHERE id = @id AND status = 'open' AND departure_date > @today AND reserved_seats + @seats <= capacity
+            UPDATE tour_departures d SET d.reserved_seats = d.reserved_seats + @seats
+            WHERE d.id = @id AND d.status = 'open' AND d.departure_date > @today
+                AND d.reserved_seats + @seats <= d.capacity
+                AND EXISTS (SELECT 1 FROM tours t WHERE t.id = d.tour_id AND t.status = 'published')
             """);
         command.Parameters.AddWithValue("@seats", seats);
         command.Parameters.AddWithValue("@id", departureId);
@@ -60,6 +63,17 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         return await command.ExecuteNonQueryAsync(ct) == 1;
     }
 
+    /// <summary>Moves the departure only if it is still in <paramref name="fromStatus"/>.</summary>
+    public async Task<bool> SetDepartureStatusAsync(ulong departureId, string fromStatus, string toStatus,
+        CancellationToken ct)
+    {
+        await using var command = Command("UPDATE tour_departures SET status = @to WHERE id = @id AND status = @from");
+        command.Parameters.AddWithValue("@to", toStatus);
+        command.Parameters.AddWithValue("@id", departureId);
+        command.Parameters.AddWithValue("@from", fromStatus);
+        return await command.ExecuteNonQueryAsync(ct) == 1;
+    }
+
     /// <summary>Orders of a departure still holding seats: unpaid holds and paid, confirmed orders.</summary>
     public async Task<IReadOnlyList<ulong>> ListLiveDepartureBookingsAsync(ulong departureId, CancellationToken ct)
     {
@@ -75,8 +89,12 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
 
     public async Task<DepartureState?> FindDepartureStateAsync(ulong departureId, CancellationToken ct)
     {
-        await using var command = Command(
-            "SELECT status, departure_date, capacity, reserved_seats FROM tour_departures WHERE id = @id");
+        // Departures of a hidden tour read as missing, like the tour page (404).
+        await using var command = Command("""
+            SELECT d.status, d.departure_date, d.capacity, d.reserved_seats
+            FROM tour_departures d JOIN tours t ON t.id = d.tour_id
+            WHERE d.id = @id AND t.status = 'published'
+            """);
         command.Parameters.AddWithValue("@id", departureId);
         return await command.ReadSingleAsync(r => new DepartureState(r.GetString("status"),
             r.GetDateOnly("departure_date"), r.GetInt32("capacity"), r.GetInt32("reserved_seats")), ct);

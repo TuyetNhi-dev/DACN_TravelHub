@@ -2,6 +2,7 @@ using MySqlConnector;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Bookings;
+using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Admin.Departures;
 
