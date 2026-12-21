@@ -95,6 +95,9 @@ Mở <http://localhost:3000>. Ctrl+C dừng cả hai. Chạy riêng:
 
 Kiểm tra backend: `curl http://localhost:5108/api/health/database` trả `{"status":"ok",…}`.
 
+Cho người ở xa xem thử (bản công khai qua Cloudflare Tunnel, DB riêng `saihanh_public`): `scripts/demo/public-demo.sh`,
+xem [setup/deploy.md](setup/deploy.md).
+
 ## 3. Sáng ngày demo: reset dữ liệu demo
 
 **Reset vào sáng ngày demo** (không reset hôm trước): seed tính ngày theo lúc chạy, ví dụ đơn DEMO-0005…0007 khởi
@@ -269,7 +272,7 @@ Quy tắc viết code của nhóm: [AGENTS.md](../AGENTS.md).
 | Đăng nhập chỉ giới hạn số lần thử theo IP, chưa khóa theo tài khoản | Kẻ dò mật khẩu dùng nhiều IP | [security-review.md](architecture/security-review.md) |
 | Chưa bật CSP đầy đủ (chỉ chống nhúng iframe) | | Cần thử kỹ bản đồ, Google Sign-In, ảnh |
 | Phiên đăng nhập và giới hạn tốc độ lưu trong bộ nhớ backend | Khởi động lại backend là mọi người bị đăng xuất; chỉ đúng khi chạy **một** máy chủ | Đủ cho demo |
-| IPN của VNPAY chưa chạy thật (cần URL công khai) | Đơn được xác nhận qua trang kết quả sau khi thanh toán | Cùng luồng kiểm chữ ký |
+| IPN của VNPAY chưa chạy thật (cần URL công khai) | Đơn được xác nhận qua trang kết quả sau khi thanh toán | Cùng luồng kiểm chữ ký; thử được qua tunnel, [deploy.md](setup/deploy.md) |
 | SePay chưa chạy sandbox thật; thanh toán lại SePay cho cùng mã đơn có thể bị SePay từ chối | Demo dùng VNPAY hoặc mô phỏng | [sepay.md](setup/sepay.md) |
 | Khách sạn và vé máy bay là **báo giá** chờ đối tác xác nhận | Không hứa còn phòng/ghế; chỉ vé deal giữ ghế | Thiết kế có chủ ý |
 | Trợ lý Hành dùng Gemini gói miễn phí | Có hạn mức; nội dung gửi đi có thể được Google dùng để cải thiện sản phẩm (đã che email, số điện thoại) | [ai-assistant.md](setup/ai-assistant.md) |
@@ -279,4 +282,4 @@ Quy tắc viết code của nhóm: [AGENTS.md](../AGENTS.md).
 | Thống kê: ngày hoàn tiền là ngày tạo khoản hoàn | Khoản hoàn VNPAY/SePay xác nhận ở kỳ sau vẫn trừ vào kỳ tạo yêu cầu; doanh thu thuần có thể âm | [api.md](architecture/api.md), mục Quản trị đơn |
 | Email nhắc trước khởi hành **mặc định tắt** (`Booking:ReminderEnabled` = `false`) | Bật lên thì tác vụ nền gửi ngay khi backend chạy, một lần mỗi đơn đã thanh toán khởi hành trong 2 ngày tới; tài khoản demo `.example` không nhận được thư | Mục 3, [backend.md](setup/backend.md) |
 | Thanh toán mô phỏng chỉ bật ở Development (`Booking:SimulatedPaymentEnabled`) | Chạy bản Production mà không đặt cờ thì không có nút mô phỏng; khách sạn và vé thường chỉ trả được bằng SePay | Mục 3 |
-| Deploy lên máy chủ thật chưa làm | Nếu có proxy khác máy, phải cấu hình `KnownProxies` (ROADMAP 10.5) | Demo chạy trên Mac |
+| Deploy lên máy chủ thật chưa làm; bản công khai chạy từ Mac qua Cloudflare Quick Tunnel | Link đổi mỗi lần chạy; Mac ngủ là link chết. Lên cloud phải cấu hình `KnownProxies` (ROADMAP 10.5) | [deploy.md](setup/deploy.md); có `backend/Dockerfile` |

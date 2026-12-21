@@ -56,6 +56,7 @@ Nhấn Ctrl+C để dừng cả hai; nếu một tiến trình dừng, tiến tr
 | [docs/setup/vnpay.md](docs/setup/vnpay.md) | Thanh toán VNPAY sandbox |
 | [docs/setup/sepay.md](docs/setup/sepay.md) | Thanh toán SePay |
 | [docs/setup/ai-assistant.md](docs/setup/ai-assistant.md) | Trợ lý Hành (Gemini) |
+| [docs/setup/deploy.md](docs/setup/deploy.md) | Bản demo công khai qua Cloudflare Tunnel từ Mac; Dockerfile và hướng dẫn lên cloud |
 | **Kiến trúc** | |
 | [docs/architecture/overview.md](docs/architecture/overview.md) | Cấu trúc frontend, backend và nghiệp vụ cốt lõi |
 | [docs/architecture/diagrams.md](docs/architecture/diagrams.md) | Sơ đồ thành phần, tầng backend, luồng đặt tour |

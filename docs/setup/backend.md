@@ -53,6 +53,9 @@ Khóa không bí mật, có giá trị mặc định (chỉ đặt khi cần đ�
 | `Booking:ReminderDaysBefore` | `2` | Gửi email nhắc cho đơn tour đã xác nhận khởi hành từ ngày mai tới hôm nay + số ngày này (giờ VN) |
 | `Booking:ReminderSweepMinutes` | `60` | Chu kỳ tác vụ nền gửi email nhắc trước khởi hành |
 | `Cors:AllowedOrigins` | `http://localhost:3000` | Origin được phép gọi API trực tiếp |
+| `Ai:ChatsPerMinute` | `6` | Số lượt chat với trợ lý Hành mỗi phút cho một tài khoản (khách chưa đăng nhập: một IP) |
+| `Ai:GlobalChatsPerMinute` | `0` (không giới hạn) | Tổng lượt chat mỗi phút cho cả site; bản công khai đặt `10` ([deploy.md](deploy.md)) |
+| `PublicDemo:TrustForwardedProto` | `false` | Tin `X-Forwarded-Proto` từ loopback để cookie có cờ Secure khi chạy qua tunnel HTTPS ([deploy.md](deploy.md)) |
 
 Thứ tự nạp cấu hình (sau ghi đè trước): `appsettings.json` → `appsettings.{Environment}.json` → user-secrets
 (chỉ khi Development) → biến môi trường (ví dụ `Database__Name`) → tham số dòng lệnh.

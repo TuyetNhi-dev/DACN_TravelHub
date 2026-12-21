@@ -24,6 +24,17 @@ public sealed partial class AiOptions
     /// </summary>
     public string GeminiThinkingLevel { get; init; } = "MINIMAL";
 
+    /// <summary>Each chat turn may cost up to four model calls on a shared free-tier quota.</summary>
+    public const int DefaultChatsPerMinute = 6;
+    /// <summary>Chats per minute for one signed-in user, or one client IP for guests.</summary>
+    public int ChatsPerMinute { get; init; } = DefaultChatsPerMinute;
+    /// <summary>
+    /// Chats per minute for the whole site; 0 (default) = no site-wide cap. The online demo sets one so visitors
+    /// cannot use up the daily quota before the defence.
+    /// </summary>
+    public int GlobalChatsPerMinute { get; init; }
+    public int EffectiveChatsPerMinute => ChatsPerMinute > 0 ? ChatsPerMinute : DefaultChatsPerMinute;
+
     public bool IsConfigured => !string.IsNullOrWhiteSpace(GeminiApiKey) && ModelId().IsMatch(GeminiModel);
 
     [GeneratedRegex("^[a-z0-9][a-z0-9.-]{0,63}$")]
