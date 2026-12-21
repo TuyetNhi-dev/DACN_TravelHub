@@ -1,6 +1,7 @@
 -- 000_reset_demo.sql
 -- =============================================================================================================
--- CHỈ DÙNG CHO DB LOCAL (MySQL Docker saihanh_db). KHÔNG chạy trên database dùng chung hay production.
+-- CHỈ DÙNG CHO DB LOCAL (MySQL Docker saihanh_db, hoặc saihanh_public của bản công khai qua tunnel).
+-- KHÔNG chạy trên database dùng chung hay production.
 -- =============================================================================================================
 -- Xóa dữ liệu do 001_demo_operations.sql tạo ra, để chạy lại seed demo vào ngày khác:
 --   - đơn có mã bắt đầu bằng "DEMO-";
@@ -32,7 +33,9 @@ BEGIN
 END//
 DELIMITER ;
 
-CALL demo_guard(DATABASE() = 'saihanh_db', 'Dừng: chỉ chạy trên DB local saihanh_db.');
+-- saihanh_public: schema riêng của bản công khai qua tunnel (scripts/demo/init-public-db.sh).
+CALL demo_guard(DATABASE() IN ('saihanh_db', 'saihanh_public'),
+  'Dừng: chỉ chạy trên DB local saihanh_db hoặc saihanh_public.');
 DROP PROCEDURE demo_guard;
 -- Helpers 001_demo_operations.sql leaves behind when it stops on an error.
 DROP PROCEDURE IF EXISTS demo_departure;
