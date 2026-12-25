@@ -113,3 +113,13 @@ test('bulk result names the skipped dates in Vietnamese format', () => {
     'Đã tạo 3 lịch khởi hành. Bỏ qua 2 ngày đã có lịch: 05/12/2026, 12/12/2026.');
   assert.equal(lib.departuresOfTourHref('5'), '/admin/departures?tourId=5');
 });
+
+test('changing the meeting point or time of a departure with paid orders warns who will be emailed', () => {
+  const paid = departure({ meetingPoint: 'Nhà hát Lớn', meetingTime: '05:30', paidBookings: 3 });
+  assert.equal(lib.meetingChangeWarning(paid, { point: ' Nhà hát Lớn ', time: '05:30' }), null);
+  assert.equal(lib.meetingChangeWarning(paid, { point: 'Công viên 23/9', time: '05:30' }),
+    'Sẽ gửi thông báo cho 3 khách đã thanh toán.');
+  assert.equal(lib.meetingChangeWarning(paid, { point: 'Nhà hát Lớn', time: '' }),
+    'Sẽ gửi thông báo cho 3 khách đã thanh toán.');
+  assert.equal(lib.meetingChangeWarning({ ...paid, paidBookings: 0 }, { point: 'Khác', time: '06:00' }), null);
+});

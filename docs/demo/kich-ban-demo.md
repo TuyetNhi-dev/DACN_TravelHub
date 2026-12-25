@@ -13,6 +13,8 @@ cho lịch khởi hành thật không bị reset demo xóa.
 15/12/2026: sửa bước 7 theo đúng màn hình check-in (lọc theo mã đơn, chọn khách rồi bấm check-in; vé vừa đặt ở bước
 4 chưa check-in được vì check-in chỉ mở từ 1 ngày trước khởi hành), thêm điều kiện migration 024–025 và seed 014,
 thêm thời tiết và bản đồ trang tour vào mục cần mạng.
+26/12/2026: check-in chỉ mở khi lịch "Đảm bảo khởi hành", "Chốt danh sách / Ngừng bán" hoặc "Đang đi"; seed demo đưa lịch
+check-in (ngày mai) sang "Chốt danh sách". Lịch chỉ nhận khách tới trước ngày khởi hành 2 ngày (hạn chót mặc định).
 
 ## 1. Chuẩn bị (làm khi còn mạng, trước buổi demo một ngày)
 

@@ -93,6 +93,18 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
             return (IReadOnlyList<DateOnly>)dates.Where(taken.Contains).ToList();
         }, ct);
 
+    /// <summary>Paid (confirmed) orders of the departure: the ones told about a new meeting point or time.</summary>
+    public async Task<IReadOnlyList<ulong>> ListPaidBookingIdsAsync(ulong departureId, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand("""
+            SELECT i.booking_id FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
+            WHERE td.tour_departure_id = @id AND i.status = 'confirmed' ORDER BY i.booking_id
+            """, connection);
+        command.Parameters.AddWithValue("@id", departureId);
+        return await command.ReadAllAsync(r => r.GetUInt64("booking_id"), ct);
+    }
+
     /// <summary>False when the new capacity is below the seats already reserved (checked in the same UPDATE).</summary>
     public Task<bool> UpdateAsync(ulong id, ValidDepartureTerms terms, MeetingPlan meeting, AuditEntry audit,
         CancellationToken ct) =>

@@ -118,7 +118,8 @@ khởi hành, điểm và giờ tập trung (`tour_departures.meeting_point`, `m
 điểm đón"), số khách, hotline, giấy tờ cần mang, link vé điện tử. Không có ghi chú khách. `PUT
 /api/admin/departures/{id}`, `POST /api/admin/tours/{id}/departures` và `/departures/bulk` nhận thêm `meetingPoint`
 (tối đa 255 ký tự) và `meetingTime` (`HH:mm`); bỏ trống thì không có (khi sửa: xóa). Từ 26/12/2026 cũng nhận
-`salesCloseDays` (0–30, bỏ trống là 2). Sửa lịch đang `in_progress`, `completed` hoặc `cancelled` trả 409 (câu UPDATE
+`salesCloseDays` (0–30, bỏ trống là 2). Đổi điểm hoặc giờ tập trung (kể cả xóa) thì sau khi lưu, mỗi đơn đã thanh toán
+nhận một email "Thay đổi điểm/giờ tập trung" (gửi ngoài transaction, lỗi gửi chỉ ghi log). Sửa lịch đang `in_progress`, `completed` hoặc `cancelled` trả 409 (câu UPDATE
 kiểm lại trạng thái). Lịch trả thêm `paidGuests` (người lớn + trẻ em của đơn đã thanh toán); chuyển sang `guaranteed`
 khi `paidGuests < minGuests` phải có `reason` 5–500 ký tự, audit ghi "X/Y khách đã thanh toán".
 
@@ -182,6 +183,7 @@ Mọi nhân viên có phạm vi xem chi nhánh điều hành lịch được che
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
 | GET | `/api/admin/departures/{id}/check-in` | Đơn đã thanh toán của lịch, từng hành khách và trạng thái check-in |
+| — | (check-in) | Từ 26/12/2026 chỉ mở khi lịch ở `guaranteed`, `closed` hoặc `in_progress` (lịch `open` trả 409 "chưa Đảm bảo khởi hành hoặc Chốt danh sách"); câu SQL khóa hành khách kiểm lại trạng thái lịch |
 | POST | `/api/admin/departures/{id}/check-in/scan` | `{ payload }` từ mã QR; kiểm tra chữ ký, version, lịch, đơn đã thanh toán; chỉ đọc, trả đơn của vé. Chữ ký sai 400, vé không có 404, sai lịch/đã cấp lại/chưa thanh toán 409 |
 | POST | `/api/admin/departures/{id}/check-ins` | `{ passengerIds }`; khách đã check-in trả 409 và không ghi gì |
 | DELETE | `/api/admin/departures/{id}/check-ins/{passengerId}` | Hoàn tác (quản lý); khách chưa check-in trả 404 |

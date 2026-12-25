@@ -359,6 +359,13 @@ CALL demo_tour_booking('DEMO-0014', @u4, @dep_last_seat, 3, 0, 'paid', 2, NULL);
 CALL demo_status_departure('SEA008', 12, 10, 'open', @dep_more_seats);
 CALL demo_guard((SELECT capacity - reserved_seats = 1 FROM tour_departures WHERE id = @dep_last_seat),
   'Dừng: lịch "giành chỗ cuối" không còn đúng 1 chỗ');
+-- The check-in (+1) and reminder (+2) trips are past the 2-day sales cut-off (migration 026), so their list is
+-- closed ("Chốt danh sách / Ngừng bán"); check-in only opens on guaranteed, closed or running departures. Only a
+-- [DEMO] departure is moved: a real one keeps its status, and the guard then stops the seed with a message.
+UPDATE tour_departures SET status = 'closed'
+WHERE id IN (@dep_checkin, @dep_reminder) AND status = 'open' AND cancel_reason LIKE '[DEMO]%';
+CALL demo_guard((SELECT status IN ('guaranteed', 'closed') FROM tour_departures WHERE id = @dep_checkin),
+  'Dừng: lịch check-in demo chưa ở trạng thái Đảm bảo khởi hành / Chốt danh sách');
 -- Meeting point of the check-in and reminder trips (migration 025); other departures keep the "staff will call" text.
 UPDATE tour_departures SET meeting_point = 'Sảnh chính Nhà hát Lớn Hà Nội (mô phỏng)', meeting_time = '05:30:00'
 WHERE id = @dep_checkin;

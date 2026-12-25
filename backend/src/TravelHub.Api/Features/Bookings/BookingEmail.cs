@@ -154,6 +154,28 @@ public static class BookingEmail
                 + "(bản sao). Mang vé điện tử (mã QR) hoặc mã đơn để check-in. Có thay đổi, hãy gọi hotline."));
     }
 
+    /// <summary>Sent to every paid order when staff change where or when the group meets.</summary>
+    public static EmailMessage BuildMeetingChanged(BookingDetailDto booking, BookingCustomerDto customer,
+        Admin.Departures.MeetingPlan meeting, string frontendBaseUrl)
+    {
+        var day = booking.StartDate?.ToString(DateFormat, Vietnamese) ?? "";
+        List<(string Label, string Value)> rows =
+        [
+            ("Mã đơn", booking.Code), ("Tour", booking.Title), ("Ngày khởi hành", day),
+            ("Điểm tập trung mới", meeting.Point ?? ReminderTrip.MeetingFallback),
+        ];
+        if (meeting.Time is { } time)
+            rows.Add(("Giờ tập trung mới", $"{time.ToString("HH:mm", Vietnamese)} ngày {day}"));
+        rows.Add(("Hotline", $"{SupportHotline} ({SupportHours})"));
+        return Compose(customer, new Content(
+            $"Thay đổi điểm/giờ tập trung: {booking.Title} ngày {day}",
+            "Thay đổi điểm/giờ tập trung",
+            $"SàiHành vừa cập nhật điểm hoặc giờ tập trung của chuyến đi trong đơn {booking.Code}.",
+            rows,
+            OwnerLinks(booking, customer, [new Link("Xem đơn", BookingUrl(booking, frontendBaseUrl))]),
+            "Vui lòng có mặt đúng điểm và giờ mới. Thắc mắc, hãy gọi hotline hoặc trả lời email này."));
+    }
+
     /// <summary>
     /// The account holder always gets the email; on an order booked for someone else (đặt hộ) the contact gets it too,
     /// unless they gave no email or the same address (compared case-insensitively, as emails are stored lower-cased).

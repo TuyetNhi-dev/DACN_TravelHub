@@ -109,6 +109,8 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
             FROM booking_passengers p
             JOIN booking_items i ON i.id = p.booking_item_id
             JOIN tour_booking_details td ON td.booking_item_id = i.id
+            JOIN tour_departures d ON d.id = td.tour_departure_id
+                AND d.status IN ('guaranteed', 'closed', 'in_progress')
             JOIN bookings b ON b.id = i.booking_id
             WHERE td.tour_departure_id = @departure AND i.status = '{BookingItemStatus.Confirmed}'
               AND p.id IN ({string.Join(", ", names)})

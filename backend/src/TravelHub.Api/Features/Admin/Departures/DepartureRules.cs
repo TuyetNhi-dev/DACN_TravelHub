@@ -59,6 +59,15 @@ public static class DepartureRules
         return new MeetingPlan(place, at);
     }
 
+    /// <summary>
+    /// Whether the saved meeting point or time (time as "HH:mm") differs from the new plan; paid orders are told
+    /// when it does. Clearing a value is a change too.
+    /// </summary>
+    public static bool MeetingChanged(string? oldPoint, string? oldTime, MeetingPlan next) =>
+        !string.Equals(oldPoint, next.Point, StringComparison.Ordinal)
+        || !string.Equals(oldTime, next.Time?.ToString(MeetingTimeFormat, CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
+
     /// <summary>Sales open only for a future day, as on the booking side (departure_date &gt; today).</summary>
     public static void AddFutureDate(DateOnly? date, DateOnly today, string field, ValidationErrors errors) =>
         errors.AddIf(date is null || date <= today, field, "Ngày khởi hành phải sau hôm nay.");

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SectionMessage } from "@/components/admin/tours/SectionMessage";
 import { useSectionSave } from "@/hooks/useSectionSave";
-import { termsFormFrom, toUpdateTerms } from "@/lib/admin/departures";
+import { meetingChangeWarning, termsFormFrom, toUpdateTerms } from "@/lib/admin/departures";
 import type { TermsForm } from "@/lib/admin/forms";
 import { formatDate } from "@/lib/format";
 import { updateDeparture } from "@/services/admin-catalog";
@@ -47,6 +47,9 @@ export function DepartureEditPanel({ departure, lookups, onSaved, onClose }: Edi
         onChange={(key, value) => setForm(current => ({ ...current, [key]: value }))} />
       <MeetingFields idPrefix="edit-dep" meeting={meeting} errorOf={key => fieldErrors[key]?.[0]}
         onChange={patch => setMeeting(current => ({ ...current, ...patch }))} />
+      {meetingChangeWarning(departure, meeting) && (
+        <p className="adm-warn" role="note">{meetingChangeWarning(departure, meeting)}</p>
+      )}
       <div className="adm-actions">
         <button type="submit" className="btn btn-primary btn-small" disabled={busy}>
           {busy ? "Đang lưu…" : "Lưu"}

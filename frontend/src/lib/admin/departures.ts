@@ -145,6 +145,18 @@ export function departureActions(departure: AdminDeparture, today: string): Stat
 
 export type StatusToggle = StatusAction;
 
+/**
+ * Same check as DepartureRules.MeetingChanged: a new (or cleared) meeting point or time on a departure with paid
+ * orders is emailed to each of them once saved, so the edit form says so first.
+ */
+export function meetingChangeWarning(departure: AdminDeparture, meeting: { point: string; time: string })
+  : string | null {
+  const changed = (meeting.point.trim() || null) !== departure.meetingPoint
+    || (meeting.time || null) !== departure.meetingTime;
+  if (!changed || departure.paidBookings === 0) return null;
+  return `Sẽ gửi thông báo cho ${departure.paidBookings} khách đã thanh toán.`;
+}
+
 export const statusToggleFor = departureActions;
 
 /** Filters of /admin/departures as they appear in the URL. */

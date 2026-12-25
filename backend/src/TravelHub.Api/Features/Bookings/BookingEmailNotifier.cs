@@ -25,6 +25,10 @@ public sealed class BookingEmailNotifier(
             ? BookingEmail.BuildPartnerConfirmed(booking, customer, due, baseUrl)
             : null, ct);
 
+    public Task SendMeetingChangedAsync(ulong bookingId, Admin.Departures.MeetingPlan meeting, CancellationToken ct) =>
+        SendAsync(bookingId, "meeting_changed", (booking, customer, baseUrl) =>
+            BookingEmail.BuildMeetingChanged(booking, customer, meeting, baseUrl), ct);
+
     public Task SendPartnerRejectedAsync(ulong bookingId, string reason, CancellationToken ct) =>
         SendAsync(bookingId, "partner_rejected", (booking, customer, baseUrl) =>
             BookingEmail.BuildPartnerRejected(booking, customer, reason, baseUrl), ct);
