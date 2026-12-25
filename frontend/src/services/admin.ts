@@ -55,6 +55,12 @@ export async function resolveRefund(bookingId: string, refundId: string, outcome
   return itemEnvelope(await apiPost(url, body), decodeBookingActivity, RESOURCE);
 }
 
+/** "Tạo lại khoản hoàn" for a failed refund (managers): a new pending refund linked to the old one. */
+export async function retryRefund(bookingId: string, refundId: string): Promise<BookingActivity> {
+  const url = `${BASE}/${encodeURIComponent(bookingId)}/refunds/${encodeURIComponent(refundId)}/retry`;
+  return itemEnvelope(await apiPost(url, {}), decodeBookingActivity, RESOURCE);
+}
+
 /** <paramref name="input"/>: the partner's code (confirm) or the staff reason (reject, cancel). */
 export async function runAdminAction(id: string, action: AdminAction, input = ""): Promise<BookingDetail> {
   const value = await apiPost(`${BASE}/${encodeURIComponent(id)}/${action}`, adminActionBody(action, input));

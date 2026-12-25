@@ -74,3 +74,27 @@ test('pending refunds show on the dashboard to-do list and link to the queue', (
   const todo = { overduePendingItems: 0, newServiceRequests: 0, departuresBelowMinimum: 0, pendingRefunds: 2 };
   assert.deepEqual(plain(dashboard.todoItems(todo)).map(item => [item.count, item.href]), [[2, '/admin/refunds']]);
 });
+
+test('a refund shows who queued it, who closed it and what it creates again', () => {
+  const base = { createdByName: null, resolvedByName: null, retryOfId: null };
+  assert.equal(refunds.refundPeopleText(base), null);
+  assert.equal(refunds.refundPeopleText({ ...base, createdByName: 'Quản trị', resolvedByName: 'Quản lý HN' }),
+    'Tạo bởi Quản trị · Xử lý bởi Quản lý HN');
+  assert.equal(refunds.refundPeopleText({ ...base, retryOfId: '12' }), 'Tạo lại từ khoản #12');
+  assert.match(refunds.SECOND_APPROVER_NOTE, /khác người tạo/);
+});
+
+test('refund lines decode the control fields (migration 028)', () => {
+  const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError: Error } });
+  const ops = loadTs('src/lib/admin/ops-decode.ts', { '@/lib/decode': decode });
+  const activity = ops.decodeBookingActivity({ payments: [], history: [], notes: [], refunds: [{
+    id: '5', amount: 100, status: 'failed', reason: null, createdAt: '2026-12-01T00:00:00Z', providerRefundId: null,
+    createdByName: 'Quản trị', resolvedByName: 'Quản lý HN', retryOfId: null, needsSecondApprover: true,
+    canRetry: true,
+  }] });
+  assert.deepEqual(plain(activity.refunds[0]), {
+    id: '5', amount: 100, status: 'failed', reason: null, createdAt: '2026-12-01T00:00:00Z', providerRefundId: null,
+    createdByName: 'Quản trị', resolvedByName: 'Quản lý HN', retryOfId: null, needsSecondApprover: true,
+    canRetry: true,
+  });
+});

@@ -22,10 +22,17 @@ export function decodeBookingActivity(row: Row): BookingActivity {
     refunds: list(row.refunds, r => ({
       id: str(r, "id", R), amount: num(r, "amount", R), status: str(r, "status", R),
       reason: optStr(r, "reason", R), createdAt: str(r, "createdAt", R),
-      providerRefundId: optStr(r, "providerRefundId", R),
+      providerRefundId: optStr(r, "providerRefundId", R), ...refundControl(r),
+      canRetry: r.canRetry === true,
     }), R),
   };
 }
+
+/** Migration 028 fields; absent (older API) reads as "no staff recorded". */
+const refundControl = (r: Row) => ({
+  createdByName: optStr(r, "createdByName", R), resolvedByName: optStr(r, "resolvedByName", R),
+  retryOfId: optStr(r, "retryOfId", R), needsSecondApprover: r.needsSecondApprover === true,
+});
 
 export const decodeAuditActor = (row: Row): AuditActor => ({
   id: str(row, "id", R), fullName: str(row, "fullName", R),
@@ -46,5 +53,5 @@ export const decodeRefundQueueItem = (r: Row): RefundQueueItem => ({
   amount: num(r, "amount", R), status: oneOf(r, "status", REFUND_STATUSES), reason: optStr(r, "reason", R),
   createdAt: str(r, "createdAt", R), paymentProvider: str(r, "paymentProvider", R),
   providerRefundId: optStr(r, "providerRefundId", R), branchName: optStr(r, "branchName", R),
-  canResolve: bool(r, "canResolve", R),
+  canResolve: bool(r, "canResolve", R), ...refundControl(r), retriedById: optStr(r, "retriedById", R),
 });

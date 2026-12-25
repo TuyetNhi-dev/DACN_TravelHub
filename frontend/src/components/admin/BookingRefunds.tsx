@@ -5,9 +5,12 @@ import { useAdmin } from "@/components/admin/shell/AdminProvider";
 import { Badge } from "@/components/ui/Badge";
 import { useRefundResolution } from "@/hooks/useRefundResolution";
 import { useResource } from "@/hooks/useResource";
-import { MAX_REFUND_CODE_LENGTH, MAX_REFUND_REASON_LENGTH, refundStatusMeta } from "@/lib/admin/refunds";
+import { ApiError } from "@/lib/api-client";
+import {
+  MAX_REFUND_CODE_LENGTH, MAX_REFUND_REASON_LENGTH, refundPeopleText, refundStatusMeta, SECOND_APPROVER_NOTE,
+} from "@/lib/admin/refunds";
 import { formatCurrency, formatDateTime } from "@/lib/format";
-import { getBookingActivity } from "@/services/admin";
+import { getBookingActivity, retryRefund } from "@/services/admin";
 import type { BookingActivity, BookingRefund, RefundOutcome } from "@/types/admin-ops";
 
 const PENDING = "pending";
@@ -36,8 +39,8 @@ export function BookingRefunds({ bookingId }: { bookingId: string }) {
       <h2 id="refunds-title">Hoàn tiền</h2>
       <ul>
         {refunds.map(refund => (
-          <RefundRow key={refund.id} refund={refund} bookingId={bookingId}
-            canResolve={canResolve && refund.status === PENDING} onResolved={replace} />
+          <RefundRow key={refund.id} refund={refund} bookingId={bookingId} canManage={canResolve}
+            onResolved={replace} />
         ))}
       </ul>
     </section>
@@ -47,21 +50,57 @@ export function BookingRefunds({ bookingId }: { bookingId: string }) {
 interface RefundRowProps {
   refund: BookingRefund;
   bookingId: string;
-  canResolve: boolean;
+  /** Branch managers and admins: resolve pending refunds, create failed ones again. */
+  canManage: boolean;
   onResolved: (activity: BookingActivity) => void;
 }
 
-function RefundRow({ refund, bookingId, canResolve, onResolved }: RefundRowProps) {
+function RefundRow({ refund, bookingId, canManage, onResolved }: RefundRowProps) {
   const meta = refundStatusMeta(refund.status);
+  const pending = refund.status === PENDING;
+  const people = refundPeopleText(refund);
   return (
     <li>
       <strong>{formatCurrency(refund.amount)}</strong> <Badge tone={meta.tone}>{meta.label}</Badge>
       <small>
         {" · "}{formatDateTime(refund.createdAt)}{refund.reason ? ` · ${refund.reason}` : ""}
         {refund.providerRefundId && ` · Mã giao dịch hoàn: ${refund.providerRefundId}`}
+        {people && ` · ${people}`}
       </small>
-      {canResolve && <RefundResolveForm refundId={refund.id} bookingId={bookingId} onResolved={onResolved} />}
+      {pending && refund.needsSecondApprover && <p className="adm-warn" role="note">{SECOND_APPROVER_NOTE}</p>}
+      {canManage && pending && <RefundResolveForm refundId={refund.id} bookingId={bookingId} onResolved={onResolved} />}
+      {canManage && refund.canRetry && <RetryButton refund={refund} bookingId={bookingId} onDone={onResolved} />}
     </li>
+  );
+}
+
+/** "Tạo lại khoản hoàn": a failed refund is not a dead end; the server refuses going past the payment (409). */
+function RetryButton({ refund, bookingId, onDone }: {
+  refund: BookingRefund; bookingId: string; onDone: (activity: BookingActivity) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run() {
+    setBusy(true);
+    setError(null);
+    try {
+      onDone(await retryRefund(bookingId, refund.id));
+    } catch (failure) {
+      if (!(failure instanceof ApiError)) throw failure;
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="sh-state-actions">
+      <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void run()}>
+        {busy ? "Đang tạo…" : "Tạo lại khoản hoàn"}
+      </button>
+      {error && <p className="sh-error" role="alert">{error}</p>}
+    </div>
   );
 }
 

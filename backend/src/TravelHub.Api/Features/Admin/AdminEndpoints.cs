@@ -37,6 +37,9 @@ public static class AdminEndpoints
             ResolveRefundRequest request, HttpContext http, BookingActivityService service, CancellationToken ct) =>
             Results.Ok(new ItemResponse<BookingActivityDto>(
                 await service.ResolveRefundAsync(http.GetRequiredAccount(), id, refundId, request, ct))));
+        group.MapPost("/{id}/refunds/{refundId}/retry", async (string id, string refundId, HttpContext http,
+            BookingActivityService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingActivityDto>(
+                await service.RetryRefundAsync(http.GetRequiredAccount(), id, refundId, ct))));
         group.MapPost("/{id}/notes", async (string id, BookingNoteRequest request, HttpContext http,
             BookingActivityService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingActivityDto>(
                 await service.AddNoteAsync(http.GetRequiredAccount(), id, request, ct))));

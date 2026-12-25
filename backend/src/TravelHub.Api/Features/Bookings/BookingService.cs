@@ -211,7 +211,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
                 CancellationQuoteChangedCode);
         if (quote.RefundAmount > 0)
             await session.InsertRefundAsync(item.BookingId, item.ItemId, quote.RefundAmount,
-                CancellationPolicy.RefundReason(quote), ct);
+                CancellationPolicy.RefundReason(quote), quote.RefundAmount, null, ct);
         logger.LogInformation("Paid booking {BookingId} cancelled {Days} days ahead, fee {Percent}%", item.BookingId,
             quote.DaysBeforeDeparture, quote.FeePercent);
         return quote.RefundAmount;

@@ -39,7 +39,8 @@ public sealed class PaidCancellationService(AdminAccessService accessService, Bo
             await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
             if (form.RefundAmount > 0)
                 await session.InsertRefundAsync(item.BookingId, item.ItemId, form.RefundAmount,
-                    PaidCancellationRules.RefundReason(form.Reason), ct);
+                    PaidCancellationRules.RefundReason(form.Reason), Quote(item, today)?.RefundAmount, access.UserId,
+                    ct);
             await session.WriteAuditAsync(await accessService.AuditAsync(access, AuditActions.BookingCancel,
                 AuditEntities.Booking, ResourceId.Format(bookingId), item.SellingBranchId,
                 $"Hủy đơn đã thanh toán #{bookingId}, hoàn {form.RefundAmount:0} đ. Lý do: {form.Reason}",

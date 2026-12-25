@@ -144,6 +144,8 @@ public sealed class AdminEndpointAuthorizationTests
                 (s, a) => Get<BookingActivityService>(s).GetAsync(a, "1", Ct)),
             ["POST /api/admin/bookings/{id}/notes"] = (Need.Operator, (s, a) => Get<BookingActivityService>(s)
                 .AddNoteAsync(a, "1", new BookingNoteRequest("Khách hẹn gọi lại"), Ct)),
+            ["POST /api/admin/bookings/{id}/refunds/{refundId}/retry"] = (Need.Manager,
+                (s, a) => Get<BookingActivityService>(s).RetryRefundAsync(a, "1", "1", Ct)),
             ["POST /api/admin/bookings/{id}/refunds/{refundId}/resolve"] = (Need.Manager,
                 (s, a) => Get<BookingActivityService>(s).ResolveRefundAsync(a, "1", "1",
                     new ResolveRefundRequest("succeeded", "VNP123", null), Ct)),

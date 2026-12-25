@@ -51,13 +51,16 @@ public sealed class BookingActivityService(AdminAccessService accessService, Boo
         var refundId = ResourceId.Parse(rawRefundId, "refundId");
         var refund = await repository.FindRefundAsync(id, refundId, ct)
             ?? throw ApiException.NotFound("Không tìm thấy khoản hoàn tiền của đơn này.");
+        if (resolution.Status == RefundStatus.Succeeded)
+            RefundApprovalRules.EnsureCanMarkRefunded(refund.Amount, refund.PolicyAmount, refund.CreatedBy,
+                access.UserId);
         var audit = await accessService.AuditAsync(access, AuditActions.BookingRefund, AuditEntities.Booking,
             ResourceId.Format(id), owner.SellingBranchId, RefundResolutionRules.Summary(owner.Code, refund.Amount,
                 resolution), [new AuditChange("refund_status", refund.Status, resolution.Status)], ct);
         bool resolved;
         try
         {
-            resolved = await repository.ResolveRefundAsync(id, refundId, resolution, audit, ct);
+            resolved = await repository.ResolveRefundAsync(id, refundId, resolution, access.UserId, audit, ct);
         }
         catch (MySqlException ex) when (ex.Number == DuplicateKeyError)
         {
@@ -66,6 +69,36 @@ public sealed class BookingActivityService(AdminAccessService accessService, Boo
         if (!resolved) throw ApiException.Conflict("Khoản hoàn này đã được xử lý trước đó.");
         // A failed refund is followed up by staff; only money actually sent back is announced.
         if (resolution.Status == RefundStatus.Succeeded) await emails.SendRefundCompletedAsync(id, refund.Amount, ct);
+        return await repository.ReadAsync(owner, id, ct);
+    }
+
+    /// <summary>
+    /// "Tạo lại khoản hoàn" for a failed refund (managers of the selling branch): a new pending refund of the same
+    /// amount, linked to the old one; refused when the payment's refunds would pass what it collected.
+    /// </summary>
+    public async Task<BookingActivityDto> RetryRefundAsync(Account account, string rawId, string rawRefundId,
+        CancellationToken ct)
+    {
+        await accessService.RequireManagerAsync(account, ct);
+        var (access, owner, id) = await VisibleAsync(account, rawId, ct);
+        AdminAccessService.EnsureCanManage(access, owner.SellingBranchId, NotFound);
+        var refundId = ResourceId.Parse(rawRefundId, "refundId");
+        var refund = await repository.FindRefundAsync(id, refundId, ct)
+            ?? throw ApiException.NotFound("Không tìm thấy khoản hoàn tiền của đơn này.");
+        var audit = await accessService.AuditAsync(access, AuditActions.BookingRefund, AuditEntities.Booking,
+            ResourceId.Format(id), owner.SellingBranchId,
+            RefundResolutionRules.RetrySummary(owner.Code, refund.Amount, refundId),
+            [new AuditChange("refund_retry_of", null, ResourceId.Format(refundId))], ct);
+        bool created;
+        try
+        {
+            created = await repository.RetryRefundAsync(id, refundId, access.UserId, audit, ct);
+        }
+        catch (MySqlException ex) when (ex.Number == DuplicateKeyError)
+        {
+            throw ApiException.Conflict("Khoản hoàn này đã được tạo lại trước đó.");
+        }
+        if (!created) throw ApiException.Conflict("Chỉ tạo lại được khoản hoàn đã thất bại.");
         return await repository.ReadAsync(owner, id, ct);
     }
 

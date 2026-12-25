@@ -312,15 +312,19 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     /// Records the refund against the order's successful payment, in the cancelling transaction. VNPAY refunds stay
     /// pending until staff refund on the VNPAY portal; nothing is sent to VNPAY from here.
     /// </summary>
+    /// <param name="policyAmount">What the fee table gives back (migration 028); null when no table applies.</param>
+    /// <param name="createdBy">The staff member queueing it; null for the customer's own cancellation.</param>
     public async Task InsertRefundAsync(ulong bookingId, ulong itemId, decimal amount, string reason,
-        CancellationToken ct)
+        decimal? policyAmount, ulong? createdBy, CancellationToken ct)
     {
         await using var command = Command("""
-            INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status)
-            SELECT p.id, @item, @amount, @reason, IF(p.provider = @simulated, @succeeded, @pending)
+            INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status, policy_amount, created_by_user_id)
+            SELECT p.id, @item, @amount, @reason, IF(p.provider = @simulated, @succeeded, @pending), @policy, @createdBy
             FROM payments p WHERE p.booking_id = @booking AND p.status = @paid
             ORDER BY p.id DESC LIMIT 1
             """);
+        command.Parameters.AddWithValue("@policy", policyAmount);
+        command.Parameters.AddWithValue("@createdBy", createdBy);
         command.Parameters.AddWithValue("@item", itemId);
         command.Parameters.AddWithValue("@amount", amount);
         command.Parameters.AddWithValue("@reason", reason);
@@ -342,8 +346,8 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     public async Task InsertLateRefundAsync(ulong itemId, string idempotencyKey, string reason, CancellationToken ct)
     {
         await using var command = Command("""
-            INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status)
-            SELECT p.id, @item, p.amount, @reason, @pending FROM payments p
+            INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status, policy_amount)
+            SELECT p.id, @item, p.amount, @reason, @pending, p.amount FROM payments p
             WHERE p.idempotency_key = @key AND p.status = @refundNeeded
             """);
         command.Parameters.AddWithValue("@item", itemId);
