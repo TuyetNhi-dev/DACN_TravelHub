@@ -14,7 +14,7 @@ public sealed record UnderMinimumDepartureDto(string DepartureId, string TourId,
     DateOnly DepartureDate, string BranchName, string Status, int ConfirmedGuests, int MinGuests, int Capacity);
 
 /// <summary>"Lịch sắp đi chưa đủ khách": shown on the dashboard and the statistics page. Nothing is cancelled
-/// automatically; staff decide (Chốt đoàn or Hủy lịch) on the departures page.</summary>
+/// automatically; staff decide (Đảm bảo khởi hành or Hủy lịch) on the departures page.</summary>
 public static class UnderMinimumRules
 {
     /// <summary>From tomorrow to today + this many days (Vietnam calendar).</summary>

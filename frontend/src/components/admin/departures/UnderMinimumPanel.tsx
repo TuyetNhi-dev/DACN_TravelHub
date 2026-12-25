@@ -5,11 +5,11 @@ import { DEPARTURES_HREF, manifestHref } from "@/lib/admin/departures";
 import { formatDate } from "@/lib/format";
 import type { UnderMinimumDeparture } from "@/types/admin";
 
-const STATUS_LABELS: Record<string, string> = { open: "Đang mở bán", closed: "Tạm đóng bán" };
+const STATUS_LABELS: Record<string, string> = { open: "Đang mở bán", closed: "Chốt danh sách / Ngừng bán" };
 
 /**
  * "Lịch sắp đi chưa đủ khách": departures of the next 7 days whose confirmed guests are under the minimum. Nothing
- * is cancelled automatically; each row leads to the group list and to the tour's departures, where "Chốt đoàn"
+ * is cancelled automatically; each row leads to the group list and to the tour's departures, where "Đảm bảo khởi hành"
  * and "Hủy chuyến" already live (with their own permission checks).
  */
 export function UnderMinimumPanel({ rows }: { rows: UnderMinimumDeparture[] }) {
@@ -30,7 +30,9 @@ export function UnderMinimumPanel({ rows }: { rows: UnderMinimumDeparture[] }) {
             <small>tối thiểu · {row.capacity} chỗ</small></td>
           <td data-label="Xử lý"><div className="adm-under-minimum-links">
             <Link href={manifestHref(row.departureId)}>Danh sách đoàn</Link>
-            <Link href={`${DEPARTURES_HREF}?tourId=${encodeURIComponent(row.tourId)}`}>Chốt đoàn / Hủy lịch</Link>
+            <Link href={`${DEPARTURES_HREF}?tourId=${encodeURIComponent(row.tourId)}`}>
+              Đảm bảo khởi hành / Hủy lịch
+            </Link>
           </div></td>
         </tr>)}</tbody>
       </table></div>}

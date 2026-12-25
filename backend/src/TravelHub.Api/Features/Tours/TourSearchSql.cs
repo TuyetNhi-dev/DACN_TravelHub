@@ -20,7 +20,7 @@ public static class TourSearchSql
     /// <summary>Same bookable rule as TourService.IsBookable, limited to the requested date range.</summary>
     private const string BookableDeparture = """
         EXISTS (SELECT 1 FROM tour_departures d
-            WHERE d.tour_id = t.id AND d.status = 'open' AND d.departure_date > @today
+            WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
               AND d.reserved_seats < d.capacity
         """;
 
@@ -52,7 +52,8 @@ public static class TourSearchSql
     private const string RegionFirstOrder = """
          ORDER BY EXISTS (SELECT 1 FROM tour_departures d
              JOIN branches b ON b.id = d.operating_branch_id JOIN regions r ON r.id = b.region_id
-             WHERE d.tour_id = t.id AND d.status = 'open' AND d.departure_date > @today AND r.code = @region) DESC,
+             WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
+                 AND r.code = @region) DESC,
              t.id
         """;
 

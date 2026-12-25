@@ -3,7 +3,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('./load-ts.cjs');
 
-const nearby = loadTs('src/lib/tours/nearby-departures.ts');
+const nearby = loadTs('src/lib/tours/nearby-departures.ts', {
+  '@/lib/tours/sellable': loadTs('src/lib/tours/sellable.ts'),
+});
 const TODAY = '2026-12-13';
 const dep = (id, date, seats, extra = {}) => ({
   id, departureDate: date, returnDate: date, departureFrom: 'Hà Nội', capacity: 20, availableSeats: seats,

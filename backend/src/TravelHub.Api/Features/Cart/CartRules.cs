@@ -87,7 +87,7 @@ public static class CartRules
         DateOnly today, decimal? infantSeen = null)
     {
         // A departure that stopped selling infants cannot take this line as chosen.
-        if (departure.TourStatus != PublishedTour || departure.Status != DepartureStatus.Open
+        if (departure.TourStatus != PublishedTour || !DepartureStatus.IsSellable(departure.Status)
             || departure.DepartureDate <= today || (choice.InfantCount > 0 && departure.InfantPrice is null))
             return CartItemStatus.Unavailable;
         var seats = AvailableSeats(departure);

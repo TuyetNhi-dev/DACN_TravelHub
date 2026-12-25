@@ -7,6 +7,7 @@ const format = { formatCurrency: v => `${v} ₫`, formatDate: v => v, normalizeS
 const rules = loadTs('src/lib/booking/rules.ts');
 const cart = loadTs('src/lib/cart/rules.ts', { '@/lib/format': format });
 const display = loadTs('src/lib/tours/display.ts', {
+  '@/lib/tours/sellable': loadTs('src/lib/tours/sellable.ts'),
   '@/lib/format': format, '@/lib/calendar/vn-holidays': {}, '@/lib/calendar/lunar': {},
 });
 

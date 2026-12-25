@@ -92,33 +92,53 @@ export function toUpdateTerms(form: TermsForm): Omit<DepartureTerms, "departureL
 export interface StatusAction {
   status: DepartureStatus;
   label: string;
-  /** Cancelling asks for a reason and shows how many orders it affects. */
+  /** Cancelling (and guaranteeing below the minimum) asks for a reason. */
   needsReason: boolean;
 }
 
 /** DepartureStatus.Next on the server; completed and cancelled are final. */
 const NEXT: Record<DepartureStatus, DepartureStatus[]> = {
   open: ["closed", "guaranteed", "cancelled"],
-  closed: ["open", "guaranteed", "cancelled"],
-  guaranteed: ["in_progress", "cancelled"],
+  closed: ["open", "guaranteed", "in_progress", "cancelled"],
+  guaranteed: ["closed", "in_progress", "cancelled"],
   in_progress: ["completed"],
   completed: [],
   cancelled: [],
 };
 
 const ACTION_LABELS: Record<DepartureStatus, string> = {
-  open: "Mở bán", closed: "Tạm đóng bán", guaranteed: "Chốt đoàn", in_progress: "Bắt đầu chuyến",
-  completed: "Hoàn thành", cancelled: "Hủy chuyến",
+  open: "Mở bán", closed: "Chốt danh sách / Ngừng bán", guaranteed: "Đảm bảo khởi hành",
+  in_progress: "Bắt đầu chuyến", completed: "Hoàn thành", cancelled: "Hủy chuyến",
 };
 
-/** Same checks as DepartureRules.CheckTransition: dates decide whether a sale reopens or a trip starts/ends. */
+/** Same as DepartureStatus.Editable: once the trip has started (or ended, or was cancelled) its terms are fixed. */
+const EDITABLE: readonly DepartureStatus[] = ["open", "closed", "guaranteed"];
+
+export function isEditable(departure: AdminDeparture): boolean {
+  return EDITABLE.includes(departure.status);
+}
+
+/** Paid guests (confirmed orders, not seats still on hold) are what the minimum is measured against. */
+function guaranteeAction(departure: AdminDeparture): StatusAction {
+  const paid = departure.paidGuests ?? 0;
+  return {
+    status: "guaranteed", label: `${ACTION_LABELS.guaranteed} (${paid}/${departure.minGuests} khách đã thanh toán)`,
+    needsReason: paid < departure.minGuests,
+  };
+}
+
+/**
+ * Same checks as DepartureRules.CheckTransition: dates decide whether a sale reopens or a trip starts/ends;
+ * cancelling, and guaranteeing below the minimum, need a reason.
+ */
 export function departureActions(departure: AdminDeparture, today: string): StatusAction[] {
   return NEXT[departure.status].filter(next => {
     if (next === "open") return departure.departureDate > today;
     if (next === "in_progress") return departure.departureDate <= today;
     if (next === "completed") return departure.returnDate <= today;
     return true;
-  }).map(status => ({ status, label: ACTION_LABELS[status], needsReason: status === "cancelled" }));
+  }).map(status => status === "guaranteed" ? guaranteeAction(departure)
+    : { status, label: ACTION_LABELS[status], needsReason: status === "cancelled" });
 }
 
 export type StatusToggle = StatusAction;

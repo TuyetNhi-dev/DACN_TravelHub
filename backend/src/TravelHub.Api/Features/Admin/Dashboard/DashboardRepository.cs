@@ -47,19 +47,31 @@ public sealed class DashboardRepository(MySqlConnectionFactory connections)
         return new SeatTotals(Convert.ToInt32(reader["reserved"]), Convert.ToInt32(reader["capacity"]));
     }
 
-    /// <summary>Region code (or ONLINE for orders without a branch) → revenue paid in the period.</summary>
+    /// <summary>
+    /// Region code (or ONLINE for orders without a branch) → net revenue in the period, the same figure as
+    /// "Doanh thu thuần" on /admin/thong-ke (AdminStatsRepository): succeeded payments paid in the period minus
+    /// succeeded refunds created in the period, counting only refunds of succeeded payments (money returned for a
+    /// late or duplicate payment was never revenue).
+    /// </summary>
     public async Task<IReadOnlyDictionary<string, decimal>> RevenueByRegionAsync(ScopeSet scope, DateTime start,
         DateTime end, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand { Connection = connection };
         var sql = new StringBuilder("""
-            SELECT COALESCE(r.code, @online) AS region, SUM(p.amount) AS revenue
-            FROM payments p
-            JOIN bookings b ON b.id = p.booking_id
+            SELECT COALESCE(r.code, @online) AS region, SUM(m.amount) AS revenue
+            FROM (
+                SELECT p.booking_id, p.amount FROM payments p
+                WHERE p.status = 'succeeded' AND p.paid_at >= @start AND p.paid_at < @end
+                UNION ALL
+                SELECT p.booking_id, -rf.amount FROM refunds rf JOIN payments p ON p.id = rf.payment_id
+                WHERE rf.status = 'succeeded' AND p.status = 'succeeded'
+                    AND rf.created_at >= @start AND rf.created_at < @end
+            ) m
+            JOIN bookings b ON b.id = m.booking_id
             LEFT JOIN branches br ON br.id = b.selling_branch_id
             LEFT JOIN regions r ON r.id = br.region_id
-            WHERE p.status = 'succeeded' AND p.paid_at >= @start AND p.paid_at < @end
+            WHERE 1 = 1
             """);
         ScopeSql.AppendBranchFilter(sql, command, "b.selling_branch_id", scope);
         command.CommandText = sql.Append(" GROUP BY COALESCE(r.code, @online)").ToString();

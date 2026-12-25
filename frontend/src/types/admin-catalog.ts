@@ -103,6 +103,8 @@ export interface AdminDeparture {
   /** Paid orders that a cancellation refunds in full, and what that costs. */
   paidBookings: number;
   paidTotal: number;
+  /** Adults and children of paid (confirmed) orders: what "Đảm bảo khởi hành" is measured against. */
+  paidGuests?: number;
   cancelReason: string | null;
   /** Where and when the group meets ("HH:mm", Vietnam time); used by the reminder email. */
   meetingPoint: string | null;

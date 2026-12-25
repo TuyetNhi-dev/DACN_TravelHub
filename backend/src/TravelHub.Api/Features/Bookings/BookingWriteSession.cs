@@ -23,7 +23,7 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         // (not published) keeps its departures but takes no new orders, as its page is gone too.
         await using var command = Command("""
             UPDATE tour_departures d SET d.reserved_seats = d.reserved_seats + @seats
-            WHERE d.id = @id AND d.status = 'open' AND d.departure_date > @today
+            WHERE d.id = @id AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
                 AND d.reserved_seats + @seats <= d.capacity
                 AND EXISTS (SELECT 1 FROM tours t WHERE t.id = d.tour_id AND t.status = 'published')
             """);

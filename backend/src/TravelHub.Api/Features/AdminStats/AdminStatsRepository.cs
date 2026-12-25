@@ -122,12 +122,14 @@ public sealed class AdminStatsRepository(MySqlConnectionFactory connections)
             FROM tour_departures d
             JOIN tours t ON t.id = d.tour_id
             LEFT JOIN branches br ON br.id = d.operating_branch_id
-            WHERE d.status = @open AND d.departure_date >= @today AND d.departure_date <= @until AND d.capacity > 0
+            WHERE d.status IN (@open, @guaranteed) AND d.departure_date >= @today AND d.departure_date <= @until
+                AND d.capacity > 0
                 AND d.reserved_seats * 100 < d.capacity * @lowFill
             """);
         ScopeSql.AppendBranchFilter(sql, command, "d.operating_branch_id", scope);
         command.CommandText = sql.Append(" ORDER BY d.departure_date, d.reserved_seats LIMIT @limit").ToString();
         command.Parameters.AddWithValue("@open", DepartureStatus.Open);
+        command.Parameters.AddWithValue("@guaranteed", DepartureStatus.Guaranteed);
         command.Parameters.AddWithValue("@today", today);
         command.Parameters.AddWithValue("@until", until);
         command.Parameters.AddWithValue("@lowFill", lowFillPercent);

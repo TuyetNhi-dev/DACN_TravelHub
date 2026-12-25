@@ -1,3 +1,4 @@
+import { isSellableStatus } from "@/lib/tours/sellable";
 import type { TourDeparture } from "@/types/tour";
 
 /** How far from the chosen date (before or after) an alternative may be, and how many to offer. */
@@ -18,7 +19,7 @@ export function seatsNeeded(counts: { adultCount: number; childCount: number }):
  */
 export function shortageText(departure: TourDeparture, seats: number): string | null {
   if (departure.isBookable && departure.availableSeats >= seats) return null;
-  if (departure.status === "open" && departure.availableSeats === 0) return "Lịch này đã hết chỗ.";
+  if (isSellableStatus(departure.status) && departure.availableSeats === 0) return "Lịch này đã hết chỗ.";
   if (!departure.isBookable) return "Lịch này đã ngừng nhận khách.";
   return `Lịch này không đủ chỗ cho ${seats} khách (còn ${departure.availableSeats} chỗ).`;
 }

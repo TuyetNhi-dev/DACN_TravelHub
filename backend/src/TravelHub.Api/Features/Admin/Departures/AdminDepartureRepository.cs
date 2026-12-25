@@ -23,7 +23,10 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
              WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_bookings,
             (SELECT COALESCE(SUM(b.total), 0) FROM tour_booking_details td
              JOIN booking_items i ON i.id = td.booking_item_id JOIN bookings b ON b.id = i.booking_id
-             WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_total
+             WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_total,
+            (SELECT COALESCE(SUM(td.adult_count + td.child_count), 0) FROM tour_booking_details td
+             JOIN booking_items i ON i.id = td.booking_item_id
+             WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_guests
         FROM tour_departures d
         JOIN tours t ON t.id = d.tour_id
         JOIN branches b ON b.id = d.operating_branch_id
@@ -98,7 +101,7 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
                 UPDATE tour_departures SET operating_branch_id = @branch, capacity = @capacity, min_guests = @min,
                     adult_price = @adult, child_price = @child, infant_price = @infant,
                     is_non_refundable = @nonRefundable, meeting_point = @meetingPoint, meeting_time = @meetingTime
-                WHERE id = @id AND reserved_seats <= @capacity
+                WHERE id = @id AND reserved_seats <= @capacity AND status IN ('open', 'closed', 'guaranteed')
                 """, ct, ("@branch", terms.OperatingBranchId), ("@capacity", terms.Capacity),
                 ("@min", terms.MinGuests), ("@adult", terms.AdultPrice), ("@child", terms.ChildPrice),
                 ("@infant", terms.InfantPrice), ("@nonRefundable", terms.IsNonRefundable),
@@ -107,16 +110,25 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
             return rows > 0;
         }, ct);
 
-    /// <summary>Moves the departure only if it is still in <paramref name="from"/>; a reason is kept on cancel.</summary>
+    /// <summary>
+    /// Moves the departure only if it is still in <paramref name="from"/>; a reason is kept on cancel. With
+    /// <paramref name="requireMinimum"/> (guaranteeing without a reason) the paid guests are counted again in the
+    /// same UPDATE, so a cancellation in between cannot slip an under-minimum departure through.
+    /// </summary>
     public Task<bool> SetStatusAsync(ulong id, string from, string status, string? reason, AuditEntry audit,
-        CancellationToken ct) =>
+        CancellationToken ct, bool requireMinimum = false) =>
         connections.InTransactionAsync(async tx =>
         {
             var rows = await tx.ExecuteAsync("""
-                UPDATE tour_departures SET status = @status, cancel_reason = @reason,
-                    cancelled_at = IF(@reason IS NULL, NULL, UTC_TIMESTAMP(6))
-                WHERE id = @id AND status = @from
-                """, ct, ("@status", status), ("@reason", reason), ("@id", id), ("@from", from));
+                UPDATE tour_departures d SET d.status = @status, d.cancel_reason = @reason,
+                    d.cancelled_at = IF(@reason IS NULL, NULL, UTC_TIMESTAMP(6))
+                WHERE d.id = @id AND d.status = @from
+                    AND (@requireMinimum = 0 OR d.min_guests <= (
+                        SELECT COALESCE(SUM(td.adult_count + td.child_count), 0) FROM tour_booking_details td
+                        JOIN booking_items i ON i.id = td.booking_item_id
+                        WHERE td.tour_departure_id = d.id AND i.status = 'confirmed'))
+                """, ct, ("@status", status), ("@reason", reason), ("@id", id), ("@from", from),
+                ("@requireMinimum", requireMinimum));
             if (rows > 0) await AuditLogWriter.WriteAsync(tx.Connection, tx.Inner, audit, ct);
             return rows > 0;
         }, ct);
@@ -151,7 +163,7 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         r.GetNullableDecimal("child_price"), r.GetString("status"), false, r.GetInt32("active_bookings"),
         r.GetNullableString("cancel_reason"), r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable"),
         r.GetInt32("paid_bookings"), r.GetDecimal("paid_total"), r.GetNullableString("meeting_point"),
-        MeetingTimeText(r)),
+        MeetingTimeText(r), Convert.ToInt32(r.GetDecimal("paid_guests"))),
         r.GetUInt64("operating_branch_id"));
 
     /// <summary>TIME column as "HH:mm"; null when no time is set.</summary>

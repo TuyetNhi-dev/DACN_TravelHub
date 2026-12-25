@@ -40,7 +40,8 @@ public static class ManifestExcel
         sheet.Cell(1, 1).Value = $"{d.TourCode} – {d.TourTitle}";
         sheet.Cell(1, 1).Style.Font.Bold = true;
         sheet.Cell(2, 1).Value = $"Khởi hành {Day(d.DepartureDate)} từ {d.DepartureFrom}, về {Day(d.ReturnDate)}";
-        sheet.Cell(3, 1).Value = $"Chi nhánh điều hành: {d.BranchName}. Tổng số khách: {manifest.TotalGuests}";
+        sheet.Cell(3, 1).Value = $"Chi nhánh điều hành: {d.BranchName}. Tổng số khách: {manifest.TotalGuests}. "
+            + $"Trạng thái lịch: {DepartureRules.Label(d.Status)}";
         for (var c = 0; c < Columns.Length; c++) sheet.Cell(HeaderRow, c + 1).Value = Columns[c];
         sheet.Row(HeaderRow).Style.Font.Bold = true;
         var row = HeaderRow;

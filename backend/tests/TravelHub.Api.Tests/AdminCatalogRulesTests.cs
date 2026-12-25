@@ -351,6 +351,16 @@ public sealed class ManifestExcelTests
         Assert.Equal("SH-TOUR001-2026-12-05.xlsx", ManifestExcel.FileName(Departure));
     }
 
+    [Fact]
+    public void Workbook_header_names_the_departure_status_with_the_new_labels()
+    {
+        var manifest = new ManifestDto(Departure with { Status = "guaranteed" }, [], 0);
+        using var stream = new MemoryStream(ManifestExcel.Build(manifest));
+        using var workbook = new XLWorkbook(stream);
+        Assert.Contains("Trạng thái lịch: Đảm bảo khởi hành",
+            workbook.Worksheet(ManifestExcel.SheetName).Cell(3, 1).GetString());
+    }
+
     [Theory]
     [InlineData("=HYPERLINK(\"http://x\")", "'=HYPERLINK(\"http://x\")")]
     [InlineData("+84 912", "'+84 912")]

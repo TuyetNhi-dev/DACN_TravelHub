@@ -7,12 +7,12 @@ export interface DepartureStatusLabel {
 }
 
 const LABELS: Record<string, DepartureStatusLabel> = {
-  guaranteed: { text: "Đã chốt đoàn", tone: "success" },
+  guaranteed: { text: "Đảm bảo khởi hành", tone: "success" },
   in_progress: { text: "Đang diễn ra", tone: "info" },
   completed: { text: "Chuyến đi đã hoàn tất", tone: "neutral" },
 };
 
-// Only travellers on the trip see where it stands: a cancelled order must not read "Đã chốt đoàn".
+// Only travellers on the trip see where it stands: a cancelled order must not read "Đảm bảo khởi hành".
 const TRAVELLING: readonly BookingItemStatus[] = ["confirmed", "completed"];
 
 /**

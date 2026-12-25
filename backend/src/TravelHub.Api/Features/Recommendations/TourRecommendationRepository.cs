@@ -28,7 +28,7 @@ public sealed class TourRecommendationRepository(MySqlConnectionFactory connecti
         SELECT d.tour_id, d.departure_date, d.departure_location_id, l.name AS city
         FROM tour_departures d
         JOIN locations l ON l.id = d.departure_location_id
-        WHERE d.status = 'open' AND d.departure_date > @today AND d.reserved_seats < d.capacity
+        WHERE d.status IN ('open', 'guaranteed') AND d.departure_date > @today AND d.reserved_seats < d.capacity
         ORDER BY d.departure_date, d.id
         """;
 

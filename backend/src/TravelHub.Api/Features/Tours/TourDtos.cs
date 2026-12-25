@@ -148,13 +148,28 @@ public static class DepartureStatus
     public static readonly IReadOnlySet<string> All =
         new HashSet<string> { Open, Closed, Guaranteed, InProgress, Completed, Cancelled };
 
+    /// <summary>
+    /// Departures customers can still book: open, and guaranteed ("Đảm bảo khởi hành": the trip will run, seats are
+    /// still sold). Closed ("Chốt danh sách / Ngừng bán") takes nobody else. SQL filters use
+    /// <see cref="SellableSql"/> with the same two values.
+    /// </summary>
+    public static readonly IReadOnlySet<string> Sellable = new HashSet<string> { Open, Guaranteed };
+
+    public const string SellableSql = "('open', 'guaranteed')";
+
+    public static bool IsSellable(string status) => Sellable.Contains(status);
+
+    /// <summary>Statuses whose terms (seats, prices, meeting point) staff may still change.</summary>
+    public static readonly IReadOnlySet<string> Editable = new HashSet<string> { Open, Closed, Guaranteed };
+
     /// <summary>Allowed next states; completed and cancelled are final.</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlySet<string>> Next =
         new Dictionary<string, IReadOnlySet<string>>
         {
             [Open] = new HashSet<string> { Closed, Guaranteed, Cancelled },
-            [Closed] = new HashSet<string> { Open, Guaranteed, Cancelled },
-            [Guaranteed] = new HashSet<string> { InProgress, Cancelled },
+            // Closing the list is the last step before the trip, so a closed departure may start.
+            [Closed] = new HashSet<string> { Open, Guaranteed, InProgress, Cancelled },
+            [Guaranteed] = new HashSet<string> { Closed, InProgress, Cancelled },
             [InProgress] = new HashSet<string> { Completed },
             [Completed] = new HashSet<string>(),
             [Cancelled] = new HashSet<string>(),
