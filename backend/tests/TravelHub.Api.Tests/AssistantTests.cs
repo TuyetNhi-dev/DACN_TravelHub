@@ -266,17 +266,17 @@ public sealed class AssistantTests
             return context;
         }
         var guest = Guest("10.0.0.1");
-        var partition = SecurityRegistration.AssistantPartition(guest);
+        var partition = SecurityRegistration.AssistantPartition(guest, AiOptions.DefaultChatsPerMinute);
         using var limiter = partition.Factory(partition.PartitionKey);
-        for (var i = 0; i < SecurityRegistration.AssistantChatsPerMinute; i++)
+        for (var i = 0; i < AiOptions.DefaultChatsPerMinute; i++)
             Assert.True(limiter.AttemptAcquire().IsAcquired);
         Assert.False(limiter.AttemptAcquire().IsAcquired);
 
-        var other = SecurityRegistration.AssistantPartition(Guest("10.0.0.2"));
+        var other = SecurityRegistration.AssistantPartition(Guest("10.0.0.2"), AiOptions.DefaultChatsPerMinute);
         Assert.NotEqual(partition.PartitionKey, other.PartitionKey);
         var member = Guest("10.0.0.1");
         member.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "42")], "test"));
-        Assert.Equal("user:42", SecurityRegistration.AssistantPartition(member).PartitionKey);
+        Assert.Equal("user:42", SecurityRegistration.AssistantPartition(member, AiOptions.DefaultChatsPerMinute).PartitionKey);
     }
 
     [Fact]

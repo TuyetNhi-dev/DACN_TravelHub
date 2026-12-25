@@ -127,7 +127,9 @@ BEGIN
 END//
 DELIMITER ;
 
-CALL demo_guard(DATABASE() = 'saihanh_db', 'Dừng: chỉ chạy trên DB local saihanh_db.');
+-- saihanh_public: schema riêng của bản công khai qua tunnel (scripts/demo/init-public-db.sh).
+CALL demo_guard(DATABASE() IN ('saihanh_db', 'saihanh_public'),
+  'Dừng: chỉ chạy trên DB local saihanh_db hoặc saihanh_public.');
 CALL demo_guard((SELECT COUNT(*) FROM users WHERE email LIKE 'demo0_@saihanh.example') = 4,
   'Dừng: chưa có 4 khách demo. Chạy 001_demo_operations.sql trước.');
 SET @already = EXISTS (SELECT 1 FROM bookings WHERE booking_code LIKE 'DEMO-S%');

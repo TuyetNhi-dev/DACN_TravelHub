@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Features.Assistant;
@@ -24,8 +26,13 @@ public static class SecurityRegistration
     // The guest cart page asks for live prices on every visit; generous, but still a cap per client IP.
     private const int CartQuotesPerMinute = 60;
     private const int SandboxFlightSearchesPerMinute = 8;
-    // Each chat turn may cost up to four model calls on a shared free-tier quota.
-    public const int AssistantChatsPerMinute = 6;
+    private const string AssistantSiteKey = "assistant:site";
+    /// <summary>
+    /// Public demo through a Cloudflare tunnel (scripts/demo/public-demo.sh): the browser uses HTTPS but this API sees
+    /// plain HTTP from Next.js, so cookies would lose Secure. When set, X-Forwarded-Proto is trusted, still from
+    /// loopback only. Off by default; a local browser sends no such header, so nothing changes there.
+    /// </summary>
+    public const string TrustForwardedProtoKey = "PublicDemo:TrustForwardedProto";
     private static readonly TimeSpan ServiceRequestWindow = TimeSpan.FromMinutes(10);
 
     public static IServiceCollection AddTravelHubSecurity(this IServiceCollection services, IHostEnvironment env)
@@ -54,6 +61,8 @@ public static class SecurityRegistration
         services.AddSingleton<IAuthorizationHandler, TermsAcceptedHandler>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, TermsAwareAuthorizationResultHandler>();
         services.AddRateLimiter(ConfigureRateLimits);
+        services.AddOptions<RateLimiterOptions>()
+            .Configure<IOptions<AiOptions>>((options, ai) => ConfigureAssistantLimits(options, ai.Value));
         return services;
     }
 
@@ -85,7 +94,7 @@ public static class SecurityRegistration
         options.Events.OnValidatePrincipal = SessionValidator.ValidateAsync;
     }
 
-    private static void ConfigureRateLimits(Microsoft.AspNetCore.RateLimiting.RateLimiterOptions options)
+    private static void ConfigureRateLimits(RateLimiterOptions options)
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         options.OnRejected = (context, _) => new ValueTask(WriteProblemAsync(context.HttpContext,
@@ -100,15 +109,31 @@ public static class SecurityRegistration
             context => FixedWindow(ClientIp.Of(context), CartQuotesPerMinute));
         options.AddPolicy(FlightEndpoints.SandboxRateLimitPolicy,
             context => FixedWindow(ClientIp.Of(context), SandboxFlightSearchesPerMinute));
-        options.AddPolicy(AssistantEndpoints.RateLimitPolicy, AssistantPartition);
+    }
+
+    /// <summary>Per-user limit (Ai:ChatsPerMinute) and, when Ai:GlobalChatsPerMinute is set, a site-wide cap.</summary>
+    private static void ConfigureAssistantLimits(RateLimiterOptions options, AiOptions ai)
+    {
+        options.AddPolicy(AssistantEndpoints.RateLimitPolicy,
+            context => AssistantPartition(context, ai.EffectiveChatsPerMinute));
+        if (ai.GlobalChatsPerMinute > 0)
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(
+                context => AssistantSitePartition(context, ai.GlobalChatsPerMinute));
     }
 
     /// <summary>Assistant chats per signed-in user, or per client IP for guests.</summary>
-    public static RateLimitPartition<string> AssistantPartition(HttpContext context) => FixedWindow(
+    public static RateLimitPartition<string> AssistantPartition(HttpContext context, int permits) => FixedWindow(
         context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } user
             ? "user:" + user
             : "ip:" + ClientIp.Of(context),
-        AssistantChatsPerMinute);
+        permits);
+
+    /// <summary>One shared bucket for every assistant chat on the site; other endpoints are not limited here.</summary>
+    public static RateLimitPartition<string> AssistantSitePartition(HttpContext context, int permits) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()
+            ?.PolicyName == AssistantEndpoints.RateLimitPolicy
+            ? FixedWindow(AssistantSiteKey, permits)
+            : RateLimitPartition.GetNoLimiter(string.Empty);
 
     /// <summary>
     /// Browsers reach the API through the Next.js proxy, so without this every client shares the proxy's IP and
@@ -117,9 +142,11 @@ public static class SecurityRegistration
     /// Deploying with the proxy on another host requires adding its address to KnownProxies (ROADMAP, week 10).
     /// </summary>
     private static void ConfigureForwardedHeaders(IServiceCollection services) =>
-        services.Configure<ForwardedHeadersOptions>(options =>
+        services.AddOptions<ForwardedHeadersOptions>().Configure<IConfiguration>((options, config) =>
         {
-            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+            options.ForwardedHeaders = config.GetValue<bool>(TrustForwardedProtoKey)
+                ? ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+                : ForwardedHeaders.XForwardedFor;
             options.ForwardLimit = 1;
             options.KnownIPNetworks.Clear();
             options.KnownProxies.Clear();

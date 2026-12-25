@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { EXTRA_SERVICES, serviceHref } from "@/data/extra-services";
 import { SITE_CONTACT } from "@/data/site-contact";
 import { Logo } from "./Logo";
+import { PublicDemoNotice } from "./PublicDemoNotice";
 
 const COPYRIGHT_YEAR = 2026;
 // Official logo, source in docs/design/image-credits.md. viewBox 138.32 × 42, shown 24px tall.
@@ -47,6 +48,7 @@ export function Footer() {
       </div>
       <div className="container site-footer-bottom">
         <div className="site-footer-bottom-start">
+          <PublicDemoNotice />
           <p>© {COPYRIGHT_YEAR} {SITE_CONTACT.brand} · {SITE_CONTACT.projectNotice}</p>
           <p className="site-footer-simulated">{SITE_CONTACT.simulatedNote}</p>
         </div>

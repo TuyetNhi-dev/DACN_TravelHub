@@ -43,6 +43,7 @@
   font-size: max(13px, var(--text-min)); line-height: 1.6; }
 .site-footer-bottom p { margin: 0; }
 .site-footer-bottom .site-footer-simulated { font-size: max(12px, var(--text-min)); opacity: .8; }
+.site-footer-bottom .site-footer-public-demo { font-weight: 700; }
 .site-footer-bottom-end { flex-shrink: 0; white-space: nowrap; }
 .site-footer-bottom a { display: inline-flex; align-items: center; gap: 6px; color: var(--footer-muted); }
 .site-footer-bottom a:hover { color: var(--on-brand); }

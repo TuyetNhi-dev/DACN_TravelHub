@@ -20,6 +20,10 @@
 .sh-hotel-search { display:grid; grid-template-columns:minmax(180px,1fr) minmax(0,2.5fr) auto; gap:14px; align-items:end; margin-top:30px; box-shadow:0 10px 30px var(--search-shadow); }
 .sh-hotel-search label,.sh-hotel-stay-fields label,.sh-hotel-filters label { display:flex; flex-direction:column; gap:8px; font-size:max(11px, var(--text-min)); color:var(--text-secondary); font-weight:600; min-width:0; }
 .sh-hotel-stay-fields { display:grid; grid-template-columns:1.3fr 1.3fr .7fr .7fr; gap:12px; }
+/* iOS Safari gives date inputs a native minimum width, so they spilled out of the narrow grid cells. */
+.sh-hotel-stay-fields input { width:100%; min-width:0; }
+.sh-hotel-stay-fields input[type="date"] { -webkit-appearance:none; appearance:none; }
+.sh-hotel-stay-fields input[type="date"]::-webkit-date-and-time-value { text-align:left; }
 .sh-hotel-search > .sh-hotel-caption,.sh-hotel-search > .sh-hotel-error { grid-column:1/-1; margin:0; }
 .sh-hotels .sh-hotel-caption { font-size:max(11px, var(--text-min)); color:var(--muted); line-height:1.8; }
 .sh-hotel-body { padding-top:30px; }

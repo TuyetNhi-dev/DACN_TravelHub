@@ -235,7 +235,9 @@ DELIMITER ;
 -- ---------------------------------------------------------------------------------------------------------------
 -- Checks, then pick departures and offers for today (Vietnam date).
 -- ---------------------------------------------------------------------------------------------------------------
-CALL demo_guard(DATABASE() = 'saihanh_db', 'Dừng: chỉ chạy trên DB local saihanh_db.');
+-- saihanh_public: schema riêng của bản công khai qua tunnel (scripts/demo/init-public-db.sh).
+CALL demo_guard(DATABASE() IN ('saihanh_db', 'saihanh_public'),
+  'Dừng: chỉ chạy trên DB local saihanh_db hoặc saihanh_public.');
 CALL demo_guard(NOT EXISTS (SELECT 1 FROM bookings WHERE booking_code LIKE 'DEMO-%')
   AND NOT EXISTS (SELECT 1 FROM users WHERE email LIKE 'demo%@saihanh.example')
   AND NOT EXISTS (SELECT 1 FROM promotions WHERE code IN ('DEMOGIAM10', 'DEMO500K', 'DEMOFLASH15')),
