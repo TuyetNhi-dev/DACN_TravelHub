@@ -46,6 +46,8 @@ export interface BookingSummary {
   customer: BookingCustomer | null;
   /** Tours: the departure's status (guaranteed, in_progress, completed…); null otherwise or from an older API. */
   departureStatus: string | null;
+  /** Hotels and ordinary flights confirmed by the partner: pay before this UTC instant; null otherwise. */
+  paymentDueAt: string | null;
 }
 
 export interface PriceLine {

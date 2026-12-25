@@ -44,6 +44,7 @@ export function decodeBookingSummary(row: Row): BookingSummary {
     holdExpiresAt: optStr(row, "holdExpiresAt", RESOURCE),
     customer: decodeCustomer(row.customer),
     departureStatus: optStr(row, "departureStatus", RESOURCE),
+    paymentDueAt: optStr(row, "paymentDueAt", RESOURCE),
   };
 }
 

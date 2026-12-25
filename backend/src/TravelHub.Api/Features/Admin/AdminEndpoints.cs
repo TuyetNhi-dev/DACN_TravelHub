@@ -22,12 +22,14 @@ public static class AdminEndpoints
         group.MapPost("/{id}/confirm", async (string id, ConfirmBookingRequest request, HttpContext http,
             AdminBookingService service, CancellationToken ct) =>
             Item(await service.ConfirmAsync(http.GetRequiredAccount(), id, request, ct)));
-        group.MapPost("/{id}/reject", async (string id, HttpContext http, AdminBookingService service,
-            CancellationToken ct) => Item(await service.RejectAsync(http.GetRequiredAccount(), id, ct)));
+        group.MapPost("/{id}/reject", async (string id, StaffReasonRequest request, HttpContext http,
+            AdminBookingService service, CancellationToken ct) =>
+            Item(await service.RejectAsync(http.GetRequiredAccount(), id, request, ct)));
         group.MapPost("/{id}/complete", async (string id, HttpContext http, AdminBookingService service,
             CancellationToken ct) => Item(await service.CompleteAsync(http.GetRequiredAccount(), id, ct)));
-        group.MapPost("/{id}/cancel", async (string id, HttpContext http, AdminBookingService service,
-            CancellationToken ct) => Item(await service.CancelAsync(http.GetRequiredAccount(), id, ct)));
+        group.MapPost("/{id}/cancel", async (string id, StaffReasonRequest request, HttpContext http,
+            AdminBookingService service, CancellationToken ct) =>
+            Item(await service.CancelAsync(http.GetRequiredAccount(), id, request, ct)));
         group.MapGet("/{id}/activity", async (string id, HttpContext http, BookingActivityService service,
             CancellationToken ct) => Results.Ok(new ItemResponse<BookingActivityDto>(
                 await service.GetAsync(http.GetRequiredAccount(), id, ct))));

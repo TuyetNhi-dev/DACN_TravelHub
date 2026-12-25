@@ -19,7 +19,7 @@ Cập nhật 15/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 | Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
 | Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
 | Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
-| DB: MySQL Docker local, migration 001–026, seed 001–016, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
+| DB: MySQL Docker local, migration 001–027, seed 001–016, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
 | Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | 🟡 Chạy 14/12/2026: bước 1–15 đúng (bước 15 chỉ thử `demo01@`); sửa trang Thống kê vỡ bố cục (`fix/admin-stats-layout`); còn danh sách lỗi nhỏ (nút "Đặt tour" có thể bị che, kịch bản bước 7 cũ, câu "Điều kiện" của đơn tour, hai cách đếm trên Dashboard, tên file Excel lặp "SH-"). Ảnh trong `.local/demo-screens/` (không commit) |
 
 ---|---|
@@ -217,6 +217,7 @@ Mỗi đợt một nhánh, nối tiếp nhau; báo cáo tổng ở [report-biz-1
 |---|---|---|---|
 | 1 | `fix/biz-1-quick` | Điều kiện đơn tour (giữ chỗ N phút, xác nhận khi thanh toán); nhãn "Đảm bảo khởi hành" (vẫn bán) và "Chốt danh sách / Ngừng bán"; đảm bảo khởi hành khi chưa đủ khách đã thanh toán phải có lý do (kiểm cả trong UPDATE); mọi truy vấn bán nhận `open` và `guaranteed`; khóa sửa lịch `in_progress`/`completed`/`cancelled` (409, kiểm cả trong UPDATE); Dashboard dùng doanh thu thuần như Thống kê | ✅ |
 | 2 | `fix/biz-2-sales-cutoff` | Migration 026 `tour_departures.sales_close_days` (mặc định 2, 0–30); chỉ bán khi `departure_date − hôm nay > sales_close_days` ở mọi truy vấn bán (một hằng `DepartureSales.OnSaleSql`) và trong câu UPDATE giữ chỗ; ô "Hạn chót nhận khách" ở form tạo/sửa/tạo hàng loạt; trang tour ghi "Nhận khách đến hết ngày dd/MM/yyyy" | ✅ |
+| 3 | `fix/biz-3-partner-orders` | Migration 027 `bookings.payment_due_at`; nhân viên xác nhận đối tác thì đơn có hạn thanh toán (`Booking:PartnerPaymentHours`, mặc định 24 giờ), quá hạn tác vụ nền hủy đúng một lần (khóa dòng + compare-and-set); email "Đối tác đã xác nhận – mời thanh toán trước …" và "Đối tác từ chối"; hủy đơn chưa thanh toán và từ chối phải có lý do 5–500 ký tự (audit + email) | ✅ |
 
 ---
 

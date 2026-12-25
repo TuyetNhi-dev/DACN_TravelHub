@@ -52,7 +52,9 @@ public sealed record BookingSummaryDto(
     DateTime? HoldExpiresAt,
     BookingCustomerDto? Customer,
     /// <summary>Tours: the departure's status (open, guaranteed, in_progress, completed…); null otherwise.</summary>
-    string? DepartureStatus = null);
+    string? DepartureStatus = null,
+    /// <summary>Partner orders confirmed by staff: pay before this (UTC, migration 027); null otherwise.</summary>
+    DateTime? PaymentDueAt = null);
 
 public sealed record BookingDetailDto(
     string Id,
@@ -96,7 +98,9 @@ public sealed record BookingDetailDto(
     /// <summary>Tours: the departure's status, so the customer sees "Đảm bảo khởi hành" and the like.</summary>
     string? DepartureStatus = null,
     /// <summary>CanPay and the server allows simulated payment (Booking:SimulatedPaymentEnabled).</summary>
-    bool CanPaySimulated = false);
+    bool CanPaySimulated = false,
+    /// <summary>Partner orders confirmed by staff: pay before this (UTC, migration 027); null otherwise.</summary>
+    DateTime? PaymentDueAt = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.

@@ -35,7 +35,8 @@ public sealed record NewBooking(ulong CustomerId, ulong? SellingBranchId, string
 /// <summary>Item locked FOR UPDATE while its status changes, so two operators cannot act on it at once.</summary>
 public sealed record LockedItem(ulong BookingId, ulong ItemId, ulong CustomerId, ulong? SellingBranchId,
     string ServiceType, string Status, ulong? DepartureId, int Seats, DateOnly? StartDate, DateOnly? EndDate,
-    DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null, bool NonRefundable = false)
+    DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null, bool NonRefundable = false,
+    DateTime? PaymentDueAt = null)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
 }

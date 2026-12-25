@@ -4,6 +4,7 @@ import Link from "next/link";
 import { formatCountdown, useCountdown } from "@/hooks/useCountdown";
 import { useBookingPayment } from "@/hooks/useBookingPayment";
 import { holdAnnouncement, isHoldWarning, rebookHref } from "@/lib/booking/hold";
+import { paymentDueText } from "@/lib/booking/partner-payment";
 import { formatCurrency, formatDateTime, formatTime } from "@/lib/format";
 import type { BookingDetail } from "@/types/booking";
 
@@ -34,6 +35,7 @@ export function PaymentPanel({ booking, onChanged, onReload }: PaymentPanelProps
       {left !== null && booking.holdExpiresAt && (
         <HoldTimer seconds={left} deadline={booking.holdExpiresAt} />
       )}
+      {paymentDueText(booking) && <p className="sh-hint" role="note">{paymentDueText(booking)}</p>}
       <p className="payment-total">Số tiền: <strong>{formatCurrency(booking.total)}</strong></p>
       {payment.error && <p className="sh-error" role="alert">{payment.error}</p>}
       <PaymentButtons canUseVnPay={booking.holdExpiresAt !== null} canPaySimulated={booking.canPaySimulated}

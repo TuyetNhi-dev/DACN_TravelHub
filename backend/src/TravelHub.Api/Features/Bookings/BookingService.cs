@@ -230,7 +230,8 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             summary.StartDate, today);
         var canCancel = paidCancel || BookingLifecycle.CustomerCanCancel(summary.ItemStatus, summary.StartDate, today);
         var holdsSeats = BookingLifecycle.HoldsSeats(summary.ServiceType, summary.HoldExpiresAt);
-        var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow);
+        var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow,
+            summary.PaymentDueAt);
         var quote = paidCancel
             ? Quote(summary.Total, summary.StartDate!.Value, today, row.Snapshot?.NonRefundable ?? false)
             : null;

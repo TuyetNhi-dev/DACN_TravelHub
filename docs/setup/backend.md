@@ -52,6 +52,7 @@ Khóa không bí mật, có giá trị mặc định (chỉ đặt khi cần đ�
 | `Booking:ReminderEnabled` | `false` | Bật tác vụ nền gửi email nhắc trước khởi hành. **Mặc định tắt** (trong `appsettings.json`): DB local có thể chứa tài khoản người thật, bật nhầm là họ nhận email. Chỉ bật trên máy demo bằng user-secrets: `dotnet user-secrets set "Booking:ReminderEnabled" "true"` (trong `backend/src/TravelHub.Api`). Tắt thì tác vụ không quét DB, không gửi; nút "Gửi nhắc thử" của ADMIN vẫn dùng được |
 | `Booking:ReminderDaysBefore` | `2` | Gửi email nhắc cho đơn tour đã xác nhận khởi hành từ ngày mai tới hôm nay + số ngày này (giờ VN) |
 | `Booking:ReminderSweepMinutes` | `60` | Chu kỳ tác vụ nền gửi email nhắc trước khởi hành |
+| `Booking:PartnerPaymentHours` | `24` | Số giờ khách có để thanh toán đơn khách sạn/vé thường sau khi nhân viên xác nhận với đối tác; quá hạn thì tác vụ nền hủy đơn |
 | `Cors:AllowedOrigins` | `http://localhost:3000` | Origin được phép gọi API trực tiếp |
 | `Ai:ChatsPerMinute` | `6` | Số lượt chat với trợ lý Hành mỗi phút cho một tài khoản (khách chưa đăng nhập: một IP) |
 | `Ai:GlobalChatsPerMinute` | `0` (không giới hạn) | Tổng lượt chat mỗi phút cho cả site; bản công khai đặt `10` ([deploy.md](deploy.md)) |

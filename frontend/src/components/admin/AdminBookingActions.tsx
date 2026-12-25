@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/api-client";
 import { holdsSeats } from "@/lib/booking/rules";
 import { vietnamToday } from "@/lib/format";
-import { runAdminAction, type AdminAction } from "@/services/admin";
+import { needsReason, type AdminAction } from "@/lib/admin/booking-actions";
+import { runAdminAction } from "@/services/admin";
 import type { BookingDetail } from "@/types/booking";
 
 interface AdminBookingActionsProps {
@@ -15,10 +16,15 @@ interface AdminBookingActionsProps {
 type Message = { kind: "error" | "success"; text: string } | null;
 
 const SUCCESS_MESSAGES: Record<AdminAction, string> = {
-  confirm: "Đã ghi nhận đối tác xác nhận. Khách có thể thanh toán.",
-  reject: "Đã từ chối đơn và trả lại chỗ (nếu có).",
+  confirm: "Đã ghi nhận đối tác xác nhận và gửi email mời khách thanh toán trong hạn.",
+  reject: "Đã từ chối đơn, trả lại chỗ (nếu có) và gửi lý do cho khách.",
   complete: "Đã đánh dấu hoàn thành.",
-  cancel: "Đã hủy đơn.",
+  cancel: "Đã hủy đơn và gửi lý do cho khách.",
+};
+
+const REASON_PROMPTS: Partial<Record<AdminAction, string>> = {
+  reject: "Lý do đối tác từ chối (5–500 ký tự, gửi trong email cho khách):",
+  cancel: "Lý do hủy đơn (5–500 ký tự, gửi trong email cho khách):",
 };
 
 /**
@@ -32,10 +38,12 @@ export function AdminBookingActions({ booking, onChanged }: AdminBookingActionsP
   const actions = availableActions(booking);
 
   async function run(action: AdminAction, code = "") {
+    const input = needsReason(action) ? window.prompt(REASON_PROMPTS[action])?.trim() : code;
+    if (input === undefined || (needsReason(action) && !input)) return;
     setBusy(action);
     setMessage(null);
     try {
-      onChanged(await runAdminAction(booking.id, action, code));
+      onChanged(await runAdminAction(booking.id, action, input));
       setMessage({ kind: "success", text: SUCCESS_MESSAGES[action] });
     } catch (failure) {
       const text = failure instanceof ApiError ? failure.message : "Thao tác không thành công.";
@@ -105,10 +113,8 @@ function HoldRelease({ busy, onRun }: {
 function CancelBookingButton({ busy, onRun }: {
   busy: AdminAction | null; onRun: (action: AdminAction) => Promise<void>;
 }) {
-  function cancel() {
-    if (window.confirm("Hủy đơn chưa thanh toán này?")) void onRun("cancel");
-  }
-  return <button className="btn btn-outline" type="button" disabled={busy !== null} onClick={cancel}>
+  return <button className="btn btn-outline" type="button" disabled={busy !== null}
+    onClick={() => void onRun("cancel")}>
     {busy === "cancel" ? "Đang xử lý…" : "Hủy đơn"}
   </button>;
 }

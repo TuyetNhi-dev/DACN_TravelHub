@@ -18,7 +18,7 @@ thêm thời tiết và bản đồ trang tour vào mục cần mạng.
 
 | Việc | Vì sao |
 |---|---|
-| Database có đủ migration 001–026, seed 001–016 (MySQL trên máy: [cài đặt database](../setup/database.md)). **Sáng ngày demo** chạy lại seed demo `000` → `001` → `002` rồi đặt mật khẩu demo ([BAN-GIAO.md](../BAN-GIAO.md) mục 3) | Thiếu 018–020 thì trang đơn hàng lỗi, thiếu 023 thì không có thời tiết và bản đồ, thiếu 025 thì đặt tour lỗi; seed 014 ẩn 50 tour mẫu cũ. Seed demo tính ngày theo hôm chạy (DEMO-0005…0007 khởi hành "ngày mai"); database trên cloud cần mạng |
+| Database có đủ migration 001–027, seed 001–016 (MySQL trên máy: [cài đặt database](../setup/database.md)). **Sáng ngày demo** chạy lại seed demo `000` → `001` → `002` rồi đặt mật khẩu demo ([BAN-GIAO.md](../BAN-GIAO.md) mục 3) | Thiếu 018–020 thì trang đơn hàng lỗi, thiếu 023 thì không có thời tiết và bản đồ, thiếu 025 thì đặt tour lỗi; seed 014 ẩn 50 tour mẫu cũ. Seed demo tính ngày theo hôm chạy (DEMO-0005…0007 khởi hành "ngày mai"); database trên cloud cần mạng |
 | Seed 006 (giá vé 60 ngày) chạy chưa quá khoảng 45 ngày; nếu quá thì chạy lại 006 và 007 theo [migrations.md](../database/migrations.md) | Seed demo 001 dừng với lỗi "không có báo giá chuyến bay sau 14 ngày", tìm vé máy bay trống |
 | Backend chạy ở môi trường **Development** (`npm run dev` hoặc `dotnet run --launch-profile http`) | Nút "Thanh toán (mô phỏng)" chỉ có khi `Booking:SimulatedPaymentEnabled` bật, mà chỉ Development bật sẵn ([BAN-GIAO.md](../BAN-GIAO.md) mục 3). Chạy Production thì bước 5 không có nút mô phỏng |
 | `npm run build` rồi chạy bản build (`npm start`), không demo bằng `npm run dev` | Font được tải lúc build; bản build mở trang nhanh hơn |

@@ -9,6 +9,7 @@ public sealed class BookingOptions
     public const int DefaultHoldSweepSeconds = 30;
     public const int DefaultReminderDaysBefore = 2;
     public const int DefaultReminderSweepMinutes = 60;
+    public const int DefaultPartnerPaymentHours = 24;
 
     /// <summary>How long tour seats stay held before an unpaid order is cancelled. Computed on the server.</summary>
     public int TourHoldMinutes { get; set; } = DefaultTourHoldMinutes;
@@ -28,6 +29,13 @@ public sealed class BookingOptions
     public int HoldMinutesFor(string serviceType) =>
         (int)(serviceType == Features.Bookings.ServiceType.Tour ? TourHold : DealHold).TotalMinutes;
 
+    /// <summary>
+    /// Hours a hotel or ordinary flight order may wait for payment once staff confirmed it with the partner; past
+    /// that the hold-expiry job cancels it (bookings.payment_due_at, migration 027).
+    /// </summary>
+    public int PartnerPaymentHours { get; set; } = DefaultPartnerPaymentHours;
+    public TimeSpan PartnerPaymentWindow =>
+        TimeSpan.FromHours(PartnerPaymentHours > 0 ? PartnerPaymentHours : DefaultPartnerPaymentHours);
     public TimeSpan HoldSweep =>
         TimeSpan.FromSeconds(HoldSweepSeconds > 0 ? HoldSweepSeconds : DefaultHoldSweepSeconds);
 

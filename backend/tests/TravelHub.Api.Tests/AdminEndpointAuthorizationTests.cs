@@ -135,11 +135,11 @@ public sealed class AdminEndpointAuthorizationTests
             ["POST /api/admin/bookings/{id}/confirm"] = (Need.Operator, (s, a) => Get<AdminBookingService>(s)
                 .ConfirmAsync(a, "1", new ConfirmBookingRequest("ABC123"), Ct)),
             ["POST /api/admin/bookings/{id}/reject"] = (Need.Operator,
-                (s, a) => Get<AdminBookingService>(s).RejectAsync(a, "1", Ct)),
+                (s, a) => Get<AdminBookingService>(s).RejectAsync(a, "1", new StaffReasonRequest("Hết chỗ"), Ct)),
             ["POST /api/admin/bookings/{id}/complete"] = (Need.Operator,
                 (s, a) => Get<AdminBookingService>(s).CompleteAsync(a, "1", Ct)),
             ["POST /api/admin/bookings/{id}/cancel"] = (Need.Operator,
-                (s, a) => Get<AdminBookingService>(s).CancelAsync(a, "1", Ct)),
+                (s, a) => Get<AdminBookingService>(s).CancelAsync(a, "1", new StaffReasonRequest("Khách gọi hủy"), Ct)),
             ["GET /api/admin/bookings/{id}/activity"] = (Need.Operator,
                 (s, a) => Get<BookingActivityService>(s).GetAsync(a, "1", Ct)),
             ["POST /api/admin/bookings/{id}/notes"] = (Need.Operator, (s, a) => Get<BookingActivityService>(s)

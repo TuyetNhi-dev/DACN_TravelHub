@@ -1,5 +1,6 @@
 import { apiGet, apiPost } from "@/lib/api-client";
 import { itemEnvelope, listEnvelope, pagedListEnvelope, str } from "@/lib/decode";
+import { adminActionBody, type AdminAction } from "@/lib/admin/booking-actions";
 import { decodeBookingActivity, decodeRefundQueueItem } from "@/lib/admin/ops-decode";
 import { query } from "@/services/admin-catalog";
 import { decodeBookingDetail, decodeBookingSummary } from "@/services/bookings";
@@ -23,7 +24,7 @@ export interface AdminBookingFilter {
   invoice?: "pending" | "";
 }
 
-export type AdminAction = "confirm" | "reject" | "complete" | "cancel";
+export type { AdminAction } from "@/lib/admin/booking-actions";
 
 /** scope: the top-bar choice ("all", "region:SOUTH", "branch:HCM"); the server checks it against the roles. */
 export async function getAdminBookings(filter: AdminBookingFilter, scope: string, signal?: AbortSignal)
@@ -54,10 +55,9 @@ export async function resolveRefund(bookingId: string, refundId: string, outcome
   return itemEnvelope(await apiPost(url, body), decodeBookingActivity, RESOURCE);
 }
 
-export async function runAdminAction(id: string, action: AdminAction, supplierConfirmationCode = "")
-  : Promise<BookingDetail> {
-  const body = action === "confirm" ? { supplierConfirmationCode: supplierConfirmationCode.trim() || null } : {};
-  const value = await apiPost(`${BASE}/${encodeURIComponent(id)}/${action}`, body);
+/** <paramref name="input"/>: the partner's code (confirm) or the staff reason (reject, cancel). */
+export async function runAdminAction(id: string, action: AdminAction, input = ""): Promise<BookingDetail> {
+  const value = await apiPost(`${BASE}/${encodeURIComponent(id)}/${action}`, adminActionBody(action, input));
   return itemEnvelope(value, decodeBookingDetail, RESOURCE);
 }
 

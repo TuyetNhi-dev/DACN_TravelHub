@@ -359,7 +359,7 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         await using var command = Command("""
             SELECT b.id AS booking_id, i.id AS item_id, b.customer_id, b.selling_branch_id, i.service_type,
                 i.status, td.tour_departure_id, i.quantity, i.price_snapshot, b.hold_expires_at, b.total,
-                fd.flight_offer_id
+                fd.flight_offer_id, b.payment_due_at
             FROM bookings b
             JOIN booking_items i ON i.booking_id = b.id
             LEFT JOIN tour_booking_details td ON td.booking_item_id = i.id
@@ -370,6 +370,15 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
             """);
         command.Parameters.AddWithValue("@id", bookingId);
         return await command.ReadSingleAsync(ReadLockedItem, ct);
+    }
+
+    /// <summary>Sets (or clears) the partner payment deadline; the caller already locked the booking row.</summary>
+    public async Task SetPaymentDueAsync(ulong bookingId, DateTime? dueUtc, CancellationToken ct)
+    {
+        await using var command = Command("UPDATE bookings SET payment_due_at = @due WHERE id = @id");
+        command.Parameters.AddWithValue("@due", dueUtc);
+        command.Parameters.AddWithValue("@id", bookingId);
+        await command.ExecuteNonQueryAsync(ct);
     }
 
     /// <summary>Compare-and-set on the item status; false means another request changed it first.</summary>
@@ -549,7 +558,7 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
             r.GetInt32("quantity"), snapshot?.StartDate, snapshot?.EndDate,
             r.GetNullableUtcDateTime("hold_expires_at"), r.GetDecimal("total"),
             r.IsDBNull(r.GetOrdinal("flight_offer_id")) ? null : r.GetUInt64("flight_offer_id"),
-            snapshot?.NonRefundable ?? false);
+            snapshot?.NonRefundable ?? false, r.GetNullableUtcDateTime("payment_due_at"));
     }
 }
 
