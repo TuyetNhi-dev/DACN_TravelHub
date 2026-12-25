@@ -232,3 +232,12 @@
   .assistant-fab, .contact-toggle, .contact-link, .assistant-chips-list button, .assistant-chevron { transition: none; }
   .assistant-fab:hover, .contact-toggle:hover, .contact-link:hover { transform: none; }
 }
+
+/* ---------- Phones: the floating buttons covered form fields and links at the right edge ---------- */
+@media (max-width: 640px) {
+  .contact-dock { right: max(12px, env(safe-area-inset-right)); gap: 10px; }
+  .assistant-fab, .contact-toggle, .contact-link { width: 48px; height: 48px; }
+  /* Sign-in pages are one card the width of the screen, and the keyboard needs the room while typing. */
+  body:has(.auth-card) .contact-dock,
+  body:has(:is(input, textarea, select):focus) .contact-dock { display: none; }
+}

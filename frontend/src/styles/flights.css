@@ -201,3 +201,8 @@
 .fd-pill.is-pending { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
 .fd-pill.is-low { background: var(--sun-soft); color: var(--sun-ink); }
 .fd-shortage { margin: 0; font-size: max(12px, var(--text-min)); color: var(--accent-warm); font-weight: 600; }
+/* Phones: three tabs do not fit at full padding; keep each label on one line and let the row scroll. */
+@media (max-width: 640px) {
+  .fd-tabs { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .fd-tab { flex: 1 0 auto; justify-content: center; padding-inline: 12px; white-space: nowrap; }
+}
