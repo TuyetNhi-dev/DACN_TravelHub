@@ -34,8 +34,12 @@ public static class DepartureRules
         errors.AddIf(input.ChildPrice > input.AdultPrice, "childPrice", "Giá trẻ em không cao hơn giá người lớn.");
         AddPrice(input.InfantPrice, required: false, "infantPrice", errors);
         errors.AddIf(input.InfantPrice > input.AdultPrice, "infantPrice", "Giá em bé không cao hơn giá người lớn.");
+        var closeDays = input.SalesCloseDays ?? DepartureSales.DefaultCloseDays;
+        errors.AddIf(closeDays is < DepartureSales.MinCloseDays or > DepartureSales.MaxCloseDays, "salesCloseDays",
+            $"Hạn chót nhận khách từ {DepartureSales.MinCloseDays} đến {DepartureSales.MaxCloseDays} ngày trước "
+            + "khởi hành.");
         return new ValidDepartureTerms(location, branch, capacity, minGuests, input.AdultPrice ?? 0, input.ChildPrice,
-            input.InfantPrice, input.IsNonRefundable);
+            input.InfantPrice, input.IsNonRefundable, closeDays);
     }
 
     /// <summary>One line of text up to 255 characters, and a time written "HH:mm"; empty values clear them.</summary>

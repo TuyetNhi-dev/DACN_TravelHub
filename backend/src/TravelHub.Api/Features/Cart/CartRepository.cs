@@ -10,7 +10,7 @@ public sealed class CartRepository(MySqlConnectionFactory connections)
         SELECT d.id AS departure_id, t.id AS tour_id, t.code, t.title, t.status AS tour_status,
             destination.name AS destination, cover.image_url, cover.alt_text, origin.name AS departure_from,
             d.departure_date, d.return_date, d.capacity, d.reserved_seats, d.adult_price, d.child_price, d.status,
-            d.infant_price
+            d.infant_price, d.sales_close_days
         FROM tour_departures d
         JOIN tours t ON t.id = d.tour_id
         JOIN locations destination ON destination.id = t.destination_id
@@ -125,5 +125,6 @@ public sealed class CartRepository(MySqlConnectionFactory connections)
         reader.GetDecimal("adult_price"),
         reader.GetNullableDecimal("child_price"),
         reader.GetString("status"),
-        reader.GetNullableDecimal("infant_price"));
+        reader.GetNullableDecimal("infant_price"),
+        reader.GetInt32("sales_close_days"));
 }

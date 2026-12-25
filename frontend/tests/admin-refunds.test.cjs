@@ -6,7 +6,8 @@ const { loadTs, plain } = require('./load-ts.cjs');
 const forms = loadTs('src/lib/admin/forms.ts');
 const format = loadTs('src/lib/format.ts');
 const refunds = loadTs('src/lib/admin/refunds.ts', { '@/lib/admin/forms': forms, '@/lib/format': format });
-const departures = loadTs('src/lib/admin/departures.ts', { '@/lib/admin/forms': forms, '@/lib/format': format });
+const departures = loadTs('src/lib/admin/departures.ts', { '@/lib/admin/forms': forms,
+  '@/lib/tours/sellable': loadTs('src/lib/tours/sellable.ts'), '@/lib/format': format });
 const dashboard = loadTs('src/lib/admin/dashboard.ts');
 
 test('"Đã hoàn" needs the VNPAY refund code, "Hoàn thất bại" the reason', () => {

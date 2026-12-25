@@ -163,6 +163,11 @@ export function bookableCounts(counts: TravelerCounts): TravelerCounts {
 }
 
 
+/** "Nhận khách đến hết ngày dd/MM/yyyy" (DepartureSales.LastBookingDate on the server); null when not on sale. */
+export function lastBookingText(departure: Pick<TourDeparture, "lastBookingDate">): string | null {
+  return departure.lastBookingDate ? `Nhận khách đến hết ngày ${formatDate(departure.lastBookingDate)}` : null;
+}
+
 /**
  * Whether the trip is sure to run: guaranteed → said so; open with a minimum above one → the minimum; otherwise
  * nothing (a minimum of 1 says nothing, and closed or past departures are not on sale).

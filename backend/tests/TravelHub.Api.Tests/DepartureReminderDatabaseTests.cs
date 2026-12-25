@@ -26,8 +26,18 @@ public sealed class DepartureReminderDatabaseTests
         var (customerId, _) = await FixturesAsync(connections);
         var departureId = await DueDepartureAsync(connections);
         var (repository, bookings, _) = Services(connections);
-        var booking = await bookings.CreateTourAsync(customerId, new CreateTourBookingRequest(departureId, 1, 0,
-            [new PassengerInput("Khách Thử Nhắc Lịch", PassengerType.Adult, null)]), CancellationToken.None);
+        // The departure leaves within 2 days, past the default sales cut-off: open its sales for the booking.
+        var closeDays = await SetSalesCloseDaysAsync(connections, departureId, 0);
+        BookingDetailDto booking;
+        try
+        {
+            booking = await bookings.CreateTourAsync(customerId, new CreateTourBookingRequest(departureId, 1, 0,
+                [new PassengerInput("Khách Thử Nhắc Lịch", PassengerType.Adult, null)]), CancellationToken.None);
+        }
+        finally
+        {
+            await SetSalesCloseDaysAsync(connections, departureId, closeDays);
+        }
         var alreadyDue = await UnmarkedDueItemsAsync(connections);
         try
         {

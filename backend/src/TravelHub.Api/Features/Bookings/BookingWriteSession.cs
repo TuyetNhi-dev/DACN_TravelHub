@@ -4,6 +4,8 @@ using MySqlConnector;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Audit;
 
+using TravelHub.Api.Features.Tours;
+
 namespace TravelHub.Api.Features.Bookings;
 
 /// <summary>
@@ -21,9 +23,9 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     {
         // Single conditional UPDATE: the row lock makes concurrent bookings unable to oversell. A hidden tour
         // (not published) keeps its departures but takes no new orders, as its page is gone too.
-        await using var command = Command("""
+        await using var command = Command($"""
             UPDATE tour_departures d SET d.reserved_seats = d.reserved_seats + @seats
-            WHERE d.id = @id AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
+            WHERE d.id = @id AND {DepartureSales.OnSaleSql}
                 AND d.reserved_seats + @seats <= d.capacity
                 AND EXISTS (SELECT 1 FROM tours t WHERE t.id = d.tour_id AND t.status = 'published')
             """);
@@ -91,13 +93,14 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     {
         // Departures of a hidden tour read as missing, like the tour page (404).
         await using var command = Command("""
-            SELECT d.status, d.departure_date, d.capacity, d.reserved_seats
+            SELECT d.status, d.departure_date, d.capacity, d.reserved_seats, d.sales_close_days
             FROM tour_departures d JOIN tours t ON t.id = d.tour_id
             WHERE d.id = @id AND t.status = 'published'
             """);
         command.Parameters.AddWithValue("@id", departureId);
         return await command.ReadSingleAsync(r => new DepartureState(r.GetString("status"),
-            r.GetDateOnly("departure_date"), r.GetInt32("capacity"), r.GetInt32("reserved_seats")), ct);
+            r.GetDateOnly("departure_date"), r.GetInt32("capacity"), r.GetInt32("reserved_seats"),
+            r.GetInt32("sales_close_days")), ct);
     }
 
     public async Task<TourPricingRow> GetTourPricingAsync(ulong departureId, CancellationToken ct)

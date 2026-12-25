@@ -86,6 +86,26 @@ public static class LocalTestDatabase
             Convert.ToString(reader.GetValue(1), CultureInfo.InvariantCulture)!);
     }
 
+    /// <summary>
+    /// Sets the departure's sales cut-off (migration 026) and returns the old value to restore. Tests that book a
+    /// departure leaving within the default 2 days use 0, the old "until the day before" rule.
+    /// </summary>
+    public static async Task<int> SetSalesCloseDaysAsync(MySqlConnectionFactory connections, string departureId,
+        int days)
+    {
+        await using var connection = await connections.OpenAsync(CancellationToken.None);
+        await using var read = new MySqlCommand("SELECT sales_close_days FROM tour_departures WHERE id = @id",
+            connection);
+        read.Parameters.AddWithValue("@id", departureId);
+        var old = Convert.ToInt32(await read.ExecuteScalarAsync());
+        await using var write = new MySqlCommand("UPDATE tour_departures SET sales_close_days = @days WHERE id = @id",
+            connection);
+        write.Parameters.AddWithValue("@days", days);
+        write.Parameters.AddWithValue("@id", departureId);
+        await write.ExecuteNonQueryAsync();
+        return old;
+    }
+
     public static async Task<long> CountAsync(MySqlConnectionFactory connections, string sql, string bookingId)
     {
         await using var connection = await connections.OpenAsync(CancellationToken.None);

@@ -6,7 +6,7 @@ namespace TravelHub.Api.Features.Tours;
 
 public sealed class TourRepository(MySqlConnectionFactory connections)
 {
-    private const string SummarySelect = """
+    private const string SummarySelect = $"""
         SELECT t.id, t.code, t.title, destination.name AS destination,
             (SELECT GROUP_CONCAT(DISTINCT l.name ORDER BY l.name SEPARATOR ', ')
              FROM tour_departures d JOIN locations l ON l.id = d.departure_location_id
@@ -18,14 +18,13 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             t.base_price, t.description,
             (SELECT GROUP_CONCAT(d.departure_date ORDER BY d.departure_date SEPARATOR ',')
              FROM tour_departures d
-             WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
+             WHERE d.tour_id = t.id AND {DepartureSales.OnSaleSql}
                AND d.reserved_seats < d.capacity) AS upcoming_dates,
             (SELECT GROUP_CONCAT(DISTINCT r.code ORDER BY r.code SEPARATOR ',')
              FROM tour_departures d
              JOIN branches b ON b.id = d.operating_branch_id
              JOIN regions r ON r.id = b.region_id
-             WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed')
-                 AND d.departure_date > @today) AS departure_regions
+             WHERE d.tour_id = t.id AND {DepartureSales.OnSaleSql}) AS departure_regions
         FROM tours t
         JOIN locations destination ON destination.id = t.destination_id
         WHERE t.status = 'published'
@@ -79,11 +78,11 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand { Connection = connection };
-        var sql = new StringBuilder("""
+        var sql = new StringBuilder($"""
             SELECT d.departure_date, COUNT(DISTINCT t.id) AS tour_count
             FROM tours t JOIN locations destination ON destination.id = t.destination_id
             JOIN tour_departures d ON d.tour_id = t.id
-            WHERE t.status = 'published' AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
+            WHERE t.status = 'published' AND {DepartureSales.OnSaleSql}
               AND d.reserved_seats < d.capacity AND d.departure_date >= @from AND d.departure_date < @until
             """);
         TourSearchSql.AppendFilters(sql, command, search);
@@ -252,14 +251,14 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand { Connection = connection };
-        var sql = new StringBuilder("""
+        var sql = new StringBuilder($"""
             SELECT d.tour_id, d.id, d.departure_date, l.name AS city, d.capacity - d.reserved_seats AS seats_left,
                 t.duration_days, d.adult_price, d.child_price, d.infant_price
             FROM tour_departures d
             JOIN tours t ON t.id = d.tour_id
             JOIN locations destination ON destination.id = t.destination_id
             JOIN locations l ON l.id = d.departure_location_id
-            WHERE t.status = 'published' AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
+            WHERE t.status = 'published' AND {DepartureSales.OnSaleSql}
               AND d.capacity - d.reserved_seats >= @seats
             """);
         SqlFilter.AddIfPresent(sql, command, TourSearchSql.TextMatch, "@text",
@@ -284,10 +283,10 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand { Connection = connection };
         var names = tourIds.Select((_, i) => "@tour" + i).ToList();
-        command.CommandText = """
+        command.CommandText = $"""
             SELECT d.tour_id, d.departure_date, d.capacity - d.reserved_seats AS seats_left
             FROM tour_departures d
-            WHERE d.status IN ('open', 'guaranteed') AND d.departure_date > @today AND d.reserved_seats < d.capacity
+            WHERE {DepartureSales.OnSaleSql} AND d.reserved_seats < d.capacity
             """ + " AND d.tour_id IN (" + string.Join(", ", names) + ") ORDER BY d.departure_date, d.id";
         for (var i = 0; i < tourIds.Count; i++) command.Parameters.AddWithValue(names[i], tourIds[i]);
         command.Parameters.AddWithValue("@today", today);
@@ -303,7 +302,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         await using var command = new MySqlCommand("""
             SELECT d.id, l.name AS departure_from, l.latitude, l.longitude, d.departure_date, d.return_date,
                 d.capacity, d.reserved_seats, d.adult_price, d.child_price, d.infant_price, d.is_non_refundable,
-                d.status, d.min_guests
+                d.status, d.min_guests, d.sales_close_days
             FROM tour_departures d JOIN locations l ON l.id = d.departure_location_id
             WHERE d.tour_id = @id AND d.departure_date >= @today AND d.status <> 'cancelled'
             ORDER BY d.departure_date, d.id
@@ -321,7 +320,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         DateOnly today, DateOnly until, int limit, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
-        await using var command = new MySqlCommand("""
+        await using var command = new MySqlCommand($"""
             SELECT d.id AS departure_id, t.id AS tour_id, t.code, t.title, destination.name AS destination,
                 origin.name AS departure_from, d.departure_date, t.duration_days, t.duration_nights,
                 d.capacity, d.reserved_seats, d.adult_price
@@ -329,8 +328,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             JOIN tours t ON t.id = d.tour_id
             JOIN locations destination ON destination.id = t.destination_id
             JOIN locations origin ON origin.id = d.departure_location_id
-            WHERE t.status = 'published' AND d.status IN ('open', 'guaranteed')
-              AND d.departure_date > @today AND d.departure_date <= @until
+            WHERE t.status = 'published' AND {DepartureSales.OnSaleSql} AND d.departure_date <= @until
               AND d.reserved_seats < d.capacity
             ORDER BY d.departure_date, d.id
             LIMIT @limit
@@ -386,7 +384,8 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         reader.GetBoolean("is_non_refundable"),
         MapPointDto.From(reader.GetString("departure_from"), reader.GetNullableDecimal("latitude"),
             reader.GetNullableDecimal("longitude")),
-        reader.GetInt32("min_guests"));
+        reader.GetInt32("min_guests"),
+        reader.GetInt32("sales_close_days"));
 
     /// <summary>The tour's destination with its coordinates; null when the tour has none set.</summary>
     public async Task<MapPointDto?> FindDestinationPointAsync(ulong tourId, CancellationToken ct)

@@ -1,6 +1,7 @@
 /** Pure rules of the admin departure screens. Limits mirror DepartureRules; the server checks them again. */
 import { CHECKED, toTerms, type TermsForm } from "@/lib/admin/forms";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { DEFAULT_SALES_CLOSE_DAYS } from "@/lib/tours/sellable";
 import type {
   AdminDeparture, AdminTourDetail, BulkResult, DepartureStatus, DepartureTerms, Manifest,
 } from "@/types/admin-catalog";
@@ -64,7 +65,7 @@ export function newTermsForm(tour: AdminTourDetail): TermsForm {
   return {
     departureLocationId: "", operatingBranchId: tour.branchId, capacity: DEFAULT_CAPACITY,
     minGuests: DEFAULT_MIN_GUESTS, adultPrice: String(tour.basePrice), childPrice: "", infantPrice: "",
-    isNonRefundable: "",
+    isNonRefundable: "", salesCloseDays: String(DEFAULT_SALES_CLOSE_DAYS),
   };
 }
 
@@ -76,6 +77,7 @@ export function termsFormFrom(departure: AdminDeparture): TermsForm {
     childPrice: departure.childPrice === null ? "" : String(departure.childPrice),
     infantPrice: departure.infantPrice === null ? "" : String(departure.infantPrice),
     isNonRefundable: departure.isNonRefundable ? CHECKED : "",
+    salesCloseDays: String(departure.salesCloseDays ?? DEFAULT_SALES_CLOSE_DAYS),
   };
 }
 
@@ -85,7 +87,7 @@ export function toUpdateTerms(form: TermsForm): Omit<DepartureTerms, "departureL
   return {
     operatingBranchId: terms.operatingBranchId, capacity: terms.capacity, minGuests: terms.minGuests,
     adultPrice: terms.adultPrice, childPrice: terms.childPrice, infantPrice: terms.infantPrice,
-    isNonRefundable: terms.isNonRefundable,
+    isNonRefundable: terms.isNonRefundable, salesCloseDays: terms.salesCloseDays,
   };
 }
 

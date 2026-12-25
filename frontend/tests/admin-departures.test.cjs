@@ -5,13 +5,16 @@ const { loadTs, plain } = require('./load-ts.cjs');
 
 const format = loadTs('src/lib/format.ts');
 const forms = loadTs('src/lib/admin/forms.ts');
-const lib = loadTs('src/lib/admin/departures.ts', { '@/lib/admin/forms': forms, '@/lib/format': format });
+const sellable = loadTs('src/lib/tours/sellable.ts');
+const lib = loadTs('src/lib/admin/departures.ts', {
+  '@/lib/admin/forms': forms, '@/lib/format': format, '@/lib/tours/sellable': sellable,
+});
 
 const departure = (changes = {}) => ({
   id: '11', tourId: '5', tourCode: 'SH-MB-003', tourTitle: 'Hạ Long', branchId: '1', branchName: 'Hà Nội',
   departureLocationId: '8', departureFrom: 'Hà Nội', departureDate: '2026-12-05', returnDate: '2026-12-06',
   capacity: 20, reservedSeats: 4, minGuests: 6, adultPrice: 4590000, childPrice: null, infantPrice: null,
-  isNonRefundable: false, status: 'open', canEdit: true,
+  isNonRefundable: false, status: 'open', canEdit: true, salesCloseDays: 2,
   ...changes,
 });
 
@@ -63,8 +66,9 @@ test('edit form round-trips a departure and the update leaves out the departure 
   assert.equal(form.infantPrice, '');
   assert.deepEqual(plain(lib.toUpdateTerms({ ...form, capacity: '25', childPrice: '3.440.000' })), {
     operatingBranchId: '1', capacity: 25, minGuests: 6, adultPrice: 4590000, childPrice: 3440000,
-    infantPrice: null, isNonRefundable: false,
+    infantPrice: null, isNonRefundable: false, salesCloseDays: 2,
   });
+  assert.equal(lib.toUpdateTerms({ ...form, salesCloseDays: '5' }).salesCloseDays, 5);
   // The "giá ưu đãi" checkbox survives the round trip.
   assert.equal(lib.toUpdateTerms(lib.termsFormFrom(departure({ isNonRefundable: true }))).isNonRefundable, true);
   // An empty infant price means "no infants", never 0; a typed 0 is a real free fare.
@@ -76,6 +80,8 @@ test('a new departure starts from the tour branch and base price', () => {
   assert.equal(form.operatingBranchId, '3');
   assert.equal(form.adultPrice, '2390000');
   assert.equal(form.departureLocationId, '');
+  // Sales close 2 days before departure unless staff change it (migration 026).
+  assert.equal(form.salesCloseDays, '2');
 });
 
 test('manifest summary counts guests and explains seats held outside the listed orders', () => {

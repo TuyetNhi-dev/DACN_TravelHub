@@ -16,7 +16,7 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         SELECT d.id, d.tour_id, t.code AS tour_code, t.title AS tour_title, d.operating_branch_id,
             b.name AS branch_name, d.departure_location_id, l.name AS departure_from, d.departure_date, d.return_date,
             d.capacity, d.reserved_seats, d.min_guests, d.adult_price, d.child_price, d.status, d.cancel_reason,
-            d.infant_price, d.is_non_refundable, d.meeting_point, d.meeting_time,
+            d.infant_price, d.is_non_refundable, d.meeting_point, d.meeting_time, d.sales_close_days,
             (SELECT COUNT(*) FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
              WHERE td.tour_departure_id = d.id AND i.status NOT IN ('cancelled', 'failed')) AS active_bookings,
             (SELECT COUNT(*) FROM tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id
@@ -78,15 +78,16 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
                 await tx.ExecuteAsync("""
                     INSERT INTO tour_departures (tour_id, operating_branch_id, departure_location_id, departure_date,
                         return_date, capacity, min_guests, adult_price, child_price, infant_price, is_non_refundable,
-                        status, meeting_point, meeting_time)
+                        status, meeting_point, meeting_time, sales_close_days)
                     VALUES (@tour, @branch, @location, @date, @return, @capacity, @min, @adult, @child, @infant,
-                        @nonRefundable, 'open', @meetingPoint, @meetingTime)
+                        @nonRefundable, 'open', @meetingPoint, @meetingTime, @closeDays)
                     """, ct, ("@tour", tourId), ("@branch", terms.OperatingBranchId),
                     ("@location", terms.DepartureLocationId), ("@date", date),
                     ("@return", DepartureRules.ReturnDate(date, durationDays)), ("@capacity", terms.Capacity),
                     ("@min", terms.MinGuests), ("@adult", terms.AdultPrice), ("@child", terms.ChildPrice),
                     ("@infant", terms.InfantPrice), ("@nonRefundable", terms.IsNonRefundable),
-                    ("@meetingPoint", meeting.Point), ("@meetingTime", meeting.Time?.ToTimeSpan()));
+                    ("@meetingPoint", meeting.Point), ("@meetingTime", meeting.Time?.ToTimeSpan()),
+                    ("@closeDays", terms.SalesCloseDays));
             }
             if (free.Count > 0) await AuditLogWriter.WriteAsync(tx.Connection, tx.Inner, audit(free.Count), ct);
             return (IReadOnlyList<DateOnly>)dates.Where(taken.Contains).ToList();
@@ -100,12 +101,14 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
             var rows = await tx.ExecuteAsync("""
                 UPDATE tour_departures SET operating_branch_id = @branch, capacity = @capacity, min_guests = @min,
                     adult_price = @adult, child_price = @child, infant_price = @infant,
-                    is_non_refundable = @nonRefundable, meeting_point = @meetingPoint, meeting_time = @meetingTime
+                    is_non_refundable = @nonRefundable, meeting_point = @meetingPoint, meeting_time = @meetingTime,
+                    sales_close_days = @closeDays
                 WHERE id = @id AND reserved_seats <= @capacity AND status IN ('open', 'closed', 'guaranteed')
                 """, ct, ("@branch", terms.OperatingBranchId), ("@capacity", terms.Capacity),
                 ("@min", terms.MinGuests), ("@adult", terms.AdultPrice), ("@child", terms.ChildPrice),
                 ("@infant", terms.InfantPrice), ("@nonRefundable", terms.IsNonRefundable),
-                ("@meetingPoint", meeting.Point), ("@meetingTime", meeting.Time?.ToTimeSpan()), ("@id", id));
+                ("@meetingPoint", meeting.Point), ("@meetingTime", meeting.Time?.ToTimeSpan()), ("@id", id),
+                ("@closeDays", terms.SalesCloseDays));
             if (rows > 0) await AuditLogWriter.WriteAsync(tx.Connection, tx.Inner, audit, ct);
             return rows > 0;
         }, ct);
@@ -163,7 +166,7 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         r.GetNullableDecimal("child_price"), r.GetString("status"), false, r.GetInt32("active_bookings"),
         r.GetNullableString("cancel_reason"), r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable"),
         r.GetInt32("paid_bookings"), r.GetDecimal("paid_total"), r.GetNullableString("meeting_point"),
-        MeetingTimeText(r), Convert.ToInt32(r.GetDecimal("paid_guests"))),
+        MeetingTimeText(r), Convert.ToInt32(r.GetDecimal("paid_guests")), r.GetInt32("sales_close_days")),
         r.GetUInt64("operating_branch_id"));
 
     /// <summary>TIME column as "HH:mm"; null when no time is set.</summary>

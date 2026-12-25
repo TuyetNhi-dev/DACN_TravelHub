@@ -84,6 +84,8 @@ export interface TourDeparture {
   departurePoint: MapPoint | null;
   /** Guests needed for the trip to run (0 from an older API). */
   minGuests: number;
+  /** Last day customers can book (sales close sales_close_days before departure); null when not on sale. */
+  lastBookingDate?: string | null;
 }
 
 /** A public place (city or landmark) on the tour map. */

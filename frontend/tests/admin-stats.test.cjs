@@ -6,7 +6,9 @@ const { loadTs, plain } = require('./load-ts.cjs');
 const dashboard = loadTs('src/lib/admin/dashboard.ts');
 const stats = loadTs('src/lib/admin/stats.ts', { '@/lib/admin/dashboard': dashboard });
 const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError: Error } });
-const adminDecode = loadTs('src/lib/admin/decode.ts', { '@/lib/decode': decode });
+const adminDecode = loadTs('src/lib/admin/decode.ts', {
+  '@/lib/decode': decode, '@/lib/tours/sellable': loadTs('src/lib/tours/sellable.ts'),
+});
 const statsDecode = loadTs('src/lib/admin/stats-decode.ts', { '@/lib/decode': decode,
   '@/lib/admin/decode': adminDecode });
 const nav = loadTs('src/lib/admin/nav.ts');

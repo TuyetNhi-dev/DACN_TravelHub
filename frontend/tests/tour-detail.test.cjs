@@ -83,3 +83,16 @@ test('map points: decoded when sent, null when missing, a contract error when ha
   assert.equal((await service(async () => ({ data: detail() })).getTour('1')).destinationPoint, null);
   await assert.rejects(service(async () => ({ data: detail({ destinationPoint: { name: 'Hội An' } }) })).getTour('1'));
 });
+
+test('a departure on sale carries its last booking day; one off sale has none', async () => {
+  const row = {
+    id: '9', departureFrom: 'Hà Nội', departureDate: '2027-01-10', returnDate: '2027-01-12', capacity: 20,
+    availableSeats: 5, adultPrice: 1, childPrice: null, infantPrice: null, isNonRefundable: false, status: 'open',
+    isBookable: true, departurePoint: null, minGuests: 1,
+  };
+  const value = await service(async () => ({
+    data: detail({ departures: [{ ...row, lastBookingDate: '2027-01-07' }, { ...row, id: '10', isBookable: false }] }),
+  })).getTour('1');
+  assert.equal(value.departures[0].lastBookingDate, '2027-01-07');
+  assert.equal(value.departures[1].lastBookingDate, null);
+});

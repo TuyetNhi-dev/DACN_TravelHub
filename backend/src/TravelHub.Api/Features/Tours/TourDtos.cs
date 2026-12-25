@@ -61,7 +61,9 @@ public sealed record TourDepartureDto(
     /// <summary>Where this departure leaves from, for the route map; null without coordinates.</summary>
     MapPointDto? DeparturePoint = null,
     /// <summary>Guests needed for the trip to run (tour_departures.min_guests); the page shows it while open.</summary>
-    int MinGuests = 0);
+    int MinGuests = 0,
+    /// <summary>"Nhận khách đến hết ngày …" (DepartureSales.LastBookingDate); null when not on sale.</summary>
+    DateOnly? LastBookingDate = null);
 
 /// <summary>
 /// One bookable departure leaving soon (home "Sắp khởi hành"). Seats and price are this departure's own values
@@ -133,7 +135,8 @@ public sealed record TourDepartureRow(
     decimal? InfantPrice = null,
     bool IsNonRefundable = false,
     MapPointDto? DeparturePoint = null,
-    int MinGuests = 0);
+    int MinGuests = 0,
+    int SalesCloseDays = DepartureSales.DefaultCloseDays);
 
 /// <summary>tour_departures.status (migration 015): the one list for the catalogue, bookings and admin.</summary>
 public static class DepartureStatus

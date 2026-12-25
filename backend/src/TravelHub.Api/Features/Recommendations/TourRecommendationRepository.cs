@@ -1,6 +1,8 @@
 using MySqlConnector;
 using TravelHub.Api.Data;
 
+using TravelHub.Api.Features.Tours;
+
 namespace TravelHub.Api.Features.Recommendations;
 
 /// <summary>Reads what TourRecommendationRules compares; the catalogue is small (about 130 tours).</summary>
@@ -24,11 +26,11 @@ public sealed class TourRecommendationRepository(MySqlConnectionFactory connecti
         """;
 
     // Same bookable rule as TourService.IsBookable: open, after today, seats left.
-    private const string DeparturesSql = """
+    private const string DeparturesSql = $"""
         SELECT d.tour_id, d.departure_date, d.departure_location_id, l.name AS city
         FROM tour_departures d
         JOIN locations l ON l.id = d.departure_location_id
-        WHERE d.status IN ('open', 'guaranteed') AND d.departure_date > @today AND d.reserved_seats < d.capacity
+        WHERE {DepartureSales.OnSaleSql} AND d.reserved_seats < d.capacity
         ORDER BY d.departure_date, d.id
         """;
 

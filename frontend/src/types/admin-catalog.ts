@@ -96,6 +96,8 @@ export interface AdminDeparture {
   infantPrice: number | null;
   /** Promotional departure: customers may cancel but get no refund. */
   isNonRefundable: boolean;
+  /** Days before departure when sales close (migration 026). */
+  salesCloseDays: number;
   status: DepartureStatus;
   canEdit: boolean;
   /** Orders still holding seats; shown before a cancellation. */
@@ -126,6 +128,8 @@ export interface DepartureTerms {
   childPrice: number | null;
   infantPrice: number | null;
   isNonRefundable: boolean;
+  /** Days before departure when sales close (0–30, default 2). */
+  salesCloseDays: number;
 }
 
 export interface BulkResult {

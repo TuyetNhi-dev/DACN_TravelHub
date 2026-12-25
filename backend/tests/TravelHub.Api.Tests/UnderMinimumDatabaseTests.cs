@@ -28,8 +28,10 @@ public sealed class UnderMinimumDatabaseTests
         var own = new ScopeSet(false, new HashSet<ulong> { departure.Branch });
         var other = new ScopeSet(false, new HashSet<ulong> { departure.Branch == 1 ? 2UL : 1UL });
         BookingDetailDto? hold = null;
+        int? closeDays = null;
         try
         {
+            closeDays = await SetSalesCloseDaysAsync(connections, departure.Id, 0);
             await SetAsync(connections, departure.Id, departure.Confirmed + 1, "open");
             // An unpaid hold takes a seat but is not a confirmed guest: still under the minimum.
             hold = await bookings.CreateTourAsync(customerId, new CreateTourBookingRequest(departure.Id, 1, 0,
@@ -53,6 +55,7 @@ public sealed class UnderMinimumDatabaseTests
         {
             if (hold is not null) await DeleteBookingAsync(connections, hold.Id, departure.Id, seats: 1);
             await SetAsync(connections, departure.Id, departure.MinGuests, "open");
+            if (closeDays is { } days) await SetSalesCloseDaysAsync(connections, departure.Id, days);
         }
     }
 

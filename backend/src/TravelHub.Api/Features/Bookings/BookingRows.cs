@@ -1,6 +1,11 @@
 namespace TravelHub.Api.Features.Bookings;
 
-public sealed record DepartureState(string Status, DateOnly DepartureDate, int Capacity, int ReservedSeats);
+public sealed record DepartureState(string Status, DateOnly DepartureDate, int Capacity, int ReservedSeats,
+    int SalesCloseDays = Tours.DepartureSales.DefaultCloseDays)
+{
+    public bool IsOnSale(DateOnly today) =>
+        Tours.DepartureSales.IsOnSale(Status, DepartureDate, SalesCloseDays, today);
+}
 
 public sealed record TourPricingRow(string TourTitle, string TourCode, ulong OperatingBranchId,
     string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate, decimal AdultPrice, decimal? ChildPrice,
