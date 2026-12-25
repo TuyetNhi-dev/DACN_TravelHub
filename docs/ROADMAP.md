@@ -211,7 +211,7 @@ Việc 13–16 (`feat/passenger-notes`, `feat/min-participants`, `feat/departure
 
 ## Sửa nghiệp vụ phân hệ quản trị (26/12/2026)
 
-Mỗi đợt một nhánh, nối tiếp nhau; báo cáo tổng ở [report-biz-1-5.md](report-biz-1-5.md).
+Mỗi đợt một nhánh, nối tiếp nhau; báo cáo tổng ở [report-biz-1-5.md](report-biz-1-5.md). Đợt 6 (snapshot chương trình tour, hủy bớt khách, đổi ngày) mới có kế hoạch: [plan-biz-6.md](plan-biz-6.md).
 
 | Đợt | Nhánh | Nội dung | Trạng thái |
 |---|---|---|---|
