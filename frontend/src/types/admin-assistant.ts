@@ -25,3 +25,19 @@ export interface AdminAssistantLine {
   cards: AdminAssistantCard[];
   usedAi: boolean;
 }
+
+export type BriefingPriority = "high" | "medium" | "low";
+
+/** One task of "Bản tin hôm nay"; found and ranked by server rules, never by the model. */
+export interface AdminBriefingTask {
+  priority: BriefingPriority;
+  title: string;
+  reason: string;
+  card: AdminAssistantCard;
+}
+
+export interface AdminBriefing {
+  summary: string;
+  tasks: AdminBriefingTask[];
+  usedAi: boolean;
+}

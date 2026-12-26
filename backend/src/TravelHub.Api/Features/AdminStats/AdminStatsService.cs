@@ -61,6 +61,11 @@ public sealed class AdminStatsService(AdminAccessService accessService, AdminSta
             new RefundQueueTotalsDto(refundCount, refundAmount), await underMinimum.ListAsync(scope, today, ct));
     }
 
+    /// <summary>The figure cards of the stats page for a scope the caller already narrowed (the assistant tool).
+    /// </summary>
+    public Task<StatsCardsDto> CardsAsync(ScopeSet scope, StatsPeriod period, CancellationToken ct) =>
+        CardsAsync(Filter(scope, null, period), Filter(scope, null, AdminStatsRules.Previous(period)), ct);
+
     private async Task<StatsCardsDto> CardsAsync(StatsFilter current, StatsFilter before, CancellationToken ct)
     {
         var revenueNow = AdminStatsRules.NetRevenue(await repository.CollectedAsync(current, ct),

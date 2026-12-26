@@ -196,3 +196,4 @@ Mọi nhân viên có phạm vi xem chi nhánh điều hành lịch được che
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
 | POST | `/api/admin/assistant/chat` | Nhân viên trở lên, cần header CSRF. `{ message, history }` như trợ lý khách. Trả `{ reply, cards, usedAi }`; `cards` là `{ kind, title, url }` dẫn tới trang quản trị. Chỉ đọc: phạm vi lấy từ phiên, công cụ lọc theo vai trò. Không có Gemini hoặc Gemini lỗi vẫn trả 200 với `usedAi: false` (tổng hợp theo quy tắc). Câu hỏi rỗng/quá 500 ký tự 400, chưa đăng nhập 401, khách hàng 403, quá `Ai:AdminChatsPerMinute` 429. Xem [admin-assistant.md](admin-assistant.md) |
+| GET | `/api/admin/assistant/briefing` | Nhân viên trở lên. "Bản tin hôm nay": `{ summary, tasks, usedAi }`, `tasks` là `{ priority (high/medium/low), title, reason, card }` do quy tắc xếp hạng theo phạm vi của phiên; model (nếu có) chỉ viết `summary`. Không có Gemini vẫn 200. Chưa đăng nhập 401, khách hàng 403, quá giới hạn 429 |

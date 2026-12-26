@@ -41,3 +41,15 @@ test('history sends the last six lines without cards and clips long answers', ()
   assert.equal(history.at(-1).text.length, 1500);
   assert.ok(history.every(item => Object.keys(item).length === 2));
 });
+
+test('the briefing keeps the server order, labels priorities and drops tasks with a foreign link', () => {
+  const task = (priority, title, url) => ({ priority, title, reason: 'Lý do', card: { kind: 'booking', title, url } });
+  const briefing = plain(service.decodeBriefing({ summary: 'Có 2 việc', usedAi: false, tasks: [
+    task('high', 'Gấp', '/admin/bookings/1'), task('low', 'Nhắc', '/admin/departures/2/manifest'),
+    task('high', 'Lừa', 'https://evil.example/'), task('urgent', 'Lạ', '/admin/bookings/3'),
+  ] }));
+  assert.deepEqual(briefing.tasks.map(t => t.title), ['Gấp', 'Nhắc']);
+  assert.equal(briefing.summary, 'Có 2 việc');
+  assert.equal(helpers.PRIORITY_LABELS.high, 'Gấp');
+  assert.equal(helpers.PRIORITY_LABELS.low, 'Nhắc việc');
+});

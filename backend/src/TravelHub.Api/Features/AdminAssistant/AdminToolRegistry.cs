@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Assistant;
 
@@ -35,9 +36,30 @@ public sealed class AdminToolRegistry(IEnumerable<IAdminTool> tools, ILogger<Adm
             return new AdminToolCallResult(AssistantToolbox.Error("Công cụ này không có hoặc bạn không có quyền dùng."),
                 null);
         }
-        var output = await tool.ExecuteAsync(access, DeclaredOnly(call.Arguments, tool.Parameters), ct);
-        return new AdminToolCallResult(output.Data, output);
+        try
+        {
+            var output = await tool.ExecuteAsync(access, DeclaredOnly(call.Arguments, tool.Parameters), ct);
+            return new AdminToolCallResult(output.Data, output);
+        }
+        catch (ApiException refused)
+        {
+            // A bad code or an order outside the scope: the model reads why and tells the user, the turn goes on.
+            return new AdminToolCallResult(AssistantToolbox.Error(refused.Message), null);
+        }
     }
+
+    /// <summary>Every briefing tool of the role, run with no arguments (the rule-based answer and the briefing).
+    /// </summary>
+    public async Task<IReadOnlyList<(string Name, AdminToolResult Output)>> RunBriefingAsync(AdminAccess access,
+        CancellationToken ct)
+    {
+        var outputs = new List<(string, AdminToolResult)>();
+        foreach (var tool in For(access).Where(t => t.InBriefing))
+            outputs.Add((tool.Name, await tool.ExecuteAsync(access, NoArguments, ct)));
+        return outputs;
+    }
+
+    private static readonly JsonElement NoArguments = JsonSerializer.SerializeToElement(new { });
 
     /// <summary>Keeps only the properties the schema declares; anything else the model sent is ignored.</summary>
     public static JsonElement DeclaredOnly(JsonElement arguments, JsonElement schema)

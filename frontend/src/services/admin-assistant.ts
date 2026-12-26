@@ -1,8 +1,10 @@
-import { apiPost } from "@/lib/api-client";
-import { bool, itemEnvelope, list, str, type Row } from "@/lib/decode";
-import { CARD_LABELS, isAdminLink } from "@/lib/admin/assistant";
+import { apiGet, apiPost } from "@/lib/api-client";
+import { bool, invalid, isRecord, itemEnvelope, list, str, type Row } from "@/lib/decode";
+import { CARD_LABELS, PRIORITY_LABELS, isAdminLink } from "@/lib/admin/assistant";
 import type { AssistantHistoryItem } from "@/types/assistant";
-import type { AdminAssistantCard, AdminAssistantReply, AdminCardKind } from "@/types/admin-assistant";
+import type {
+  AdminAssistantCard, AdminAssistantReply, AdminBriefing, AdminBriefingTask, AdminCardKind, BriefingPriority,
+} from "@/types/admin-assistant";
 
 const RESOURCE = "trợ lý vận hành";
 
@@ -11,8 +13,13 @@ function decodeCard(row: Row): AdminAssistantCard {
     url: str(row, "url", RESOURCE) };
 }
 
+/** Only known kinds that open an admin page are kept: a card never links out of the back office. */
+function safeCard(card: AdminAssistantCard): boolean {
+  return card.kind in CARD_LABELS && isAdminLink(card.url);
+}
+
 export function decodeAdminReply(row: Row): AdminAssistantReply {
-  const cards = list(row.cards, decodeCard, RESOURCE).filter(card => card.kind in CARD_LABELS && isAdminLink(card.url));
+  const cards = list(row.cards, decodeCard, RESOURCE).filter(safeCard);
   return { reply: str(row, "reply", RESOURCE), cards, usedAi: bool(row, "usedAi", RESOURCE) };
 }
 
@@ -21,4 +28,20 @@ export async function askAdminAssistant(message: string, history: AssistantHisto
   signal?: AbortSignal): Promise<AdminAssistantReply> {
   return itemEnvelope(await apiPost("/api/admin/assistant/chat", { message, history }, signal), decodeAdminReply,
     RESOURCE);
+}
+
+function decodeTask(row: Row): AdminBriefingTask {
+  return { priority: str(row, "priority", RESOURCE) as BriefingPriority, title: str(row, "title", RESOURCE),
+    reason: str(row, "reason", RESOURCE), card: isRecord(row.card) ? decodeCard(row.card) : invalid(RESOURCE) };
+}
+
+export function decodeBriefing(row: Row): AdminBriefing {
+  const tasks = list(row.tasks, decodeTask, RESOURCE)
+    .filter(task => task.priority in PRIORITY_LABELS && safeCard(task.card));
+  return { summary: str(row, "summary", RESOURCE), tasks, usedAi: bool(row, "usedAi", RESOURCE) };
+}
+
+/** "Bản tin hôm nay": whole scope of the session, ranked by server rules. */
+export async function getAdminBriefing(signal?: AbortSignal): Promise<AdminBriefing> {
+  return itemEnvelope(await apiGet("/api/admin/assistant/briefing", signal), decodeBriefing, RESOURCE);
 }

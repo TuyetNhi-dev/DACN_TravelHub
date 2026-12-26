@@ -40,6 +40,23 @@ Thẻ (`cards`) do server dựng từ kết quả công cụ, loại `booking`, 
 
 ## Công cụ
 
-| Công cụ | Vai trò tối thiểu | Nội dung |
-|---|---|---|
-| (phần 1–3 bổ sung) | | |
+Công cụ của quản lý dùng phạm vi **quản lý** (`AdminAccess.Manage`, như trang Thống kê); công cụ của nhân viên dùng
+phạm vi **xem** (`AdminAccess.View`, như danh sách đơn). Công cụ có dấu ✓ ở cột "Bản tin" chạy không tham số cho
+"Bản tin hôm nay" và cho câu trả lời dự phòng.
+
+| Công cụ | Vai trò tối thiểu | Bản tin | Nội dung |
+|---|---|---|---|
+| `booking_lookup(code)` | Nhân viên | | Một đơn theo mã: trạng thái, hạn giữ chỗ/hạn thanh toán, số khách theo loại, ghi chú hành khách (bọc khối dữ liệu khách), 5 thay đổi gần nhất, tên khách. Không email, số điện thoại, mã giao dịch. Đơn ngoài phạm vi trả "không tìm thấy" như trang đơn |
+| `partner_orders_overdue` | Nhân viên | ✓ | Đơn khách sạn/vé chờ đối tác quá 24 giờ (từ 48 giờ: gấp) |
+| `departures_needing_attention` | Quản lý | ✓ | Lịch chưa đủ khách tối thiểu đã thanh toán trong 7 ngày (≤ 3 ngày: gấp; dùng lại `UnderMinimumRepository`); đã qua hạn chót nhận khách mà còn `open`/`guaranteed` (gấp); còn ≤ 2 ngày nhận khách (nhắc việc) |
+| `pending_refunds` | Quản lý | ✓ | Khoản hoàn chờ ≥ 3 ngày (gấp), cần người thứ hai xác nhận (`RefundApprovalRules`), thất bại mà chưa tạo lại (gấp) |
+| `sales_summary(days)` | Quản lý | | Các thẻ số liệu trang Thống kê (`AdminStatsService.CardsAsync`, cùng công thức doanh thu thuần) cho N ngày gần nhất (1–90, mặc định 30), so với kỳ trước |
+
+## Bản tin hôm nay
+
+Nút "Xem bản tin" trên Dashboard gọi `GET /api/admin/assistant/briefing` (chỉ khi bấm, để mở Dashboard không gọi
+model). Danh sách việc và mức ưu tiên (`high` > `medium` > `low`, tối đa 15 việc) do quy tắc trong `BriefingRules`
+quyết định từ các công cụ bản tin của vai trò. Có Gemini thì model chỉ viết 2–3 câu tóm tắt trên danh sách đó (không
+được gọi công cụ, không thêm/bớt việc); không có Gemini hoặc Gemini lỗi thì câu tóm tắt theo quy tắc
+("Hôm nay có N việc cần xử lý, trong đó M việc gấp."), `usedAi: false`. Bản tin theo toàn bộ phạm vi của phiên, không
+theo ô chọn phạm vi trên thanh trên.

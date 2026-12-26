@@ -15,6 +15,7 @@ using TravelHub.Api.Features.Admin.Context;
 using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.AdminAssistant;
+using TravelHub.Api.Features.AdminAssistant.Tools;
 using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
@@ -72,7 +73,12 @@ public static class ServiceRegistration
         services.Configure<TicketOptions>(config.GetSection(TicketOptions.SectionName));
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
-        services.AddScoped<AdminToolRegistry>().AddScoped<AdminAssistantService>().AddScoped<AdminAssistantGateway>();
+        services.AddScoped<AdminToolRegistry>().AddScoped<AdminAssistantService>().AddScoped<AdminBriefingService>()
+            .AddScoped<AdminAssistantGateway>().AddScoped<AdminAssistantRepository>();
+        // Each tool is read-only and declares its minimum role; the registry filters them per request.
+        services.AddScoped<IAdminTool, BookingLookupTool>().AddScoped<IAdminTool, PartnerOrdersOverdueTool>()
+            .AddScoped<IAdminTool, DeparturesNeedingAttentionTool>().AddScoped<IAdminTool, PendingRefundsTool>()
+            .AddScoped<IAdminTool, SalesSummaryTool>();
         // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment
         // (when Booking:SimulatedPaymentEnabled) keeps working and each real gateway reports its own configuration error when called.
         services.Configure<VnPayOptions>(config.GetSection(VnPayOptions.SectionName));

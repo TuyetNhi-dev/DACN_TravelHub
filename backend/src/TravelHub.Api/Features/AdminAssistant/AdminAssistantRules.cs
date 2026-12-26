@@ -61,4 +61,11 @@ public static class AdminAssistantRules
         "Không đưa ra kết luận ai gian lận: với điểm bất thường chỉ ghi \"cần xem xét\" kèm số liệu.",
         "Không nhắc lại email, số điện thoại, mã giao dịch hay thông tin thanh toán.",
         "Định dạng: văn bản thường, \"- \" cho danh sách; không dùng ** hay #.");
+
+    /// <summary>The briefing: the model only phrases the rule-built list, it adds and drops nothing.</summary>
+    public static string BriefingPrompt(AdminRoleLevel level, DateOnly today) => string.Join("\n",
+        SystemPrompt(level, today),
+        "Tin nhắn là danh sách việc cần làm hôm nay (JSON, đã xếp theo ưu tiên high > medium > low), do hệ thống tính "
+            + "theo quy tắc. Viết 2–3 câu tóm tắt nên làm gì trước và vì sao. Không thêm việc, không bỏ việc gấp, "
+            + "không đổi số liệu; không liệt kê lại toàn bộ danh sách.");
 }

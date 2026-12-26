@@ -33,7 +33,23 @@ public static class AdminCardKinds
 
 /// <param name="Data">What the model reads (already scoped, redacted, customer text wrapped as untrusted).</param>
 /// <param name="Summary">One plain Vietnamese line for the rule-based fallback when no model is available.</param>
-public sealed record AdminToolResult(JsonElement Data, IReadOnlyList<AdminCardDto> Cards, string Summary);
+/// <param name="Tasks">What needs doing, found by rules (for "Bản tin hôm nay"); empty for lookups.</param>
+public sealed record AdminToolResult(JsonElement Data, IReadOnlyList<AdminCardDto> Cards, string Summary,
+    IReadOnlyList<AdminBriefingTask>? Tasks = null);
+
+/// <summary>One item of "Bản tin hôm nay": the rules decide it and its priority, never the model.</summary>
+public sealed record AdminBriefingTask(string Priority, string Title, string Reason, AdminCardDto Card);
+
+public static class BriefingPriority
+{
+    public const string High = "high";
+    public const string Medium = "medium";
+    public const string Low = "low";
+
+    private static readonly string[] Order = [High, Medium, Low];
+
+    public static int Rank(string priority) => Array.IndexOf(Order, priority);
+}
 
 /// <summary>
 /// A read-only tool of the back-office assistant. It never writes, changes a status, refunds or sends anything; it

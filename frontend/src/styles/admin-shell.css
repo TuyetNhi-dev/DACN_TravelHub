@@ -290,3 +290,15 @@
   .adm-ai-panel { top: 64px; }
 }
 @media print { .adm-ai-panel, .adm-ai-toggle { display: none; } }
+/* "Bản tin hôm nay": rule-ranked tasks; the colour stripe repeats the priority word, never replaces it. */
+.adm-briefing { margin-bottom: 18px; }
+.adm-briefing-summary { margin: 8px 0; color: var(--ink); font-weight: 600; }
+.adm-briefing-list { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.adm-briefing-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px;
+  padding: 8px 12px; border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius-sm); }
+.adm-briefing-list li.is-high { border-left-color: var(--danger); }
+.adm-briefing-list li.is-medium { border-left-color: var(--sun-ink); }
+.adm-briefing-list li.is-low { border-left-color: var(--line-strong); }
+.adm-briefing-list a { color: var(--blue); font-weight: 650; }
+.adm-briefing-list p { grid-column: 2; margin: 0; color: var(--text-secondary); font-size: 14px; }
+.adm-briefing-priority { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }

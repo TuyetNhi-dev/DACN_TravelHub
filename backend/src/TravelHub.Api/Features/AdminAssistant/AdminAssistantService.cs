@@ -87,10 +87,7 @@ public sealed class AdminAssistantService(IAiProvider provider, AdminToolRegistr
     /// <summary>The rule-based answer: every briefing tool of the role, run with no arguments, one line each.</summary>
     public async Task<AdminAssistantReplyDto> FallbackAsync(AdminAccess access, CancellationToken ct)
     {
-        var outputs = new List<(string Name, AdminToolResult Output)>();
-        foreach (var tool in registry.For(access).Where(t => t.InBriefing))
-            outputs.Add((tool.Name, await tool.ExecuteAsync(access, System.Text.Json.JsonSerializer.SerializeToElement(
-                new Dictionary<string, object>()), ct)));
+        var outputs = await registry.RunBriefingAsync(access, ct);
         if (outputs.Count == 0) return new AdminAssistantReplyDto(AdminAssistantRules.NothingToSay, [], false);
         var text = AdminAssistantRules.FallbackHeader + "\n"
             + string.Join("\n", outputs.Select(o => "- " + o.Output.Summary));
