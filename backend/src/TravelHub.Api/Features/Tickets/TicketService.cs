@@ -7,7 +7,8 @@ using TravelHub.Api.Features.Bookings;
 namespace TravelHub.Api.Features.Tickets;
 
 /// <summary>The customer's tour e-ticket. Only paid tour orders have one; hotels and flights never do.</summary>
-public sealed class TicketService(TicketRepository repository, IOptions<TicketOptions> options)
+public sealed class TicketService(TicketRepository repository, BookingRepository bookings,
+    IOptions<TicketOptions> options)
 {
     /// <summary>A ticket can be shown for a paid order, and afterwards as a keepsake of a finished trip.</summary>
     public static readonly IReadOnlySet<string> TicketStatuses =
@@ -24,9 +25,10 @@ public sealed class TicketService(TicketRepository repository, IOptions<TicketOp
         var key = RequireSigningKey(options.Value);
         var ticket = await repository.EnsureTicketAsync(item.ItemId, ct);
         var passengers = await repository.ListPassengersAsync(item.ItemId, ct);
+        var program = (await bookings.FindDetailAsync(bookingId, ct))?.Program;
         return new TourTicketDto(item.BookingId, item.BookingCode, item.ItemStatus, ticket.Code,
             TicketToken.Sign(ticket.Code, ticket.Version, key), item.TourCode, item.TourTitle, item.DepartureFrom,
-            item.DepartureDate, item.ReturnDate, passengers);
+            item.DepartureDate, item.ReturnDate, passengers, program);
     }
 
     /// <summary>Without a key no QR can be signed or checked; the rest of the site keeps working.</summary>

@@ -18,12 +18,15 @@
 --                 khách đầu của 0005 ghi chú "Ăn chay", bé của 0006 ghi chú dị ứng (danh sách đoàn)
 --       0008 khách sạn, chờ đối tác xác nhận  0009 vé máy bay (báo giá thường), chờ đối tác xác nhận
 --       0010 Đà Lạt khởi hành sau 2 NGÀY, đã thanh toán: email nhắc trước khởi hành (tác vụ nền gửi khi backend chạy)
---       0011 Phú Quốc, lịch "Đã chốt đoàn" (+5…+14)  0012 Hạ Long – Cát Bà, lịch "Đang diễn ra" (đi từ hôm qua)
+--       0011 Phú Quốc, lịch "Đảm bảo khởi hành" (+5…+14)  0012 Hạ Long – Cát Bà, lịch "Đang diễn ra" (đi từ hôm qua)
 --       0013 Đà Lạt, lịch "Chuyến đi đã hoàn tất" (đi 10 ngày trước): ba lịch này luôn là lịch [DEMO] mới
 --       0014 Du thuyền Hạ Long – Lan Hạ (SEA008), đoàn 3 khách của demo04 trên lịch [DEMO] 4 chỗ (+10…+19), nên lịch
 --            CÒN ĐÚNG 1 CHỖ; cùng tour có thêm 1 lịch [DEMO] 20 chỗ ngay sau đó (+12…+21). Dùng cho "Khoảnh khắc kỹ
 --            thuật" (a) trong kịch bản demo: hai người cùng giành chỗ cuối.
 --     Không có đơn đang giữ chỗ: hạn giữ chỗ 10 phút, nên tạo trực tiếp trên web lúc demo.
+-- Hạn chót nhận khách (migration 026): mọi lịch giữ mặc định 2 ngày; lịch còn bán trong kịch bản (giành chỗ cuối +10,
+-- lịch gần +12, Phú Quốc +30…) đều xa hơn hạn đó. Lịch check-in (+1) và nhắc khởi hành (+2) đã quá hạn nhận khách: chỉ
+-- dùng cho đơn có sẵn, đúng như thực tế.
 -- Mọi ngày tính tương đối theo ngày Việt Nam lúc chạy (@today, không dùng CURDATE() vì đồng hồ MySQL chạy UTC: trước
 -- 7 giờ sáng giờ VN, CURDATE() vẫn là hôm qua):
 --   check-in = @today + 1 · nhắc khởi hành (DEMO-0010) = +2 · Hội An (hủy quá hạn) = +20 · khách sạn = +20…+22 · Đà Lạt, Hạ Long (hoàn tiền) = +25
@@ -32,7 +35,7 @@
 -- tour) và ghi cancel_reason = '[DEMO] …' làm dấu để 000_reset_demo.sql xóa; đã có lịch thật đang mở thì dùng lịch
 -- đó (reset không xóa lịch thật). Mọi đơn tour dùng tour CÓ ẢNH. Sáng ngày demo: chạy 000_reset_demo.sql rồi file này.
 --
--- Cần trước: migrations 001–025, seeds 001–010.
+-- Cần trước: migrations 001–028, seeds 001–010.
 --   docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' \
 --     < database/seeds/demo/001_demo_operations.sql
 
@@ -95,7 +98,7 @@ END//
 
 -- A NEW departure marked for 000_reset_demo.sql, in the given status, on the first day from @today + p_offset (up
 -- to p_span days later) that the tour has no departure from the same place yet. Never touches a real departure, so
--- the statuses shown to customers (Đã chốt đoàn, Đang diễn ra, Chuyến đi đã hoàn tất) vanish with the reset.
+-- the statuses shown to customers (Đảm bảo khởi hành, Đang diễn ra, Chuyến đi đã hoàn tất) vanish with the reset.
 CREATE PROCEDURE demo_status_departure(IN p_tour_code VARCHAR(30), IN p_offset INT, IN p_span INT,
   IN p_status VARCHAR(20), OUT p_id BIGINT UNSIGNED)
 BEGIN
@@ -356,6 +359,13 @@ CALL demo_tour_booking('DEMO-0014', @u4, @dep_last_seat, 3, 0, 'paid', 2, NULL);
 CALL demo_status_departure('SEA008', 12, 10, 'open', @dep_more_seats);
 CALL demo_guard((SELECT capacity - reserved_seats = 1 FROM tour_departures WHERE id = @dep_last_seat),
   'Dừng: lịch "giành chỗ cuối" không còn đúng 1 chỗ');
+-- The check-in (+1) and reminder (+2) trips are past the 2-day sales cut-off (migration 026), so their list is
+-- closed ("Chốt danh sách / Ngừng bán"); check-in only opens on guaranteed, closed or running departures. Only a
+-- [DEMO] departure is moved: a real one keeps its status, and the guard then stops the seed with a message.
+UPDATE tour_departures SET status = 'closed'
+WHERE id IN (@dep_checkin, @dep_reminder) AND status = 'open' AND cancel_reason LIKE '[DEMO]%';
+CALL demo_guard((SELECT status IN ('guaranteed', 'closed') FROM tour_departures WHERE id = @dep_checkin),
+  'Dừng: lịch check-in demo chưa ở trạng thái Đảm bảo khởi hành / Chốt danh sách');
 -- Meeting point of the check-in and reminder trips (migration 025); other departures keep the "staff will call" text.
 UPDATE tour_departures SET meeting_point = 'Sảnh chính Nhà hát Lớn Hà Nội (mô phỏng)', meeting_time = '05:30:00'
 WHERE id = @dep_checkin;

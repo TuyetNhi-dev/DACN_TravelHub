@@ -25,6 +25,8 @@ public sealed partial class BookingPaymentService(
     IOptions<BookingOptions> options)
 {
     public const string HoldExpiredCode = "hold_expired";
+    public const string PaymentOverdueCode = "payment_overdue";
+    private const string OverdueReason = "Quá hạn thanh toán sau khi đối tác xác nhận";
     public const string SimulatedPaymentDisabledCode = "simulated_payment_disabled";
 
     /// <summary>Refuses simulated payment unless the server turned it on, so a customer cannot confirm for free.</summary>
@@ -56,7 +58,13 @@ public sealed partial class BookingPaymentService(
                 throw new ApiException(StatusCodes.Status409Conflict,
                     "Đã hết thời gian giữ chỗ nên đơn đã bị hủy. Vui lòng đặt lại.", HoldExpiredCode);
             }
-            if (!BookingLifecycle.CanPay(item.HoldsSeats, item.Status, item.HoldExpiresAt, now))
+            if (BookingLifecycle.IsPaymentOverdue(item.HoldsSeats, item.Status, item.PaymentDueAt, now))
+            {
+                await CancelOverdueAsync(session, item, ct);
+                throw new ApiException(StatusCodes.Status409Conflict,
+                    "Đã quá hạn thanh toán nên đơn đã bị hủy. Vui lòng đặt lại.", PaymentOverdueCode);
+            }
+            if (!BookingLifecycle.CanPay(item.HoldsSeats, item.Status, item.HoldExpiresAt, now, item.PaymentDueAt))
                 throw ApiException.Conflict(item.HoldsSeats
                     ? "Đơn không còn ở trạng thái chờ thanh toán."
                     : "Đơn chưa được đối tác xác nhận hoặc đã được thanh toán.");
@@ -82,6 +90,26 @@ public sealed partial class BookingPaymentService(
             if (item is null || !BookingLifecycle.IsHoldExpired(item.HoldsSeats, item.Status, item.HoldExpiresAt,
                     clock.UtcNow)) continue;
             await ReleaseExpiredAsync(session, item, ct);
+            cancelled++;
+        }
+        return cancelled + await ExpireOverduePaymentsAsync(ct);
+    }
+
+    /// <summary>
+    /// Partner orders past their payment window (bookings.payment_due_at): cancelled once each, re-checked under the
+    /// row lock and compare-and-set like the seat holds, so a payment that won the race is never undone.
+    /// </summary>
+    private async Task<int> ExpireOverduePaymentsAsync(CancellationToken ct)
+    {
+        var cancelled = 0;
+        foreach (var bookingId in await repository.ListOverduePaymentsAsync(clock.UtcNow, ct))
+        {
+            await using var session = await repository.BeginWriteAsync(ct);
+            var item = await session.LockItemAsync(bookingId, ct);
+            if (item is null
+                || !BookingLifecycle.IsPaymentOverdue(item.HoldsSeats, item.Status, item.PaymentDueAt, clock.UtcNow))
+                continue;
+            await CancelOverdueAsync(session, item, ct);
             cancelled++;
         }
         return cancelled;
@@ -327,11 +355,21 @@ public sealed partial class BookingPaymentService(
         if (row is null) return null;
         var summary = row.Summary;
         var holdsSeats = BookingLifecycle.HoldsSeats(summary.ServiceType, summary.HoldExpiresAt);
-        var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow);
+        var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow,
+            summary.PaymentDueAt);
         return BookingMapper.ToDetail(row, canCancel: false, canPay, includeCustomer: false, serverNow: clock.UtcNow);
     }
 
     // -------------------------------------------------------------------------
+
+    /// <summary>Cancels an unpaid partner order whose payment window closed, then tells the customer why.</summary>
+    private async Task CancelOverdueAsync(BookingWriteSession session, LockedItem item, CancellationToken ct)
+    {
+        await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
+        await session.CommitAsync(ct);
+        logger.LogInformation("Partner order {BookingId} cancelled: payment deadline passed", item.BookingId);
+        await emails.SendCancelledAsync(item.BookingId, null, OverdueReason, ct);
+    }
 
     private async Task ReleaseExpiredAsync(BookingWriteSession session, LockedItem item, CancellationToken ct)
     {

@@ -18,9 +18,9 @@ public static class TourSearchSql
         """;
 
     /// <summary>Same bookable rule as TourService.IsBookable, limited to the requested date range.</summary>
-    private const string BookableDeparture = """
+    private const string BookableDeparture = $"""
         EXISTS (SELECT 1 FROM tour_departures d
-            WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
+            WHERE d.tour_id = t.id AND {DepartureSales.OnSaleSql}
               AND d.reserved_seats < d.capacity
         """;
 
@@ -49,10 +49,10 @@ public static class TourSearchSql
     };
 
     /// <summary>Tours with an open departure run from the chosen region first; nothing is filtered out.</summary>
-    private const string RegionFirstOrder = """
+    private const string RegionFirstOrder = $"""
          ORDER BY EXISTS (SELECT 1 FROM tour_departures d
              JOIN branches b ON b.id = d.operating_branch_id JOIN regions r ON r.id = b.region_id
-             WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
+             WHERE d.tour_id = t.id AND {DepartureSales.OnSaleSql}
                  AND r.code = @region) DESC,
              t.id
         """;

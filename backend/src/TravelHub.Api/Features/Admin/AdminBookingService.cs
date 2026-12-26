@@ -5,6 +5,7 @@ using TravelHub.Api.Common.Time;
 using TravelHub.Api.Configuration;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
+using TravelHub.Api.Features.Admin.Bookings;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
 
@@ -57,8 +58,10 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
     /// Staff withdraw an order that is not paid yet (held seats go back exactly once). Paid orders need the refund
     /// process, which this version does not run, so they are refused here.
     /// </summary>
-    public async Task<BookingDetailDto> CancelAsync(Account operatorAccount, string rawId, CancellationToken ct)
+    public async Task<BookingDetailDto> CancelAsync(Account operatorAccount, string rawId,
+        StaffReasonRequest request, CancellationToken ct)
     {
+        var reason = StaffReasonRules.Valid(request.Reason);
         var detail = await ChangeAsync(operatorAccount, rawId, AuditActions.BookingCancel, "Hủy đơn",
             async (session, item) =>
         {
@@ -66,9 +69,9 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
                 throw ApiException.Conflict("Chỉ hủy được đơn chưa thanh toán. Đơn đã thanh toán cần xử lý hoàn tiền.");
             await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
             return BookingItemStatus.Cancelled;
-        }, ct);
+        }, ct, reason);
         // Unpaid, so nothing is owed back.
-        await emails.SendCancelledAsync(ResourceId.Parse(rawId, "id"), null, null, ct);
+        await emails.SendCancelledAsync(ResourceId.Parse(rawId, "id"), null, reason, ct);
         return detail;
     }
 
@@ -91,9 +94,15 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
             : null;
     }
 
-    public Task<BookingDetailDto> ConfirmAsync(Account operatorAccount, string rawId,
-        ConfirmBookingRequest request, CancellationToken ct) =>
-        ChangeAsync(operatorAccount, rawId, AuditActions.BookingConfirm, "Xác nhận đối tác cho đơn",
+    /// <summary>
+    /// The partner confirmed: the customer gets Booking:PartnerPaymentHours to pay (bookings.payment_due_at, set in
+    /// the same transaction), after which the hold-expiry job cancels the order once.
+    /// </summary>
+    public async Task<BookingDetailDto> ConfirmAsync(Account operatorAccount, string rawId,
+        ConfirmBookingRequest request, CancellationToken ct)
+    {
+        var due = clock.UtcNow + options.Value.PartnerPaymentWindow;
+        var detail = await ChangeAsync(operatorAccount, rawId, AuditActions.BookingConfirm, "Xác nhận đối tác cho đơn",
             async (session, item) =>
         {
             if (item.HoldsSeats)
@@ -101,20 +110,35 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
             if (!BookingLifecycle.StaffCanConfirm(item.HoldsSeats, item.Status))
                 throw ApiException.Conflict("Đơn không ở trạng thái chờ đối tác xác nhận.");
             var code = ValidConfirmationCode(request.SupplierConfirmationCode);
-            // The partner has confirmed; the customer pays next (simulated), which confirms the order.
             await BookingLifecycle.TransitionAsync(session, item, BookingItemStatus.AwaitingPayment, code, ct);
+            await session.SetPaymentDueAsync(item.BookingId, due, ct);
             return BookingItemStatus.AwaitingPayment;
         }, ct);
+        await emails.SendPartnerConfirmedAsync(ResourceId.Parse(rawId, "id"), ct);
+        return detail;
+    }
 
-    public Task<BookingDetailDto> RejectAsync(Account operatorAccount, string rawId, CancellationToken ct) =>
-        ChangeAsync(operatorAccount, rawId, AuditActions.BookingReject, "Từ chối đơn", async (session, item) =>
+    /// <summary>The partner refused (or the seat hold cannot be kept): the reason is audited and emailed.</summary>
+    public async Task<BookingDetailDto> RejectAsync(Account operatorAccount, string rawId,
+        StaffReasonRequest request, CancellationToken ct)
+    {
+        var reason = StaffReasonRules.Valid(request.Reason);
+        var holdsSeats = false;
+        var detail = await ChangeAsync(operatorAccount, rawId, AuditActions.BookingReject, "Từ chối đơn",
+            async (session, item) =>
         {
             if (item.Status != BookingLifecycle.RejectableStatus(item.HoldsSeats))
                 throw ApiException.Conflict("Chỉ từ chối được đơn đang chờ xác nhận.");
+            holdsSeats = item.HoldsSeats;
             var status = BookingLifecycle.RejectedStatus(item.HoldsSeats);
             await BookingLifecycle.CloseAsync(session, item, status, ct);
             return status;
-        }, ct);
+        }, ct, reason);
+        var bookingId = ResourceId.Parse(rawId, "id");
+        if (holdsSeats) await emails.SendCancelledAsync(bookingId, null, reason, ct);
+        else await emails.SendPartnerRejectedAsync(bookingId, reason, ct);
+        return detail;
+    }
 
     public Task<BookingDetailDto> CompleteAsync(Account operatorAccount, string rawId, CancellationToken ct) =>
         ChangeAsync(operatorAccount, rawId, AuditActions.BookingComplete, "Hoàn tất đơn", async (session, item) =>
@@ -126,8 +150,10 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
         }, ct);
 
     /// <param name="change">Applies the transition and returns the item's new status.</param>
+    /// <param name="reason">Staff's reason, appended to the audit summary (cancel, reject).</param>
     private async Task<BookingDetailDto> ChangeAsync(Account operatorAccount, string rawId, string action,
-        string verb, Func<BookingWriteSession, LockedItem, Task<string>> change, CancellationToken ct)
+        string verb, Func<BookingWriteSession, LockedItem, Task<string>> change, CancellationToken ct,
+        string? reason = null)
     {
         var access = await accessService.RequireAsync(operatorAccount, ct);
         var bookingId = ResourceId.Parse(rawId, "id");
@@ -137,7 +163,8 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
             if (item is null || !access.View.Covers(item.SellingBranchId)) throw NotFound();
             var status = await change(session, item);
             await session.WriteAuditAsync(await accessService.AuditAsync(access, action, AuditEntities.Booking,
-                ResourceId.Format(bookingId), item.SellingBranchId, $"{verb} #{bookingId}",
+                ResourceId.Format(bookingId), item.SellingBranchId,
+                reason is null ? $"{verb} #{bookingId}" : $"{verb} #{bookingId}. Lý do: {reason}",
                 [new AuditChange("status", item.Status, status)], ct), ct);
             await session.CommitAsync(ct);
         }

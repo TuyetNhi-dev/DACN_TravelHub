@@ -1,6 +1,11 @@
 namespace TravelHub.Api.Features.Bookings;
 
-public sealed record DepartureState(string Status, DateOnly DepartureDate, int Capacity, int ReservedSeats);
+public sealed record DepartureState(string Status, DateOnly DepartureDate, int Capacity, int ReservedSeats,
+    int SalesCloseDays = Tours.DepartureSales.DefaultCloseDays)
+{
+    public bool IsOnSale(DateOnly today) =>
+        Tours.DepartureSales.IsOnSale(Status, DepartureDate, SalesCloseDays, today);
+}
 
 public sealed record TourPricingRow(string TourTitle, string TourCode, ulong OperatingBranchId,
     string DepartureFrom, DateOnly DepartureDate, DateOnly ReturnDate, decimal AdultPrice, decimal? ChildPrice,
@@ -30,7 +35,8 @@ public sealed record NewBooking(ulong CustomerId, ulong? SellingBranchId, string
 /// <summary>Item locked FOR UPDATE while its status changes, so two operators cannot act on it at once.</summary>
 public sealed record LockedItem(ulong BookingId, ulong ItemId, ulong CustomerId, ulong? SellingBranchId,
     string ServiceType, string Status, ulong? DepartureId, int Seats, DateOnly? StartDate, DateOnly? EndDate,
-    DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null, bool NonRefundable = false)
+    DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null, bool NonRefundable = false,
+    DateTime? PaymentDueAt = null)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
 }

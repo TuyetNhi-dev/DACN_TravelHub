@@ -96,3 +96,8 @@ test('result cards show the tour code only when the customer searched by code', 
   assert.equal(lib.searchedByCode('sea', 'SEA008'), false);
   assert.equal(lib.searchedByCode('', 'SH-MB-008'), false);
 });
+
+test('the last booking day is shown while the departure is on sale', () => {
+  assert.equal(lib.lastBookingText({ lastBookingDate: '2027-01-07' }), 'Nhận khách đến hết ngày 07/01/2027');
+  assert.equal(lib.lastBookingText({ lastBookingDate: null }), null);
+});

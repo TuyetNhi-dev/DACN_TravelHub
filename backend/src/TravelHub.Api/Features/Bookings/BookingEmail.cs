@@ -39,6 +39,33 @@ public static class BookingEmail
             "Sau thời hạn trên, đơn tự động hủy và chỗ được trả lại. Nếu bạn không đặt đơn này, hãy bỏ qua email."));
     }
 
+    /// <summary>Hotel or ordinary flight: the partner confirmed; the customer pays by the deadline.</summary>
+    public static EmailMessage BuildPartnerConfirmed(BookingDetailDto booking, BookingCustomerDto customer,
+        DateTime paymentDueUtc, string frontendBaseUrl)
+    {
+        var deadline = FormatTime(paymentDueUtc);
+        return Compose(customer, new Content(
+            $"Đối tác đã xác nhận đơn {booking.Code} – mời thanh toán trước {deadline}",
+            "Đối tác đã xác nhận",
+            $"Đối tác đã xác nhận còn chỗ cho đơn {booking.Code}. Vui lòng thanh toán trước {deadline} (giờ Việt Nam).",
+            [.. Details(booking), ("Mã xác nhận đối tác", booking.SupplierConfirmationCode ?? ""),
+                ("Hạn thanh toán", deadline)],
+            OwnerLinks(booking, customer, [new Link("Thanh toán đơn", BookingUrl(booking, frontendBaseUrl))]),
+            "Sau thời hạn trên, đơn tự động hủy. Giá giữ nguyên như trên đơn."));
+    }
+
+    /// <summary>Hotel or ordinary flight: the partner could not take the order; nothing was paid.</summary>
+    public static EmailMessage BuildPartnerRejected(BookingDetailDto booking, BookingCustomerDto customer,
+        string reason, string frontendBaseUrl) =>
+        Compose(customer, new Content(
+            $"Đối tác từ chối đơn {booking.Code}",
+            "Đối tác từ chối",
+            $"Rất tiếc, đối tác không nhận được đơn {booking.Code} của bạn.",
+            [.. Details(booking), ("Lý do", reason)],
+            OwnerLinks(booking, customer, [new Link("Xem đơn", BookingUrl(booking, frontendBaseUrl))]),
+            "Đơn chưa thanh toán nên bạn không mất phí. Bạn có thể chọn khách sạn hoặc chuyến bay khác; cần hỗ trợ, "
+            + "hãy trả lời email này."));
+
     /// <summary>Sent once, when the order moves to confirmed after payment (simulated or VNPAY).</summary>
     public static EmailMessage BuildPaymentReceived(BookingDetailDto booking, BookingCustomerDto customer,
         string frontendBaseUrl)
@@ -115,6 +142,7 @@ public static class BookingEmail
         ];
         if (meetingTime is not null) rows.Add(("Giờ tập trung", $"{meetingTime} ngày {day}"));
         if (booking.Passengers.Count > 0) rows.Add(("Số khách", booking.Passengers.Count.ToString(Vietnamese)));
+        if (ProgramText(booking.Program) is { } program) rows.Add(("Chương trình", program));
         rows.Add(("Hotline", $"{SupportHotline} ({SupportHours})"));
         return Compose(customer, new Content(
             $"Nhắc lịch: {booking.Title} khởi hành ngày {day}",
@@ -125,6 +153,36 @@ public static class BookingEmail
                 new Link("Xem đơn", bookingUrl)]),
             "Giấy tờ cần mang: căn cước công dân hoặc hộ chiếu còn hạn của từng khách; trẻ em mang giấy khai sinh "
                 + "(bản sao). Mang vé điện tử (mã QR) hoặc mã đơn để check-in. Có thay đổi, hãy gọi hotline."));
+    }
+
+    /// <summary>Sent to every paid order when staff change where or when the group meets.</summary>
+    public static EmailMessage BuildMeetingChanged(BookingDetailDto booking, BookingCustomerDto customer,
+        Admin.Departures.MeetingPlan meeting, string frontendBaseUrl)
+    {
+        var day = booking.StartDate?.ToString(DateFormat, Vietnamese) ?? "";
+        List<(string Label, string Value)> rows =
+        [
+            ("Mã đơn", booking.Code), ("Tour", booking.Title), ("Ngày khởi hành", day),
+            ("Điểm tập trung mới", meeting.Point ?? ReminderTrip.MeetingFallback),
+        ];
+        if (meeting.Time is { } time)
+            rows.Add(("Giờ tập trung mới", $"{time.ToString("HH:mm", Vietnamese)} ngày {day}"));
+        rows.Add(("Hotline", $"{SupportHotline} ({SupportHours})"));
+        return Compose(customer, new Content(
+            $"Thay đổi điểm/giờ tập trung: {booking.Title} ngày {day}",
+            "Thay đổi điểm/giờ tập trung",
+            $"SàiHành vừa cập nhật điểm hoặc giờ tập trung của chuyến đi trong đơn {booking.Code}.",
+            rows,
+            OwnerLinks(booking, customer, [new Link("Xem đơn", BookingUrl(booking, frontendBaseUrl))]),
+            "Vui lòng có mặt đúng điểm và giờ mới. Thắc mắc, hãy gọi hotline hoặc trả lời email này."));
+    }
+
+    /// <summary>Day titles of the program sold with the order; older orders say it is the current program.</summary>
+    public static string? ProgramText(TourProgramDto? program)
+    {
+        if (program is null || program.Itinerary.Count == 0) return null;
+        var days = string.Join("; ", program.Itinerary.Select(day => $"Ngày {day.DayNumber}: {day.Title}"));
+        return program.IsCurrent ? $"{days} (chương trình hiện hành)" : days;
     }
 
     /// <summary>

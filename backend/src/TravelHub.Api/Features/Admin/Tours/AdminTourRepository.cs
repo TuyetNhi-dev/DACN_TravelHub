@@ -3,6 +3,8 @@ using MySqlConnector;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
 
+using TravelHub.Api.Features.Tours;
+
 namespace TravelHub.Api.Features.Admin.Tours;
 
 public sealed record AdminTourRow(AdminTourSummaryDto Summary, ulong BranchId);
@@ -10,11 +12,10 @@ public sealed record AdminTourRow(AdminTourSummaryDto Summary, ulong BranchId);
 /// <summary>Reads of the tour editor. Writes live in <see cref="AdminTourWriter"/>.</summary>
 public sealed class AdminTourRepository(MySqlConnectionFactory connections)
 {
-    private const string SummarySelect = """
+    private const string SummarySelect = $"""
         SELECT t.id, t.code, t.title, l.name AS destination, t.operating_branch_id, b.name AS branch_name, t.status,
             t.duration_days, t.duration_nights, t.base_price,
-            (SELECT COUNT(*) FROM tour_departures d WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed')
-                AND d.departure_date > @today) AS upcoming,
+            (SELECT COUNT(*) FROM tour_departures d WHERE d.tour_id = t.id AND {DepartureSales.OnSaleSql}) AS upcoming,
             (SELECT COUNT(*) FROM tour_images i WHERE i.tour_id = t.id) AS image_count,
             (SELECT i.image_url FROM tour_images i WHERE i.tour_id = t.id ORDER BY i.sort_order, i.id LIMIT 1)
                 AS thumbnail_url,

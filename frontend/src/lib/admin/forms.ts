@@ -50,6 +50,7 @@ export function toTerms(form: TermsForm): DepartureTerms {
     childPrice: optionalPrice(form.childPrice),
     infantPrice: optionalPrice(form.infantPrice),
     isNonRefundable: form.isNonRefundable === CHECKED,
+    salesCloseDays: toNumber(form.salesCloseDays),
   };
 }
 

@@ -55,7 +55,9 @@ public sealed class DepartureCancellation(BookingRepository bookings, BookingEma
             await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
             if (paid && item.Total > 0)
             {
-                await session.InsertRefundAsync(item.BookingId, item.ItemId, item.Total, refundReason, ct);
+                // The company cancelled: a full refund is the rule, not a waiver.
+                await session.InsertRefundAsync(item.BookingId, item.ItemId, item.Total, refundReason, item.Total,
+                    departureAudit.ActorId, ct);
                 refunded++;
             }
             await session.WriteAuditAsync(await orderAudit(item, paid), ct);

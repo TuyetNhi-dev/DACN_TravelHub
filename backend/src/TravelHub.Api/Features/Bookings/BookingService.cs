@@ -31,8 +31,10 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
             // Throws 400 and rolls the seat reservation back with the transaction.
             var (quote, promo) = await PriceTourAsync(session, pricing, tour, request.PromotionCode, customerId, ct);
+            var program = await session.GetTourProgramAsync(pricing.TourId, ct);
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
-                BookingSnapshots.Tour(pricing, quote, options.Value.TourHold), clock.UtcNow + options.Value.TourHold,
+                BookingSnapshots.Tour(pricing, quote, options.Value.TourHold, program),
+                clock.UtcNow + options.Value.TourHold,
                 contact, promo?.Discount ?? 0, invoice);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
             await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
@@ -57,7 +59,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         await using var session = await repository.BeginWriteAsync(ct);
         var state = await session.FindDepartureStateAsync(tour.DepartureId, ct);
         var seats = tour.Adults + tour.Children;
-        if (state is null || !Tours.DepartureStatus.IsSellable(state.Status) || state.DepartureDate <= today
+        if (state is null || !state.IsOnSale(today)
             || state.Capacity - state.ReservedSeats < seats)
             throw await ExplainReservationFailureAsync(session, tour.DepartureId, seats, today, ct);
         var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
@@ -211,7 +213,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
                 CancellationQuoteChangedCode);
         if (quote.RefundAmount > 0)
             await session.InsertRefundAsync(item.BookingId, item.ItemId, quote.RefundAmount,
-                CancellationPolicy.RefundReason(quote), ct);
+                CancellationPolicy.RefundReason(quote), quote.RefundAmount, null, ct);
         logger.LogInformation("Paid booking {BookingId} cancelled {Days} days ahead, fee {Percent}%", item.BookingId,
             quote.DaysBeforeDeparture, quote.FeePercent);
         return quote.RefundAmount;
@@ -230,7 +232,8 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             summary.StartDate, today);
         var canCancel = paidCancel || BookingLifecycle.CustomerCanCancel(summary.ItemStatus, summary.StartDate, today);
         var holdsSeats = BookingLifecycle.HoldsSeats(summary.ServiceType, summary.HoldExpiresAt);
-        var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow);
+        var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow,
+            summary.PaymentDueAt);
         var quote = paidCancel
             ? Quote(summary.Total, summary.StartDate!.Value, today, row.Snapshot?.NonRefundable ?? false)
             : null;
@@ -257,7 +260,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
     {
         var state = await session.FindDepartureStateAsync(departureId, ct);
         if (state is null) return ApiException.NotFound("Lịch khởi hành không tồn tại.");
-        if (!Tours.DepartureStatus.IsSellable(state.Status) || state.DepartureDate <= today)
+        if (!state.IsOnSale(today))
             return ApiException.Conflict("Lịch khởi hành này đã đóng nhận khách.");
         var left = Math.Max(0, state.Capacity - state.ReservedSeats);
         return ApiException.Conflict(left == 0

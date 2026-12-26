@@ -19,6 +19,8 @@
 .sh-panel + .sh-panel { margin-top: 16px; }
 .sh-panel h2 { margin: 0 0 12px; font-size: 19px; color: var(--ink); }
 .sh-panel h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+.sh-program-days { display: grid; gap: 10px; margin: 0 0 16px; padding-left: 20px; }
+.sh-program-days p { margin: 4px 0 0; color: var(--text-secondary); }
 
 .sh-two-column { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
 .sh-sticky { position: sticky; top: 96px; }

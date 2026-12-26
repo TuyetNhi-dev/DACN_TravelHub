@@ -201,6 +201,9 @@ Script kiểm tra 002–023 (001 là nền, có thì mới chạy được các 
 | 023 | Cột `locations.latitude`, `longitude` |
 | 024 | Index `payments (status, paid_at)`, `refunds (status, created_at)`, `bookings (created_at)` cho trang Thống kê |
 | 025 | Cột `booking_passengers.note`, `tour_departures.meeting_point`, `meeting_time`, `booking_items.reminder_sent_at`; index `booking_items (status, reminder_sent_at)` |
+| 026 | Cột `tour_departures.sales_close_days` (mặc định 2, 0–30): lịch chỉ bán khi `departure_date − hôm nay > sales_close_days` |
+| 027 | Cột `bookings.payment_due_at` (UTC) và index: hạn thanh toán của đơn khách sạn/vé thường sau khi đối tác xác nhận |
+| 028 | Cột `refunds.created_by_user_id`, `resolved_by_user_id`, `resolved_at`, `policy_amount`, `retry_of_refund_id` (UNIQUE): người tạo/xử lý, số hoàn theo bảng phí, khoản tạo lại |
 
 Kiểm tra seed: `SELECT COUNT(*) FROM tours;` (seed 002 và 005 cho 70 tour) và
 `SELECT code FROM roles ORDER BY code;` (seed 001 cho `ADMIN`, `CUSTOMER`, `STAFF`).

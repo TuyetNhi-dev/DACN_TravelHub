@@ -1,5 +1,6 @@
 using System.Text;
 using MySqlConnector;
+using TravelHub.Api.Common.Http;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
@@ -9,7 +10,7 @@ namespace TravelHub.Api.Features.Bookings;
 public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtotal, decimal DiscountTotal,
     ulong CustomerId, ulong? SellingBranchId, string? ConfirmationCode, DateTime? PaidAt,
     BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null,
-    BookingInvoiceDto? Invoice = null, string? TourId = null);
+    BookingInvoiceDto? Invoice = null, string? TourId = null, TourProgramDto? Program = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
@@ -24,7 +25,7 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
     // Each order has exactly one item in this version; the subquery keeps the join one row per order.
     private const string SummarySelect = """
         SELECT b.id, b.booking_code, b.status, b.subtotal, b.discount_total, b.total, b.created_at,
-            b.customer_id, b.selling_branch_id, b.hold_expires_at,
+            b.customer_id, b.selling_branch_id, b.hold_expires_at, b.payment_due_at,
             (SELECT MAX(p.paid_at) FROM payments p WHERE p.booking_id = b.id AND p.status = 'succeeded') AS paid_at,
             i.id AS item_id, i.service_type, i.status AS item_status, i.supplier_confirmation_code, i.price_snapshot,
             u.full_name, u.email, u.phone, b.contact_name, b.contact_phone, b.contact_email,
@@ -110,7 +111,26 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         command.Parameters.AddWithValue("@id", bookingId);
         var row = await command.ReadSingleAsync(ReadDetail, ct);
         if (row is null) return null;
-        return row with { Passengers = await ListPassengersAsync(connection, bookingId, ct) };
+        return row with
+        {
+            Passengers = await ListPassengersAsync(connection, bookingId, ct),
+            Program = await ProgramAsync(connection, row, ct),
+        };
+    }
+
+    /// <summary>
+    /// The program frozen into a tour order; an order placed before plan-biz-6 (6a) reads the tour's current
+    /// program instead, marked IsCurrent.
+    /// </summary>
+    private static async Task<TourProgramDto?> ProgramAsync(MySqlConnection connection, BookingDetailRow row,
+        CancellationToken ct)
+    {
+        if (row.Summary.ServiceType != ServiceType.Tour) return null;
+        if (row.Snapshot?.Program is { } saved) return TourProgramDto.For(saved, null);
+        return row.TourId is { } tourId
+            ? TourProgramDto.For(null, await TourProgramSql.ReadAsync(connection, null, ResourceId.Parse(tourId, "id"),
+                ct))
+            : null;
     }
 
     /// <summary>Looks up the internal booking ID from the human-readable booking_code.</summary>
@@ -139,6 +159,21 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         return await command.ReadAllAsync(reader => reader.GetUInt64("id"), ct);
     }
 
+    /// <summary>Partner orders confirmed by staff whose payment window has closed, oldest deadline first.</summary>
+    public async Task<IReadOnlyList<ulong>> ListOverduePaymentsAsync(DateTime nowUtc, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand("""
+            SELECT b.id FROM bookings b JOIN booking_items i ON i.booking_id = b.id
+            WHERE b.payment_due_at <= @now AND i.status = @awaitingPayment
+            ORDER BY b.payment_due_at, b.id LIMIT @limit
+            """, connection);
+        command.Parameters.AddWithValue("@now", nowUtc);
+        command.Parameters.AddWithValue("@awaitingPayment", BookingItemStatus.AwaitingPayment);
+        command.Parameters.AddWithValue("@limit", BookingLimits.ExpiredHoldBatchSize);
+        return await command.ReadAllAsync(reader => reader.GetUInt64("id"), ct);
+    }
+
     private static async Task<IReadOnlyList<PassengerDto>> ListPassengersAsync(MySqlConnection connection,
         ulong bookingId, CancellationToken ct)
     {
@@ -163,7 +198,8 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             reader.GetString("service_type"), reader.GetString("status"), reader.GetString("item_status"),
             snapshot?.Title ?? reader.GetString("booking_code"), snapshot?.Subtitle, snapshot?.StartDate,
             reader.GetDecimal("total"), reader.GetUtcDateTime("created_at"),
-            reader.GetNullableUtcDateTime("hold_expires_at"), customer, reader.GetNullableString("departure_status"));
+            reader.GetNullableUtcDateTime("hold_expires_at"), customer, reader.GetNullableString("departure_status"),
+            reader.GetNullableUtcDateTime("payment_due_at"));
     }
 
     /// <summary>

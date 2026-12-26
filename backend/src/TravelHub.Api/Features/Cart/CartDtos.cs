@@ -1,3 +1,5 @@
+using TravelHub.Api.Features.Tours;
+
 namespace TravelHub.Api.Features.Cart;
 
 /// <summary>POST /api/cart/items: add a departure or change its head count.</summary>
@@ -64,7 +66,8 @@ public sealed record CartDepartureRow(
     decimal AdultPrice,
     decimal? ChildPrice,
     string Status,
-    decimal? InfantPrice = null);
+    decimal? InfantPrice = null,
+    int SalesCloseDays = DepartureSales.DefaultCloseDays);
 
 /// <summary>Raw cart_items row.</summary>
 public sealed record CartItemRow(string Id, ulong DepartureId, int AdultCount, int ChildCount, decimal AdultPriceSeen,

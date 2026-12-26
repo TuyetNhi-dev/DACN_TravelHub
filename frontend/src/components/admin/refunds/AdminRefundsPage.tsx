@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
-import { REFUND_STATUS, refundPageCount } from "@/lib/admin/refunds";
+import { REFUND_STATUS, refundPageCount, refundPeopleText, SECOND_APPROVER_NOTE } from "@/lib/admin/refunds";
 import { SERVICE_LABELS } from "@/lib/booking/rules";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { getRefundQueue, type RefundFilter } from "@/services/admin";
@@ -78,7 +78,11 @@ function RefundCard({ refund, onResolved }: { refund: RefundQueueItem; onResolve
         {formatDateTime(refund.createdAt)} · {refund.paymentProvider === "vnpay" ? "VNPAY" : "Thanh toán mô phỏng"}
         {refund.reason && ` · ${refund.reason}`}
         {refund.providerRefundId && ` · Mã giao dịch hoàn: ${refund.providerRefundId}`}
+        {refundPeopleText(refund) && ` · ${refundPeopleText(refund)}`}
+        {refund.retriedById && ` · Đã tạo lại thành khoản #${refund.retriedById}`}
       </p>
+      {refund.status === "pending" && refund.needsSecondApprover &&
+        <p className="adm-warn" role="note">{SECOND_APPROVER_NOTE}</p>}
       {refund.canResolve && refund.status === "pending" &&
         <RefundResolveForm refundId={refund.id} bookingId={refund.bookingId} onResolved={onResolved} />}
     </li>

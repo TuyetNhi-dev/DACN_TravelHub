@@ -15,11 +15,20 @@ public static class CheckInRules
     /// <summary>One request checks in at most one order's travellers.</summary>
     public const int MaxPassengersPerRequest = BookingLimits.MaxTourTravelers;
 
+    /// <summary>
+    /// Only departures that will run take check-in: guaranteed, list closed, or on the road. The SQL that locks the
+    /// passengers repeats this list (CheckInRepository).
+    /// </summary>
+    public static readonly IReadOnlySet<string> OpenStatuses =
+        new HashSet<string> { DepartureStatus.Guaranteed, DepartureStatus.Closed, DepartureStatus.InProgress };
+
     /// <summary>Null while check-in is open; otherwise the Vietnamese reason shown on the board.</summary>
     public static string? ClosedReason(DateOnly today, AdminDepartureDto departure)
     {
         if (departure.Status == DepartureStatus.Cancelled) return "Lịch khởi hành đã hủy, không thể check-in.";
         if (departure.Status == DepartureStatus.Completed) return "Chuyến đi đã kết thúc.";
+        if (!OpenStatuses.Contains(departure.Status))
+            return "Lịch chưa \"Đảm bảo khởi hành\" hoặc \"Chốt danh sách\": chưa mở check-in.";
         var opens = departure.DepartureDate.AddDays(-OpenDaysBeforeDeparture);
         if (today < opens) return $"Check-in mở từ ngày {opens.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}.";
         return today > departure.ReturnDate ? "Đã qua ngày về của chuyến đi." : null;

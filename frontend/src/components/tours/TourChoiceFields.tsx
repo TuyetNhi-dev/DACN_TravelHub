@@ -1,7 +1,7 @@
 "use client";
 
 import { formatCurrency, formatDate } from "@/lib/format";
-import { departureRunText, seatLabel } from "@/lib/tours/display";
+import { departureRunText, lastBookingText, seatLabel } from "@/lib/tours/display";
 import type { TourDeparture, TravelerCounts } from "@/types/tour";
 
 interface TourChoiceFieldsProps {
@@ -18,7 +18,6 @@ interface TourChoiceFieldsProps {
 export function TourChoiceFields(props: TourChoiceFieldsProps) {
   const { departures, departure, counts, maxTravelers, onDepartureChange, onCountsChange } = props;
   const { adultCount, childCount, infantCount } = counts;
-  const runText = departureRunText(departure);
   return (
     <>
       <label className="sh-field">
@@ -47,12 +46,18 @@ export function TourChoiceFields(props: TourChoiceFieldsProps) {
           {formatCurrency(departure.infantPrice)}.
         </p>
       ))}
-      {departure.isNonRefundable && (
-        <p className="sh-hint" role="note">Lịch giá ưu đãi: vẫn hủy được nhưng không được hoàn tiền.</p>
-      )}
-      {runText && <p className="sh-hint" role="note">{runText}</p>}
+      <DepartureNotes departure={departure} />
     </>
   );
+}
+
+/** Refund terms, whether the trip is sure to run, and the last day to book the chosen departure. */
+function DepartureNotes({ departure }: { departure: TourDeparture }) {
+  const notes = [
+    departure.isNonRefundable ? "Lịch giá ưu đãi: vẫn hủy được nhưng không được hoàn tiền." : null,
+    departureRunText(departure), lastBookingText(departure),
+  ].filter((note): note is string => note !== null);
+  return notes.map(note => <p key={note} className="sh-hint" role="note">{note}</p>);
 }
 
 interface CountFieldProps {

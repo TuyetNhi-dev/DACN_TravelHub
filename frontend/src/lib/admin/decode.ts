@@ -1,4 +1,5 @@
 /** Runtime decoders for the admin API (see lib/decode.ts for why every response is checked). */
+import { DEFAULT_SALES_CLOSE_DAYS } from "@/lib/tours/sellable";
 import {
   bool, invalid, isoDate, isRecord, list, num, optIsoDate, optNum, optStr, str, type Row,
 } from "@/lib/decode";
@@ -142,6 +143,8 @@ export function decodeDeparture(r: Row): AdminDeparture {
     activeBookings: typeof r.activeBookings === "number" ? r.activeBookings : 0,
     paidBookings: typeof r.paidBookings === "number" ? r.paidBookings : 0,
     paidTotal: typeof r.paidTotal === "number" ? r.paidTotal : 0,
+    paidGuests: typeof r.paidGuests === "number" ? r.paidGuests : 0,
+    salesCloseDays: optNum(r, "salesCloseDays", R) ?? DEFAULT_SALES_CLOSE_DAYS,
     cancelReason: optStr(r, "cancelReason", R),
     meetingPoint: optStr(r, "meetingPoint", R), meetingTime: optStr(r, "meetingTime", R),
   };

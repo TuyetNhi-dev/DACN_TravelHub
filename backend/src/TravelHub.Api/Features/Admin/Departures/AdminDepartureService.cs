@@ -18,7 +18,8 @@ public sealed record AdminDepartureQuery(string? Scope, string? TourId, DateOnly
 
 /// <summary>Departure calendar. Changes need a branch manager or admin of the branch running the departure.</summary>
 public sealed class AdminDepartureService(AdminAccessService accessService, AdminDepartureRepository repository,
-    DepartureCancellation cancellation, DepartureCompletion completion, VietnamClock clock)
+    DepartureCancellation cancellation, DepartureCompletion completion, VietnamClock clock,
+    BookingEmailNotifier emails)
 {
     public const int DefaultPageSize = 30;
     private const int MissingReference = 1452;
@@ -72,7 +73,7 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var errors = new ValidationErrors();
         var terms = DepartureRules.Terms(new DepartureTermsInput(current.DepartureLocationId,
             request.OperatingBranchId, request.Capacity, request.MinGuests, request.AdultPrice, request.ChildPrice,
-            request.InfantPrice, request.IsNonRefundable), errors);
+            request.InfantPrice, request.IsNonRefundable, request.SalesCloseDays), errors);
         var meeting = DepartureRules.Meeting(request.MeetingPoint, request.MeetingTime, errors);
         errors.ThrowIfAny();
         DepartureRules.EnsureCapacityCoversReserved(terms.Capacity, current.ReservedSeats);
@@ -84,7 +85,19 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         // The UPDATE re-checks both seats and status: someone may have sold seats or started the trip meanwhile.
         if (!await repository.UpdateAsync(Id(current.Id), terms, meeting, audit, ct))
             throw ApiException.Conflict("Lịch vừa thay đổi (đã có thêm chỗ được đặt hoặc lịch đã chạy), hãy tải lại.");
+        if (DepartureRules.MeetingChanged(current.MeetingPoint, current.MeetingTime, meeting))
+            await NotifyMeetingChangeAsync(Id(current.Id), meeting, ct);
         return await GetAsync(access, current.Id, ct);
+    }
+
+    /// <summary>
+    /// After the change is committed, one email per paid order. The notifier logs a failed send and never throws,
+    /// so a mail problem cannot undo or fail the edit.
+    /// </summary>
+    private async Task NotifyMeetingChangeAsync(ulong departureId, MeetingPlan meeting, CancellationToken ct)
+    {
+        foreach (var bookingId in await repository.ListPaidBookingIdsAsync(departureId, ct))
+            await emails.SendMeetingChangedAsync(bookingId, meeting, ct);
     }
 
     public async Task<AdminDepartureDto> SetStatusAsync(Account account, string rawId, DepartureStatusRequest request,
@@ -192,6 +205,7 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         ["operatingBranchId"] = d.BranchId, ["capacity"] = d.Capacity, ["minGuests"] = d.MinGuests,
         ["adultPrice"] = d.AdultPrice, ["childPrice"] = d.ChildPrice, ["infantPrice"] = d.InfantPrice,
         ["isNonRefundable"] = d.IsNonRefundable, ["meetingPoint"] = d.MeetingPoint, ["meetingTime"] = d.MeetingTime,
+        ["salesCloseDays"] = d.SalesCloseDays,
     };
 
     private static Dictionary<string, object?> Fields(ValidDepartureTerms t, MeetingPlan meeting) => new()
@@ -200,6 +214,7 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         ["minGuests"] = t.MinGuests, ["adultPrice"] = t.AdultPrice, ["childPrice"] = t.ChildPrice,
         ["infantPrice"] = t.InfantPrice, ["isNonRefundable"] = t.IsNonRefundable, ["meetingPoint"] = meeting.Point,
         ["meetingTime"] = meeting.Time?.ToString(DepartureRules.MeetingTimeFormat, CultureInfo.InvariantCulture),
+        ["salesCloseDays"] = t.SalesCloseDays,
     };
 
     private static string Day(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);

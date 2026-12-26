@@ -90,6 +90,25 @@ public sealed class TicketCheckInTests
     }
 
     [Theory]
+    [InlineData(DepartureStatus.Guaranteed)]
+    [InlineData(DepartureStatus.Closed)]
+    [InlineData(DepartureStatus.InProgress)]
+    public void Check_in_is_open_for_departures_that_will_run(string status)
+    {
+        Assert.Null(CheckInRules.ClosedReason(new DateOnly(2026, 12, 10), Departure(status)));
+    }
+
+    [Fact]
+    public void An_open_departure_is_not_checked_in_until_it_is_guaranteed_or_its_list_closed()
+    {
+        var reason = CheckInRules.ClosedReason(new DateOnly(2026, 12, 10), Departure(DepartureStatus.Open));
+        Assert.Contains("Đảm bảo khởi hành", reason);
+        Assert.Contains("Chốt danh sách", reason);
+        Assert.Equal(409, Assert.Throws<ApiException>(() => CheckInRules.EnsureOpen(new DateOnly(2026, 12, 10),
+            Departure(DepartureStatus.Open))).StatusCode);
+    }
+
+    [Theory]
     [InlineData(DepartureStatus.Cancelled)]
     [InlineData(DepartureStatus.Completed)]
     public void Cancelled_or_completed_departures_are_closed(string status)

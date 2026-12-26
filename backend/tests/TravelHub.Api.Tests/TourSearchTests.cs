@@ -91,7 +91,7 @@ public sealed class TourSearchTests
     {
         var (sql, command) = Build(new TourSearch(null, null, null, null, new(2026, 12, 1), null, null,
             TourSort.Default, null));
-        Assert.Contains("d.departure_date > @today", sql);
+        Assert.Contains(DepartureSales.OnSaleSql, sql);
         Assert.Contains("d.reserved_seats < d.capacity", sql);
         Assert.Contains("d.departure_date >= @dateFrom", sql);
         Assert.DoesNotContain("@dateTo", sql);

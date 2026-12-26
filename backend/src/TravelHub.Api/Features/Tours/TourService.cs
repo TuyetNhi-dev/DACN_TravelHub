@@ -137,7 +137,8 @@ public sealed class TourService(TourRepository repository, VietnamClock clock, I
     }
 
     public static bool IsBookable(TourDepartureRow row, DateOnly today) =>
-        DepartureStatus.IsSellable(row.Status) && row.DepartureDate > today && row.ReservedSeats < row.Capacity;
+        DepartureSales.IsOnSale(row.Status, row.DepartureDate, row.SalesCloseDays, today)
+        && row.ReservedSeats < row.Capacity;
 
     private static TourDepartureDto ToDto(TourDepartureRow row, DateOnly today) => new(
         row.Id,
@@ -153,5 +154,7 @@ public sealed class TourService(TourRepository repository, VietnamClock clock, I
         row.InfantPrice,
         row.IsNonRefundable,
         row.DeparturePoint,
-        row.MinGuests);
+        row.MinGuests,
+        DepartureSales.IsOnSale(row.Status, row.DepartureDate, row.SalesCloseDays, today)
+            ? DepartureSales.LastBookingDate(row.DepartureDate, row.SalesCloseDays) : null);
 }

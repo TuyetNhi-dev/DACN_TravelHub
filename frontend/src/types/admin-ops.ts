@@ -39,6 +39,15 @@ export interface BookingRefund {
   createdAt: string;
   /** VNPAY refund transaction code entered when the refund was marked done. */
   providerRefundId: string | null;
+  /** Staff who queued / closed it (migration 028); null for the customer, the system or older rows. */
+  createdByName: string | null;
+  resolvedByName: string | null;
+  /** The failed refund this one creates again. */
+  retryOfId: string | null;
+  /** Above the fee table: its creator cannot mark it refunded. */
+  needsSecondApprover: boolean;
+  /** Failed and not created again yet. */
+  canRetry: boolean;
 }
 
 export interface BookingActivity {
@@ -69,4 +78,10 @@ export interface RefundQueueItem {
   providerRefundId: string | null;
   branchName: string | null;
   canResolve: boolean;
+  createdByName: string | null;
+  resolvedByName: string | null;
+  retryOfId: string | null;
+  /** The refund that created this failed one again, if any. */
+  retriedById: string | null;
+  needsSecondApprover: boolean;
 }

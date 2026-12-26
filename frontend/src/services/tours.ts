@@ -46,6 +46,7 @@ function decodeDeparture(row: Row): TourDeparture {
     isBookable: bool(row, "isBookable", RESOURCE),
     departurePoint: decodeMapPoint(row.departurePoint),
     minGuests: optNum(row, "minGuests", RESOURCE) ?? 0,
+    lastBookingDate: row.lastBookingDate ? isoDate(row, "lastBookingDate", RESOURCE) : null,
   };
 }
 

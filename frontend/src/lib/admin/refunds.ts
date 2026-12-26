@@ -62,5 +62,19 @@ export function paidCancelProblem(amount: string, reason: string, bounds: { min:
 }
 
 /** Mirrors RefundQueueService.DefaultPageSize. */
+/** Shown on refunds above the fee table (RefundApprovalRules on the server, 403 otherwise). */
+export const SECOND_APPROVER_NOTE = "Có miễn/giảm phí so với bảng phí hủy: người xác nhận đã hoàn phải khác người tạo.";
+
+/** "Tạo bởi … · Xử lý bởi … · Tạo lại từ khoản #…"; null when there is nothing to say. */
+export function refundPeopleText(refund: { createdByName: string | null; resolvedByName: string | null;
+  retryOfId: string | null }): string | null {
+  const parts = [
+    refund.createdByName ? `Tạo bởi ${refund.createdByName}` : null,
+    refund.resolvedByName ? `Xử lý bởi ${refund.resolvedByName}` : null,
+    refund.retryOfId ? `Tạo lại từ khoản #${refund.retryOfId}` : null,
+  ].filter(part => part !== null);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
 export const REFUND_PAGE_SIZE = 20;
 export const refundPageCount = (total: number) => Math.max(1, Math.ceil(total / REFUND_PAGE_SIZE));

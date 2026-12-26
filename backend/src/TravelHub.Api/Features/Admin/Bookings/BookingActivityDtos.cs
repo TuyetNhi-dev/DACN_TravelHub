@@ -16,8 +16,11 @@ public sealed record BookingNoteDto(string Id, string AuthorName, string Text, D
 /// A refund owed after a cancellation; "pending" means staff still have to refund it on VNPAY. ProviderRefundId is
 /// the VNPAY refund transaction a manager entered when marking it refunded.
 /// </summary>
+/// <param name="NeedsSecondApprover">Above the fee table (or no table): its creator cannot mark it refunded.</param>
+/// <param name="CanRetry">Failed and not created again yet: a manager may create it again.</param>
 public sealed record BookingRefundDto(string Id, decimal Amount, string Status, string? Reason, DateTime CreatedAt,
-    string? ProviderRefundId = null);
+    string? ProviderRefundId = null, string? CreatedByName = null, string? ResolvedByName = null,
+    string? RetryOfId = null, bool NeedsSecondApprover = false, bool CanRetry = false);
 
 public sealed record BookingActivityDto(IReadOnlyList<BookingPaymentDto> Payments,
     IReadOnlyList<BookingHistoryDto> History, IReadOnlyList<BookingNoteDto> Notes,
@@ -80,6 +83,10 @@ public static class RefundResolutionRules
             ? new RefundResolution(RefundStatus.Succeeded, code, null)
             : new RefundResolution(RefundStatus.Failed, null, reason);
     }
+
+    public static string RetrySummary(string bookingCode, decimal amount, ulong oldRefundId) =>
+        $"Tạo lại khoản hoàn {amount.ToString("N0", CultureInfo.GetCultureInfo("vi-VN"))} ₫ cho đơn {bookingCode} "
+        + $"(khoản #{oldRefundId} thất bại)";
 
     /// <summary>Audit summary; the failure reason lives here, so the cancellation reason on the refund stays.</summary>
     public static string Summary(string bookingCode, decimal amount, RefundResolution resolution)

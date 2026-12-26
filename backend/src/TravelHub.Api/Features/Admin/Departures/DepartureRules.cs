@@ -34,8 +34,12 @@ public static class DepartureRules
         errors.AddIf(input.ChildPrice > input.AdultPrice, "childPrice", "Giá trẻ em không cao hơn giá người lớn.");
         AddPrice(input.InfantPrice, required: false, "infantPrice", errors);
         errors.AddIf(input.InfantPrice > input.AdultPrice, "infantPrice", "Giá em bé không cao hơn giá người lớn.");
+        var closeDays = input.SalesCloseDays ?? DepartureSales.DefaultCloseDays;
+        errors.AddIf(closeDays is < DepartureSales.MinCloseDays or > DepartureSales.MaxCloseDays, "salesCloseDays",
+            $"Hạn chót nhận khách từ {DepartureSales.MinCloseDays} đến {DepartureSales.MaxCloseDays} ngày trước "
+            + "khởi hành.");
         return new ValidDepartureTerms(location, branch, capacity, minGuests, input.AdultPrice ?? 0, input.ChildPrice,
-            input.InfantPrice, input.IsNonRefundable);
+            input.InfantPrice, input.IsNonRefundable, closeDays);
     }
 
     /// <summary>One line of text up to 255 characters, and a time written "HH:mm"; empty values clear them.</summary>
@@ -54,6 +58,15 @@ public static class DepartureRules
         }
         return new MeetingPlan(place, at);
     }
+
+    /// <summary>
+    /// Whether the saved meeting point or time (time as "HH:mm") differs from the new plan; paid orders are told
+    /// when it does. Clearing a value is a change too.
+    /// </summary>
+    public static bool MeetingChanged(string? oldPoint, string? oldTime, MeetingPlan next) =>
+        !string.Equals(oldPoint, next.Point, StringComparison.Ordinal)
+        || !string.Equals(oldTime, next.Time?.ToString(MeetingTimeFormat, CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
 
     /// <summary>Sales open only for a future day, as on the booking side (departure_date &gt; today).</summary>
     public static void AddFutureDate(DateOnly? date, DateOnly today, string field, ValidationErrors errors) =>

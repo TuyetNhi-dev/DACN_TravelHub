@@ -50,8 +50,18 @@ public static class BookingLifecycle
     public static bool IsHoldExpired(bool holdsSeats, string itemStatus, DateTime? holdExpiresAt, DateTime nowUtc) =>
         holdsSeats && itemStatus == BookingItemStatus.Pending && holdExpiresAt is { } deadline && deadline <= nowUtc;
 
-    public static bool CanPay(bool holdsSeats, string itemStatus, DateTime? holdExpiresAt, DateTime nowUtc) =>
-        itemStatus == PayableStatus(holdsSeats) && !IsHoldExpired(holdsSeats, itemStatus, holdExpiresAt, nowUtc);
+    /// <summary>
+    /// A partner order confirmed by staff whose payment window has closed (bookings.payment_due_at). Orders with no
+    /// deadline (confirmed before migration 027) are never overdue.
+    /// </summary>
+    public static bool IsPaymentOverdue(bool holdsSeats, string itemStatus, DateTime? paymentDueAt,
+        DateTime nowUtc) =>
+        !holdsSeats && itemStatus == BookingItemStatus.AwaitingPayment && paymentDueAt is { } due && due <= nowUtc;
+
+    public static bool CanPay(bool holdsSeats, string itemStatus, DateTime? holdExpiresAt, DateTime nowUtc,
+        DateTime? paymentDueAt = null) =>
+        itemStatus == PayableStatus(holdsSeats) && !IsHoldExpired(holdsSeats, itemStatus, holdExpiresAt, nowUtc)
+        && !IsPaymentOverdue(holdsSeats, itemStatus, paymentDueAt, nowUtc);
 
     public static bool CanComplete(LockedItem item, DateOnly today) =>
         item.Status == BookingItemStatus.Confirmed && (item.EndDate ?? item.StartDate) is { } last && last < today;

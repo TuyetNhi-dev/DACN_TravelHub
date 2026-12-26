@@ -13,12 +13,14 @@ cho lịch khởi hành thật không bị reset demo xóa.
 15/12/2026: sửa bước 7 theo đúng màn hình check-in (lọc theo mã đơn, chọn khách rồi bấm check-in; vé vừa đặt ở bước
 4 chưa check-in được vì check-in chỉ mở từ 1 ngày trước khởi hành), thêm điều kiện migration 024–025 và seed 014,
 thêm thời tiết và bản đồ trang tour vào mục cần mạng.
+26/12/2026: check-in chỉ mở khi lịch "Đảm bảo khởi hành", "Chốt danh sách / Ngừng bán" hoặc "Đang đi"; seed demo đưa lịch
+check-in (ngày mai) sang "Chốt danh sách". Lịch chỉ nhận khách tới trước ngày khởi hành 2 ngày (hạn chót mặc định).
 
 ## 1. Chuẩn bị (làm khi còn mạng, trước buổi demo một ngày)
 
 | Việc | Vì sao |
 |---|---|
-| Database có đủ migration 001–025, seed 001–016 (MySQL trên máy: [cài đặt database](../setup/database.md)). **Sáng ngày demo** chạy lại seed demo `000` → `001` → `002` rồi đặt mật khẩu demo ([BAN-GIAO.md](../BAN-GIAO.md) mục 3) | Thiếu 018–020 thì trang đơn hàng lỗi, thiếu 023 thì không có thời tiết và bản đồ, thiếu 025 thì đặt tour lỗi; seed 014 ẩn 50 tour mẫu cũ. Seed demo tính ngày theo hôm chạy (DEMO-0005…0007 khởi hành "ngày mai"); database trên cloud cần mạng |
+| Database có đủ migration 001–028, seed 001–016 (MySQL trên máy: [cài đặt database](../setup/database.md)). **Sáng ngày demo** chạy lại seed demo `000` → `001` → `002` rồi đặt mật khẩu demo ([BAN-GIAO.md](../BAN-GIAO.md) mục 3) | Thiếu 018–020 thì trang đơn hàng lỗi, thiếu 023 thì không có thời tiết và bản đồ, thiếu 025 thì đặt tour lỗi; seed 014 ẩn 50 tour mẫu cũ. Seed demo tính ngày theo hôm chạy (DEMO-0005…0007 khởi hành "ngày mai"); database trên cloud cần mạng |
 | Seed 006 (giá vé 60 ngày) chạy chưa quá khoảng 45 ngày; nếu quá thì chạy lại 006 và 007 theo [migrations.md](../database/migrations.md) | Seed demo 001 dừng với lỗi "không có báo giá chuyến bay sau 14 ngày", tìm vé máy bay trống |
 | Backend chạy ở môi trường **Development** (`npm run dev` hoặc `dotnet run --launch-profile http`) | Nút "Thanh toán (mô phỏng)" chỉ có khi `Booking:SimulatedPaymentEnabled` bật, mà chỉ Development bật sẵn ([BAN-GIAO.md](../BAN-GIAO.md) mục 3). Chạy Production thì bước 5 không có nút mô phỏng |
 | `npm run build` rồi chạy bản build (`npm start`), không demo bằng `npm run dev` | Font được tải lúc build; bản build mở trang nhanh hơn |
