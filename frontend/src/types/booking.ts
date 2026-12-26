@@ -22,6 +22,17 @@ export interface PassengerInput {
   birthDate: string | null;
   /** Optional special need (diet, allergy, health): sensitive, at most MAX_PASSENGER_NOTE_LENGTH characters. */
   note?: string | null;
+  /** Set on travellers read back from an order; staff pick them by it ("Hủy bớt khách"). */
+  id?: string;
+}
+
+/** One change after booking (booking_changes): partial cancellation or date change. */
+export interface BookingChange {
+  at: string;
+  type: string;
+  summary: string;
+  /** Money returned to the customer is negative. */
+  amountDelta: number;
 }
 
 export interface BookingCustomer {
@@ -120,6 +131,8 @@ export interface BookingDetail extends BookingSummary {
   holdMinutes: number | null;
   /** Tours: the program sold with the order (or today's on older orders); null otherwise. */
   program: TourProgram | null;
+  /** Changes after booking ("Lịch sử thay đổi"); empty from an older API. */
+  changes: BookingChange[];
 }
 
 /** Company details for a VAT invoice (doanh nghiệp only). */

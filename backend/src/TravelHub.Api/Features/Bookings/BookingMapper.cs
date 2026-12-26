@@ -37,6 +37,7 @@ public static class BookingMapper
             serverNow,
             DepartureStatus: summary.DepartureStatus,
             PaymentDueAt: summary.PaymentDueAt,
-            Program: row.Program);
+            Program: row.Program,
+            Changes: row.Changes ?? []);
     }
 }

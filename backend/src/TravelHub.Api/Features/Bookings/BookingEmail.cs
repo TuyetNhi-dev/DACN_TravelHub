@@ -155,6 +155,22 @@ public static class BookingEmail
                 + "(bản sao). Mang vé điện tử (mã QR) hoặc mã đơn để check-in. Có thay đổi, hãy gọi hotline."));
     }
 
+    /// <summary>Staff removed some travellers from a paid tour order (6b); the QR was issued again.</summary>
+    public static EmailMessage BuildPassengersCancelled(BookingDetailDto booking, BookingCustomerDto customer,
+        IReadOnlyList<string> names, decimal refund, string frontendBaseUrl)
+    {
+        var bookingUrl = BookingUrl(booking, frontendBaseUrl);
+        return Compose(customer, new Content(
+            $"Đơn {booking.Code}: đã hủy {names.Count} khách",
+            "Đã hủy bớt khách",
+            $"SàiHành đã hủy {names.Count} khách khỏi đơn {booking.Code} theo yêu cầu.",
+            [.. Details(booking), ("Khách đã hủy", string.Join(", ", names)), ("Số tiền hoàn", Money(refund))],
+            OwnerLinks(booking, customer, [new Link("Xem vé điện tử mới", bookingUrl + TicketPathSuffix),
+                new Link("Xem đơn", bookingUrl)]),
+            "Vé cũ (mã QR in trước đây) không còn dùng được: vui lòng dùng vé mới. "
+            + "Khoản hoàn được chuyển về phương thức bạn đã thanh toán."));
+    }
+
     /// <summary>Sent to every paid order when staff change where or when the group meets.</summary>
     public static EmailMessage BuildMeetingChanged(BookingDetailDto booking, BookingCustomerDto customer,
         Admin.Departures.MeetingPlan meeting, string frontendBaseUrl)

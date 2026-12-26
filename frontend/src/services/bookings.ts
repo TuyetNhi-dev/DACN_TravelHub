@@ -4,7 +4,7 @@ import {
 } from "@/lib/decode";
 import { decodeTourProgram } from "@/lib/booking/tour-program";
 import type {
-  BookingContact, BookingCustomer, BookingDetail, BookingInvoice, BookingInvoiceInput, BookingItemStatus,
+  BookingChange, BookingContact, BookingCustomer, BookingDetail, BookingInvoice, BookingInvoiceInput, BookingItemStatus,
   BookingStatus, BookingSummary, CancellationQuote, CancellationTier, FlightBookingRequest, HotelBookingRequest,
   PassengerInput, PassengerType, PriceLine, ServiceType, TourBookingRequest, TourQuote, TourQuoteRequest,
 } from "@/types/booking";
@@ -62,6 +62,14 @@ function decodePassenger(row: Row): PassengerInput {
     passengerType: oneOf(row, "passengerType", PASSENGER_TYPES),
     birthDate: optIsoDate(row, "birthDate", RESOURCE),
     note: optStr(row, "note", RESOURCE),
+    id: optStr(row, "id", RESOURCE) ?? undefined,
+  };
+}
+
+function decodeChange(row: Row): BookingChange {
+  return {
+    at: str(row, "at", RESOURCE), type: str(row, "type", RESOURCE), summary: str(row, "summary", RESOURCE),
+    amountDelta: num(row, "amountDelta", RESOURCE),
   };
 }
 
@@ -87,6 +95,7 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     serverNow: optStr(row, "serverNow", RESOURCE),
     holdMinutes: optNum(row, "holdMinutes", RESOURCE),
     program: decodeTourProgram(row.program),
+    changes: row.changes === undefined || row.changes === null ? [] : list(row.changes, decodeChange, RESOURCE),
   };
 }
 

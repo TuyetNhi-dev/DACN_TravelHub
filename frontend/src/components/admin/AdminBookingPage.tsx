@@ -4,6 +4,7 @@ import { BookingDetailView } from "@/components/bookings/BookingDetailView";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
+import { canPartialCancel } from "@/lib/admin/partial-cancel";
 import { canCancelPaid } from "@/lib/admin/refunds";
 import { vietnamToday } from "@/lib/format";
 import { getAdminBooking } from "@/services/admin";
@@ -11,6 +12,7 @@ import { AdminBookingActions } from "./AdminBookingActions";
 import { AdminInvoicePanel } from "./AdminInvoicePanel";
 import { BookingRefunds } from "./BookingRefunds";
 import { PaidCancelPanel } from "./PaidCancelPanel";
+import { PartialCancelPanel } from "./PartialCancelPanel";
 import { ReminderPreviewPanel } from "./ReminderPreviewPanel";
 import { useAdmin } from "./shell/AdminProvider";
 
@@ -38,6 +40,8 @@ function AdminBookingDetail({ bookingId }: { bookingId: string }) {
     <>
       <BookingDetailView booking={state.data}
         actions={<AdminBookingActions booking={state.data} onChanged={replace} />} />
+      {canPartialCancel(state.data, vietnamToday(), capabilities) &&
+        <PartialCancelPanel key={state.data.passengers.length} booking={state.data} onChanged={replace} />}
       {canCancelPaid(state.data, vietnamToday(), capabilities) &&
         <PaidCancelPanel key={state.data.itemStatus} booking={state.data} onChanged={replace} />}
       <AdminInvoicePanel booking={state.data} onChanged={replace} />

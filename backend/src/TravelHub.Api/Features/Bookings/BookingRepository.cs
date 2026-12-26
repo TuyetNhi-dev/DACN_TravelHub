@@ -10,7 +10,8 @@ namespace TravelHub.Api.Features.Bookings;
 public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtotal, decimal DiscountTotal,
     ulong CustomerId, ulong? SellingBranchId, string? ConfirmationCode, DateTime? PaidAt,
     BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null,
-    BookingInvoiceDto? Invoice = null, string? TourId = null, TourProgramDto? Program = null);
+    BookingInvoiceDto? Invoice = null, string? TourId = null, TourProgramDto? Program = null,
+    IReadOnlyList<BookingChangeDto>? Changes = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
@@ -115,6 +116,7 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         {
             Passengers = await ListPassengersAsync(connection, bookingId, ct),
             Program = await ProgramAsync(connection, row, ct),
+            Changes = await ListChangesAsync(connection, bookingId, ct),
         };
     }
 
@@ -178,13 +180,27 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         ulong bookingId, CancellationToken ct)
     {
         await using var command = new MySqlCommand("""
-            SELECT p.full_name, p.passenger_type, p.birth_date, p.note
+            SELECT p.id, p.full_name, p.passenger_type, p.birth_date, p.note
             FROM booking_passengers p JOIN booking_items i ON i.id = p.booking_item_id
-            WHERE i.booking_id = @id ORDER BY p.id
+            WHERE i.booking_id = @id AND p.cancelled_at IS NULL ORDER BY p.id
             """, connection);
         command.Parameters.AddWithValue("@id", bookingId);
         return await command.ReadAllAsync(r => new PassengerDto(r.GetString("full_name"),
-            r.GetString("passenger_type"), r.GetNullableDateOnly("birth_date"), r.GetNullableString("note")), ct);
+            r.GetString("passenger_type"), r.GetNullableDateOnly("birth_date"), r.GetNullableString("note"),
+            r.GetId("id")), ct);
+    }
+
+    /// <summary>Changes made to the order after booking (booking_changes, migration 029), oldest first.</summary>
+    private static async Task<IReadOnlyList<BookingChangeDto>> ListChangesAsync(MySqlConnection connection,
+        ulong bookingId, CancellationToken ct)
+    {
+        await using var command = new MySqlCommand("""
+            SELECT created_at, change_type, summary, amount_delta FROM booking_changes
+            WHERE booking_id = @id ORDER BY created_at, id
+            """, connection);
+        command.Parameters.AddWithValue("@id", bookingId);
+        return await command.ReadAllAsync(r => new BookingChangeDto(r.GetUtcDateTime("created_at"),
+            r.GetString("change_type"), r.GetString("summary"), r.GetDecimal("amount_delta")), ct);
     }
 
     private static BookingSummaryDto ReadSummary(MySqlDataReader reader, bool includeCustomer)

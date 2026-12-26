@@ -35,7 +35,7 @@
 -- tour) và ghi cancel_reason = '[DEMO] …' làm dấu để 000_reset_demo.sql xóa; đã có lịch thật đang mở thì dùng lịch
 -- đó (reset không xóa lịch thật). Mọi đơn tour dùng tour CÓ ẢNH. Sáng ngày demo: chạy 000_reset_demo.sql rồi file này.
 --
--- Cần trước: migrations 001–028, seeds 001–010.
+-- Cần trước: migrations 001–029, seeds 001–010.
 --   docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' \
 --     < database/seeds/demo/001_demo_operations.sql
 

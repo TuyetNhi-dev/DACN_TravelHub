@@ -36,7 +36,7 @@ public sealed record NewBooking(ulong CustomerId, ulong? SellingBranchId, string
 public sealed record LockedItem(ulong BookingId, ulong ItemId, ulong CustomerId, ulong? SellingBranchId,
     string ServiceType, string Status, ulong? DepartureId, int Seats, DateOnly? StartDate, DateOnly? EndDate,
     DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null, bool NonRefundable = false,
-    DateTime? PaymentDueAt = null)
+    DateTime? PaymentDueAt = null, BookingSnapshot? Snapshot = null, decimal Subtotal = 0, decimal Discount = 0)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
 }

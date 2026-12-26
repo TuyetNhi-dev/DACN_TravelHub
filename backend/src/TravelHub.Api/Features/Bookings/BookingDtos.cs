@@ -34,7 +34,13 @@ public sealed record BookingContactDto(string FullName, string Phone, string? Em
 
 public sealed record PriceLineDto(string Label, int Quantity, decimal UnitPrice, decimal Amount);
 
-public sealed record PassengerDto(string FullName, string PassengerType, DateOnly? BirthDate, string? Note = null);
+/// <param name="Id">The traveller's row id; staff pick travellers by it ("Hủy bớt khách").</param>
+public sealed record PassengerDto(string FullName, string PassengerType, DateOnly? BirthDate, string? Note = null,
+    string? Id = null);
+
+/// <summary>One change made to the order after booking (partial cancellation, date change).</summary>
+/// <param name="AmountDelta">Money returned to the customer is negative.</param>
+public sealed record BookingChangeDto(DateTime At, string Type, string Summary, decimal AmountDelta);
 
 public sealed record BookingCustomerDto(string Id, string FullName, string Email, string? Phone);
 
@@ -102,7 +108,9 @@ public sealed record BookingDetailDto(
     /// <summary>Partner orders confirmed by staff: pay before this (UTC, migration 027); null otherwise.</summary>
     DateTime? PaymentDueAt = null,
     /// <summary>Tours: the program sold (snapshot), or the current one on older orders (IsCurrent).</summary>
-    TourProgramDto? Program = null);
+    TourProgramDto? Program = null,
+    /// <summary>Changes after booking, shown to the customer as "Lịch sử thay đổi".</summary>
+    IReadOnlyList<BookingChangeDto>? Changes = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.

@@ -85,3 +85,20 @@ export interface RefundQueueItem {
   retriedById: string | null;
   needsSecondApprover: boolean;
 }
+
+/** Fee-table quote for removing travellers (PartialCancelQuoteDto). */
+export interface PartialCancelQuote {
+  seats: number;
+  cancelledAmount: number;
+  daysBeforeDeparture: number;
+  feePercent: number;
+  fee: number;
+  policyRefund: number;
+}
+
+export interface PartialCancelInput {
+  passengerIds: string[];
+  refundAmount: number;
+  expectedPolicyRefund: number;
+  reason: string;
+}

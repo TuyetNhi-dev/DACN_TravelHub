@@ -60,6 +60,11 @@ tạo); tour không có lịch trình (mảng rỗng, không phải null); đơn
 
 ## 2. Hủy bớt khách trong đơn tour đã thanh toán
 
+> ✅ **Đã làm (6b, `fix/biz-6b-partial-cancel`), theo phương án chốt: chỉ nhân viên** (quản lý chi nhánh bán / ADMIN),
+> không có API cho khách. Migration 029 (`booking_passengers.cancelled_at`, `cancelled_by_user_id`; bảng
+> `booking_changes`). Không thêm `bookings.current_total`: `total` vẫn là số đã thu, lịch sử thay đổi và khoản hoàn cho
+> biết phần trả lại. Trang đơn của khách hiện "Lịch sử thay đổi"; vé, danh sách đoàn, check-in bỏ khách đã hủy.
+
 **Mục tiêu:** khách (hoặc nhân viên) bỏ một số khách khỏi đơn đã thanh toán: trả chỗ, tính phí theo bảng phí trên
 phần bị hủy, tạo khoản hoàn, cấp lại vé.
 
