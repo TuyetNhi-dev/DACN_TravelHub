@@ -102,10 +102,14 @@ public sealed class PartialCancellationService(AdminAccessService accessService,
     private async Task<Prepared> PrepareAsync(BookingWriteSession session, AdminAccess access, ulong bookingId,
         IReadOnlyList<ulong> ids, CancellationToken ct)
     {
+        // Lock order shared with date change and departure cancellation: the departure first, then the order.
+        var departureId = await session.FindTourDepartureAsync(bookingId, ct);
+        if (departureId is { } id) await session.LockDeparturesAsync(id, id, ct);
         var item = await session.LockItemAsync(bookingId, ct) ?? throw ApiException.NotFound(NotFound);
         AdminAccessService.EnsureCanManage(access, item.SellingBranchId, NotFound);
         if (item.ServiceType != ServiceType.Tour || item.Snapshot is null)
             throw ApiException.Conflict("Chỉ hủy bớt khách được với đơn tour.");
+        if (item.DepartureId != departureId) throw ApiException.Conflict("Đơn vừa được đổi lịch, hãy tải lại.");
         var today = clock.Today;
         if (PaidCancellationRules.Refusal(item.Status, item.StartDate, today) is { } refusal)
             throw ApiException.Conflict(refusal);

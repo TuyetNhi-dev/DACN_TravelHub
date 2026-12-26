@@ -131,6 +131,71 @@ public sealed class DateChangeDatabaseTests
         new AdminAccessService(new OrganizationRepository(connections)), new AdminDepartureRepository(connections),
         new CheckInRepository(connections), Clock, Options.Create(new TicketOptions { SigningKey = SigningKey }));
 
+    /// <summary>
+    /// Partial cancellation and date change on the same order at once, both taking departures before the order:
+    /// whichever commits first changes the other's quote (the cancellation fee tier moves with the departure date,
+    /// the date-change refund moves with the party), so exactly one succeeds and the other gets 409, never a
+    /// deadlock error; seats add up.
+    /// </summary>
+    [DatabaseFact]
+    public async Task Partial_cancel_and_date_change_together_lock_in_the_same_order()
+    {
+        var scope = await ScopeAsync();
+        try
+        {
+            var a = await DepartureAsync(scope, 20, daysAhead: 20);
+            var b = await DepartureAsync(scope, 20, daysAhead: 10);
+            var x = await PaidOrderAsync(scope, a, adults: 2, children: 1);
+            var (repository, _, emails) = Services(scope.Connections);
+            var options = Options.Create(new BookingOptions());
+            var access = new AdminAccessService(new OrganizationRepository(scope.Connections));
+            var staff = new AdminBookingService(repository, access, Clock, options, emails,
+                NullLogger<AdminBookingService>.Instance);
+            var partial = new PartialCancellationService(access, repository, staff, Clock, options, emails,
+                NullLogger<PartialCancellationService>.Instance);
+            var child = (await staff.GetAsync(scope.Admin, x, CancellationToken.None)).Passengers
+                .Single(p => p.PassengerType == PassengerType.Child).Id!;
+            var quote = await partial.QuoteAsync(scope.Admin, x, child, CancellationToken.None);
+
+            var outcomes = await Task.WhenAll(
+                Outcome(() => partial.CancelAsync(scope.Admin, x, new PartialCancelRequest([child],
+                    quote.PolicyRefund, quote.PolicyRefund, "Bé không đi được"), CancellationToken.None)),
+                Outcome(() => Service(scope.Connections).ChangeAsync(scope.Admin, x,
+                    new DateChangeRequest(Id(b), 0, 0, null), CancellationToken.None)));
+
+            Assert.DoesNotContain(DeadlockOutcome, outcomes);
+            Assert.Equal(1, outcomes.Count(o => o == 200));
+            Assert.Equal(1, outcomes.Count(o => o == 409));
+            var seats = (await SeatsAsync(scope, a), await SeatsAsync(scope, b));
+            Assert.True(seats is (2, 0) or (0, 3), $"Seats A/B = {seats}");
+        }
+        finally
+        {
+            await CleanupAsync(scope);
+        }
+    }
+
+    /// <summary>200 on success, the API status on a refusal; any other failure (a deadlock error) propagates.</summary>
+    private static async Task<int> Outcome(Func<Task> action)
+    {
+        try
+        {
+            await action();
+            return 200;
+        }
+        catch (ApiException error) when (error.Message.Contains("vui lòng thử lại"))
+        {
+            // The services turn a MySQL deadlock (1213) into this message: it means the locks met in opposite order.
+            return DeadlockOutcome;
+        }
+        catch (ApiException error)
+        {
+            return error.StatusCode;
+        }
+    }
+
+    private const int DeadlockOutcome = 1213;
+
     [DatabaseFact]
     public async Task Two_orders_racing_for_the_last_seat_make_one_change()
     {
@@ -242,7 +307,8 @@ public sealed class DateChangeDatabaseTests
 
     private static async Task<DateOnly> FreeDayAsync(MySqlConnection connection, ulong template, int fromDays)
     {
-        for (var day = fromDays; day <= 6; day++)
+        // A "soon" departure must stay under a week ahead; a later one may move a few days to find a free date.
+        for (var day = fromDays; day <= (fromDays < 7 ? 6 : fromDays + 10); day++)
         {
             var date = Clock.Today.AddDays(day);
             await using var taken = new MySqlCommand("""
@@ -257,16 +323,19 @@ public sealed class DateChangeDatabaseTests
         throw new InvalidOperationException("No free day under a week ahead for the temporary departure.");
     }
 
-    private static async Task<string> PaidOrderAsync(Scope scope, ulong departure, int adults)
+    private static async Task<string> PaidOrderAsync(Scope scope, ulong departure, int adults, int children = 0)
     {
         var (_, bookings, _) = Services(scope.Connections);
         var passengers = Enumerable.Range(1, adults)
-            .Select(i => new PassengerInput($"Khách Đổi Ngày {(char)('A' + i)}", PassengerType.Adult, null)).ToList();
+            .Select(i => new PassengerInput($"Khách Đổi Ngày {(char)('A' + i)}", PassengerType.Adult, null))
+            .Concat(Enumerable.Range(1, children)
+                .Select(i => new PassengerInput($"Bé Đổi Ngày {(char)('A' + i)}", PassengerType.Child, null)))
+            .ToList();
         BookingDetailDto booking;
         try
         {
             booking = await bookings.CreateTourAsync(scope.CustomerId,
-                new CreateTourBookingRequest(Id(departure), adults, 0, passengers), CancellationToken.None);
+                new CreateTourBookingRequest(Id(departure), adults, children, passengers), CancellationToken.None);
         }
         catch (ApiValidationException error)
         {
