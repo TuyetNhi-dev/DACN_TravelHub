@@ -47,9 +47,14 @@ public static class AdminAssistantEndpoints
     public static void MapAdminAssistantEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/admin/assistant/chat", async (AdminAssistantRequest request, HttpContext http,
-                AdminAssistantGateway gateway, CancellationToken ct) =>
-                Results.Ok(new ItemResponse<AdminAssistantReplyDto>(
-                    await gateway.ChatAsync(http.GetRequiredAccount(), request, ct))))
+                AdminAssistantGateway gateway, IHostEnvironment env, CancellationToken ct) =>
+            {
+                var reply = await gateway.ChatAsync(http.GetRequiredAccount(), request, ct);
+                // Development only: the eval script scores which tools ran (docs/testing/admin-assistant-eval.md).
+                if (env.IsDevelopment())
+                    http.Response.Headers[Assistant.AssistantEndpoints.ToolsHeader] = string.Join(",", reply.ToolsUsed);
+                return Results.Ok(new ItemResponse<AdminAssistantReplyDto>(reply));
+            })
             .Guarded(csrf: true);
         app.MapPost("/api/admin/assistant/drafts/service-requests/{id}", async (string id, HttpContext http,
                 AdminAssistantGateway gateway, CancellationToken ct) =>

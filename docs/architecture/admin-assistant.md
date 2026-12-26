@@ -99,3 +99,7 @@ Mỗi điểm có tiêu đề, giải thích kết thúc bằng "cần xem xét"
 tác, nội dung) và liên kết. Không câu nào kết luận ai sai. Model (không có công cụ) chỉ viết 3–5 câu tóm tắt; tóm tắt
 có từ buộc tội (`AuditReviewRules.AccusingWords`: gian lận, vi phạm, cố ý…) hoặc số liệu không có trong các điểm đã
 tìm thì bị bỏ, dùng câu tóm tắt theo quy tắc. `audit_anomalies` nằm trong bản tin của quản trị viên.
+
+## Đánh giá
+
+Bộ câu hỏi theo vai trò và cách chạy: [admin-assistant-eval.md](../testing/admin-assistant-eval.md).

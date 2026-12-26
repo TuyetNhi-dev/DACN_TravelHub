@@ -38,6 +38,10 @@ Các khóa không bí mật, có mặc định (chỉ đặt khi cần đổi):
 | `Ai:GeminiModel` | `gemini-3.5-flash-lite` | Model có function calling, nằm trong gói miễn phí |
 | `Ai:GeminiThinkingLevel` | `MINIMAL` | Mức "suy nghĩ" của model; thấp để trả lời trong hạn 15 giây. Để rỗng nếu model không hỗ trợ |
 
+Cùng khóa Gemini này còn dùng cho trợ lý vận hành trong `/admin` (nhân viên, quản lý, quản trị viên); thiết kế và
+nguyên tắc an toàn ở [admin-assistant.md](../architecture/admin-assistant.md). Không có khóa thì trợ lý vận hành vẫn
+chạy, trả lời theo quy tắc.
+
 ## 3. Cách trợ lý hoạt động
 
 - Khóa gửi qua header `x-goog-api-key`, không nằm trong URL nên không lọt vào log. Log chỉ ghi mã HTTP và trạng thái
