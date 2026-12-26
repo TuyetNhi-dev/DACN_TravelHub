@@ -21,10 +21,11 @@ public sealed record BookingFacts(string Id, string Code, string ServiceType, st
 /// </summary>
 public sealed class BookingLookupTool(BookingRepository bookings) : IAdminTool
 {
+    public const string ToolName = "booking_lookup";
     public const int MaxCodeLength = 40;
     private const int RecentChanges = 5;
 
-    public string Name => "booking_lookup";
+    public string Name => ToolName;
     public string Description => "Tra một đơn theo mã đơn (ví dụ DEMO-S028): trạng thái, hạn thanh toán, số khách, ghi "
         + "chú hành khách và các thay đổi gần đây. Chỉ trong phạm vi của bạn.";
     public JsonElement Parameters { get; } = AdminToolSchemas.Object(new

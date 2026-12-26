@@ -75,9 +75,10 @@ public sealed class AdminModelRunner(IAiProvider provider, AdminToolRegistry reg
 
         public JsonElement Record(string name, AdminToolCallResult result)
         {
+            // A lookup that ran and found nothing is still a lookup: callers check that one really happened.
+            if (result.Ran) used.Add(name);
             if (result.Output is { } output)
             {
-                used.Add(name);
                 evidence.Add(output.Data);
                 cards.AddRange(output.Cards.Where(card => cards.All(c => c.Url != card.Url)));
             }

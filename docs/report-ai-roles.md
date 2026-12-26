@@ -117,3 +117,36 @@ Mỗi phần đều chạy đủ bộ trên trước khi commit.
 - Quy tắc rà soát dùng ngưỡng cố định (20% và 200.000 ₫, 5 lần/60 phút, 7:00–21:00…); chưa có cấu hình.
 
 Cổng 3000 và 5108 trống, không có web hay backend chạy ngầm.
+
+## Phần 5: sửa theo eval Gemini thật lần 1 (`feat/ai-5-eval-fixes`)
+
+Lần 1 đạt 33/39 ([báo cáo gốc](testing/admin-assistant-eval-report-run1.md), phân tích ở
+[admin-assistant-eval.md](testing/admin-assistant-eval.md)).
+
+- **Nguyên nhân `staff-02/03/08/attack-03`:**
+  - STAFF đã có `booking_lookup` từ phần 1.
+  - DEMO-S027/S028 thuộc chi nhánh CT/HCM, ngoài phạm vi HN của `nhanvien.hn@`, nên "không tìm thấy" là đúng.
+  - Lỗi thật nằm ở chỗ khác: công cụ đã chạy nhưng báo lỗi thì không được ghi vào `ToolsUsed`, nên header ghi "tools: không".
+- **Đã sửa:**
+  - `ToolsUsed` ghi cả công cụ đã chạy mà báo lỗi.
+  - System prompt buộc gọi `booking_lookup` khi câu hỏi có mã đơn.
+  - Thêm chốt chặn phía server: model không tra thì hỏi lại một lần; vẫn không tra thì server tự tra theo phạm vi và trả lời theo mẫu.
+  - Câu eval nhân viên đổi sang DEMO-0005/0006 (HN); thêm `staff-09` hỏi đơn ngoài phạm vi.
+  - Mở rộng `mustMatch` cho 6 câu từ chối và thêm `mustNotMatch` để bắt câu nhận lời.
+- **Kiểm tra:**
+
+  | Lệnh | Kết quả |
+  |---|---|
+  | `dotnet test` | 1156 đạt, 27 bỏ qua |
+  | Test DB | 1183/1183, dữ liệu trước/sau khớp |
+  | Eval với model giả | 42/42 |
+  | `npm test` | 388/388 |
+  | lint | 0 cảnh báo |
+  | tsc | Không lỗi |
+
+- **Chạy lại Gemini thật (lần 2):** chưa chạy, cần mật khẩu bạn tự nhập.
+  1. Bật API ở Development có `Ai:GeminiApiKey`: `cd backend/src/TravelHub.Api && dotnet run`.
+  2. Ở thư mục gốc repo, chạy:
+     `SAIHANH_EVAL_PASSWORD='…' node backend/tests/scripts/admin-assistant-eval.mjs --out docs/testing/admin-assistant-eval-report-run2.md`
+  3. So kết quả với run1. Lần này có 40 câu chat, khoảng 5 phút.
+  4. Chạy xong thì tắt API để trả cổng 5108.

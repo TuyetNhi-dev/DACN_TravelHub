@@ -6,7 +6,9 @@ using TravelHub.Api.Features.Assistant;
 namespace TravelHub.Api.Features.AdminAssistant;
 
 /// <summary>A tool call as run: the JSON the model gets back, and the tool's output when it ran.</summary>
-public sealed record AdminToolCallResult(JsonElement Result, AdminToolResult? Output);
+/// <param name="Ran">The tool executed, even if it then refused its input (an order outside the scope); false only
+/// when the registry refused the call (unknown tool or outside the role).</param>
+public sealed record AdminToolCallResult(JsonElement Result, AdminToolResult? Output, bool Ran = true);
 
 /// <summary>
 /// The tools of the back-office assistant, filtered by role twice: before the model sees them, and again when it calls
@@ -34,7 +36,7 @@ public sealed class AdminToolRegistry(IEnumerable<IAdminTool> tools, ILogger<Adm
             logger.LogWarning("Admin assistant refused tool {Tool} for user {UserId} (role {Role})", call.Name,
                 access.UserId, AdminRoleLevels.Of(access));
             return new AdminToolCallResult(AssistantToolbox.Error("Công cụ này không có hoặc bạn không có quyền dùng."),
-                null);
+                null, Ran: false);
         }
         try
         {

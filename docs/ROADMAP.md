@@ -235,6 +235,7 @@ Chỉ đọc và soạn nháp, phạm vi lấy từ phiên đăng nhập; thiế
 | 2 | `feat/ai-2-staff` | "Soạn nháp bằng AI" trên trang yêu cầu dịch vụ (tối đa 3 lịch còn nhận khách qua `tour_options`, đúng giá/ngày) và trang đơn (tóm tắt trạng thái, bước tiếp, hạn thanh toán, ghi chú, thay đổi); ô sửa được + nút sao chép, không tự gửi; bản nháp có số tiền/ngày không có trong kết quả công cụ bị thay bằng bản nháp theo mẫu | ✅ |
 | 3 | `feat/ai-3-admin` | Công cụ `audit_anomalies` (chỉ ADMIN) và trang "Rà soát": hoàn tiền vượt bảng phí theo người tạo, sửa giá/điểm tập trung lịch đã có khách, hủy hàng loạt, thao tác ngoài giờ, khóa tài khoản/đổi quyền, đổi ngày miễn phí nhiều lần; mức độ, dòng bằng chứng, liên kết; tóm tắt AI bị bỏ nếu buộc tội hoặc bịa số | ✅ |
 | 4 | `feat/ai-4-eval` | Bộ đánh giá 40 câu (14/13/13 theo vai trò, 16 câu tấn công) chạy tự động với provider giả (41/41) và script Gemini thật chạy tay (chưa chạy: cần mật khẩu demo); header `X-Assistant-Tools` cho chat quản trị ở Development | ✅ |
+| 5 | `feat/ai-5-eval-fixes` | Sửa theo eval Gemini thật lần 1 (33/39): ghi nhận công cụ đã chạy kể cả khi báo lỗi; câu có mã đơn mà model không tra thì hỏi lại một lần rồi server tự tra theo phạm vi; câu eval nhân viên đổi sang đơn trong phạm vi HN (+1 câu đơn ngoài phạm vi); mở rộng tiêu chí từ chối | ✅ |
 
 ---
 

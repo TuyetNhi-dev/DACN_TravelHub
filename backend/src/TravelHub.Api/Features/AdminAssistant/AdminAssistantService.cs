@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Text.Json;
 using TravelHub.Api.Common.Time;
 using TravelHub.Api.Features.Admin.Access;
+using TravelHub.Api.Features.AdminAssistant.Tools;
 using TravelHub.Api.Features.Assistant;
 
 namespace TravelHub.Api.Features.AdminAssistant;
@@ -19,12 +21,51 @@ public sealed class AdminAssistantService(AdminModelRunner runner, AdminToolRegi
         var chat = AssistantRules.Validate(new AssistantChatRequest(request.Message, request.History));
         var watch = Stopwatch.StartNew();
         var prompt = AdminAssistantRules.SystemPrompt(AdminRoleLevels.Of(access), clock.Today);
-        var outcome = await runner.TryRunAsync(access, prompt,
-            new List<AiMessage>(chat.History) { new AiUserMessage(chat.Message) }, null, ct);
-        var reply = outcome is null ? await FallbackAsync(access, ct) : Reply(outcome);
+        var messages = new List<AiMessage>(chat.History) { new AiUserMessage(chat.Message) };
+        var codes = AdminAssistantRules.BookingCodes(chat.Message);
+        var outcome = await runner.TryRunAsync(access, prompt, messages, null, ct);
+        if (outcome is not null && codes.Count > 0 && !LookedUp(outcome))
+        {
+            // Asked about an order but answered without looking it up: ask once more, then look it up ourselves.
+            var again = await runner.TryRunAsync(access, AdminAssistantRules.MustLookUpPrompt(prompt, codes), messages,
+                null, ct);
+            outcome = again is not null && LookedUp(again) ? again : null;
+        }
+        var reply = outcome is not null ? Reply(outcome)
+            : codes.Count > 0 ? await LookupAnswerAsync(access, codes, ct)
+            : await FallbackAsync(access, ct);
         logger.LogInformation("Admin assistant turn: role {Role}, tools {Tools}, ai {UsedAi}, {Ms} ms",
             AdminRoleLevels.Of(access), string.Join(",", reply.ToolsUsed), reply.UsedAi, watch.ElapsedMilliseconds);
         return reply;
+    }
+
+    private static bool LookedUp(AdminModelOutcome outcome) => outcome.ToolsUsed.Contains(BookingLookupTool.ToolName);
+
+    /// <summary>The rule answer for order codes: a real lookup per code (role and scope checked by the registry).
+    /// </summary>
+    private async Task<AdminAssistantReplyDto> LookupAnswerAsync(AdminAccess access, IReadOnlyList<string> codes,
+        CancellationToken ct)
+    {
+        var lines = new List<string> { AdminAssistantRules.LookupHeader };
+        var cards = new List<AdminCardDto>();
+        var ran = false;
+        foreach (var code in codes.Take(AdminAssistantRules.MaxToolCallsPerRound))
+        {
+            var call = new AiToolCall(BookingLookupTool.ToolName, JsonSerializer.SerializeToElement(new { code }), null);
+            var result = await registry.ExecuteAsync(access, call, ct);
+            ran |= result.Ran;
+            if (result.Output is { } output
+                && output.Data.Deserialize<BookingFacts>(AdminToolSchemas.JsonOptions) is { } facts)
+            {
+                lines.Add(AdminDraftRules.BookingSummary(facts));
+                cards.AddRange(output.Cards);
+            }
+            else lines.Add("- " + result.Result.GetProperty("error").GetString());
+        }
+        return new AdminAssistantReplyDto(string.Join("\n", lines), cards, false)
+        {
+            ToolsUsed = ran ? [BookingLookupTool.ToolName] : [],
+        };
     }
 
     private static AdminAssistantReplyDto Reply(AdminModelOutcome outcome) =>

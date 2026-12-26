@@ -54,6 +54,14 @@ phạm vi **xem** (`AdminAccess.View`, như danh sách đơn). Công cụ có d�
 | `audit_anomalies(days)` | Quản trị viên | ✓ | Điểm cần xem xét trong nhật ký N ngày gần nhất (mặc định 7 cho bản tin), xem mục Rà soát |
 | `sales_summary(days)` | Quản lý | | Các thẻ số liệu trang Thống kê (`AdminStatsService.CardsAsync`, cùng công thức doanh thu thuần) cho N ngày gần nhất (1–90, mặc định 30), so với kỳ trước |
 
+### Câu hỏi có mã đơn
+
+Câu hỏi có mã đơn (`SH` + yyMMdd + 6 ký tự, hoặc `DEMO-…`; `AdminAssistantRules.BookingCodes`) không bao giờ được trả
+"không tìm thấy" khi chưa tra thật. System prompt buộc gọi `booking_lookup` trước; nếu model vẫn trả lời mà không
+tra, server hỏi lại một lần kèm yêu cầu bắt buộc; lần hai vẫn không tra (hoặc không có Gemini) thì server tự gọi
+`booking_lookup` qua registry (kiểm vai trò, phạm vi phiên) và trả tóm tắt theo mẫu. `ToolsUsed` ghi mọi công cụ đã
+chạy, kể cả khi công cụ báo lỗi (ví dụ đơn ngoài phạm vi).
+
 ## Bản tin hôm nay
 
 Nút "Xem bản tin" trên Dashboard gọi `GET /api/admin/assistant/briefing` (chỉ khi bấm, để mở Dashboard không gọi
