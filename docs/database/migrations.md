@@ -206,6 +206,11 @@ Script kiểm tra 002–023 (001 là nền, có thì mới chạy được các 
 | 028 | Cột `refunds.created_by_user_id`, `resolved_by_user_id`, `resolved_at`, `policy_amount`, `retry_of_refund_id` (UNIQUE): người tạo/xử lý, số hoàn theo bảng phí, khoản tạo lại |
 | 029 | Cột `booking_passengers.cancelled_at`, `cancelled_by_user_id`; bảng `booking_changes` (hủy bớt khách, đổi ngày) |
 | 030 | Cột `booking_changes.from_departure_id`, `to_departure_id` (đổi ngày khởi hành) |
+| 031 | Bảng `departure_booking_history` (đường cong đặt chỗ của lịch đã đi; `is_simulated = 1` là dữ liệu mô phỏng cho demo, không tạo đơn hay thanh toán giả) và `departure_forecasts` (kết quả dự báo từng lần chạy) |
+
+Lịch sử mô phỏng cho dự báo (chỉ nạp vào `saihanh_public`, `saihanh_db` chỉ nhận migration 031): sinh bằng
+`database/seeds/forecast-history.mjs` (cách chạy ở đầu file; cùng `--today` và `--seed` thì ra cùng dữ liệu). File SQL
+sinh ra không commit; lệnh đầu tiên của nó chỉ xóa các dòng `is_simulated = 1`.
 
 Kiểm tra seed: `SELECT COUNT(*) FROM tours;` (seed 002 và 005 cho 70 tour) và
 `SELECT code FROM roles ORDER BY code;` (seed 001 cho `ADMIN`, `CUSTOMER`, `STAFF`).

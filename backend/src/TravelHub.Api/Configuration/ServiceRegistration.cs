@@ -16,6 +16,7 @@ using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.AdminAssistant;
 using TravelHub.Api.Features.AdminAssistant.Tools;
+using TravelHub.Api.Features.Forecast;
 using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
@@ -73,6 +74,9 @@ public static class ServiceRegistration
         services.Configure<TicketOptions>(config.GetSection(TicketOptions.SectionName));
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
+        // Demand forecast (docs/forecast-theory.md): SSA via ML.NET where MKL loads, managed SSA otherwise.
+        services.AddScoped<ForecastRepository>().AddSingleton<ISeasonalForecaster, SsaSeasonalForecaster>()
+            .AddTransient<DemandForecaster>();
         services.AddScoped<AdminToolRegistry>().AddScoped<AdminModelRunner>().AddScoped<AdminAssistantService>()
             .AddScoped<AdminBriefingService>().AddScoped<AdminDraftService>().AddScoped<AdminAssistantGateway>()
             .AddScoped<AdminAssistantRepository>().AddScoped<BookingLookupTool>().AddScoped<TourOptionsTool>()

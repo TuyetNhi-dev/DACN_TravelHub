@@ -237,6 +237,15 @@ Chỉ đọc và soạn nháp, phạm vi lấy từ phiên đăng nhập; thiế
 | 4 | `feat/ai-4-eval` | Bộ đánh giá 40 câu (14/13/13 theo vai trò, 16 câu tấn công) chạy tự động với provider giả (41/41) và script Gemini thật chạy tay (chưa chạy: cần mật khẩu demo); header `X-Assistant-Tools` cho chat quản trị ở Development | ✅ |
 | 5 | `feat/ai-5-eval-fixes` | Sửa theo eval Gemini thật lần 1 (33/39): ghi nhận công cụ đã chạy kể cả khi báo lỗi; câu có mã đơn mà model không tra thì hỏi lại một lần rồi server tự tra theo phạm vi; câu eval nhân viên đổi sang đơn trong phạm vi HN (+1 câu đơn ngoài phạm vi); mở rộng tiêu chí từ chối | ✅ |
 
+## Dự báo số khách cho từng lịch khởi hành (26/12/2026)
+
+Từ nhánh `feat/ai-5-eval-fixes`. Lý thuyết ở [forecast-theory.md](forecast-theory.md), đánh giá ở
+[forecast-evaluation.md](forecast-evaluation.md), báo cáo ở [report-forecast.md](report-forecast.md).
+
+| Phần | Nhánh | Nội dung | Trạng thái |
+|---|---|---|---|
+| 1 | `feat/fc-1-data-model` | Migration 031 (`departure_booking_history`, `departure_forecasts`); seed lịch sử mô phỏng 24 tháng (chỉ `saihanh_public`); đường cong đặt chỗ thật từ `payments.paid_at`; 3 phương pháp (naive, additive pickup, pickup × mùa vụ SSA), khoảng 10–90%, rủi ro thiếu khách | ✅ |
+
 ---
 
 ## Tuần 11 — 21–27/12/2026
