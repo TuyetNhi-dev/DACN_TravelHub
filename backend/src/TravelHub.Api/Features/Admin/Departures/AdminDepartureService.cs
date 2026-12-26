@@ -68,6 +68,7 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         CancellationToken ct)
     {
         var (access, current) = await ManagedAsync(account, rawId, ct);
+        DepartureRules.EnsureEditable(current.Status);
         var errors = new ValidationErrors();
         var terms = DepartureRules.Terms(new DepartureTermsInput(current.DepartureLocationId,
             request.OperatingBranchId, request.Capacity, request.MinGuests, request.AdultPrice, request.ChildPrice,
@@ -80,8 +81,9 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var audit = await accessService.AuditAsync(access, A.DepartureUpdate, AuditEntities.Departure, current.Id,
             terms.OperatingBranchId, $"Sửa lịch {current.TourCode} ngày {Day(current.DepartureDate)}",
             AuditChanges.Diff(Fields(current), Fields(terms, meeting)), ct);
+        // The UPDATE re-checks both seats and status: someone may have sold seats or started the trip meanwhile.
         if (!await repository.UpdateAsync(Id(current.Id), terms, meeting, audit, ct))
-            throw ApiException.Conflict($"Đã có {current.ReservedSeats} chỗ được đặt, số chỗ không thể thấp hơn.");
+            throw ApiException.Conflict("Lịch vừa thay đổi (đã có thêm chỗ được đặt hoặc lịch đã chạy), hãy tải lại.");
         return await GetAsync(access, current.Id, ct);
     }
 
@@ -91,22 +93,37 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var (access, current) = await ManagedAsync(account, rawId, ct);
         var status = request.Status ?? "";
         var reason = DepartureRules.CheckTransition(current.Status, request.Status, current.DepartureDate,
-            current.ReturnDate, clock.Today, request.Reason);
-        var summary = $"{DepartureRules.Label(status)}: lịch {current.TourCode} ngày {Day(current.DepartureDate)}"
-            + (reason is null ? "" : $" ({current.ActiveBookings} đơn bị ảnh hưởng, {current.PaidBookings} đơn "
-                + $"được hoàn 100%). Lý do: {reason}");
+            current.ReturnDate, clock.Today, request.Reason, current.PaidGuests, current.MinGuests);
         var audit = await accessService.AuditAsync(access, A.DepartureStatus, AuditEntities.Departure, current.Id,
-            Id(current.BranchId), summary, [new AuditChange("status", current.Status, status)], ct);
+            Id(current.BranchId), StatusSummary(current, status, reason),
+            [new AuditChange("status", current.Status, status)], ct);
         // Every path re-checks the old status, so two staff acting at once cannot both move the departure.
-        var changed = reason is not null
-            ? await cancellation.CancelAsync(Id(current.Id), current.Status, reason, audit,
-                (item, paid) => OrderAuditAsync(access, current, item, paid, ct), ct)
-            : status == DepartureStatus.Completed
-                ? await completion.CompleteAsync(Id(current.Id), current.Status, audit,
-                    item => CompletedOrderAuditAsync(access, current, item, ct), ct)
-                : await repository.SetStatusAsync(Id(current.Id), current.Status, status, null, audit, ct);
+        var changed = status switch
+        {
+            DepartureStatus.Cancelled => await cancellation.CancelAsync(Id(current.Id), current.Status, reason!,
+                audit, (item, paid) => OrderAuditAsync(access, current, item, paid, ct), ct),
+            DepartureStatus.Completed => await completion.CompleteAsync(Id(current.Id), current.Status, audit,
+                item => CompletedOrderAuditAsync(access, current, item, ct), ct),
+            // Guaranteeing without a reason is only allowed at the minimum: the UPDATE counts paid guests again.
+            DepartureStatus.Guaranteed => await repository.SetStatusAsync(Id(current.Id), current.Status, status,
+                null, audit, ct, requireMinimum: reason is null),
+            _ => await repository.SetStatusAsync(Id(current.Id), current.Status, status, null, audit, ct),
+        };
         if (!changed) throw ApiException.Conflict("Lịch vừa được người khác cập nhật, hãy tải lại.");
         return await GetAsync(access, current.Id, ct);
+    }
+
+    private static string StatusSummary(AdminDepartureDto current, string status, string? reason)
+    {
+        var head = $"{DepartureRules.Label(status)}: lịch {current.TourCode} ngày {Day(current.DepartureDate)}";
+        return status switch
+        {
+            DepartureStatus.Cancelled => head + $" ({current.ActiveBookings} đơn bị ảnh hưởng, "
+                + $"{current.PaidBookings} đơn được hoàn 100%). Lý do: {reason}",
+            DepartureStatus.Guaranteed => head + $" ({current.PaidGuests}/{current.MinGuests} khách đã thanh toán)"
+                + (reason is null ? "" : $". Lý do: {reason}"),
+            _ => head,
+        };
     }
 
     /// <summary>One row per order completed with its departure, under the branch that sold it.</summary>

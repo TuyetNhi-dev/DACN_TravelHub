@@ -5,7 +5,7 @@ public sealed record AdminDepartureDto(string Id, string TourId, string TourCode
     int Capacity, int ReservedSeats, int MinGuests, decimal AdultPrice, decimal? ChildPrice, string Status,
     bool CanEdit, int ActiveBookings = 0, string? CancelReason = null, decimal? InfantPrice = null,
     bool IsNonRefundable = false, int PaidBookings = 0, decimal PaidTotal = 0, string? MeetingPoint = null,
-    string? MeetingTime = null);
+    string? MeetingTime = null, int PaidGuests = 0);
 
 /// <summary>Fields shared by one-day and weekly creation.</summary>
 public sealed record DepartureTermsInput(string? DepartureLocationId, string? OperatingBranchId, int? Capacity,
@@ -54,6 +54,7 @@ public sealed record AdminDepartureFilter(ulong? TourId, DateOnly? From, DateOnl
     ulong? BranchId = null);
 
 /// <summary>
-/// Life of a departure: open (on sale) ⇄ closed (sale paused) → guaranteed ("chốt đoàn", no more sales) →
-/// in_progress (on the road) → completed; any state before in_progress may end in cancelled (migration 016).
+/// Life of a departure: open (on sale) → guaranteed ("Đảm bảo khởi hành": the trip runs, still on sale) → closed
+/// ("Chốt danh sách / Ngừng bán": nobody else is taken) → in_progress (on the road) → completed; closed may reopen,
+/// and any state before in_progress may end in cancelled (migration 016).
 /// </summary>

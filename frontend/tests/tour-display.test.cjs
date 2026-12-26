@@ -7,6 +7,7 @@ const format = loadTs('src/lib/format.ts');
 const lunar = loadTs('src/lib/calendar/lunar.ts');
 const holidays = loadTs('src/lib/calendar/vn-holidays.ts', { '@/lib/calendar/lunar': lunar });
 const lib = loadTs('src/lib/tours/display.ts', {
+  '@/lib/tours/sellable': loadTs('src/lib/tours/sellable.ts'),
   '@/lib/format': format, '@/lib/media': {}, '@/lib/calendar/vn-holidays': holidays, '@/lib/calendar/lunar': lunar,
 });
 const filters = changes => ({ ...lib.EMPTY_TOUR_FILTERS, ...changes });
@@ -68,13 +69,17 @@ test('the run note shows the minimum only on open departures needing more than o
   assert.equal(lib.departureRunText({ status: 'open', minGuests: 1 }), null);
   assert.equal(lib.departureRunText({ status: 'open', minGuests: 0 }), null);
   assert.equal(lib.departureRunText({ status: 'closed', minGuests: 10 }), null);
-  assert.equal(lib.departureRunText({ status: 'guaranteed', minGuests: 10 }), 'Đã chốt đoàn – chắc chắn khởi hành');
+  assert.equal(lib.departureRunText({ status: 'guaranteed', minGuests: 10 }),
+    'Đảm bảo khởi hành – chuyến chắc chắn đi');
 });
 
 test('the seat cell never repeats itself: guaranteed trips leave it to the run note', () => {
   const departure = changes => ({ status: 'open', isBookable: true, availableSeats: 5, capacity: 20, ...changes });
   assert.equal(lib.departureSeatText(departure()), 'Còn 5/20 chỗ');
-  assert.equal(lib.departureSeatText(departure({ status: 'guaranteed', isBookable: false })), null);
+  // Guaranteed departures are still on sale, so their seats show like an open one's.
+  assert.equal(lib.departureSeatText(departure({ status: 'guaranteed' })), 'Còn 5/20 chỗ');
+  assert.equal(lib.departureSeatText(departure({ status: 'guaranteed', isBookable: false })),
+    'Không nhận đặt · Còn 5/20 chỗ');
   assert.equal(lib.departureSeatText(departure({ status: 'closed', isBookable: false })), 'Ngừng nhận khách');
   assert.equal(lib.departureSeatText(departure({ isBookable: false, availableSeats: 0 })), 'Hết chỗ');
   // Open with seats left but no longer taking orders (leaves today): the count alone would look bookable.

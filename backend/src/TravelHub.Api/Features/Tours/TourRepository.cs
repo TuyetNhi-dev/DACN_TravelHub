@@ -18,13 +18,14 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             t.base_price, t.description,
             (SELECT GROUP_CONCAT(d.departure_date ORDER BY d.departure_date SEPARATOR ',')
              FROM tour_departures d
-             WHERE d.tour_id = t.id AND d.status = 'open' AND d.departure_date > @today
+             WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
                AND d.reserved_seats < d.capacity) AS upcoming_dates,
             (SELECT GROUP_CONCAT(DISTINCT r.code ORDER BY r.code SEPARATOR ',')
              FROM tour_departures d
              JOIN branches b ON b.id = d.operating_branch_id
              JOIN regions r ON r.id = b.region_id
-             WHERE d.tour_id = t.id AND d.status = 'open' AND d.departure_date > @today) AS departure_regions
+             WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed')
+                 AND d.departure_date > @today) AS departure_regions
         FROM tours t
         JOIN locations destination ON destination.id = t.destination_id
         WHERE t.status = 'published'
@@ -82,7 +83,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             SELECT d.departure_date, COUNT(DISTINCT t.id) AS tour_count
             FROM tours t JOIN locations destination ON destination.id = t.destination_id
             JOIN tour_departures d ON d.tour_id = t.id
-            WHERE t.status = 'published' AND d.status = 'open' AND d.departure_date > @today
+            WHERE t.status = 'published' AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
               AND d.reserved_seats < d.capacity AND d.departure_date >= @from AND d.departure_date < @until
             """);
         TourSearchSql.AppendFilters(sql, command, search);
@@ -258,7 +259,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             JOIN tours t ON t.id = d.tour_id
             JOIN locations destination ON destination.id = t.destination_id
             JOIN locations l ON l.id = d.departure_location_id
-            WHERE t.status = 'published' AND d.status = 'open' AND d.departure_date > @today
+            WHERE t.status = 'published' AND d.status IN ('open', 'guaranteed') AND d.departure_date > @today
               AND d.capacity - d.reserved_seats >= @seats
             """);
         SqlFilter.AddIfPresent(sql, command, TourSearchSql.TextMatch, "@text",
@@ -286,7 +287,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
         command.CommandText = """
             SELECT d.tour_id, d.departure_date, d.capacity - d.reserved_seats AS seats_left
             FROM tour_departures d
-            WHERE d.status = 'open' AND d.departure_date > @today AND d.reserved_seats < d.capacity
+            WHERE d.status IN ('open', 'guaranteed') AND d.departure_date > @today AND d.reserved_seats < d.capacity
             """ + " AND d.tour_id IN (" + string.Join(", ", names) + ") ORDER BY d.departure_date, d.id";
         for (var i = 0; i < tourIds.Count; i++) command.Parameters.AddWithValue(names[i], tourIds[i]);
         command.Parameters.AddWithValue("@today", today);
@@ -328,7 +329,7 @@ public sealed class TourRepository(MySqlConnectionFactory connections)
             JOIN tours t ON t.id = d.tour_id
             JOIN locations destination ON destination.id = t.destination_id
             JOIN locations origin ON origin.id = d.departure_location_id
-            WHERE t.status = 'published' AND d.status = 'open'
+            WHERE t.status = 'published' AND d.status IN ('open', 'guaranteed')
               AND d.departure_date > @today AND d.departure_date <= @until
               AND d.reserved_seats < d.capacity
             ORDER BY d.departure_date, d.id

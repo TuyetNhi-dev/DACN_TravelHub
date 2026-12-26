@@ -13,8 +13,8 @@ export const TOUR_STATUS: Record<TourStatus, { label: string; tone: BadgeTone }>
 /** Same words as DepartureRules.StatusLabels on the server. */
 export const DEPARTURE_STATUS: Record<DepartureStatus, { label: string; tone: BadgeTone }> = {
   open: { label: "Mở bán", tone: "success" },
-  closed: { label: "Tạm đóng bán", tone: "warning" },
-  guaranteed: { label: "Chốt đoàn", tone: "info" },
+  closed: { label: "Chốt danh sách / Ngừng bán", tone: "warning" },
+  guaranteed: { label: "Đảm bảo khởi hành", tone: "info" },
   in_progress: { label: "Đang đi", tone: "brand" },
   completed: { label: "Hoàn thành", tone: "neutral" },
   cancelled: { label: "Đã hủy", tone: "danger" },

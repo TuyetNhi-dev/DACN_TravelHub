@@ -1,6 +1,7 @@
 using MySqlConnector;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
+using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Bookings;
 using static TravelHub.Api.Tests.LocalTestDatabase;
@@ -60,6 +61,13 @@ public sealed class AdminStatsDatabaseTests
             Assert.Equal(("mock", 3_000_000m), (provider.Key, provider.Amount));
             var status = Assert.Single(await repository.OrdersByStatusAsync(everywhere, CancellationToken.None));
             Assert.Equal(("confirmed", 2), (status.Key, status.Count));
+            // The dashboard shows the same net revenue as the statistics page: collected minus refunded.
+            var dashboard = new DashboardRepository(connections);
+            var hanoiNet = await dashboard.RevenueByRegionAsync(hanoiOnly.Scope, Start, End, CancellationToken.None);
+            Assert.Equal(700_000m, hanoiNet.Values.Sum());
+            var allNet = await dashboard.RevenueByRegionAsync(ScopeSet.Everything, Start, End,
+                CancellationToken.None);
+            Assert.Equal(2_700_000m, allNet.Values.Sum());
             var today = Clock.Today;
             var lowFill = await repository.LowFillDeparturesAsync(ScopeSet.Everything, today, today.AddDays(14), 30,
                 20, CancellationToken.None);

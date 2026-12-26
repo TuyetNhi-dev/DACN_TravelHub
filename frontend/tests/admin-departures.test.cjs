@@ -20,15 +20,36 @@ test('status actions mirror DepartureStatus.Next and the date checks of Departur
   const statuses = changes => plain(lib.departureActions(departure(changes), today)).map(action => action.status);
   assert.deepEqual(statuses({}), ['closed', 'guaranteed', 'cancelled']);
   assert.deepEqual(statuses({ status: 'closed' }), ['open', 'guaranteed', 'cancelled']);
-  assert.deepEqual(statuses({ status: 'closed', departureDate: today }), ['guaranteed', 'cancelled']);
-  assert.deepEqual(statuses({ status: 'guaranteed' }), ['cancelled']);
-  assert.deepEqual(statuses({ status: 'guaranteed', departureDate: today }), ['in_progress', 'cancelled']);
+  assert.deepEqual(statuses({ status: 'closed', departureDate: today }), ['guaranteed', 'in_progress', 'cancelled']);
+  assert.deepEqual(statuses({ status: 'guaranteed' }), ['closed', 'cancelled']);
+  assert.deepEqual(statuses({ status: 'guaranteed', departureDate: today }), ['closed', 'in_progress', 'cancelled']);
   assert.deepEqual(statuses({ status: 'in_progress', departureDate: '2026-11-29' }), []);
   assert.deepEqual(statuses({ status: 'in_progress', departureDate: '2026-11-29', returnDate: today }), ['completed']);
   assert.deepEqual(statuses({ status: 'completed' }), []);
   assert.deepEqual(statuses({ status: 'cancelled' }), []);
-  const needsReason = plain(lib.departureActions(departure(), today)).filter(action => action.needsReason);
-  assert.deepEqual(needsReason.map(action => action.status), ['cancelled']);
+  const needsReason = changes => plain(lib.departureActions(departure(changes), today))
+    .filter(action => action.needsReason).map(action => action.status);
+  assert.deepEqual(needsReason({ paidGuests: 6 }), ['cancelled']);
+});
+
+test('guaranteeing shows paid guests against the minimum and asks for a reason only below it', () => {
+  const today = '2026-11-30';
+  const guarantee = changes => plain(lib.departureActions(departure(changes), today))
+    .find(action => action.status === 'guaranteed');
+  assert.deepEqual(guarantee({ paidGuests: 3 }),
+    { status: 'guaranteed', label: 'Đảm bảo khởi hành (3/6 khách đã thanh toán)', needsReason: true });
+  assert.deepEqual(guarantee({ paidGuests: 6 }),
+    { status: 'guaranteed', label: 'Đảm bảo khởi hành (6/6 khách đã thanh toán)', needsReason: false });
+  const close = plain(lib.departureActions(departure({ paidGuests: 3 }), today))
+    .find(action => action.status === 'closed');
+  assert.equal(close.label, 'Chốt danh sách / Ngừng bán');
+});
+
+test('only departures before the trip can be edited', () => {
+  for (const status of ['open', 'closed', 'guaranteed']) assert.equal(lib.isEditable(departure({ status })), true);
+  for (const status of ['in_progress', 'completed', 'cancelled']) {
+    assert.equal(lib.isEditable(departure({ status })), false);
+  }
 });
 
 test('seat summary flags a group still below its minimum size', () => {

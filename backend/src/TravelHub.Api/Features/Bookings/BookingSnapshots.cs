@@ -5,8 +5,10 @@ namespace TravelHub.Api.Features.Bookings;
 /// <summary>Builds the customer-facing description frozen into each order.</summary>
 public static class BookingSnapshots
 {
-    private const string TourTerms =
-        "Chỗ được giữ cho đơn này. Nhân viên SàiHành sẽ liên hệ để xác nhận và hướng dẫn thanh toán.";
+    // Tours hold real seats and are confirmed by the payment itself; no staff call is involved (old orders keep the
+    // text frozen in their snapshot).
+    private static string TourTerms(TimeSpan hold) =>
+        $"Chỗ được giữ trong {(int)hold.TotalMinutes} phút. Đơn được xác nhận ngay khi thanh toán thành công.";
     private const string SupplierTerms =
         "Giá hợp đồng với đối tác. Đơn chưa được xác nhận: SàiHành sẽ báo lại khi đối tác xác nhận còn chỗ.";
 
@@ -20,13 +22,13 @@ public static class BookingSnapshots
         ["first"] = "Hạng nhất",
     };
 
-    public static BookingSnapshot Tour(TourPricingRow tour, PriceQuote quote) => new(
+    public static BookingSnapshot Tour(TourPricingRow tour, PriceQuote quote, TimeSpan hold) => new(
         tour.TourTitle,
         $"{tour.TourCode} · Khởi hành từ {tour.DepartureFrom}",
         tour.DepartureDate,
         tour.ReturnDate,
         quote.Lines,
-        tour.NonRefundable ? TourTerms + " " + NonRefundableTerms : TourTerms,
+        tour.NonRefundable ? TourTerms(hold) + " " + NonRefundableTerms : TourTerms(hold),
         tour.NonRefundable);
 
     public static BookingSnapshot Hotel(HotelQuoteRow hotel, ValidHotelRequest request, PriceQuote quote) => new(

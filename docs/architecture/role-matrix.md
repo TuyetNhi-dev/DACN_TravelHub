@@ -47,7 +47,7 @@ chi nhánh/khu vực được gán (ngoài phạm vi: 404). Nhân viên toàn qu
 | Đăng ký, đăng nhập, Google, xác thực email, quên mật khẩu | ✓ | không cần | không cần | không cần | không cần |
 | Giỏ hàng lưu trên tài khoản, gộp giỏ | — | ✓ | ✓¹ | ✓¹ | ✓¹ |
 | Đặt tour / khách sạn / vé, thanh toán, hủy, yêu cầu hóa đơn VAT, vé QR | — | ✓ (đơn của mình) | ✓¹ | ✓¹ | ✓¹ |
-| Xem trạng thái lịch của đơn tour (Đã chốt đoàn, Đang diễn ra, Chuyến đi đã hoàn tất) | — | ✓ (đơn của mình) | ✓¹ | ✓¹ | ✓¹ |
+| Xem trạng thái lịch của đơn tour (Đảm bảo khởi hành, Đang diễn ra, Chuyến đi đã hoàn tất) | — | ✓ (đơn của mình) | ✓¹ | ✓¹ | ✓¹ |
 | Kiểm tra mã giảm giá | — | ✓ | ✓¹ | ✓¹ | ✓¹ |
 | Cập nhật số điện thoại | — | ✓ | ✓ | ✓ | ✓ |
 

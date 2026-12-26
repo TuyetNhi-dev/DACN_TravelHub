@@ -6,7 +6,7 @@ import { SectionMessage, type SectionMessageValue } from "@/components/admin/tou
 import { Badge } from "@/components/ui/Badge";
 import { ApiError } from "@/lib/api-client";
 import {
-  departureCancelWarning, manifestHref, seatSummary, statusToggleFor, type StatusToggle,
+  departureCancelWarning, isEditable, manifestHref, seatSummary, statusToggleFor, type StatusToggle,
 } from "@/lib/admin/departures";
 import { DEPARTURE_STATUS } from "@/lib/admin/labels";
 import { tourEditHref } from "@/lib/admin/tours";
@@ -30,7 +30,7 @@ export function DepartureTable({ departures, onEdit, onChanged }: TableProps) {
   const today = vietnamToday();
 
   async function toggle(departure: AdminDeparture, action: StatusToggle) {
-    const reason = action.needsReason ? cancellationReason(departure) : null;
+    const reason = action.needsReason ? askReason(departure, action) : null;
     if (action.needsReason && !reason) return;
     setBusyId(departure.id);
     setMessage(null);
@@ -64,7 +64,11 @@ export function DepartureTable({ departures, onEdit, onChanged }: TableProps) {
   );
 }
 
-function cancellationReason(departure: AdminDeparture): string | null {
+function askReason(departure: AdminDeparture, action: StatusToggle): string | null {
+  if (action.status === "guaranteed") {
+    return window.prompt(`Chưa đủ ${departure.minGuests} khách đã thanh toán. `
+      + "Nhập lý do vẫn đảm bảo khởi hành (5–500 ký tự):")?.trim() || null;
+  }
   if (!window.confirm(departureCancelWarning(departure))) return null;
   return window.prompt("Nhập lý do hủy chuyến:")?.trim() || null;
 }
@@ -99,7 +103,7 @@ function DepartureRow({ departure, actions, busy, onEdit, onToggle }: RowProps) 
       <td data-label={ACTIONS}>
         <div className="adm-actions">
           <Link className="btn btn-ghost btn-small" href={manifestHref(departure.id)}>Danh sách đoàn</Link>
-          {departure.canEdit && (
+          {departure.canEdit && isEditable(departure) && (
             <button type="button" className="btn btn-outline btn-small" onClick={() => onEdit(departure)}>Sửa</button>
           )}
           {departure.canEdit && actions.map(action => <button key={action.status} type="button"

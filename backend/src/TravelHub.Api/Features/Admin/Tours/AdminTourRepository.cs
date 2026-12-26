@@ -13,7 +13,7 @@ public sealed class AdminTourRepository(MySqlConnectionFactory connections)
     private const string SummarySelect = """
         SELECT t.id, t.code, t.title, l.name AS destination, t.operating_branch_id, b.name AS branch_name, t.status,
             t.duration_days, t.duration_nights, t.base_price,
-            (SELECT COUNT(*) FROM tour_departures d WHERE d.tour_id = t.id AND d.status = 'open'
+            (SELECT COUNT(*) FROM tour_departures d WHERE d.tour_id = t.id AND d.status IN ('open', 'guaranteed')
                 AND d.departure_date > @today) AS upcoming,
             (SELECT COUNT(*) FROM tour_images i WHERE i.tour_id = t.id) AS image_count,
             (SELECT i.image_url FROM tour_images i WHERE i.tour_id = t.id ORDER BY i.sort_order, i.id LIMIT 1)

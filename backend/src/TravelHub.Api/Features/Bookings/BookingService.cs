@@ -32,8 +32,8 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             // Throws 400 and rolls the seat reservation back with the transaction.
             var (quote, promo) = await PriceTourAsync(session, pricing, tour, request.PromotionCode, customerId, ct);
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
-                BookingSnapshots.Tour(pricing, quote), clock.UtcNow + options.Value.TourHold, contact,
-                promo?.Discount ?? 0, invoice);
+                BookingSnapshots.Tour(pricing, quote, options.Value.TourHold), clock.UtcNow + options.Value.TourHold,
+                contact, promo?.Discount ?? 0, invoice);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
             await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
@@ -57,7 +57,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         await using var session = await repository.BeginWriteAsync(ct);
         var state = await session.FindDepartureStateAsync(tour.DepartureId, ct);
         var seats = tour.Adults + tour.Children;
-        if (state is null || state.Status != Tours.DepartureStatus.Open || state.DepartureDate <= today
+        if (state is null || !Tours.DepartureStatus.IsSellable(state.Status) || state.DepartureDate <= today
             || state.Capacity - state.ReservedSeats < seats)
             throw await ExplainReservationFailureAsync(session, tour.DepartureId, seats, today, ct);
         var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
@@ -257,7 +257,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
     {
         var state = await session.FindDepartureStateAsync(departureId, ct);
         if (state is null) return ApiException.NotFound("Lịch khởi hành không tồn tại.");
-        if (state.Status != Tours.DepartureStatus.Open || state.DepartureDate <= today)
+        if (!Tours.DepartureStatus.IsSellable(state.Status) || state.DepartureDate <= today)
             return ApiException.Conflict("Lịch khởi hành này đã đóng nhận khách.");
         var left = Math.Max(0, state.Capacity - state.ReservedSeats);
         return ApiException.Conflict(left == 0

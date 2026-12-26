@@ -1,6 +1,7 @@
 import { formatCurrency, formatDate, normalizeSearch } from "@/lib/format";
 import { formatLunar, solarToLunar } from "@/lib/calendar/lunar";
 import { holidaysBetween } from "@/lib/calendar/vn-holidays";
+import { isSellableStatus } from "@/lib/tours/sellable";
 import type { TourDeparture, TourSummary, TravelerCounts } from "@/types/tour";
 
 /**
@@ -131,20 +132,18 @@ export function destinationsOf(tours: TourSummary[]): string[] {
 type SeatFacts = Pick<TourDeparture, "status" | "availableSeats" | "capacity">;
 
 export function seatLabel(departure: SeatFacts): string {
-  if (departure.status !== "open") return "Ngừng nhận khách";
+  if (!isSellableStatus(departure.status)) return "Ngừng nhận khách";
   if (departure.availableSeats === 0) return "Hết chỗ";
   return `Còn ${departure.availableSeats}/${departure.capacity} chỗ`;
 }
 
 /**
- * Seat cell of the departure table. Guaranteed departures show nothing here: their run note ("Đã chốt đoàn – chắc
- * chắn khởi hành") already says it, where "Không nhận đặt · Ngừng nhận khách" said the same thing twice. Only an open
- * departure that still shows free seats but takes no order (it leaves today) needs "Không nhận đặt".
+ * Seat cell of the departure table. Only a departure on sale that still shows free seats but takes no order (it
+ * leaves today) needs "Không nhận đặt".
  */
 export function departureSeatText(departure: SeatFacts & Pick<TourDeparture, "isBookable">): string | null {
-  if (departure.status === "guaranteed") return null;
   const seats = seatLabel(departure);
-  const looksBookable = departure.status === "open" && departure.availableSeats > 0;
+  const looksBookable = isSellableStatus(departure.status) && departure.availableSeats > 0;
   return departure.isBookable || !looksBookable ? seats : `Không nhận đặt · ${seats}`;
 }
 
@@ -169,7 +168,7 @@ export function bookableCounts(counts: TravelerCounts): TravelerCounts {
  * nothing (a minimum of 1 says nothing, and closed or past departures are not on sale).
  */
 export function departureRunText(departure: Pick<TourDeparture, "status" | "minGuests">): string | null {
-  if (departure.status === "guaranteed") return "Đã chốt đoàn – chắc chắn khởi hành";
+  if (departure.status === "guaranteed") return "Đảm bảo khởi hành – chuyến chắc chắn đi";
   if (departure.status === "open" && departure.minGuests > 1) {
     return `Cần tối thiểu ${departure.minGuests} khách để khởi hành`;
   }

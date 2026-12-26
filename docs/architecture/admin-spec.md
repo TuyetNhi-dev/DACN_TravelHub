@@ -3,7 +3,7 @@
 Trạng thái: **đã duyệt** (24/11/2026, [quyết định 003](decisions/003-branch-scopes.md)). Thay phần phân quyền của
 [quyết định 002](decisions/002-three-roles.md); `AGENTS.md` đã cập nhật. Q1 chọn ClosedXML.
 
-Bổ sung khi duyệt (migration 016): vòng đời chuyến mở bán → chốt đoàn → đang đi → hoàn thành / hủy (hủy cần lý do),
+Bổ sung khi duyệt (migration 016): vòng đời chuyến mở bán → đảm bảo khởi hành (vẫn bán) → chốt danh sách / ngừng bán → đang đi → hoàn thành / hủy (hủy cần lý do; đảm bảo khởi hành khi chưa đủ khách đã thanh toán cũng cần lý do, cập nhật 26/12/2026),
 tab "Chính sách" của tour, ghi chú nội bộ và lịch sử trạng thái của đơn, nhân viên hủy đơn chưa thanh toán, khóa/mở
 tài khoản nhân viên, dashboard doanh thu 6 tháng và tỉ lệ lấp đầy 30 ngày.
 

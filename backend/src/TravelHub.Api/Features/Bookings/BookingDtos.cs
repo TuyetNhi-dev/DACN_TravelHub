@@ -93,7 +93,7 @@ public sealed record BookingDetailDto(
     DateTime? ServerNow = null,
     /// <summary>Hold length (minutes) for orders that hold seats, from the server setting; null otherwise.</summary>
     int? HoldMinutes = null,
-    /// <summary>Tours: the departure's status, so the customer sees "Đã chốt đoàn" and the like.</summary>
+    /// <summary>Tours: the departure's status, so the customer sees "Đảm bảo khởi hành" and the like.</summary>
     string? DepartureStatus = null,
     /// <summary>CanPay and the server allows simulated payment (Booking:SimulatedPaymentEnabled).</summary>
     bool CanPaySimulated = false);

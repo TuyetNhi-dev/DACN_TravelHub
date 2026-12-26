@@ -209,6 +209,16 @@ Việc 13–16 (`feat/passenger-notes`, `feat/min-participants`, `feat/departure
 
 ---
 
+## Sửa nghiệp vụ phân hệ quản trị (26/12/2026)
+
+Mỗi đợt một nhánh, nối tiếp nhau; báo cáo tổng ở [report-biz-1-5.md](report-biz-1-5.md).
+
+| Đợt | Nhánh | Nội dung | Trạng thái |
+|---|---|---|---|
+| 1 | `fix/biz-1-quick` | Điều kiện đơn tour (giữ chỗ N phút, xác nhận khi thanh toán); nhãn "Đảm bảo khởi hành" (vẫn bán) và "Chốt danh sách / Ngừng bán"; đảm bảo khởi hành khi chưa đủ khách đã thanh toán phải có lý do (kiểm cả trong UPDATE); mọi truy vấn bán nhận `open` và `guaranteed`; khóa sửa lịch `in_progress`/`completed`/`cancelled` (409, kiểm cả trong UPDATE); Dashboard dùng doanh thu thuần như Thống kê | ✅ |
+
+---
+
 ## Tuần 11 — 21–27/12/2026
 
 **Chủ đề:** Kiểm thử · Dọn code · Merge

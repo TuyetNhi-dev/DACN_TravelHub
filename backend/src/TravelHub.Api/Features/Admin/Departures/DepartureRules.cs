@@ -97,17 +97,17 @@ public static class DepartureRules
 
     public static readonly IReadOnlyDictionary<string, string> StatusLabels = new Dictionary<string, string>
     {
-        [DepartureStatus.Open] = "Mở bán", [DepartureStatus.Closed] = "Tạm đóng bán",
-        [DepartureStatus.Guaranteed] = "Chốt đoàn", [DepartureStatus.InProgress] = "Đang đi",
+        [DepartureStatus.Open] = "Mở bán", [DepartureStatus.Closed] = "Chốt danh sách / Ngừng bán",
+        [DepartureStatus.Guaranteed] = "Đảm bảo khởi hành", [DepartureStatus.InProgress] = "Đang đi",
         [DepartureStatus.Completed] = "Hoàn thành", [DepartureStatus.Cancelled] = "Đã hủy",
     };
 
     /// <summary>
-    /// Checks a status change against the life cycle and the calendar. Returns the trimmed cancel reason when the
-    /// new status is cancelled (required there), otherwise null.
+    /// Checks a status change against the life cycle and the calendar. Returns the trimmed reason: required to
+    /// cancel, and to guarantee a departure whose paid guests are still under its minimum; otherwise null.
     /// </summary>
     public static string? CheckTransition(string from, string? to, DateOnly departure, DateOnly returnDate,
-        DateOnly today, string? reason)
+        DateOnly today, string? reason, int paidGuests = 0, int minGuests = 0)
     {
         if (to is null || !DepartureStatus.All.Contains(to)) throw Invalid("status", "Trạng thái không hợp lệ.");
         if (!DepartureStatus.Next.TryGetValue(from, out var next) || !next.Contains(to))
@@ -118,11 +118,25 @@ public static class DepartureRules
             throw ApiException.Conflict("Chưa tới ngày khởi hành, chưa chuyển sang đang đi được.");
         if (to == DepartureStatus.Completed && today < returnDate)
             throw ApiException.Conflict("Chuyến chưa tới ngày về, chưa hoàn thành được.");
-        if (to != DepartureStatus.Cancelled) return null;
+        if (to == DepartureStatus.Cancelled) return Reason(reason, "Lý do hủy");
+        if (to == DepartureStatus.Guaranteed && paidGuests < minGuests)
+            return Reason(reason, $"Mới {paidGuests}/{minGuests} khách đã thanh toán: lý do");
+        return null;
+    }
+
+    private static string Reason(string? reason, string what)
+    {
         var text = reason?.Trim() ?? "";
         if (text.Length is < MinReasonLength or > MaxReasonLength)
-            throw Invalid("reason", $"Lý do hủy từ {MinReasonLength} đến {MaxReasonLength} ký tự.");
+            throw Invalid("reason", $"{what} từ {MinReasonLength} đến {MaxReasonLength} ký tự.");
         return text;
+    }
+
+    /// <summary>Friendly early refusal; the UPDATE repeats the status condition in SQL.</summary>
+    public static void EnsureEditable(string status)
+    {
+        if (!DepartureStatus.Editable.Contains(status))
+            throw ApiException.Conflict($"Lịch đang ở trạng thái \"{Label(status)}\", không sửa được nữa.");
     }
 
     public static string Label(string status) => StatusLabels.GetValueOrDefault(status, status);

@@ -86,7 +86,7 @@ function LunarDate({ iso }: { iso: string }) {
   return label ? <span className="departure-lunar">{label}</span> : null;
 }
 
-/** "Cần tối thiểu N khách để khởi hành" (open) or "Đã chốt đoàn – chắc chắn khởi hành" (guaranteed). */
+/** "Cần tối thiểu N khách để khởi hành" (open) or "Đảm bảo khởi hành – chuyến chắc chắn đi" (guaranteed). */
 export function DepartureRunNote({ departure }: { departure: TourDeparture }) {
   const text = departureRunText(departure);
   return text ? <span className="departure-run">{text}</span> : null;

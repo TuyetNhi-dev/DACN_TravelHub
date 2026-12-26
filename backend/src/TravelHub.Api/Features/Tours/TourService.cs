@@ -137,7 +137,7 @@ public sealed class TourService(TourRepository repository, VietnamClock clock, I
     }
 
     public static bool IsBookable(TourDepartureRow row, DateOnly today) =>
-        row.Status == DepartureStatus.Open && row.DepartureDate > today && row.ReservedSeats < row.Capacity;
+        DepartureStatus.IsSellable(row.Status) && row.DepartureDate > today && row.ReservedSeats < row.Capacity;
 
     private static TourDepartureDto ToDto(TourDepartureRow row, DateOnly today) => new(
         row.Id,
