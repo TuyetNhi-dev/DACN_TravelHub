@@ -46,8 +46,7 @@ public sealed class DemandForecaster(ISeasonalForecaster seasons)
             return curves.Select(c => (c, Predicted: PickupModel.Naive(c.PaidAt(daysBefore), daysBefore, c.Capacity)))
                 .Where(x => x.Predicted is not null).Select(x => x.c.Final - x.Predicted!.Value).ToList();
         if (curves.Count < 2) return [];
-        return curves.Select(c => c.Final - PickupModel.Additive(c.PaidAt(daysBefore),
-            PickupModel.MeanPickupWithout(curves, daysBefore, c), c.Capacity)).ToList();
+        return PickupModel.LeaveOneOut(curves, daysBefore).Select(x => x.Curve.Final - x.Predicted).ToList();
     }
 
     private double SeasonFactor(ForecastTarget target, IReadOnlyList<DepartureCurve> past, DateOnly today)

@@ -24,7 +24,17 @@ public static class PickupModel
         DepartureCurve left)
     {
         var total = reference.Sum(c => c.Final - c.PaidAt(daysBefore));
-        return (total - (left.Final - left.PaidAt(daysBefore))) / (reference.Count - 1);
+        return (total - (left.Final - left.PaidAt(daysBefore))) / (double)(reference.Count - 1);
+    }
+
+    /// <summary>Each curve's final as the pickup method would have predicted it from the others (leave-one-out),
+    /// from one total so it stays O(n).</summary>
+    public static IEnumerable<(DepartureCurve Curve, double Predicted)> LeaveOneOut(IReadOnlyList<DepartureCurve> curves,
+        int daysBefore)
+    {
+        var total = curves.Sum(c => c.Final - c.PaidAt(daysBefore));
+        return curves.Select(c => (c, Additive(c.PaidAt(daysBefore),
+            (total - (c.Final - c.PaidAt(daysBefore))) / (double)(curves.Count - 1), c.Capacity)));
     }
 
     public static double Additive(int paidNow, double pickup, int capacity) =>

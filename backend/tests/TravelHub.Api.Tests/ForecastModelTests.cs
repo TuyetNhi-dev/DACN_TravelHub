@@ -44,6 +44,9 @@ public sealed class ForecastModelTests
         Assert.Equal(10, PickupModel.Additive(5, pickup, capacity: 10));
         // Leave-one-out for the interval: the first curve is predicted from the other two (pickups 4 and 6).
         Assert.Equal(5.0, PickupModel.MeanPickupWithout(reference, 14, reference[0]), 6);
+        // Not an integer division: pickups 4 and 5 average 4.5.
+        var odd = new[] { Curve(12, 6), Curve(10, 6), Curve(9, 4) };
+        Assert.Equal(4.5, PickupModel.MeanPickupWithout(odd, 14, odd[0]), 6);
     }
 
     [Fact]
