@@ -246,6 +246,7 @@ Từ nhánh `feat/ai-5-eval-fixes`. Lý thuyết ở [forecast-theory.md](foreca
 |---|---|---|---|
 | 1 | `feat/fc-1-data-model` | Migration 031 (`departure_booking_history`, `departure_forecasts`); seed lịch sử mô phỏng 24 tháng (chỉ `saihanh_public`); đường cong đặt chỗ thật từ `payments.paid_at`; 3 phương pháp (naive, additive pickup, pickup × mùa vụ SSA), khoảng 10–90%, rủi ro thiếu khách | ✅ |
 | 2 | `feat/fc-2-evaluation` | Backtest rolling-origin (mốc 30/14/7 ngày), MAE/RMSE/MAPE, độ phủ 10–90%, precision/recall thiếu khách; pickup thắng ở mốc 30 và 14 ngày, mùa vụ hòa ở mốc 7 ngày; lệnh chạy lại có cờ `SAIHANH_FORECAST_EVAL=1` | ✅ |
+| 3 | `feat/fc-3-ui` | Backend gần xong (tác vụ nền, API, bộ lọc nguy cơ, tool AI) nhưng **dừng theo quy tắc**: test DB đỏ sau 2 lần sửa; giao diện chưa làm. Xem [report-forecast.md](report-forecast.md) | 🔴 Dừng |
 
 ---
 
