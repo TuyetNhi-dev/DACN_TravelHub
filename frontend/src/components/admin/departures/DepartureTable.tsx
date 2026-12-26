@@ -13,6 +13,7 @@ import { tourEditHref } from "@/lib/admin/tours";
 import { formatCurrency, formatDate, vietnamToday } from "@/lib/format";
 import { setDepartureStatus } from "@/services/admin-catalog";
 import type { AdminDeparture } from "@/types/admin-catalog";
+import { ForecastCell } from "./ForecastCell";
 
 interface TableProps {
   departures: AdminDeparture[];
@@ -21,8 +22,8 @@ interface TableProps {
 }
 
 // Header cells and the phone card labels (td[data-label]) share these names.
-const COLUMNS = ["Ngày đi – về", "Tour", "Khởi hành từ", "Chỗ", "Giá", "Trạng thái", "Thao tác"] as const;
-const [DATES, TOUR, FROM, SEATS, PRICE, STATUS, ACTIONS] = COLUMNS;
+const COLUMNS = ["Ngày đi – về", "Tour", "Khởi hành từ", "Chỗ", "Dự báo", "Giá", "Trạng thái", "Thao tác"] as const;
+const [DATES, TOUR, FROM, SEATS, FORECAST, PRICE, STATUS, ACTIONS] = COLUMNS;
 
 export function DepartureTable({ departures, onEdit, onChanged }: TableProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -98,6 +99,7 @@ function DepartureRow({ departure, actions, busy, onEdit, onToggle }: RowProps) 
         {seats.text}
         {seats.belowMinimum && <small className="adm-warn">Chưa đủ {departure.minGuests} khách tối thiểu</small>}
       </td>
+      <td data-label={FORECAST}><ForecastCell departure={departure} /></td>
       <td data-label={PRICE}><DeparturePrices departure={departure} /></td>
       <td data-label={STATUS}><Badge tone={status.tone}>{status.label}</Badge></td>
       <td data-label={ACTIONS}>

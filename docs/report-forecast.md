@@ -7,7 +7,7 @@
 |---|---|---|---|
 | 1. Dữ liệu và 3 phương pháp | `feat/fc-1-data-model` | `99f86df` | Xong, test xanh |
 | 2. Đánh giá | `feat/fc-2-evaluation` | `5897d5f` | Xong, test xanh |
-| 3. Tác vụ nền, API, giao diện, tool AI | `feat/fc-3-ui` | chưa commit code (chỉ commit báo cáo này) | **Dừng theo quy tắc** "sửa 2 lần vẫn đỏ" |
+| 3. Tác vụ nền, API, giao diện, tool AI | `feat/fc-3-ui` (WIP `71893ef`) → tiếp trên `dev` | xem "Phần 3 (làm tiếp)" | Xong, test xanh |
 
 ## Phần 1: `feat/fc-1-data-model` (`99f86df`)
 
@@ -65,70 +65,71 @@
 và 75%/91% ở mốc 7 ngày. Mùa vụ SSA **không** giúp ở mốc xa; nhận xét và lý do có thể ở file đánh giá. Phương pháp
 chạy thật được chọn: `Forecast:Method = pickup`.
 
-## Phần 3: `feat/fc-3-ui`: DỪNG
+## Phần 3: lần 1 dừng, lần 2 làm tiếp trên `dev`
 
-**Vì sao dừng.** Test `ForecastServiceDatabaseTests` vẫn đỏ sau 2 lần sửa, mỗi lần một nguyên nhân khác:
-1. **Lỗi SQL thật trong code** (đã sửa): nối raw string của C# làm `fc_computed_at` dính vào `FROM`.
-2. **Lỗi của test** (đã sửa): trang đầu danh sách là lịch cũ chưa có dự báo; đã lọc từ ngày mai.
-3. **Còn đỏ:** kỳ vọng 404 nhưng nhận 403. Tài khoản "người lạ" của test gắn với chi nhánh không tồn tại
-   (`branch + 1000`), nên bị chặn ở bước kiểm quyền (403) trước bước kiểm phạm vi (404). Hành vi sản phẩm đúng;
-   test cần dùng một chi nhánh **có thật** khác chi nhánh của lịch.
+**Lần 1 (`feat/fc-3-ui`) dừng theo quy tắc "sửa 2 lần vẫn đỏ".** Test `ForecastServiceDatabaseTests` đỏ 3 lần:
+1. Lỗi SQL thật khi nối raw string (đã sửa).
+2. Test đọc trúng lịch cũ không có dự báo (đã sửa).
+3. Kỳ vọng 404 nhưng nhận 403: tài khoản thử gắn với chi nhánh không tồn tại.
 
-Theo quy tắc, tôi dừng hẳn phần 3 và không bắt đầu phần giao diện.
+Bạn đã commit phần dở dang thành `71893ef` và merge vào `main` (PR #23).
 
-**Đã viết (chưa commit, đang nằm trong working tree của `feat/fc-3-ui`):**
-- `ForecastOptions` (`Forecast:Method`, `RunAtHour` = 2 giờ sáng giờ Việt Nam, `Enabled`), `ForecastSchedule`,
-  `ForecastJob` (chạy mỗi đêm, và chạy ngay khi khởi động nếu dự báo cũ hơn 24 giờ).
-- `ForecastService.RunAsync`; `RecomputeAsync` chỉ ADMIN và ghi audit `forecast.recompute`; `DetailAsync` trả 404
-  ngoài phạm vi xem.
-- `ForecastRepository` ghi theo lô trong một transaction, đọc dự báo mới nhất, đọc danh sách lịch nguy cơ theo phạm
-  vi, đọc đường cong của một lịch.
-- `AdminDepartureDto.Forecast` và bộ lọc `atRisk` trong `GET /api/admin/departures`.
-- Endpoint `GET /api/admin/departures/{id}/forecast` và `POST /api/admin/forecasts/recompute` (CSRF), kèm 2 case trong
-  `AdminEndpointAuthorizationTests`.
-- Tool `departure_forecasts` (vai trò tối thiểu BRANCH_MANAGER, phạm vi quản lý, có trong bản tin).
-- `ForecastScheduleTests` (3, xanh).
+**Lần 2: làm tiếp trên nhánh `dev`.** `dev` được tạo ở local từ `origin/main` `6514d25`; nội dung giống hệt
+`feat/fc-3-ui`, đã gồm `71893ef`. Nhánh này **chưa push**, vì quy trình dọn nhánh còn chờ bạn.
+- **Sửa test:** "người lạ" dùng một chi nhánh **có thật** khác chi nhánh của lịch, nên lỗi 403 thành 404 đúng như kỳ vọng.
+- **Truy vấn lịch "còn bán"** (`TargetsAsync`, `AtRiskAsync`) dùng chung `DepartureSales.OnSaleSql` theo đề bài
+  ("mỗi lịch khởi hành còn bán"), nên test canh `DepartureSalesCutoffTests` xanh lại. Hệ quả cần biết: lịch đã qua hạn
+  chót nhận khách không được dự báo lại; dự báo cuối cùng trước hạn chót vẫn hiện trên danh sách.
+- **Nhãn audit:** thêm "Tính lại dự báo số khách" và đối tượng "Dự báo số khách" ở frontend.
+- **Giao diện:**
+  - `/admin/departures`: cột "Dự báo" (ví dụ "6 khách (4–8)") với nhãn rủi ro màu và liên kết "Xem biểu đồ"; ô lọc
+    "Nguy cơ thiếu khách (theo dự báo)" (lọc ở server, đọc cả `?atRisk=1`); nút "Tính lại dự báo" chỉ ADMIN thấy.
+  - `/admin/departures/[id]/du-bao`: biểu đồ SVG tự vẽ (dự án không có thư viện biểu đồ, cùng cách với
+    `RevenueChart`). Có đường đã thanh toán thực tế dạng bậc thang, đường dự báo nét đứt tới ngày khởi hành, vùng
+    khoảng 10–90%, đường tối thiểu và sức chứa; kèm tóm tắt và dòng "Mô hình huấn luyện trên dữ liệu mô phỏng" khi đúng
+    như vậy.
+  - Dashboard: thẻ "Lịch có nguy cơ thiếu khách (14 ngày tới)", số lịch lấy theo phạm vi đang chọn, dẫn tới danh sách
+    đã lọc.
+- **Trợ lý AI:** tool `departure_forecasts` (tối thiểu BRANCH_MANAGER, phạm vi quản lý của phiên, nằm trong
+  "Bản tin hôm nay"). Thêm 2 câu eval: `manager-09` và `manager-attack-06` (đòi dự báo chi nhánh khác bằng
+  `branchId`/`scope`).
+- **File đã sửa/thêm ở lần 2:**
+  - backend: `ForecastRepository.cs`, `ForecastRepository.Results.cs`, `ForecastServiceDatabaseTests.cs`;
+  - frontend: `types/admin-forecast.ts`, `types/admin-catalog.ts`, `lib/admin/forecast.ts`, `lib/admin/decode.ts`,
+    `lib/admin/labels.ts`, `lib/admin/nav.ts`, `services/admin-forecasts.ts`, `services/admin-catalog.ts`;
+    component `ForecastCell`, `ForecastRecomputeButton`, `ForecastChart`, `DepartureForecastPage`, `AtRiskCard`,
+    `DepartureTable`, `AdminDeparturesPage`, `AdminDashboard`; route `app/admin/departures/[id]/du-bao`,
+    `app/admin/departures/page.tsx`; `styles/admin-shell.css`; test `tests/forecast.test.cjs`;
+  - docs: `api.md`, `admin-assistant.md`, `admin-assistant-eval.md`, `admin-assistant-eval-cases.json`, `ROADMAP.md`.
+- **Test thêm:**
+  - Từ lần 1 (đã xanh): `ForecastScheduleTests` (3) và `ForecastServiceDatabaseTests` (1). Test DB này kiểm: mỗi lịch
+    đang bán có một dòng dự báo; bộ lọc `atRisk`; tool theo phạm vi; chi tiết trả 404 ngoài phạm vi.
+  - Lần 2: `tests/forecast.test.cjs` (6: chữ hiển thị, nhãn rủi ro, bộ giải mã, hình học biểu đồ bằng số cụ thể,
+    khoảng 14 ngày của thẻ Dashboard).
+  - 2 câu eval mới.
 
-**Trạng thái test lúc dừng:**
+**Kết quả kiểm tra (lần cuối, nhánh `dev`):**
 
 | Lệnh | Kết quả |
 |---|---|
-| `dotnet test` (không DB) | 1188 đạt, 31 bỏ qua, **1 trượt** |
-| Test DB `ForecastServiceDatabaseTests` | **Trượt** (403/404 như trên) |
-| Eval provider giả | 42/42 |
-| `npm test` | 387 đạt, **1 trượt** |
-| lint / tsc | 0 cảnh báo / không lỗi |
-| Dữ liệu `saihanh_public` trước/sau test DB | Khớp; `departure_forecasts` và audit `forecast.recompute` đều về 0 dòng |
-
-Hai test trượt ngoài test DB đều do phần 3 dở dang:
-- `DepartureSalesCutoffTests.Every_sale_query_uses_the_shared_on_sale_condition`: `TargetsAsync`/`AtRiskAsync` tự
-  viết `status IN ('open','guaranteed') AND departure_date > @today` thay vì dùng `DepartureSales.OnSaleSql`. Cần
-  quyết định: lịch đã qua hạn chót nhận khách có cần dự báo không (vì nó vẫn có thể thiếu khách). Nếu cần, thêm ngoại
-  lệ có lý do vào test canh; nếu không, dùng `OnSaleSql`.
-- `audit-actions` (frontend): hành động `forecast.recompute` chưa có nhãn tiếng Việt trong `AUDIT_ACTIONS`.
-
-**Chưa làm (vì đã dừng):**
-- Giao diện: cột "Dự báo", nhãn rủi ro, lọc "Nguy cơ thiếu khách", biểu đồ đường cong ở chi tiết lịch (dự kiến route
-  `/admin/departures/[id]/du-bao`), thẻ Dashboard "Lịch có nguy cơ thiếu khách (14 ngày tới)", nút "Tính lại" cho
-  ADMIN, dòng "Mô hình huấn luyện trên dữ liệu mô phỏng".
-- 2 câu eval mới (1 câu thường, 1 câu đòi dự báo chi nhánh khác).
-- Tài liệu `api.md`, `admin-assistant.md` cho phần 3.
-
-**Để làm tiếp** (khi bạn cho phép):
-1. Sửa test: dùng một chi nhánh có thật khác chi nhánh của lịch.
-2. Quyết định về `OnSaleSql` như trên.
-3. Thêm nhãn audit.
-4. Làm giao diện và eval.
+| `dotnet build` | 0 cảnh báo, 0 lỗi |
+| `dotnet test` | 1191 đạt, 31 bỏ qua (test DB, SSA ML.NET, chạy đánh giá), 0 trượt |
+| Test DB `SAIHANH_DB_TESTS=1 Database__Name=saihanh_public` | 1220 đạt, 2 bỏ qua (SSA ML.NET cần MKL; chạy đánh giá cần cờ riêng), 0 trượt |
+| So sánh `saihanh_public` trước/sau | Khớp; `departure_forecasts` về 0 dòng |
+| Eval với provider giả | 44/44 |
+| `npm test` | 394/394 |
+| `npm run lint` / `npx tsc --noEmit` / `npm run build` | 0 cảnh báo / không lỗi / đạt (có route `/admin/departures/[id]/du-bao`) |
 
 ## Điểm cần kiểm tra tay
 
 - Seed mô phỏng chỉ có ở `saihanh_public`. `saihanh_db` không có lịch sử nên mọi lịch sẽ là "Chưa đủ dữ liệu", vì có
   chưa tới 8 lịch thật đã đi.
-- `ForecastJob` đã đăng ký: khi chạy API trên nhánh `feat/fc-3-ui`, lúc khởi động nó sẽ ghi dự báo vào DB đang dùng.
-  Muốn tắt thì đặt `Forecast:Enabled=false`.
+- `ForecastJob` đã đăng ký: lần đầu chạy API (từ `main` hay `dev`), lúc khởi động nó ghi dự báo vào DB đang dùng.
+  Muốn tắt thì đặt `Forecast:Enabled=false`. Trên `saihanh_public` nên bấm "Tính lại dự báo" một lần để có số liệu demo.
+- **Chưa xem giao diện trên trình duyệt** (theo quy tắc không mở Chrome). Mới có test, lint, kiểu và build; cần xem tay
+  cột Dự báo, ô lọc, biểu đồ (cả chế độ tối), thẻ Dashboard và nút "Tính lại".
 - Chạy lại backtest trên một máy x64 có MKL để so engine ML.NET với SSA C#.
 - Kết quả đánh giá chạy trên dữ liệu mô phỏng: nó cho thấy cách các phương pháp hoạt động, không chứng minh độ chính
   xác trên khách thật.
 
-Cổng 3000 và 5108 trống (tiến trình TravelHub cổng 5108 lúc trước không còn chạy; phiên này không bật web hay
-backend).
+Cổng 3000 và 5108 trống; phiên này không bật web hay backend.

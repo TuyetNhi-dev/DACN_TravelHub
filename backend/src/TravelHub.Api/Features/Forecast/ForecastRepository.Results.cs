@@ -4,6 +4,7 @@ using MySqlConnector;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
+using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Forecast;
 
@@ -67,8 +68,7 @@ public sealed partial class ForecastRepository
         var sql = new StringBuilder($"""
             SELECT d.id, t.code, d.departure_date, d.min_guests, d.capacity, {ForecastSql.Columns}
             FROM tour_departures d JOIN tours t ON t.id = d.tour_id {ForecastSql.LatestJoin}
-            WHERE {ForecastSql.AtRiskCondition} AND d.status IN ('open', 'guaranteed')
-                AND d.departure_date > @today AND d.departure_date <= @until
+            WHERE {ForecastSql.AtRiskCondition} AND {DepartureSales.OnSaleSql} AND d.departure_date <= @until
             """);
         ScopeSql.AppendBranchFilter(sql, command, "d.operating_branch_id", scope);
         command.CommandText = sql.Append(" ORDER BY f.risk_probability DESC, d.departure_date LIMIT 30").ToString();

@@ -321,3 +321,17 @@
 .adm-review-finding p { margin: 0; }
 .adm-review-finding a { color: var(--blue); font-weight: 650; }
 .adm-review-evidence { font-size: 13px; }
+/* Demand forecast: the chart colours come from tokens; the band is translucent so the lines stay readable. */
+.adm-forecast-chart text { fill: var(--muted); font-size: 11px; }
+.adm-forecast-axis { stroke: var(--line-strong); }
+.adm-forecast-capacity { stroke: var(--line-strong); stroke-dasharray: 2 4; }
+.adm-forecast-min { stroke: var(--danger); stroke-dasharray: 6 4; }
+.adm-forecast-band { fill: color-mix(in srgb, var(--blue) 18%, transparent); stroke: none; }
+.adm-forecast-line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 6 4; }
+.adm-forecast-actual { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.adm-chart-legend .adm-forecast-key-actual { background: var(--ink); }
+.adm-chart-legend .adm-forecast-key-line { background: var(--blue); }
+.adm-chart-legend .adm-forecast-key-band { background: color-mix(in srgb, var(--blue) 18%, transparent); }
+.adm-at-risk { margin-bottom: 18px; }
+.adm-at-risk p { margin: 6px 0 0; }
+.adm-at-risk-count { font-size: 22px; color: var(--danger); }

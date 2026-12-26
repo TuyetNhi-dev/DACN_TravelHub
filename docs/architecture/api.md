@@ -186,6 +186,14 @@ Mọi nhân viên có phạm vi xem chi nhánh điều hành lịch được che
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
 | GET | `/api/admin/departures/{id}/check-in` | Đơn đã thanh toán của lịch, từng hành khách và trạng thái check-in |
+
+### Dự báo số khách
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/departures` | Thêm `atRisk=true`: chỉ lịch có dự báo mới nhất ở mức rủi ro cao hoặc trung bình. Mỗi lịch có thêm trường `forecast` (`{ method, predicted, low, high, risk, riskProbability, paidNow, daysBefore, basis, trainedOnSimulated, computedAt }`, hoặc `null` khi chưa tính); `predicted` là `null` khi chưa đủ dữ liệu |
+| GET | `/api/admin/departures/{id}/forecast` | Nhân viên trở lên, trong phạm vi xem (ngoài phạm vi 404). `{ departureId, tourCode, tourTitle, departureDate, capacity, minGuests, actual: [{ daysBefore, cumulativePaid }], forecast }` cho biểu đồ đường cong đặt chỗ |
+| POST | `/api/admin/forecasts/recompute` | Chỉ ADMIN (vai trò khác 403), cần header CSRF. "Tính lại": chạy ngay như tác vụ nền mỗi đêm, trả `{ computed, computedAt, method }`, ghi audit `forecast.recompute`. Chỉ ghi bảng `departure_forecasts` |
 | — | (check-in) | Từ 26/12/2026 chỉ mở khi lịch ở `guaranteed`, `closed` hoặc `in_progress` (lịch `open` trả 409 "chưa Đảm bảo khởi hành hoặc Chốt danh sách"); câu SQL khóa hành khách kiểm lại trạng thái lịch |
 | POST | `/api/admin/departures/{id}/check-in/scan` | `{ payload }` từ mã QR; kiểm tra chữ ký, version, lịch, đơn đã thanh toán; chỉ đọc, trả đơn của vé. Chữ ký sai 400, vé không có 404, sai lịch/đã cấp lại/chưa thanh toán 409 |
 | POST | `/api/admin/departures/{id}/check-ins` | `{ passengerIds }`; khách đã check-in trả 409 và không ghi gì |

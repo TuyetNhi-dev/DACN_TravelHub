@@ -1,3 +1,5 @@
+import type { DepartureForecast } from "@/types/admin-forecast";
+
 /** Admin catalog: tours, departures and the departure manifest (services/admin-catalog.ts). */
 
 export type TourStatus = "draft" | "published" | "paused" | "archived";
@@ -111,6 +113,8 @@ export interface AdminDeparture {
   /** Where and when the group meets ("HH:mm", Vietnam time); used by the reminder email. */
   meetingPoint: string | null;
   meetingTime: string | null;
+  /** Latest demand forecast; null until the forecast job has run for it. */
+  forecast?: DepartureForecast | null;
 }
 
 /** Sent with PUT /departures/{id}; empty clears it. */

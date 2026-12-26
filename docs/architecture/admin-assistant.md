@@ -52,6 +52,7 @@ phạm vi **xem** (`AdminAccess.View`, như danh sách đơn). Công cụ có d�
 | `pending_refunds` | Quản lý | ✓ | Khoản hoàn chờ ≥ 3 ngày (gấp), cần người thứ hai xác nhận (`RefundApprovalRules`), thất bại mà chưa tạo lại (gấp) |
 | `tour_options(query, dateFrom, dateTo, maxPrice, guests)` | Nhân viên | | Tối đa 3 lịch còn nhận khách từ cùng danh mục với trang tour (`ITourCatalog`): chỉ lịch `IsBookable` (trước hạn chót nhận khách, còn chỗ), đủ chỗ cho số khách; giá, ngày, số chỗ của chính lịch đó |
 | `audit_anomalies(days)` | Quản trị viên | ✓ | Điểm cần xem xét trong nhật ký N ngày gần nhất (mặc định 7 cho bản tin), xem mục Rà soát |
+| `departure_forecasts` | Quản lý | ✓ | Lịch trong 30 ngày tới thuộc phạm vi quản lý có dự báo mới nhất ở mức rủi ro cao/trung bình thiếu khách: dự báo, khoảng 10–90%, khả năng thiếu, ghi rõ khi mô hình học trên dữ liệu mô phỏng. Chỉ đọc `departure_forecasts`, không tính lại ([forecast-theory.md](../forecast-theory.md)) |
 | `sales_summary(days)` | Quản lý | | Các thẻ số liệu trang Thống kê (`AdminStatsService.CardsAsync`, cùng công thức doanh thu thuần) cho N ngày gần nhất (1–90, mặc định 30), so với kỳ trước |
 
 ### Câu hỏi có mã đơn

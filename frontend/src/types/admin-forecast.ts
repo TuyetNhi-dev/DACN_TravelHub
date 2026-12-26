@@ -1,0 +1,42 @@
+/** Mirrors TravelHub.Api.Features.Forecast DTOs (docs/forecast-theory.md). */
+
+export type ForecastRisk = "high" | "medium" | "low";
+
+/** The latest forecast of a departure: paid guests expected on the day it leaves. */
+export interface DepartureForecast {
+  method: string;
+  /** Null when there was not enough history ("Chưa đủ dữ liệu để dự báo"). */
+  predicted: number | null;
+  low: number | null;
+  high: number | null;
+  risk: ForecastRisk | null;
+  riskProbability: number | null;
+  paidNow: number;
+  daysBefore: number;
+  basis: string | null;
+  /** The model learned from simulated history; the UI says so. */
+  trainedOnSimulated: boolean;
+  computedAt: string;
+}
+
+export interface CurvePoint {
+  daysBefore: number;
+  cumulativePaid: number;
+}
+
+export interface DepartureForecastDetail {
+  departureId: string;
+  tourCode: string;
+  tourTitle: string;
+  departureDate: string;
+  capacity: number;
+  minGuests: number;
+  actual: CurvePoint[];
+  forecast: DepartureForecast | null;
+}
+
+export interface ForecastRun {
+  computed: number;
+  computedAt: string;
+  method: string;
+}

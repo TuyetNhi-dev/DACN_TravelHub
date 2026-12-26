@@ -8,6 +8,7 @@ import { getDashboard } from "@/services/admin-catalog";
 import { compactMoney, occupancyText, revenueChange, todoItems } from "@/lib/admin/dashboard";
 import type { Dashboard } from "@/types/admin";
 import { UnderMinimumPanel } from "@/components/admin/departures/UnderMinimumPanel";
+import { AtRiskCard } from "./AtRiskCard";
 import { BriefingPanel } from "./BriefingPanel";
 import { RevenueChart } from "./RevenueChart";
 
@@ -29,6 +30,7 @@ export function AdminDashboard() {
     <main id="main-content" className="sh-page adm-page adm-dashboard">
       <DashboardHeader fullName={context.fullName} scope={scope} options={context.scopeOptions} />
       <BriefingPanel />
+      <AtRiskCard />
       <MetricGrid dashboard={dashboard} />
       <RevenuePanel dashboard={dashboard} />
       <DashboardQueues dashboard={dashboard} />

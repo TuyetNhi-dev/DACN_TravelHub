@@ -95,11 +95,13 @@ export interface DepartureFilter {
   branchId: string;
   /** Rows per page; the calendar view asks for a whole month at once. */
   pageSize?: number;
+  /** Only departures whose latest forecast is high or medium risk of ending under min_guests. */
+  atRisk?: boolean;
 }
 
 export async function getAdminDepartures(filter: DepartureFilter, scope: string, signal?: AbortSignal)
   : Promise<Paged<AdminDeparture>> {
-  const url = `${BASE}/departures${query({ scope, ...filter })}`;
+  const url = `${BASE}/departures${query({ scope, ...filter, atRisk: filter.atRisk ? "true" : null })}`;
   return pagedListEnvelope(await apiGet(url, signal), decodeDeparture, R);
 }
 
