@@ -14,6 +14,7 @@ using TravelHub.Api.Features.Admin.CheckIn;
 using TravelHub.Api.Features.Admin.Context;
 using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Admin.Dashboard;
+using TravelHub.Api.Features.AdminAssistant;
 using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
@@ -71,6 +72,7 @@ public static class ServiceRegistration
         services.Configure<TicketOptions>(config.GetSection(TicketOptions.SectionName));
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
+        services.AddScoped<AdminToolRegistry>().AddScoped<AdminAssistantService>().AddScoped<AdminAssistantGateway>();
         // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment
         // (when Booking:SimulatedPaymentEnabled) keeps working and each real gateway reports its own configuration error when called.
         services.Configure<VnPayOptions>(config.GetSection(VnPayOptions.SectionName));
@@ -169,5 +171,6 @@ public static class ServiceRegistration
         app.MapServiceRequestEndpoints();
         app.MapCartEndpoints();
         app.MapAssistantEndpoints();
+        app.MapAdminAssistantEndpoints();
     }
 }

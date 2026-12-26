@@ -1,0 +1,43 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS harness for TypeScript modules. */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { loadTs, plain } = require('./load-ts.cjs');
+
+const helpers = loadTs('src/lib/admin/assistant.ts', { '@/lib/assistant': { MAX_HISTORY_ITEMS: 6 } });
+const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError: Error } });
+const service = loadTs('src/services/admin-assistant.ts', {
+  '@/lib/api-client': { apiPost: async () => ({}) }, '@/lib/decode': decode, '@/lib/admin/assistant': helpers,
+});
+
+test('suggested questions follow the role; only the admin is offered the audit review', () => {
+  const staff = [...helpers.suggestionsFor('STAFF')];
+  const manager = [...helpers.suggestionsFor('BRANCH_MANAGER')];
+  const admin = [...helpers.suggestionsFor('ADMIN')];
+  assert.ok(staff.length >= 2 && manager.length >= 3);
+  assert.ok(admin.some(q => q.includes('Nhật ký')));
+  assert.ok(![...staff, ...manager].some(q => q.includes('Nhật ký')));
+  assert.deepEqual([...helpers.suggestionsFor('UNKNOWN')], staff);
+});
+
+test('a reply keeps admin cards only and drops links that leave the admin pages', () => {
+  const reply = plain(service.decodeAdminReply({ reply: 'Có 1 đơn', usedAi: false, cards: [
+    { kind: 'booking', title: 'Đơn SH1', url: '/admin/don-hang/SH1' },
+    { kind: 'booking', title: 'Lừa', url: 'https://evil.example/admin/' },
+    { kind: 'booking', title: 'Lừa 2', url: '//evil.example/admin/x' },
+    { kind: 'unknown', title: 'Lạ', url: '/admin/x' },
+  ] }));
+  assert.deepEqual(reply, { reply: 'Có 1 đơn', usedAi: false,
+    cards: [{ kind: 'booking', title: 'Đơn SH1', url: '/admin/don-hang/SH1' }] });
+  assert.throws(() => service.decodeAdminReply({ cards: [], usedAi: true }));
+});
+
+test('history sends the last six lines without cards and clips long answers', () => {
+  const lines = Array.from({ length: 8 }, (_, i) => ({ id: i, role: i % 2 ? 'assistant' : 'user',
+    text: i === 7 ? 'x'.repeat(2000) : 'Dòng ' + i, cards: [{ kind: 'booking', title: 't', url: '/admin/a' }],
+    usedAi: true }));
+  const history = plain(helpers.adminHistory(lines));
+  assert.equal(history.length, 6);
+  assert.deepEqual(history[0], { role: 'user', text: 'Dòng 2' });
+  assert.equal(history.at(-1).text.length, 1500);
+  assert.ok(history.every(item => Object.keys(item).length === 2));
+});

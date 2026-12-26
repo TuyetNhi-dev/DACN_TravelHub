@@ -13,9 +13,14 @@ interface AssistantComposerProps {
   onChange: (value: string) => void;
   onSubmit: (text: string) => void;
   sending: boolean;
+  placeholder?: string;
+  note?: string;
 }
 
-export function AssistantComposer({ inputId, value, onChange, onSubmit, sending }: AssistantComposerProps) {
+const CUSTOMER_NOTE = "Trợ lý chỉ tư vấn, không đặt chỗ. Đừng nhập số điện thoại, email hay giấy tờ.";
+
+export function AssistantComposer({ inputId, value, onChange, onSubmit, sending,
+  placeholder = "Hỏi về tour, chính sách…", note = CUSTOMER_NOTE }: AssistantComposerProps) {
   const hint = lengthHint(value);
 
   function submit(event?: FormEvent) {
@@ -35,7 +40,7 @@ export function AssistantComposer({ inputId, value, onChange, onSubmit, sending 
     <form className="assistant-composer" onSubmit={submit}>
       <label htmlFor={inputId} className="sr-only">Câu hỏi cho trợ lý</label>
       <textarea id={inputId} value={value} rows={2} maxLength={MAX_MESSAGE_LENGTH}
-        placeholder="Hỏi về tour, chính sách…"
+        placeholder={placeholder}
         onChange={event => onChange(event.target.value)} onKeyDown={onKeyDown}
         aria-describedby={`${inputId}-note`} />
       <button type="submit" className="assistant-send" disabled={!canSend(value) || sending}
@@ -44,7 +49,7 @@ export function AssistantComposer({ inputId, value, onChange, onSubmit, sending 
       </button>
       <p id={`${inputId}-note`} className="assistant-note">
         {hint && <span className="assistant-count">{hint}</span>}
-        Trợ lý chỉ tư vấn, không đặt chỗ. Đừng nhập số điện thoại, email hay giấy tờ.
+        {note}
       </p>
     </form>
   );

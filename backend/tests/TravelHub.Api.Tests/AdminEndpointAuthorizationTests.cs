@@ -128,6 +128,9 @@ public sealed class AdminEndpointAuthorizationTests
                 .CheckInAsync(a, "1", new CheckInRequest(["1"]), Ct)),
             ["DELETE /api/admin/departures/{id}/check-ins/{passengerId}"] = (Need.Manager,
                 (s, a) => Get<CheckInService>(s).UndoAsync(a, "1", "1", Ct)),
+            ["POST /api/admin/assistant/chat"] = (Need.Operator, (s, a) =>
+                Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).ChatAsync(a,
+                    new TravelHub.Api.Features.AdminAssistant.AdminAssistantRequest("Hôm nay có gì?", []), Ct)),
             ["GET /api/admin/bookings"] = (Need.Operator, (s, a) => Get<AdminBookingService>(s).ListAsync(a,
                 new AdminBookingQuery(null, null, null), Ct)),
             ["GET /api/admin/bookings/{id}"] = (Need.Operator,

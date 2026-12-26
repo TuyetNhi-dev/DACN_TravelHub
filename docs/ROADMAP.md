@@ -224,6 +224,14 @@ Mỗi đợt một nhánh, nối tiếp nhau; báo cáo tổng ở [report-biz-1
 | 6b | `fix/biz-6b-partial-cancel` | Migration 029; "Hủy bớt khách" đơn tour đã thanh toán (chỉ nhân viên): báo giá theo bảng phí trên phần bị hủy, trả chỗ, cập nhật số khách/dòng giá, khoản hoàn, tăng `version` vé, `booking_changes` + audit, email; khách thấy "Lịch sử thay đổi" | ✅ |
 | 6c | `fix/biz-6c-date-change` | Migration 030; "Đổi ngày khởi hành" (chỉ nhân viên): chỉ sang lịch cùng tour giá không cao hơn, phí 0% / 10% / không cho dưới 7 ngày (`Booking:DateChangeTiers`), khóa hai lịch theo id tăng dần rồi mới khóa đơn, giữ chỗ lịch mới có điều kiện, khoản hoàn chênh lệch, tăng `version` vé (QR cũ bị check-in từ chối), `booking_changes` + audit, email; admin có danh sách lịch (lịch đắt hơn hiện mờ kèm lý do) | ✅ |
 
+## Trợ lý AI cho từng vai trò quản trị (26/12/2026)
+
+Chỉ đọc và soạn nháp, phạm vi lấy từ phiên đăng nhập; thiết kế ở [admin-assistant.md](architecture/admin-assistant.md).
+
+| Phần | Nhánh | Nội dung | Trạng thái |
+|---|---|---|---|
+| 0 | `feat/ai-0-foundation` | Thống nhất thứ tự khóa (hủy bớt khách khóa lịch trước đơn, test đồng thời với đổi ngày); nền trợ lý: registry công cụ theo vai trò, `POST /api/admin/assistant/chat`, dự phòng theo quy tắc khi không có Gemini, khung chat bên phải với câu gợi ý theo vai trò và thẻ liên kết | ✅ |
+
 ---
 
 ## Tuần 11 — 21–27/12/2026

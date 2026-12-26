@@ -57,6 +57,7 @@ Khóa không bí mật, có giá trị mặc định (chỉ đặt khi cần đ�
 | `Cors:AllowedOrigins` | `http://localhost:3000` | Origin được phép gọi API trực tiếp |
 | `Ai:ChatsPerMinute` | `6` | Số lượt chat với trợ lý Hành mỗi phút cho một tài khoản (khách chưa đăng nhập: một IP) |
 | `Ai:GlobalChatsPerMinute` | `0` (không giới hạn) | Tổng lượt chat mỗi phút cho cả site; bản công khai đặt `10` ([deploy.md](deploy.md)) |
+| `Ai:AdminChatsPerMinute` | `10` | Số lượt hỏi trợ lý vận hành (`/admin`) mỗi phút cho một tài khoản nhân viên ([admin-assistant.md](../architecture/admin-assistant.md)) |
 | `PublicDemo:TrustForwardedProto` | `false` | Tin `X-Forwarded-Proto` từ loopback để cookie có cờ Secure khi chạy qua tunnel HTTPS ([deploy.md](deploy.md)) |
 
 Thứ tự nạp cấu hình (sau ghi đè trước): `appsettings.json` → `appsettings.{Environment}.json` → user-secrets

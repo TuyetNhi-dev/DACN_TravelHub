@@ -190,3 +190,9 @@ Mọi nhân viên có phạm vi xem chi nhánh điều hành lịch được che
 | POST | `/api/admin/departures/{id}/check-in/scan` | `{ payload }` từ mã QR; kiểm tra chữ ký, version, lịch, đơn đã thanh toán; chỉ đọc, trả đơn của vé. Chữ ký sai 400, vé không có 404, sai lịch/đã cấp lại/chưa thanh toán 409 |
 | POST | `/api/admin/departures/{id}/check-ins` | `{ passengerIds }`; khách đã check-in trả 409 và không ghi gì |
 | DELETE | `/api/admin/departures/{id}/check-ins/{passengerId}` | Hoàn tác (quản lý); khách chưa check-in trả 404 |
+
+### Trợ lý vận hành
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| POST | `/api/admin/assistant/chat` | Nhân viên trở lên, cần header CSRF. `{ message, history }` như trợ lý khách. Trả `{ reply, cards, usedAi }`; `cards` là `{ kind, title, url }` dẫn tới trang quản trị. Chỉ đọc: phạm vi lấy từ phiên, công cụ lọc theo vai trò. Không có Gemini hoặc Gemini lỗi vẫn trả 200 với `usedAi: false` (tổng hợp theo quy tắc). Câu hỏi rỗng/quá 500 ký tự 400, chưa đăng nhập 401, khách hàng 403, quá `Ai:AdminChatsPerMinute` 429. Xem [admin-assistant.md](admin-assistant.md) |

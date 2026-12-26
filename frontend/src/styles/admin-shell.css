@@ -258,3 +258,35 @@
   border-radius: var(--radius-sm); }
 .adm-date-options li.is-unavailable { opacity: .6; }
 .adm-date-options li .btn { justify-self: start; }
+/* "Trợ lý": a right-hand panel over the workspace; read-only answers with links to the related admin pages. */
+.adm-ai-toggle { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 36px;
+  padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel);
+  color: var(--ink); font-weight: 650; cursor: pointer; }
+.adm-ai-toggle[aria-expanded="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.adm-ai-panel { position: fixed; top: 70px; right: 0; bottom: 0; z-index: 40; display: flex; flex-direction: column;
+  width: min(420px, 100vw); border-left: 1px solid var(--line); background: var(--panel);
+  box-shadow: -8px 0 24px rgb(0 0 0 / 12%); }
+.adm-ai-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+  border-bottom: 1px solid var(--line); }
+.adm-ai-head h2 { margin: 0; font-size: 16px; }
+.adm-ai-close { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0;
+  border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: pointer; }
+.adm-ai-log { flex: 1; display: grid; align-content: start; gap: 10px; margin: 0; padding: 14px 16px;
+  overflow-y: auto; list-style: none; }
+.adm-ai-line { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--surface); font-size: 14px; }
+.adm-ai-line.is-user { justify-self: end; max-width: 85%; background: var(--blue-soft); }
+.adm-ai-line.is-user p { margin: 0; white-space: pre-wrap; }
+.adm-ai-fallback { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+.adm-ai-cards { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.adm-ai-cards a { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
+.adm-ai-cards a:hover, .adm-ai-cards a:focus-visible { border-color: var(--blue); }
+.adm-ai-card-kind { color: var(--muted); font-size: 12px; }
+.adm-ai-suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+.adm-ai-panel .sh-error { margin: 0 16px 8px; }
+@media (max-width: 520px) {
+  .adm-ai-toggle span { display: none; }
+  .adm-ai-panel { top: 64px; }
+}
+@media print { .adm-ai-panel, .adm-ai-toggle { display: none; } }
