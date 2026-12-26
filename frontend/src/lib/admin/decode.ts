@@ -11,6 +11,7 @@ import type {
   AdminDeparture, AdminTourDetail, AdminTourSummary, DepartureStatus, InclusionType, Manifest, ManifestBooking,
   TourStatus,
 } from "@/types/admin-catalog";
+import type { DepartureForecast, ForecastRisk } from "@/types/admin-forecast";
 
 const R = "quản trị";
 
@@ -147,6 +148,24 @@ export function decodeDeparture(r: Row): AdminDeparture {
     salesCloseDays: optNum(r, "salesCloseDays", R) ?? DEFAULT_SALES_CLOSE_DAYS,
     cancelReason: optStr(r, "cancelReason", R),
     meetingPoint: optStr(r, "meetingPoint", R), meetingTime: optStr(r, "meetingTime", R),
+    forecast: decodeForecast(r.forecast),
+  };
+}
+
+const FORECAST_RISKS: readonly string[] = ["high", "medium", "low"];
+
+/** The latest forecast of a departure; null when none was computed yet. */
+export function decodeForecast(value: unknown): DepartureForecast | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) return invalid(R);
+  const risk = optStr(value, "risk", R);
+  if (risk !== null && !FORECAST_RISKS.includes(risk)) return invalid(R);
+  return {
+    method: str(value, "method", R), predicted: optNum(value, "predicted", R), low: optNum(value, "low", R),
+    high: optNum(value, "high", R), risk: risk as ForecastRisk | null,
+    riskProbability: optNum(value, "riskProbability", R), paidNow: num(value, "paidNow", R),
+    daysBefore: num(value, "daysBefore", R), basis: optStr(value, "basis", R),
+    trainedOnSimulated: bool(value, "trainedOnSimulated", R), computedAt: str(value, "computedAt", R),
   };
 }
 

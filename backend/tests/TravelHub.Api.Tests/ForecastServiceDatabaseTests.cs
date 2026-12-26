@@ -59,7 +59,8 @@ public sealed class ForecastServiceDatabaseTests
 
             var detail = await service.DetailAsync(Admin(adminId), sample.Id, CancellationToken.None);
             Assert.Equal(sample.Forecast!.Predicted, detail.Forecast!.Predicted);
-            var stranger = Staff(branch + 1000);
+            // A real branch other than the departure's: the session is valid, the departure is outside its view.
+            var stranger = Staff(await ScalarAsync(connections, $"SELECT MIN(id) FROM branches WHERE id <> {branch}"));
             Assert.Equal(404, (await Assert.ThrowsAsync<ApiException>(() => service.DetailAsync(stranger, sample.Id,
                 CancellationToken.None))).StatusCode);
         }

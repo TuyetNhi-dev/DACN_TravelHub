@@ -13,26 +13,30 @@ import type { AdminDeparture, DepartureStatus } from "@/types/admin-catalog";
 import { useAdmin } from "../shell/AdminProvider";
 import { DepartureEditPanel } from "./DepartureEditPanel";
 import { DepartureTable } from "./DepartureTable";
+import { ForecastRecomputeButton } from "./ForecastRecomputeButton";
 
 const STATUS_FILTERS = Object.entries(DEPARTURE_STATUS) as [DepartureStatus, { label: string }][];
 
 /** `initialTourId` comes from ?tourId= (the "xem các lịch của tour" link on the tour editor). */
-export function AdminDeparturesPage({ initialTourId }: { initialTourId: string }) {
+export function AdminDeparturesPage({ initialTourId, initialAtRisk = false }: {
+  initialTourId: string;
+  initialAtRisk?: boolean;
+}) {
   return (
     <main id="main-content" className="sh-page adm-page">
       <div className="sh-page-head">
         <h1>Lịch khởi hành</h1>
         <p>Lịch do các chi nhánh trong phạm vi đang chọn điều hành. Thêm lịch mới trong trang sửa tour.</p>
       </div>
-      <DepartureQueue initialTourId={initialTourId} />
+      <DepartureQueue initialTourId={initialTourId} initialAtRisk={initialAtRisk} />
     </main>
   );
 }
 
-function DepartureQueue({ initialTourId }: { initialTourId: string }) {
+function DepartureQueue({ initialTourId, initialAtRisk }: { initialTourId: string; initialAtRisk: boolean }) {
   const { scope } = useAdmin();
   const [filter, setFilter] = useState<DepartureFilter>(
-    { tourId: initialTourId, from: "", to: "", status: "", branchId: "", page: 1 });
+    { tourId: initialTourId, from: "", to: "", status: "", branchId: "", page: 1, atRisk: initialAtRisk });
   const [editing, setEditing] = useState<AdminDeparture | null>(null);
   const list = useResource(`admin-departures:${scope}:${JSON.stringify(filter)}`,
     signal => getAdminDepartures(filter, scope, signal));
@@ -49,6 +53,7 @@ function DepartureQueue({ initialTourId }: { initialTourId: string }) {
     <>
       <DepartureFilters filter={filter} onChange={change} onRefresh={list.retry}
         branches={lookups.state.status === "ready" ? lookups.state.data.branches : []} />
+      <ForecastRecomputeButton onDone={list.retry} />
       {editing && lookups.state.status === "error" && (
         <ErrorState error={lookups.state.error} onRetry={lookups.retry} />
       )}
@@ -113,6 +118,11 @@ function DepartureFilters({ filter, onChange, onRefresh, branches }: FiltersProp
           <option value="">Tất cả</option>
           {STATUS_FILTERS.map(([value, meta]) => <option key={value} value={value}>{meta.label}</option>)}
         </select>
+      </label>
+      <label className="sh-check">
+        <input type="checkbox" checked={filter.atRisk === true}
+          onChange={event => onChange({ atRisk: event.target.checked })} />
+        Nguy cơ thiếu khách (theo dự báo)
       </label>
       <button type="button" className="btn btn-outline" onClick={onRefresh}>Làm mới</button>
       {filter.tourId && (

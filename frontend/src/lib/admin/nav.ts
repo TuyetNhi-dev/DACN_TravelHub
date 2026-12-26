@@ -91,6 +91,7 @@ const DETAIL_LABELS: { pattern: RegExp; label: string }[] = [
   { pattern: /^\/admin\/hotels\/new$/, label: "Thêm khách sạn" },
   { pattern: /^\/admin\/hotels\/[^/]+$/, label: "Sửa khách sạn" },
   { pattern: /^\/admin\/departures\/[^/]+\/manifest$/, label: "Danh sách đoàn" },
+  { pattern: /^\/admin\/departures\/[^/]+\/du-bao$/, label: "Dự báo số khách" },
   { pattern: /^\/admin\/bookings\/[^/]+$/, label: "Chi tiết đơn" },
   { pattern: /^\/admin\/service-requests\/[^/]+$/, label: "Chi tiết yêu cầu" },
   { pattern: /^\/admin\/customers\/[^/]+$/, label: "Hồ sơ khách hàng" },

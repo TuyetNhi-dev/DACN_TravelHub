@@ -34,8 +34,8 @@ public sealed partial class ForecastRepository(MySqlConnectionFactory connection
             ON c.booking_id = i.booking_id AND c.to_departure_id = d.id
         """;
 
-    /// <summary>Departures still on sale (open or guaranteed, leaving after today) of published tours, with the
-    /// guests already paid.</summary>
+    /// <summary>Departures still on sale (DepartureSales.OnSaleSql: open or guaranteed, before the sales cut-off) of
+    /// published tours, with the guests already paid.</summary>
     public async Task<IReadOnlyList<ForecastTarget>> TargetsAsync(DateOnly today, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
@@ -47,13 +47,11 @@ public sealed partial class ForecastRepository(MySqlConnectionFactory connection
             JOIN branches b ON b.id = t.operating_branch_id JOIN regions r ON r.id = b.region_id
             LEFT JOIN (SELECT departure_id, SUM(guests) AS guests FROM ({PaidOrders}) o GROUP BY departure_id) paid
                 ON paid.departure_id = d.id
-            WHERE t.status = @published AND d.status IN (@open, @guaranteed) AND d.departure_date > @today
+            WHERE t.status = @published AND {DepartureSales.OnSaleSql}
             ORDER BY d.departure_date, d.id
             """, connection);
         AddStatuses(command);
         command.Parameters.AddWithValue("@published", AdminTourStatus.Published);
-        command.Parameters.AddWithValue("@open", DepartureStatus.Open);
-        command.Parameters.AddWithValue("@guaranteed", DepartureStatus.Guaranteed);
         command.Parameters.AddWithValue("@today", today);
         return await command.ReadAllAsync(r => new ForecastTarget(r.GetUInt64("id"), r.GetUInt64("tour_id"),
             r.GetString("region"), r.GetInt32("duration_days"), r.GetDateOnly("departure_date"), r.GetInt32("capacity"),
