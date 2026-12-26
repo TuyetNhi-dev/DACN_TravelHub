@@ -9,7 +9,7 @@ namespace TravelHub.Api.Features.AdminAssistant;
 /// <summary>Reads the operator's access from the session, then runs the turn (a customer gets 403 here).</summary>
 public sealed class AdminAssistantGateway(AdminAccessService accessService, AdminAssistantService assistant,
     AdminBriefingService briefing, AdminDraftService drafts, AdminServiceRequestService serviceRequests,
-    BookingLookupTool bookingLookup)
+    BookingLookupTool bookingLookup, AuditReviewService review)
 {
     public async Task<AdminAssistantReplyDto> ChatAsync(Account account, AdminAssistantRequest request,
         CancellationToken ct) =>
@@ -17,6 +17,10 @@ public sealed class AdminAssistantGateway(AdminAccessService accessService, Admi
 
     public async Task<AdminBriefingDto> BriefingAsync(Account account, CancellationToken ct) =>
         await briefing.BuildAsync(await accessService.RequireAsync(account, ct), ct);
+
+    /// <summary>Admins only: the review reads every branch and names staff.</summary>
+    public async Task<AdminReviewDto> ReviewAsync(Account account, int? days, CancellationToken ct) =>
+        await review.BuildAsync(await accessService.RequireAdminAsync(account, ct), days, ct);
 
     /// <summary>Service requests are one national queue (decision 003, Q3): any operator may draft a reply.</summary>
     public async Task<AdminDraftDto> DraftServiceRequestAsync(Account account, string rawId, CancellationToken ct)
@@ -57,6 +61,10 @@ public static class AdminAssistantEndpoints
                 Results.Ok(new ItemResponse<AdminDraftDto>(
                     await gateway.DraftBookingAsync(http.GetRequiredAccount(), id, ct))))
             .Guarded(csrf: true);
+        app.MapGet("/api/admin/assistant/review", async (int? days, HttpContext http, AdminAssistantGateway gateway,
+                CancellationToken ct) =>
+                Results.Ok(new ItemResponse<AdminReviewDto>(await gateway.ReviewAsync(http.GetRequiredAccount(), days, ct))))
+            .Guarded(csrf: false);
         // Read-only, so a GET without CSRF; it may still call the model, hence the same rate limit.
         app.MapGet("/api/admin/assistant/briefing", async (HttpContext http, AdminAssistantGateway gateway,
                 CancellationToken ct) =>

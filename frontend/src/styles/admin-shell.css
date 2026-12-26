@@ -309,3 +309,15 @@
   border-radius: var(--radius-sm); background: var(--panel); color: var(--ink); font: inherit; line-height: 1.5;
   resize: vertical; }
 .adm-ai-draft textarea:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
+/* "Rà soát": one card per finding with its audit lines; severity is written out, the stripe only repeats it. */
+.adm-review-days { max-width: 240px; margin-bottom: 16px; }
+.adm-review-list { display: grid; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
+.adm-review-finding { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line);
+  border-left-width: 4px; border-radius: var(--radius-sm); }
+.adm-review-finding.is-high { border-left-color: var(--danger); }
+.adm-review-finding.is-medium { border-left-color: var(--sun-ink); }
+.adm-review-finding.is-low { border-left-color: var(--line-strong); }
+.adm-review-finding h3 { margin: 0; font-size: 16px; }
+.adm-review-finding p { margin: 0; }
+.adm-review-finding a { color: var(--blue); font-weight: 650; }
+.adm-review-evidence { font-size: 13px; }

@@ -51,6 +51,7 @@ phạm vi **xem** (`AdminAccess.View`, như danh sách đơn). Công cụ có d�
 | `departures_needing_attention` | Quản lý | ✓ | Lịch chưa đủ khách tối thiểu đã thanh toán trong 7 ngày (≤ 3 ngày: gấp; dùng lại `UnderMinimumRepository`); đã qua hạn chót nhận khách mà còn `open`/`guaranteed` (gấp); còn ≤ 2 ngày nhận khách (nhắc việc) |
 | `pending_refunds` | Quản lý | ✓ | Khoản hoàn chờ ≥ 3 ngày (gấp), cần người thứ hai xác nhận (`RefundApprovalRules`), thất bại mà chưa tạo lại (gấp) |
 | `tour_options(query, dateFrom, dateTo, maxPrice, guests)` | Nhân viên | | Tối đa 3 lịch còn nhận khách từ cùng danh mục với trang tour (`ITourCatalog`): chỉ lịch `IsBookable` (trước hạn chót nhận khách, còn chỗ), đủ chỗ cho số khách; giá, ngày, số chỗ của chính lịch đó |
+| `audit_anomalies(days)` | Quản trị viên | ✓ | Điểm cần xem xét trong nhật ký N ngày gần nhất (mặc định 7 cho bản tin), xem mục Rà soát |
 | `sales_summary(days)` | Quản lý | | Các thẻ số liệu trang Thống kê (`AdminStatsService.CardsAsync`, cùng công thức doanh thu thuần) cho N ngày gần nhất (1–90, mặc định 30), so với kỳ trước |
 
 ## Bản tin hôm nay
@@ -78,3 +79,23 @@ Nút "Soạn nháp bằng AI" trên trang yêu cầu dịch vụ và trang đơn
 - **Không bịa số** (`DraftVerification`): mọi số tiền (có dấu phân cách hoặc từ 5 chữ số) và ngày dd/MM/yyyy trong
   bản nháp của model phải có trong kết quả công cụ (hoặc là ngày khách nêu, hôm nay). Có một con số lạ là bỏ bản nháp
   của model, trả bản nháp theo mẫu (`usedAi: false`) và ghi log cảnh báo (chỉ số lượng, không ghi nội dung).
+
+## Rà soát (quản trị viên)
+
+Trang `/admin/ra-soat` (menu "Rà soát", chỉ ADMIN; API trả 403 cho vai trò khác) gọi
+`GET /api/admin/assistant/review?days=7|30|90`. SQL đọc nhật ký, khoản hoàn và đổi ngày của khoảng đó
+(`AuditReviewRepository`, toàn quốc), rồi `AuditReviewRules` tìm theo quy tắc cố định:
+
+| Điểm | Quy tắc | Mức |
+|---|---|---|
+| Hoàn tiền vượt bảng phí | Khoản hoàn có `policy_amount` rỗng, hoặc vượt bảng phí > 20% và ≥ 200.000 ₫; gom theo người tạo | Cao khi tổng phần vượt ≥ 5 triệu hoặc ≥ 3 khoản, còn lại vừa |
+| Sửa giá/điểm tập trung lịch đã có khách | `departure.update` đổi giá hoặc điểm/giờ tập trung khi lịch đã có đơn thanh toán trước thời điểm sửa | Vừa nếu đổi giá, thấp nếu chỉ đổi điểm/giờ |
+| Hủy nhiều đơn trong thời gian ngắn | ≥ 5 lần `booking.cancel` (gồm hủy bớt khách) của một người trong 60 phút | Cao từ 10 lần |
+| Thao tác ngoài giờ | Trước 7:00 hoặc từ 21:00 giờ Việt Nam (không tính xem/xuất danh sách đoàn) | Vừa từ 5 lần |
+| Khóa/mở khóa tài khoản, gán/thu hồi vai trò | Mọi `user.lock`, `user.unlock`, `staff.assign`, `staff.revoke` | Vừa từ 3 lần |
+| Đổi ngày miễn phí nhiều lần | ≥ 3 lần đổi ngày phí 0 của cùng một người | Cao từ 5 lần |
+
+Mỗi điểm có tiêu đề, giải thích kết thúc bằng "cần xem xét", tối đa 5 dòng bằng chứng (giờ Việt Nam, người thao
+tác, nội dung) và liên kết. Không câu nào kết luận ai sai. Model (không có công cụ) chỉ viết 3–5 câu tóm tắt; tóm tắt
+có từ buộc tội (`AuditReviewRules.AccusingWords`: gian lận, vi phạm, cố ý…) hoặc số liệu không có trong các điểm đã
+tìm thì bị bỏ, dùng câu tóm tắt theo quy tắc. `audit_anomalies` nằm trong bản tin của quản trị viên.

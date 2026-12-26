@@ -46,3 +46,7 @@ export const DRAFT_TARGETS: Record<DraftTarget, { title: string; button: string;
   booking: { title: "Tóm tắt đơn", button: "Soạn nháp bằng AI",
     note: "Tóm tắt trạng thái, bước tiếp theo, hạn thanh toán, ghi chú hành khách và thay đổi gần đây." },
 };
+
+/** Periods offered on /admin/ra-soat; the server caps at 90 days. */
+export const REVIEW_DAYS = [7, 30, 90] as const;
+export const DEFAULT_REVIEW_DAYS = 30;

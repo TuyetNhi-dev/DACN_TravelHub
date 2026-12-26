@@ -133,6 +133,8 @@ public sealed class AdminEndpointAuthorizationTests
                     new TravelHub.Api.Features.AdminAssistant.AdminAssistantRequest("Hôm nay có gì?", []), Ct)),
             ["GET /api/admin/assistant/briefing"] = (Need.Operator, (s, a) =>
                 Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).BriefingAsync(a, Ct)),
+            ["GET /api/admin/assistant/review"] = (Need.Admin, (s, a) =>
+                Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).ReviewAsync(a, null, Ct)),
             ["POST /api/admin/assistant/drafts/service-requests/{id}"] = (Need.Operator, (s, a) =>
                 Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).DraftServiceRequestAsync(a, "1",
                     Ct)),

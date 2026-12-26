@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
 using MySqlConnector;
+using TravelHub.Api.Common.Time;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Departures;
@@ -78,6 +79,46 @@ public sealed class AdminAssistantDatabaseTests
         {
             await DeleteBookingAsync(connections, booking.Id, departureId, seats: 1);
         }
+    }
+
+    [DatabaseFact]
+    public async Task The_review_reads_the_audit_log_and_finds_a_change_made_late_at_night()
+    {
+        var connections = Connections();
+        // 16:00 UTC yesterday is 23:00 in Vietnam, outside working hours.
+        var lateUtc = VietnamClock.StartOfDayUtc(Clock.Today).AddHours(-1);
+        var auditId = await InsertAuditAsync(connections, lateUtc);
+        try
+        {
+            var finder = new AuditReviewFinder(new AuditReviewRepository(connections), Clock);
+            var findings = await finder.FindAsync(AuditReviewRules.BriefingDays, CancellationToken.None);
+
+            var late = Assert.Single(findings, f => f.Kind == AuditFindingKinds.AfterHours
+                && f.Evidence.Any(e => e.Text == LateSummary));
+            Assert.Contains(late.Evidence, e => e.At.StartsWith("23:00"));
+        }
+        finally
+        {
+            await using var connection = await connections.OpenAsync(CancellationToken.None);
+            await using var delete = new MySqlCommand("DELETE FROM audit_logs WHERE id = @id", connection);
+            delete.Parameters.AddWithValue("@id", auditId);
+            await delete.ExecuteNonQueryAsync();
+        }
+    }
+
+    private const string LateSummary = "Dòng thử rà soát ngoài giờ";
+
+    private static async Task<ulong> InsertAuditAsync(MySqlConnectionFactory connections, DateTime atUtc)
+    {
+        await using var connection = await connections.OpenAsync(CancellationToken.None);
+        await using var command = new MySqlCommand("""
+            INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, summary, created_at)
+            SELECT id, 'booking.note', 'booking', '0', @summary, @at FROM users WHERE email = 'quantri@saihanh.example'
+            """, connection);
+        command.Parameters.AddWithValue("@summary", LateSummary);
+        command.Parameters.AddWithValue("@at", atUtc);
+        if (await command.ExecuteNonQueryAsync() != 1) throw new InvalidOperationException("Needs the demo seed.");
+        return (ulong)command.LastInsertedId;
     }
 
     private static AdminAccess Manager(ulong branch)

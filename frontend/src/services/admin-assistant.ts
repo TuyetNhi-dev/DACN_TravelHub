@@ -1,10 +1,10 @@
 import { apiGet, apiPost } from "@/lib/api-client";
-import { bool, invalid, isRecord, itemEnvelope, list, str, type Row } from "@/lib/decode";
+import { bool, invalid, isRecord, isoDate, itemEnvelope, list, str, type Row } from "@/lib/decode";
 import { CARD_LABELS, PRIORITY_LABELS, isAdminLink } from "@/lib/admin/assistant";
 import type { AssistantHistoryItem } from "@/types/assistant";
 import type {
   AdminAssistantCard, AdminAssistantReply, AdminBriefing, AdminBriefingTask, AdminCardKind, AdminDraft,
-  BriefingPriority, DraftTarget,
+  AdminReview, AuditFinding, BriefingPriority, DraftTarget,
 } from "@/types/admin-assistant";
 
 const RESOURCE = "trợ lý vận hành";
@@ -60,4 +60,26 @@ export function draftPath(target: DraftTarget, id: string): string {
 /** A draft for staff to read, edit and copy; nothing is sent to the customer. */
 export async function requestDraft(target: DraftTarget, id: string, signal?: AbortSignal): Promise<AdminDraft> {
   return itemEnvelope(await apiPost(draftPath(target, id), {}, signal), decodeDraft, RESOURCE);
+}
+
+function decodeFinding(row: Row): AuditFinding {
+  return {
+    severity: str(row, "severity", RESOURCE) as BriefingPriority, kind: str(row, "kind", RESOURCE),
+    title: str(row, "title", RESOURCE), explanation: str(row, "explanation", RESOURCE),
+    evidence: list(row.evidence, e => ({ at: str(e, "at", RESOURCE), actor: str(e, "actor", RESOURCE),
+      text: str(e, "text", RESOURCE) }), RESOURCE),
+    card: isRecord(row.card) ? decodeCard(row.card) : invalid(RESOURCE),
+  };
+}
+
+export function decodeReview(row: Row): AdminReview {
+  const findings = list(row.findings, decodeFinding, RESOURCE)
+    .filter(finding => finding.severity in PRIORITY_LABELS && safeCard(finding.card));
+  return { from: isoDate(row, "from", RESOURCE), to: isoDate(row, "to", RESOURCE),
+    summary: str(row, "summary", RESOURCE), findings, usedAi: bool(row, "usedAi", RESOURCE) };
+}
+
+/** "Rà soát" (admins only): findings over the last N days with a summary. */
+export async function getAdminReview(days: number, signal?: AbortSignal): Promise<AdminReview> {
+  return itemEnvelope(await apiGet(`/api/admin/assistant/review?days=${days}`, signal), decodeReview, RESOURCE);
 }

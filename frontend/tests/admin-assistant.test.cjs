@@ -64,3 +64,25 @@ test('a draft decodes with its source, and each target has its own route and wor
   assert.match(helpers.DRAFT_TARGETS['service-request'].button, /Soạn nháp bằng AI/);
   assert.match(helpers.DRAFT_TARGETS.booking.button, /Soạn nháp bằng AI/);
 });
+
+test('the review keeps known severities, safe links and its evidence lines', () => {
+  const finding = (severity, url) => ({ severity, kind: 'mass_cancel', title: 'Hủy nhiều đơn: NV 7',
+    explanation: '5 lần hủy; cần xem xét.', evidence: [{ at: '10:00 05/12/2026', actor: 'NV 7', text: 'Hủy đơn SH1' }],
+    card: { kind: 'audit', title: 'Nhật ký', url } });
+  const review = plain(service.decodeReview({ from: '2026-11-07', to: '2026-12-06', summary: 'Có 1 điểm',
+    usedAi: false, findings: [finding('high', '/admin/audit-logs'), finding('high', 'javascript:alert(1)'),
+      finding('critical', '/admin/audit-logs')] }));
+  assert.equal(review.findings.length, 1);
+  assert.equal(review.findings[0].evidence[0].text, 'Hủy đơn SH1');
+  assert.equal(review.from, '2026-11-07');
+  assert.deepEqual([...helpers.REVIEW_DAYS], [7, 30, 90]);
+});
+
+test('only admins see the Rà soát menu item', () => {
+  const nav = loadTs('src/lib/admin/nav.ts');
+  const caps = manageStaff => ({ manageCatalog: true, viewAudit: true, manageStaff, viewNationwide: true,
+    manageNationwide: true });
+  const hrefs = c => nav.visibleNav(c).flatMap(g => g.items.map(i => i.href));
+  assert.ok(hrefs(caps(true)).includes('/admin/ra-soat'));
+  assert.ok(!hrefs(caps(false)).includes('/admin/ra-soat'));
+});

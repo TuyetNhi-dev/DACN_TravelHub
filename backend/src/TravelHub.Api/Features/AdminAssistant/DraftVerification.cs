@@ -25,11 +25,17 @@ public static partial class DraftVerification
         var numbers = new HashSet<decimal>();
         var dates = new HashSet<DateOnly>(alsoAllowed);
         foreach (var element in evidence) Collect(element, numbers, dates);
-        var wrong = AmountPattern().Matches(draft).Select(m => m.Value)
-            .Where(text => !numbers.Contains(decimal.Parse(text.Replace(".", "").Replace(",", ""),
-                CultureInfo.InvariantCulture)));
+        var wrong = AmountPattern().Matches(draft).Select(m => m.Value).Where(text => !numbers.Contains(Amount(text)));
         var wrongDates = DatePattern().Matches(draft).Where(m => !IsAllowedDate(m, dates)).Select(m => m.Value);
         return wrong.Concat(wrongDates).ToList();
+    }
+
+    private static decimal Amount(string text) =>
+        decimal.Parse(text.Replace(".", "").Replace(",", ""), CultureInfo.InvariantCulture);
+
+    private static void AddAmounts(string text, HashSet<decimal> numbers)
+    {
+        foreach (Match match in AmountPattern().Matches(text)) numbers.Add(Amount(match.Value));
     }
 
     private static bool IsAllowedDate(Match match, HashSet<DateOnly> dates) =>
@@ -51,6 +57,8 @@ public static partial class DraftVerification
                 numbers.Add(number);
                 break;
             case JsonValueKind.String:
+                // Amounts already written in a sentence (a change summary, a finding) count as given too.
+                AddAmounts(element.GetString()!, numbers);
                 AddDates(element.GetString()!, dates);
                 break;
         }

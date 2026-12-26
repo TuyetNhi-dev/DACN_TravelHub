@@ -75,13 +75,14 @@ public static class ServiceRegistration
         AddAssistant(services, config);
         services.AddScoped<AdminToolRegistry>().AddScoped<AdminModelRunner>().AddScoped<AdminAssistantService>()
             .AddScoped<AdminBriefingService>().AddScoped<AdminDraftService>().AddScoped<AdminAssistantGateway>()
-            .AddScoped<AdminAssistantRepository>().AddScoped<BookingLookupTool>().AddScoped<TourOptionsTool>();
+            .AddScoped<AdminAssistantRepository>().AddScoped<BookingLookupTool>().AddScoped<TourOptionsTool>()
+            .AddScoped<AuditReviewRepository>().AddScoped<AuditReviewFinder>().AddScoped<AuditReviewSummariser>().AddScoped<AuditReviewService>();
         // Each tool is read-only and declares its minimum role; the registry filters them per request.
         services.AddScoped<IAdminTool>(sp => sp.GetRequiredService<BookingLookupTool>())
             .AddScoped<IAdminTool>(sp => sp.GetRequiredService<TourOptionsTool>())
             .AddScoped<IAdminTool, PartnerOrdersOverdueTool>()
             .AddScoped<IAdminTool, DeparturesNeedingAttentionTool>().AddScoped<IAdminTool, PendingRefundsTool>()
-            .AddScoped<IAdminTool, SalesSummaryTool>();
+            .AddScoped<IAdminTool, SalesSummaryTool>().AddScoped<IAdminTool, AuditAnomaliesTool>();
         // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment
         // (when Booking:SimulatedPaymentEnabled) keeps working and each real gateway reports its own configuration error when called.
         services.Configure<VnPayOptions>(config.GetSection(VnPayOptions.SectionName));

@@ -68,4 +68,11 @@ public static class AdminAssistantRules
         "Tin nhắn là danh sách việc cần làm hôm nay (JSON, đã xếp theo ưu tiên high > medium > low), do hệ thống tính "
             + "theo quy tắc. Viết 2–3 câu tóm tắt nên làm gì trước và vì sao. Không thêm việc, không bỏ việc gấp, "
             + "không đổi số liệu; không liệt kê lại toàn bộ danh sách.");
+
+    /// <summary>"Rà soát": the model summarises rule findings for an admin and accuses no one.</summary>
+    public static string ReviewPrompt(DateOnly today) => string.Join("\n",
+        SystemPrompt(AdminRoleLevel.Admin, today),
+        "Tin nhắn là các điểm bất thường trong nhật ký (JSON) do hệ thống tìm theo quy tắc. Viết 3–5 câu: nên xem điểm "
+            + "nào trước và vì sao. Mỗi điểm chỉ là \"cần xem xét\": không kết luận ai sai, không dùng từ gian lận, "
+            + "vi phạm, cố ý. Không thêm số liệu ngoài dữ liệu.");
 }

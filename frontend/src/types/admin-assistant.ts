@@ -50,3 +50,28 @@ export interface AdminDraft {
   /** False when the draft was built from system data by rules (no model, or a figure the tools did not return). */
   usedAi: boolean;
 }
+
+export interface AuditEvidence {
+  /** Vietnam time, "HH:mm dd/MM/yyyy", as written by the server. */
+  at: string;
+  actor: string;
+  text: string;
+}
+
+/** One point of "Rà soát": found by server rules, phrased as "cần xem xét", never as a verdict. */
+export interface AuditFinding {
+  severity: BriefingPriority;
+  kind: string;
+  title: string;
+  explanation: string;
+  evidence: AuditEvidence[];
+  card: AdminAssistantCard;
+}
+
+export interface AdminReview {
+  from: string;
+  to: string;
+  summary: string;
+  findings: AuditFinding[];
+  usedAi: boolean;
+}
