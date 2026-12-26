@@ -121,6 +121,10 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
             ?? throw new InvalidOperationException("Reserved departure disappeared inside the transaction.");
     }
 
+    /// <summary>The tour's program, read in the booking transaction so it matches the moment of the order.</summary>
+    public Task<TourProgram> GetTourProgramAsync(ulong tourId, CancellationToken ct) =>
+        TourProgramSql.ReadAsync(connection, transaction, tourId, ct);
+
     /// <summary>Cheapest active VND offer valid for every night of the stay [checkIn, lastNight].</summary>
     public async Task<HotelQuoteRow?> FindHotelQuoteAsync(ulong roomTypeId, DateOnly checkIn, DateOnly lastNight,
         CancellationToken ct)

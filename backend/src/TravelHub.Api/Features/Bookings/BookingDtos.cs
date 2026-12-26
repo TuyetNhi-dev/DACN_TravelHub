@@ -100,7 +100,9 @@ public sealed record BookingDetailDto(
     /// <summary>CanPay and the server allows simulated payment (Booking:SimulatedPaymentEnabled).</summary>
     bool CanPaySimulated = false,
     /// <summary>Partner orders confirmed by staff: pay before this (UTC, migration 027); null otherwise.</summary>
-    DateTime? PaymentDueAt = null);
+    DateTime? PaymentDueAt = null,
+    /// <summary>Tours: the program sold (snapshot), or the current one on older orders (IsCurrent).</summary>
+    TourProgramDto? Program = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.
@@ -133,5 +135,6 @@ public sealed record PayBookingResponse(string Type, BookingDetailDto? Booking, 
 /// </summary>
 /// <param name="NonRefundable">Copied from the departure or room rate when ordering (migration 019); orders
 /// placed before it read as false.</param>
+/// <param name="Program">Tours: itinerary and inclusions at order time (plan-biz-6, 6a); null on older orders.</param>
 public sealed record BookingSnapshot(string Title, string? Subtitle, DateOnly? StartDate, DateOnly? EndDate,
-    IReadOnlyList<PriceLineDto> PriceLines, string? Terms, bool NonRefundable = false);
+    IReadOnlyList<PriceLineDto> PriceLines, string? Terms, bool NonRefundable = false, TourProgram? Program = null);

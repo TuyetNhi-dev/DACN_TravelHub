@@ -22,14 +22,16 @@ public static class BookingSnapshots
         ["first"] = "Hạng nhất",
     };
 
-    public static BookingSnapshot Tour(TourPricingRow tour, PriceQuote quote, TimeSpan hold) => new(
+    public static BookingSnapshot Tour(TourPricingRow tour, PriceQuote quote, TimeSpan hold, TourProgram? program)
+        => new(
         tour.TourTitle,
         $"{tour.TourCode} · Khởi hành từ {tour.DepartureFrom}",
         tour.DepartureDate,
         tour.ReturnDate,
         quote.Lines,
         tour.NonRefundable ? TourTerms(hold) + " " + NonRefundableTerms : TourTerms(hold),
-        tour.NonRefundable);
+        tour.NonRefundable,
+        program);
 
     public static BookingSnapshot Hotel(HotelQuoteRow hotel, ValidHotelRequest request, PriceQuote quote) => new(
         hotel.HotelName,

@@ -1,5 +1,6 @@
 import { apiGet } from "@/lib/api-client";
 import { bool, isoDate, itemEnvelope, list, str, type Row } from "@/lib/decode";
+import { decodeTourProgram } from "@/lib/booking/tour-program";
 import type { TourTicket } from "@/types/ticket";
 
 const RESOURCE = "vé điện tử";
@@ -15,6 +16,7 @@ function decodeTicket(row: Row): TourTicket {
       fullName: str(p, "fullName", RESOURCE), type: str(p, "type", RESOURCE),
       checkedIn: bool(p, "checkedIn", RESOURCE),
     }), RESOURCE),
+    program: decodeTourProgram(row.program),
   };
 }
 

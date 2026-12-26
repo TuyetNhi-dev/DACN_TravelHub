@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PASSENGER_LABELS, SERVICE_LABELS, itemStatusMeta } from "@/lib/booking/rules";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import type { BookingContact, BookingCustomer, BookingDetail } from "@/types/booking";
+import { TourProgramSection } from "./TourProgramSection";
 
 interface BookingDetailViewProps {
   booking: BookingDetail;
@@ -34,6 +35,7 @@ export function BookingDetailView({ booking, actions }: BookingDetailViewProps) 
         {booking.terms && (
           <section className="sh-panel"><h2>Điều kiện</h2><p>{booking.terms}</p></section>
         )}
+        {booking.program && <TourProgramSection program={booking.program} />}
       </div>
       <PriceBreakdown booking={booking}>{actions}</PriceBreakdown>
     </div>

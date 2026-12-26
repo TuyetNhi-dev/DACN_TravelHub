@@ -1,3 +1,4 @@
+import type { TourProgram } from "@/lib/booking/tour-program";
 /** Mirrors TravelHub.Api.Features.Tickets and Features.Admin.CheckIn DTOs (migration 017). */
 import type { AdminDeparture } from "@/types/admin-catalog";
 
@@ -20,6 +21,8 @@ export interface TourTicket {
   departureDate: string;
   returnDate: string;
   passengers: TicketPassenger[];
+  /** The program sold with the order; null from an older API. */
+  program: TourProgram | null;
 }
 
 export interface CheckInPassenger {

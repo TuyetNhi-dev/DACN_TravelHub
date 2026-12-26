@@ -1,5 +1,6 @@
 using System.Text;
 using MySqlConnector;
+using TravelHub.Api.Common.Http;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
@@ -9,7 +10,7 @@ namespace TravelHub.Api.Features.Bookings;
 public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtotal, decimal DiscountTotal,
     ulong CustomerId, ulong? SellingBranchId, string? ConfirmationCode, DateTime? PaidAt,
     BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null,
-    BookingInvoiceDto? Invoice = null, string? TourId = null);
+    BookingInvoiceDto? Invoice = null, string? TourId = null, TourProgramDto? Program = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
@@ -110,7 +111,26 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         command.Parameters.AddWithValue("@id", bookingId);
         var row = await command.ReadSingleAsync(ReadDetail, ct);
         if (row is null) return null;
-        return row with { Passengers = await ListPassengersAsync(connection, bookingId, ct) };
+        return row with
+        {
+            Passengers = await ListPassengersAsync(connection, bookingId, ct),
+            Program = await ProgramAsync(connection, row, ct),
+        };
+    }
+
+    /// <summary>
+    /// The program frozen into a tour order; an order placed before plan-biz-6 (6a) reads the tour's current
+    /// program instead, marked IsCurrent.
+    /// </summary>
+    private static async Task<TourProgramDto?> ProgramAsync(MySqlConnection connection, BookingDetailRow row,
+        CancellationToken ct)
+    {
+        if (row.Summary.ServiceType != ServiceType.Tour) return null;
+        if (row.Snapshot?.Program is { } saved) return TourProgramDto.For(saved, null);
+        return row.TourId is { } tourId
+            ? TourProgramDto.For(null, await TourProgramSql.ReadAsync(connection, null, ResourceId.Parse(tourId, "id"),
+                ct))
+            : null;
     }
 
     /// <summary>Looks up the internal booking ID from the human-readable booking_code.</summary>

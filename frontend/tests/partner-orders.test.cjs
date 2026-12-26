@@ -7,7 +7,10 @@ const format = loadTs('src/lib/format.ts');
 const actions = loadTs('src/lib/admin/booking-actions.ts');
 class ApiError extends Error {}
 const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } });
-const bookings = loadTs('src/services/bookings.ts', { '@/lib/api-client': {}, '@/lib/decode': decode });
+const bookings = loadTs('src/services/bookings.ts', {
+  '@/lib/api-client': {}, '@/lib/decode': decode,
+  '@/lib/booking/tour-program': loadTs('src/lib/booking/tour-program.ts', { '@/lib/decode': decode }),
+});
 const rules = loadTs('src/lib/booking/partner-payment.ts', { '@/lib/format': format });
 
 test('staff cancel and reject send their reason; confirm sends the partner code', () => {

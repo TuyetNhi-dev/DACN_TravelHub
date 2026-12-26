@@ -15,6 +15,7 @@ import { getMyTicket } from "@/services/tickets";
 import type { TicketPassenger, TourTicket } from "@/types/ticket";
 import { TicketQr } from "./TicketQr";
 import "@/styles/ticket.css";
+import { TourProgramSection } from "./TourProgramSection";
 
 export function TicketPage({ bookingId }: { bookingId: string }) {
   const { session } = useRequireSession();
@@ -66,6 +67,7 @@ function TicketCard({ ticket, bookingHref }: { ticket: TourTicket; bookingHref: 
         </div>
       </article>
       <TicketGuide />
+      {ticket.program && <TourProgramSection program={ticket.program} />}
     </div>
   );
 }

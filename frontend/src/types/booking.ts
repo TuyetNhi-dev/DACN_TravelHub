@@ -1,3 +1,4 @@
+import type { TourProgram } from "@/lib/booking/tour-program";
 /** Mirrors TravelHub.Api.Features.Bookings DTOs. */
 export type ServiceType = "tour" | "hotel" | "flight";
 
@@ -117,6 +118,8 @@ export interface BookingDetail extends BookingSummary {
   serverNow: string | null;
   /** Hold length (minutes) for orders that hold seats, from the server setting; null otherwise. */
   holdMinutes: number | null;
+  /** Tours: the program sold with the order (or today's on older orders); null otherwise. */
+  program: TourProgram | null;
 }
 
 /** Company details for a VAT invoice (doanh nghiệp only). */

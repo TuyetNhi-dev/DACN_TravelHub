@@ -142,6 +142,7 @@ public static class BookingEmail
         ];
         if (meetingTime is not null) rows.Add(("Giờ tập trung", $"{meetingTime} ngày {day}"));
         if (booking.Passengers.Count > 0) rows.Add(("Số khách", booking.Passengers.Count.ToString(Vietnamese)));
+        if (ProgramText(booking.Program) is { } program) rows.Add(("Chương trình", program));
         rows.Add(("Hotline", $"{SupportHotline} ({SupportHours})"));
         return Compose(customer, new Content(
             $"Nhắc lịch: {booking.Title} khởi hành ngày {day}",
@@ -174,6 +175,14 @@ public static class BookingEmail
             rows,
             OwnerLinks(booking, customer, [new Link("Xem đơn", BookingUrl(booking, frontendBaseUrl))]),
             "Vui lòng có mặt đúng điểm và giờ mới. Thắc mắc, hãy gọi hotline hoặc trả lời email này."));
+    }
+
+    /// <summary>Day titles of the program sold with the order; older orders say it is the current program.</summary>
+    public static string? ProgramText(TourProgramDto? program)
+    {
+        if (program is null || program.Itinerary.Count == 0) return null;
+        var days = string.Join("; ", program.Itinerary.Select(day => $"Ngày {day.DayNumber}: {day.Title}"));
+        return program.IsCurrent ? $"{days} (chương trình hiện hành)" : days;
     }
 
     /// <summary>

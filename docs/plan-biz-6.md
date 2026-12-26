@@ -1,6 +1,7 @@
 # Kế hoạch Đợt 6: thay đổi đơn tour sau khi đặt
 
-> Chỉ là kế hoạch (26/12/2026), **chưa có code**. Viết sau Đợt 1–5 (`fix/biz-1-quick` … `fix/biz-5-refunds`), nên
+> Kế hoạch viết 26/12/2026; phương án đã chốt và đang làm theo nhánh `fix/biz-6a-tour-snapshot` →
+> `fix/biz-6b-partial-cancel` → `fix/biz-6c-date-change` (xem [report-biz-6.md](report-biz-6.md)). Ban đầu **chưa có code**. Viết sau Đợt 1–5 (`fix/biz-1-quick` … `fix/biz-5-refunds`), nên
 > dùng được những gì đã có: `DepartureSales.OnSaleSql` (hạn chót nhận khách), `refunds.policy_amount` và
 > `created_by_user_id` (Đợt 5), quy tắc người thứ hai cho khoản hoàn miễn/giảm phí, audit ghi cùng transaction.
 > Đây là ba việc lớn; nên làm lần lượt, mỗi việc một nhánh và một migration.
@@ -17,6 +18,11 @@ Hiện trạng liên quan:
 ---
 
 ## 1. Lưu cố định chương trình tour vào snapshot đơn
+
+> ✅ **Đã làm (6a, `fix/biz-6a-tour-snapshot`).** Không cần migration: chương trình nằm trong JSON
+> `booking_items.price_snapshot` (trường `program`); đơn cũ không có trường này thì đọc chương trình hiện hành, cờ
+> `isCurrent`. Không thêm cột ảo `snapshot_version`. Trang đơn (khách, admin), trang vé và email nhắc khởi hành đọc
+> từ đơn.
 
 **Mục tiêu:** sửa lịch trình hay bao gồm/không bao gồm của tour sau khi khách đã đặt không làm đổi nội dung khách
 đã đồng ý. Trang đơn, vé và email đọc từ snapshot.
