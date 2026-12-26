@@ -380,9 +380,9 @@ public sealed class DateChangeDatabaseTests
     private static async Task CleanupOrderAsync(Scope scope, string booking)
     {
         {
+            // Every audit row of a test order is the test's own (date change, partial cancel, ...).
             await ExecuteAsync(scope, "DELETE FROM audit_logs WHERE entity_type = 'booking'"
-                + $" AND entity_id = '{booking}'"
-                + " AND action = 'booking.date_change'");
+                + $" AND entity_id = '{booking}'");
             await ExecuteAsync(scope, $"DELETE FROM booking_changes WHERE booking_id = {booking}");
             await ExecuteAsync(scope, "DELETE c FROM passenger_check_ins c JOIN booking_items i ON"
                 + $" i.id = c.booking_item_id WHERE i.booking_id = {booking}");
