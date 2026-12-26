@@ -10,79 +10,26 @@ namespace TravelHub.Api.Features.AdminAssistant;
 /// The model sees only the tools of the role; without a model (no key, failure, timeout) the answer is built by
 /// rules from the briefing tools, so the page never breaks. Logs counts and timings, never the text.
 /// </summary>
-public sealed class AdminAssistantService(IAiProvider provider, AdminToolRegistry registry, VietnamClock clock,
-    ILogger<AdminAssistantService> logger, TimeSpan? timeout = null)
+public sealed class AdminAssistantService(AdminModelRunner runner, AdminToolRegistry registry, VietnamClock clock,
+    ILogger<AdminAssistantService> logger)
 {
-    private readonly TimeSpan deadlineAfter = timeout ?? AdminAssistantRules.Timeout;
-
     public async Task<AdminAssistantReplyDto> ChatAsync(AdminAccess access, AdminAssistantRequest request,
         CancellationToken ct)
     {
         var chat = AssistantRules.Validate(new AssistantChatRequest(request.Message, request.History));
         var watch = Stopwatch.StartNew();
-        var reply = provider.IsConfigured ? await TryModelAsync(access, chat, ct) : null;
-        reply ??= await FallbackAsync(access, ct);
+        var prompt = AdminAssistantRules.SystemPrompt(AdminRoleLevels.Of(access), clock.Today);
+        var outcome = await runner.TryRunAsync(access, prompt,
+            new List<AiMessage>(chat.History) { new AiUserMessage(chat.Message) }, null, ct);
+        var reply = outcome is null ? await FallbackAsync(access, ct) : Reply(outcome);
         logger.LogInformation("Admin assistant turn: role {Role}, tools {Tools}, ai {UsedAi}, {Ms} ms",
             AdminRoleLevels.Of(access), string.Join(",", reply.ToolsUsed), reply.UsedAi, watch.ElapsedMilliseconds);
         return reply;
     }
 
-    private async Task<AdminAssistantReplyDto?> TryModelAsync(AdminAccess access, ValidChat chat, CancellationToken ct)
-    {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        deadline.CancelAfter(deadlineAfter);
-        try
-        {
-            return await RunModelAsync(access, chat, deadline.Token);
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        {
-            logger.LogWarning("Admin assistant timed out after {Seconds}s; answering by rules.",
-                deadlineAfter.TotalSeconds);
-        }
-        catch (AiProviderException error)
-        {
-            logger.LogWarning("Admin assistant provider failed: {Reason}; answering by rules.", error.Message);
-        }
-        return null;
-    }
-
-    private async Task<AdminAssistantReplyDto> RunModelAsync(AdminAccess access, ValidChat chat, CancellationToken ct)
-    {
-        var prompt = AdminAssistantRules.SystemPrompt(AdminRoleLevels.Of(access), clock.Today);
-        var tools = registry.Definitions(access);
-        var messages = new List<AiMessage>(chat.History) { new AiUserMessage(chat.Message) };
-        var cards = new List<AdminCardDto>();
-        var used = new List<string>();
-        for (var round = 0; round < AdminAssistantRules.MaxToolRounds; round++)
-        {
-            var turn = await provider.CompleteAsync(new AiRequest(prompt, messages, tools), ct);
-            messages.Add(new AiModelMessage(turn));
-            if (turn.ToolCalls.Count == 0) return Reply(turn.Text, cards, used);
-            foreach (var (call, index) in turn.ToolCalls.Select((call, index) => (call, index)))
-                messages.Add(new AiToolResultMessage(call, await RunCallAsync(access, call, index, cards, used, ct)));
-        }
-        var final = await provider.CompleteAsync(new AiRequest(prompt, messages, []), ct);
-        return Reply(final.Text, cards, used);
-    }
-
-    private async Task<System.Text.Json.JsonElement> RunCallAsync(AdminAccess access, AiToolCall call, int index,
-        List<AdminCardDto> cards, List<string> used, CancellationToken ct)
-    {
-        if (index >= AdminAssistantRules.MaxToolCallsPerRound)
-            return AssistantToolbox.Error("Quá nhiều lời gọi công cụ trong một lượt.");
-        var result = await registry.ExecuteAsync(access, call, ct);
-        if (result.Output is { } output)
-        {
-            used.Add(call.Name);
-            cards.AddRange(output.Cards.Where(card => cards.All(c => c.Url != card.Url)));
-        }
-        return result.Result;
-    }
-
-    private static AdminAssistantReplyDto Reply(string text, List<AdminCardDto> cards, List<string> used) =>
-        new(string.IsNullOrWhiteSpace(text) ? AdminAssistantRules.NothingToSay : AssistantRules.PlainText(text),
-            cards, true) { ToolsUsed = used };
+    private static AdminAssistantReplyDto Reply(AdminModelOutcome outcome) =>
+        new(string.IsNullOrWhiteSpace(outcome.Text) ? AdminAssistantRules.NothingToSay
+            : AssistantRules.PlainText(outcome.Text), outcome.Cards, true) { ToolsUsed = outcome.ToolsUsed };
 
     /// <summary>The rule-based answer: every briefing tool of the role, run with no arguments, one line each.</summary>
     public async Task<AdminAssistantReplyDto> FallbackAsync(AdminAccess access, CancellationToken ct)

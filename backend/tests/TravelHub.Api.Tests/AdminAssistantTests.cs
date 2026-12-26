@@ -125,7 +125,8 @@ public sealed class AdminAssistantTests
     }
 
     private static AdminAssistantService Service(IAiProvider model, AdminToolRegistry registry) =>
-        new(model, registry, AssistantFakes.Clock(), NullLogger<AdminAssistantService>.Instance);
+        new(new AdminModelRunner(model, registry, NullLogger<AdminModelRunner>.Instance), registry,
+            AssistantFakes.Clock(), NullLogger<AdminAssistantService>.Instance);
 }
 
 /// <summary>A tool that records who called it with what, and summarises itself for the fallback.</summary>

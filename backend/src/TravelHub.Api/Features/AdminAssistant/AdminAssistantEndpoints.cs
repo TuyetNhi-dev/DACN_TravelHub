@@ -1,12 +1,15 @@
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Features.Admin.Access;
+using TravelHub.Api.Features.AdminAssistant.Tools;
 using TravelHub.Api.Features.Auth;
+using TravelHub.Api.Features.ServiceRequests;
 
 namespace TravelHub.Api.Features.AdminAssistant;
 
 /// <summary>Reads the operator's access from the session, then runs the turn (a customer gets 403 here).</summary>
 public sealed class AdminAssistantGateway(AdminAccessService accessService, AdminAssistantService assistant,
-    AdminBriefingService briefing)
+    AdminBriefingService briefing, AdminDraftService drafts, AdminServiceRequestService serviceRequests,
+    BookingLookupTool bookingLookup)
 {
     public async Task<AdminAssistantReplyDto> ChatAsync(Account account, AdminAssistantRequest request,
         CancellationToken ct) =>
@@ -14,30 +17,56 @@ public sealed class AdminAssistantGateway(AdminAccessService accessService, Admi
 
     public async Task<AdminBriefingDto> BriefingAsync(Account account, CancellationToken ct) =>
         await briefing.BuildAsync(await accessService.RequireAsync(account, ct), ct);
+
+    /// <summary>Service requests are one national queue (decision 003, Q3): any operator may draft a reply.</summary>
+    public async Task<AdminDraftDto> DraftServiceRequestAsync(Account account, string rawId, CancellationToken ct)
+    {
+        var access = await accessService.RequireAsync(account, ct);
+        return await drafts.ServiceRequestAsync(access, await serviceRequests.GetAsync(account, rawId, ct), ct);
+    }
+
+    /// <summary>404 for an order outside the operator's view, as on the order page.</summary>
+    public async Task<AdminDraftDto> DraftBookingAsync(Account account, string rawId, CancellationToken ct)
+    {
+        var access = await accessService.RequireAsync(account, ct);
+        return await drafts.BookingAsync(access,
+            await bookingLookup.FactsAsync(access, ResourceId.Parse(rawId, "id"), ct), ct);
+    }
 }
 
 public static class AdminAssistantEndpoints
 {
     public const string RateLimitPolicy = "admin-assistant-chat";
 
-    /// <summary>Operators only (STAFF, BRANCH_MANAGER, ADMIN); CSRF header and a per-user rate limit.</summary>
+    /// <summary>Operators only (STAFF, BRANCH_MANAGER, ADMIN), per-user rate limit; POSTs need the CSRF header.
+    /// Everything here reads and drafts: nothing is written or sent.</summary>
     public static void MapAdminAssistantEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/admin/assistant/chat", async (AdminAssistantRequest request, HttpContext http,
                 AdminAssistantGateway gateway, CancellationToken ct) =>
                 Results.Ok(new ItemResponse<AdminAssistantReplyDto>(
                     await gateway.ChatAsync(http.GetRequiredAccount(), request, ct))))
-            .WithTags("Admin")
-            .RequireAuthorization()
-            .AddEndpointFilter<AntiforgeryFilter>()
-            .RequireRateLimiting(RateLimitPolicy);
-
+            .Guarded(csrf: true);
+        app.MapPost("/api/admin/assistant/drafts/service-requests/{id}", async (string id, HttpContext http,
+                AdminAssistantGateway gateway, CancellationToken ct) =>
+                Results.Ok(new ItemResponse<AdminDraftDto>(
+                    await gateway.DraftServiceRequestAsync(http.GetRequiredAccount(), id, ct))))
+            .Guarded(csrf: true);
+        app.MapPost("/api/admin/assistant/drafts/bookings/{id}", async (string id, HttpContext http,
+                AdminAssistantGateway gateway, CancellationToken ct) =>
+                Results.Ok(new ItemResponse<AdminDraftDto>(
+                    await gateway.DraftBookingAsync(http.GetRequiredAccount(), id, ct))))
+            .Guarded(csrf: true);
         // Read-only, so a GET without CSRF; it may still call the model, hence the same rate limit.
         app.MapGet("/api/admin/assistant/briefing", async (HttpContext http, AdminAssistantGateway gateway,
                 CancellationToken ct) =>
                 Results.Ok(new ItemResponse<AdminBriefingDto>(await gateway.BriefingAsync(http.GetRequiredAccount(), ct))))
-            .WithTags("Admin")
-            .RequireAuthorization()
-            .RequireRateLimiting(RateLimitPolicy);
+            .Guarded(csrf: false);
+    }
+
+    private static RouteHandlerBuilder Guarded(this RouteHandlerBuilder route, bool csrf)
+    {
+        route.WithTags("Admin").RequireAuthorization().RequireRateLimiting(RateLimitPolicy);
+        return csrf ? route.AddEndpointFilter<AntiforgeryFilter>() : route;
     }
 }

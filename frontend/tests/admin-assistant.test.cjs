@@ -53,3 +53,14 @@ test('the briefing keeps the server order, labels priorities and drops tasks wit
   assert.equal(helpers.PRIORITY_LABELS.high, 'Gấp');
   assert.equal(helpers.PRIORITY_LABELS.low, 'Nhắc việc');
 });
+
+test('a draft decodes with its source, and each target has its own route and wording', () => {
+  assert.deepEqual(plain(service.decodeDraft({ draft: 'Chào anh/chị', usedAi: false })),
+    { draft: 'Chào anh/chị', usedAi: false });
+  assert.throws(() => service.decodeDraft({ usedAi: true }));
+  assert.equal(service.draftPath('service-request', '5'), '/api/admin/assistant/drafts/service-requests/5');
+  assert.equal(service.draftPath('booking', '7'), '/api/admin/assistant/drafts/bookings/7');
+  assert.equal(helpers.DRAFT_LABEL, 'Bản nháp do AI soạn – kiểm tra trước khi gửi');
+  assert.match(helpers.DRAFT_TARGETS['service-request'].button, /Soạn nháp bằng AI/);
+  assert.match(helpers.DRAFT_TARGETS.booking.button, /Soạn nháp bằng AI/);
+});

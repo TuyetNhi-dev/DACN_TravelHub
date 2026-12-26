@@ -3,7 +3,8 @@ import { bool, invalid, isRecord, itemEnvelope, list, str, type Row } from "@/li
 import { CARD_LABELS, PRIORITY_LABELS, isAdminLink } from "@/lib/admin/assistant";
 import type { AssistantHistoryItem } from "@/types/assistant";
 import type {
-  AdminAssistantCard, AdminAssistantReply, AdminBriefing, AdminBriefingTask, AdminCardKind, BriefingPriority,
+  AdminAssistantCard, AdminAssistantReply, AdminBriefing, AdminBriefingTask, AdminCardKind, AdminDraft,
+  BriefingPriority, DraftTarget,
 } from "@/types/admin-assistant";
 
 const RESOURCE = "trợ lý vận hành";
@@ -44,4 +45,19 @@ export function decodeBriefing(row: Row): AdminBriefing {
 /** "Bản tin hôm nay": whole scope of the session, ranked by server rules. */
 export async function getAdminBriefing(signal?: AbortSignal): Promise<AdminBriefing> {
   return itemEnvelope(await apiGet("/api/admin/assistant/briefing", signal), decodeBriefing, RESOURCE);
+}
+
+export function decodeDraft(row: Row): AdminDraft {
+  return { draft: str(row, "draft", RESOURCE), usedAi: bool(row, "usedAi", RESOURCE) };
+}
+
+const DRAFT_ROUTES: Record<DraftTarget, string> = { "service-request": "service-requests", booking: "bookings" };
+
+export function draftPath(target: DraftTarget, id: string): string {
+  return `/api/admin/assistant/drafts/${DRAFT_ROUTES[target]}/${encodeURIComponent(id)}`;
+}
+
+/** A draft for staff to read, edit and copy; nothing is sent to the customer. */
+export async function requestDraft(target: DraftTarget, id: string, signal?: AbortSignal): Promise<AdminDraft> {
+  return itemEnvelope(await apiPost(draftPath(target, id), {}, signal), decodeDraft, RESOURCE);
 }

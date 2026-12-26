@@ -9,6 +9,7 @@ import { describeDetails } from "@/lib/admin/service-requests";
 import { getAdminServiceRequest } from "@/services/admin-service-requests";
 import type { ServiceRequestDetail } from "@/types/service-request";
 import { RequestFollowUp } from "./ServiceRequestFollowUp";
+import { AiDraftPanel } from "./assistant/AiDraftPanel";
 import { RequestStatusBadge, ServiceTypeLabel } from "./ServiceRequestsAdminPage";
 
 const LIST_HREF = "/admin/service-requests";
@@ -45,6 +46,7 @@ function RequestDetail({ requestId }: { requestId: string }) {
         <div className="admin-request">
           <RequestInfo detail={state.data} />
           <RequestFollowUp detail={state.data} onChanged={onChanged} />
+          <AiDraftPanel target="service-request" id={state.data.summary.id} />
         </div>
       )}
     </>

@@ -41,7 +41,7 @@ public sealed class AdminToolRegistry(IEnumerable<IAdminTool> tools, ILogger<Adm
             var output = await tool.ExecuteAsync(access, DeclaredOnly(call.Arguments, tool.Parameters), ct);
             return new AdminToolCallResult(output.Data, output);
         }
-        catch (ApiException refused)
+        catch (Exception refused) when (refused is ApiException or ToolArgumentException)
         {
             // A bad code or an order outside the scope: the model reads why and tells the user, the turn goes on.
             return new AdminToolCallResult(AssistantToolbox.Error(refused.Message), null);

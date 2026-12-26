@@ -50,6 +50,7 @@ phạm vi **xem** (`AdminAccess.View`, như danh sách đơn). Công cụ có d�
 | `partner_orders_overdue` | Nhân viên | ✓ | Đơn khách sạn/vé chờ đối tác quá 24 giờ (từ 48 giờ: gấp) |
 | `departures_needing_attention` | Quản lý | ✓ | Lịch chưa đủ khách tối thiểu đã thanh toán trong 7 ngày (≤ 3 ngày: gấp; dùng lại `UnderMinimumRepository`); đã qua hạn chót nhận khách mà còn `open`/`guaranteed` (gấp); còn ≤ 2 ngày nhận khách (nhắc việc) |
 | `pending_refunds` | Quản lý | ✓ | Khoản hoàn chờ ≥ 3 ngày (gấp), cần người thứ hai xác nhận (`RefundApprovalRules`), thất bại mà chưa tạo lại (gấp) |
+| `tour_options(query, dateFrom, dateTo, maxPrice, guests)` | Nhân viên | | Tối đa 3 lịch còn nhận khách từ cùng danh mục với trang tour (`ITourCatalog`): chỉ lịch `IsBookable` (trước hạn chót nhận khách, còn chỗ), đủ chỗ cho số khách; giá, ngày, số chỗ của chính lịch đó |
 | `sales_summary(days)` | Quản lý | | Các thẻ số liệu trang Thống kê (`AdminStatsService.CardsAsync`, cùng công thức doanh thu thuần) cho N ngày gần nhất (1–90, mặc định 30), so với kỳ trước |
 
 ## Bản tin hôm nay
@@ -60,3 +61,20 @@ quyết định từ các công cụ bản tin của vai trò. Có Gemini thì m
 được gọi công cụ, không thêm/bớt việc); không có Gemini hoặc Gemini lỗi thì câu tóm tắt theo quy tắc
 ("Hôm nay có N việc cần xử lý, trong đó M việc gấp."), `usedAi: false`. Bản tin theo toàn bộ phạm vi của phiên, không
 theo ô chọn phạm vi trên thanh trên.
+
+## Soạn nháp bằng AI (nhân viên)
+
+Nút "Soạn nháp bằng AI" trên trang yêu cầu dịch vụ và trang đơn. Kết quả chỉ là một ô chữ sửa được, có nút
+"Sao chép" và nhãn "Bản nháp do AI soạn – kiểm tra trước khi gửi"; hệ thống không gửi, không lưu, không đổi gì.
+
+- **Trả lời yêu cầu dịch vụ** (`POST /api/admin/assistant/drafts/service-requests/{id}`): model đọc yêu cầu trong
+  khối dữ liệu khách (tên, chi tiết, ghi chú; không có số điện thoại, email) và chỉ được gọi `tour_options`. Không
+  có model: bản nháp theo mẫu chạy `tour_options` với điểm đến/ngày (±7 ngày)/ngân sách/số khách của yêu cầu (vé tham
+  quan, tour đoàn); thuê xe và visa không có giá trong hệ thống nên chỉ hẹn liên hệ báo giá; không tìm thấy thì nói
+  rõ "chưa có lịch khởi hành phù hợp".
+- **Tóm tắt đơn** (`POST /api/admin/assistant/drafts/bookings/{id}`): cùng dữ liệu với `booking_lookup`
+  (`BookingFacts`), model không có công cụ nào. Không có model: tóm tắt theo quy tắc (trạng thái, bước tiếp theo, hạn
+  thanh toán theo giờ Việt Nam, ghi chú hành khách, thay đổi gần đây).
+- **Không bịa số** (`DraftVerification`): mọi số tiền (có dấu phân cách hoặc từ 5 chữ số) và ngày dd/MM/yyyy trong
+  bản nháp của model phải có trong kết quả công cụ (hoặc là ngày khách nêu, hôm nay). Có một con số lạ là bỏ bản nháp
+  của model, trả bản nháp theo mẫu (`usedAi: false`) và ghi log cảnh báo (chỉ số lượng, không ghi nội dung).

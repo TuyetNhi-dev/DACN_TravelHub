@@ -302,3 +302,10 @@
 .adm-briefing-list a { color: var(--blue); font-weight: 650; }
 .adm-briefing-list p { grid-column: 2; margin: 0; color: var(--text-secondary); font-size: 14px; }
 .adm-briefing-priority { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+/* "Soạn nháp bằng AI": the label stays above the box so nobody mistakes the draft for a sent message. */
+.adm-ai-draft-box { display: grid; gap: 8px; margin-top: 12px; }
+.adm-ai-draft-label { color: var(--sun-ink); font-size: 13px; font-weight: 700; }
+.adm-ai-draft textarea { width: 100%; min-height: 180px; padding: 10px 12px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm); background: var(--panel); color: var(--ink); font: inherit; line-height: 1.5;
+  resize: vertical; }
+.adm-ai-draft textarea:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }

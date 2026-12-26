@@ -232,6 +232,7 @@ Chỉ đọc và soạn nháp, phạm vi lấy từ phiên đăng nhập; thiế
 |---|---|---|---|
 | 0 | `feat/ai-0-foundation` | Thống nhất thứ tự khóa (hủy bớt khách khóa lịch trước đơn, test đồng thời với đổi ngày); nền trợ lý: registry công cụ theo vai trò, `POST /api/admin/assistant/chat`, dự phòng theo quy tắc khi không có Gemini, khung chat bên phải với câu gợi ý theo vai trò và thẻ liên kết | ✅ |
 | 1 | `feat/ai-1-manager` | Công cụ chỉ đọc theo phạm vi: `departures_needing_attention`, `pending_refunds`, `partner_orders_overdue`, `sales_summary` (cùng công thức Thống kê), `booking_lookup`; công cụ báo lỗi đầu vào thì model đọc lỗi thay vì hỏng lượt; "Bản tin hôm nay" trên Dashboard (quy tắc xếp ưu tiên, model chỉ tóm tắt, có dự phòng) | ✅ |
+| 2 | `feat/ai-2-staff` | "Soạn nháp bằng AI" trên trang yêu cầu dịch vụ (tối đa 3 lịch còn nhận khách qua `tour_options`, đúng giá/ngày) và trang đơn (tóm tắt trạng thái, bước tiếp, hạn thanh toán, ghi chú, thay đổi); ô sửa được + nút sao chép, không tự gửi; bản nháp có số tiền/ngày không có trong kết quả công cụ bị thay bằng bản nháp theo mẫu | ✅ |
 
 ---
 

@@ -41,3 +41,12 @@ export interface AdminBriefing {
   tasks: AdminBriefingTask[];
   usedAi: boolean;
 }
+
+export type DraftTarget = "service-request" | "booking";
+
+/** Only text comes back: the server sends, saves and changes nothing. */
+export interface AdminDraft {
+  draft: string;
+  /** False when the draft was built from system data by rules (no model, or a figure the tools did not return). */
+  usedAi: boolean;
+}

@@ -5,10 +5,19 @@ using TravelHub.Api.Features.Bookings;
 
 namespace TravelHub.Api.Features.AdminAssistant.Tools;
 
+public sealed record BookingChangeFact(DateTime At, string Type, string Summary);
+
+/// <summary>What the model may read about one order: no email, phone, payment reference or ticket; passenger notes
+/// already wrapped as customer-written data.</summary>
+public sealed record BookingFacts(string Id, string Code, string ServiceType, string ItemStatus, string Title,
+    string? Subtitle, DateOnly? StartDate, decimal Total, DateTime CreatedAt, DateTime? HoldExpiresAt,
+    DateTime? PaymentDueAt, string? DepartureStatus, DateTime? PaidAt, string? CustomerName,
+    IReadOnlyDictionary<string, int> Passengers, IReadOnlyList<string> PassengerNotes,
+    IReadOnlyList<BookingChangeFact> RecentChanges);
+
 /// <summary>
 /// One order by its code, within what the operator may see (an order outside the scope reads as not found, as on the
-/// order page). The model gets no email, phone, payment reference or ticket: only what a summary needs, and
-/// passenger notes wrapped as customer-written data.
+/// order page).
 /// </summary>
 public sealed class BookingLookupTool(BookingRepository bookings) : IAdminTool
 {
@@ -30,22 +39,26 @@ public sealed class BookingLookupTool(BookingRepository bookings) : IAdminTool
         var code = arguments.TryGetProperty("code", out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetString()!.Trim().ToUpperInvariant() : "";
         if (code.Length is 0 or > MaxCodeLength) throw ApiException.BadRequest("Cần mã đơn hợp lệ.");
-        var id = await bookings.FindIdByCodeAsync(code, ct);
-        var row = id is { } found ? await bookings.FindDetailAsync(found, ct) : null;
+        var id = await bookings.FindIdByCodeAsync(code, ct)
+            ?? throw ApiException.NotFound($"Không tìm thấy đơn {code} trong phạm vi của bạn.");
+        var facts = await FactsAsync(access, id, ct);
+        return new AdminToolResult(JsonSerializer.SerializeToElement(facts, AdminToolSchemas.JsonOptions),
+            [BriefingRules.BookingCard(facts.Id, facts.Code)], $"Đơn {facts.Code}: {facts.ItemStatus}.");
+    }
+
+    /// <exception cref="ApiException">404 when the order does not exist or lies outside the operator's view.</exception>
+    public async Task<BookingFacts> FactsAsync(AdminAccess access, ulong bookingId, CancellationToken ct)
+    {
+        var row = await bookings.FindDetailAsync(bookingId, ct);
         if (row is null || !access.View.Covers(row.SellingBranchId))
-            throw ApiException.NotFound($"Không tìm thấy đơn {code} trong phạm vi của bạn.");
-        var summary = row.Summary;
-        var data = JsonSerializer.SerializeToElement(new
-        {
-            summary.Code, summary.ServiceType, summary.ItemStatus, summary.Title, summary.Subtitle, summary.StartDate,
-            summary.Total, summary.CreatedAt, summary.HoldExpiresAt, summary.PaymentDueAt, summary.DepartureStatus,
-            row.PaidAt, customerName = summary.Customer?.FullName,
-            passengers = row.Passengers.GroupBy(p => p.PassengerType).ToDictionary(g => g.Key, g => g.Count()),
-            passengerNotes = row.Passengers.Where(p => !string.IsNullOrWhiteSpace(p.Note))
+            throw ApiException.NotFound("Không tìm thấy đơn trong phạm vi của bạn.");
+        var s = row.Summary;
+        return new BookingFacts(s.Id, s.Code, s.ServiceType, s.ItemStatus, s.Title, s.Subtitle, s.StartDate, s.Total,
+            s.CreatedAt, s.HoldExpiresAt, s.PaymentDueAt, s.DepartureStatus, row.PaidAt, s.Customer?.FullName,
+            row.Passengers.GroupBy(p => p.PassengerType).ToDictionary(g => g.Key, g => g.Count()),
+            row.Passengers.Where(p => !string.IsNullOrWhiteSpace(p.Note))
                 .Select(p => AdminAssistantRules.Untrusted(p.Note)).ToList(),
-            recentChanges = (row.Changes ?? []).TakeLast(RecentChanges).Select(c => new { c.At, c.Type, c.Summary }),
-        }, AdminToolSchemas.JsonOptions);
-        return new AdminToolResult(data, [BriefingRules.BookingCard(summary.Id, summary.Code)],
-            $"Đơn {summary.Code}: {summary.ItemStatus}.");
+            (row.Changes ?? []).TakeLast(RecentChanges).Select(c => new BookingChangeFact(c.At, c.Type, c.Summary))
+                .ToList());
     }
 }

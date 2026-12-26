@@ -1,7 +1,7 @@
 /** Pure helpers of the back-office assistant panel. Tested in tests/admin-assistant.test.cjs. */
 import { MAX_HISTORY_ITEMS } from "@/lib/assistant";
 import type { AssistantHistoryItem } from "@/types/assistant";
-import type { AdminAssistantLine, AdminCardKind, BriefingPriority } from "@/types/admin-assistant";
+import type { AdminAssistantLine, AdminCardKind, BriefingPriority, DraftTarget } from "@/types/admin-assistant";
 
 /** Same cap as AssistantRules.MaxAssistantLineLength on the server. */
 const MAX_HISTORY_TEXT = 1500;
@@ -36,3 +36,13 @@ export function adminHistory(lines: readonly AdminAssistantLine[]): AssistantHis
 }
 
 export const PRIORITY_LABELS: Record<BriefingPriority, string> = { high: "Gấp", medium: "Cần làm", low: "Nhắc việc" };
+
+export const DRAFT_LABEL = "Bản nháp do AI soạn – kiểm tra trước khi gửi";
+export const RULE_DRAFT_NOTE = "Soạn theo mẫu từ số liệu hệ thống (không dùng AI).";
+
+export const DRAFT_TARGETS: Record<DraftTarget, { title: string; button: string; note: string }> = {
+  "service-request": { title: "Trả lời khách", button: "Soạn nháp bằng AI",
+    note: "Soạn thư trả lời với tối đa 3 lịch còn nhận khách, đúng giá và ngày trong hệ thống. Không tự gửi." },
+  booking: { title: "Tóm tắt đơn", button: "Soạn nháp bằng AI",
+    note: "Tóm tắt trạng thái, bước tiếp theo, hạn thanh toán, ghi chú hành khách và thay đổi gần đây." },
+};
