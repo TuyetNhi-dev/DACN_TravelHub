@@ -120,6 +120,13 @@ kèm (400); hai yêu cầu cùng lúc hủy cùng khách (compare-and-set ở b�
 
 ## 3. Đổi ngày khởi hành cùng tour
 
+> ✅ **Đã làm (6c, `fix/biz-6c-date-change`), theo phương án chốt:** chỉ nhân viên; chỉ sang lịch cùng tour có giá
+> (cùng số khách, cùng tỷ lệ giảm giá) **không cao hơn** số còn đã trả, lịch đắt hơn trả 409 "Lịch này giá cao hơn:
+> vui lòng hủy và đặt lại"; **không** có thanh toán bổ sung, **không** thêm `payments.purpose`. Phí
+> `Booking:DateChangeTiers` (mặc định ≥ 15 ngày 0%, 7–14 ngày 10% trên số đã trả, < 7 ngày 409). Số hoàn = số còn đã
+> trả − giá mới − phí (≥ 0), `policy_amount` = số này. Migration 030 thêm `booking_changes.from_departure_id`,
+> `to_departure_id` (thay cho migration 031 dự kiến).
+
 **Mục tiêu:** chuyển cả đơn đã thanh toán sang lịch khác của **cùng tour**: giữ chỗ lịch mới, trả chỗ lịch cũ, xử
 lý chênh lệch giá, thu phí đổi theo cấu hình, cấp lại vé.
 

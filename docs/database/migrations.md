@@ -205,6 +205,7 @@ Script kiểm tra 002–023 (001 là nền, có thì mới chạy được các 
 | 027 | Cột `bookings.payment_due_at` (UTC) và index: hạn thanh toán của đơn khách sạn/vé thường sau khi đối tác xác nhận |
 | 028 | Cột `refunds.created_by_user_id`, `resolved_by_user_id`, `resolved_at`, `policy_amount`, `retry_of_refund_id` (UNIQUE): người tạo/xử lý, số hoàn theo bảng phí, khoản tạo lại |
 | 029 | Cột `booking_passengers.cancelled_at`, `cancelled_by_user_id`; bảng `booking_changes` (hủy bớt khách, đổi ngày) |
+| 030 | Cột `booking_changes.from_departure_id`, `to_departure_id` (đổi ngày khởi hành) |
 
 Kiểm tra seed: `SELECT COUNT(*) FROM tours;` (seed 002 và 005 cho 70 tour) và
 `SELECT code FROM roles ORDER BY code;` (seed 001 cho `ADMIN`, `CUSTOMER`, `STAFF`).

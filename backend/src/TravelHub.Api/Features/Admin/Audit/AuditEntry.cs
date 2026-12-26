@@ -52,6 +52,7 @@ public static class AuditActions
     public const string BookingCheckIn = "booking.check_in";
     public const string BookingCheckInUndo = "booking.check_in_undo";
     public const string BookingReminderPreview = "booking.reminder_preview";
+    public const string BookingDateChange = "booking.date_change";
     public const string RequestStatus = "service_request.status";
     public const string RequestNote = "service_request.note";
     public const string RequestAssign = "service_request.assign";
@@ -76,7 +77,8 @@ public static class AuditActions
         TourCreate, TourUpdate, TourStatus, TourClone, TourImages, TourItinerary, TourInclusions, DepartureCreate,
         DepartureBulkCreate, DepartureUpdate, DepartureStatus, ManifestView, ManifestExport, BookingConfirm, BookingReject, BookingComplete,
         BookingCancel, BookingNote, BookingRefund,
-        BookingInvoice, BookingCheckIn, BookingCheckInUndo, BookingReminderPreview, RequestStatus, RequestNote,
+        BookingInvoice, BookingCheckIn, BookingCheckInUndo, BookingReminderPreview, BookingDateChange,
+        RequestStatus, RequestNote,
         RequestAssign, StaffAssign, StaffRevoke, UserLock, UserUnlock, HotelCreate, HotelUpdate, RoomTypeCreate,
         RoomTypeUpdate, HotelOfferCreate, HotelOfferUpdate, FlightAllotment, FlightFeatured, FlightStatus,
         PromotionCreate, PromotionUpdate,

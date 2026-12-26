@@ -4,6 +4,7 @@ import { BookingDetailView } from "@/components/bookings/BookingDetailView";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
+import { canChangeDate } from "@/lib/admin/date-change";
 import { canPartialCancel } from "@/lib/admin/partial-cancel";
 import { canCancelPaid } from "@/lib/admin/refunds";
 import { vietnamToday } from "@/lib/format";
@@ -11,6 +12,7 @@ import { getAdminBooking } from "@/services/admin";
 import { AdminBookingActions } from "./AdminBookingActions";
 import { AdminInvoicePanel } from "./AdminInvoicePanel";
 import { BookingRefunds } from "./BookingRefunds";
+import { DateChangePanel } from "./DateChangePanel";
 import { PaidCancelPanel } from "./PaidCancelPanel";
 import { PartialCancelPanel } from "./PartialCancelPanel";
 import { ReminderPreviewPanel } from "./ReminderPreviewPanel";
@@ -40,6 +42,8 @@ function AdminBookingDetail({ bookingId }: { bookingId: string }) {
     <>
       <BookingDetailView booking={state.data}
         actions={<AdminBookingActions booking={state.data} onChanged={replace} />} />
+      {canChangeDate(state.data, vietnamToday(), capabilities) &&
+        <DateChangePanel key={state.data.startDate} booking={state.data} onChanged={replace} />}
       {canPartialCancel(state.data, vietnamToday(), capabilities) &&
         <PartialCancelPanel key={state.data.passengers.length} booking={state.data} onChanged={replace} />}
       {canCancelPaid(state.data, vietnamToday(), capabilities) &&

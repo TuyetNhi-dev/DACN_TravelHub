@@ -149,6 +149,10 @@ public sealed class AdminEndpointAuthorizationTests
             ["POST /api/admin/bookings/{id}/partial-cancel"] = (Need.Manager, (s, a) =>
                 Get<PartialCancellationService>(s).CancelAsync(a, "1",
                     new PartialCancelRequest(["1"], 0, 0, "Khách bận việc"), Ct)),
+            ["GET /api/admin/bookings/{id}/date-change/options"] = (Need.Manager,
+                (s, a) => Get<DateChangeService>(s).OptionsAsync(a, "1", Ct)),
+            ["POST /api/admin/bookings/{id}/date-change"] = (Need.Manager, (s, a) => Get<DateChangeService>(s)
+                .ChangeAsync(a, "1", new DateChangeRequest("2", 0, 0, null), Ct)),
             ["POST /api/admin/bookings/{id}/refunds/{refundId}/retry"] = (Need.Manager,
                 (s, a) => Get<BookingActivityService>(s).RetryRefundAsync(a, "1", "1", Ct)),
             ["POST /api/admin/bookings/{id}/refunds/{refundId}/resolve"] = (Need.Manager,

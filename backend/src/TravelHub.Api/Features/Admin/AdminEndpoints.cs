@@ -44,6 +44,12 @@ public static class AdminEndpoints
         group.MapPost("/{id}/partial-cancel", async (string id, PartialCancelRequest request, HttpContext http,
             PartialCancellationService service, CancellationToken ct) =>
             Item(await service.CancelAsync(http.GetRequiredAccount(), id, request, ct)));
+        group.MapGet("/{id}/date-change/options", async (string id, HttpContext http, DateChangeService service,
+            CancellationToken ct) => Results.Ok(ListResponse<DateChangeOptionDto>.From(
+                await service.OptionsAsync(http.GetRequiredAccount(), id, ct))));
+        group.MapPost("/{id}/date-change", async (string id, DateChangeRequest request, HttpContext http,
+            DateChangeService service, CancellationToken ct) =>
+            Item(await service.ChangeAsync(http.GetRequiredAccount(), id, request, ct)));
         group.MapPost("/{id}/refunds/{refundId}/retry", async (string id, string refundId, HttpContext http,
             BookingActivityService service, CancellationToken ct) => Results.Ok(new ItemResponse<BookingActivityDto>(
                 await service.RetryRefundAsync(http.GetRequiredAccount(), id, refundId, ct))));

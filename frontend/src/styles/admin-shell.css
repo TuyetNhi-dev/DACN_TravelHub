@@ -252,3 +252,9 @@
   .adm-content { padding: 0; }
   .adm-layout .sh-table tbody tr td { background: #fff; }
 }
+/* "Đổi ngày khởi hành": one departure per row; dearer or unavailable ones stay visible but muted. */
+.adm-date-options { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.adm-date-options li { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); }
+.adm-date-options li.is-unavailable { opacity: .6; }
+.adm-date-options li .btn { justify-self: start; }

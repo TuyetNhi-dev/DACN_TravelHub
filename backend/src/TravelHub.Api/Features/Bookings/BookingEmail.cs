@@ -171,6 +171,29 @@ public static class BookingEmail
             + "Khoản hoàn được chuyển về phương thức bạn đã thanh toán."));
     }
 
+    /// <summary>Staff moved a paid tour order to another departure of the same tour (6c); new QR issued.</summary>
+    public static EmailMessage BuildDateChanged(BookingDetailDto booking, BookingCustomerDto customer, decimal refund,
+        Admin.Departures.MeetingPlan meeting, string frontendBaseUrl)
+    {
+        var day = booking.StartDate?.ToString(DateFormat, Vietnamese) ?? "";
+        var bookingUrl = BookingUrl(booking, frontendBaseUrl);
+        List<(string Label, string Value)> rows =
+        [
+            ("Mã đơn", booking.Code), ("Tour", booking.Title), ("Ngày khởi hành mới", day),
+            ("Điểm tập trung", meeting.Point ?? ReminderTrip.MeetingFallback),
+        ];
+        if (meeting.Time is { } time) rows.Add(("Giờ tập trung", $"{time.ToString("HH:mm", Vietnamese)} ngày {day}"));
+        rows.Add(("Số tiền hoàn", Money(refund)));
+        return Compose(customer, new Content(
+            $"Đơn {booking.Code}: đã đổi ngày khởi hành sang {day}",
+            "Đã đổi ngày khởi hành",
+            $"SàiHành đã đổi ngày khởi hành của đơn {booking.Code} sang {day} theo yêu cầu.",
+            rows,
+            OwnerLinks(booking, customer, [new Link("Xem vé điện tử mới", bookingUrl + TicketPathSuffix),
+                new Link("Xem đơn", bookingUrl)]),
+            "Vé cũ (mã QR in trước đây) không còn dùng được: vui lòng dùng vé mới."));
+    }
+
     /// <summary>Sent to every paid order when staff change where or when the group meets.</summary>
     public static EmailMessage BuildMeetingChanged(BookingDetailDto booking, BookingCustomerDto customer,
         Admin.Departures.MeetingPlan meeting, string frontendBaseUrl)

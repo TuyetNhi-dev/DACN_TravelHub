@@ -1,6 +1,7 @@
 import { apiGet, apiPost } from "@/lib/api-client";
 import { itemEnvelope, listEnvelope, num, pagedListEnvelope, str } from "@/lib/decode";
 import { adminActionBody, type AdminAction } from "@/lib/admin/booking-actions";
+import { decodeDateChangeOption, type DateChangeOption } from "@/lib/admin/date-change";
 import { decodeBookingActivity, decodeRefundQueueItem } from "@/lib/admin/ops-decode";
 import { query } from "@/services/admin-catalog";
 import { decodeBookingDetail, decodeBookingSummary } from "@/services/bookings";
@@ -73,6 +74,20 @@ export async function getPartialCancelQuote(bookingId: string, passengerIds: str
 export async function partialCancel(bookingId: string, input: PartialCancelInput): Promise<BookingDetail> {
   const value = await apiPost(`${BASE}/${encodeURIComponent(bookingId)}/partial-cancel`,
     { ...input, reason: input.reason.trim() });
+  return itemEnvelope(value, decodeBookingDetail, RESOURCE);
+}
+
+/** Departures of the same tour a paid order could move to, each with its price, fee and refund (read-only). */
+export async function getDateChangeOptions(bookingId: string, signal?: AbortSignal): Promise<DateChangeOption[]> {
+  return listEnvelope(await apiGet(`${BASE}/${encodeURIComponent(bookingId)}/date-change/options`, signal),
+    decodeDateChangeOption, RESOURCE);
+}
+
+/** "Đổi ngày khởi hành": expectedRefund is the refund the screen showed; a different one now is 409. */
+export async function changeDate(bookingId: string, departureId: string, expectedRefund: number)
+  : Promise<BookingDetail> {
+  const value = await apiPost(`${BASE}/${encodeURIComponent(bookingId)}/date-change`,
+    { departureId, expectedRefund, refundAmount: expectedRefund });
   return itemEnvelope(value, decodeBookingDetail, RESOURCE);
 }
 

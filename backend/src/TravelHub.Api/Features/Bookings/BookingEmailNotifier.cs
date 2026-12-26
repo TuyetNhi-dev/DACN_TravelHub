@@ -30,6 +30,11 @@ public sealed class BookingEmailNotifier(
         SendAsync(bookingId, "passengers_cancelled", (booking, customer, baseUrl) =>
             BookingEmail.BuildPassengersCancelled(booking, customer, names, refund, baseUrl), ct);
 
+    public Task SendDateChangedAsync(ulong bookingId, decimal refund, string? meetingPoint, TimeOnly? meetingTime,
+        CancellationToken ct) =>
+        SendAsync(bookingId, "date_changed", (booking, customer, baseUrl) => BookingEmail.BuildDateChanged(booking,
+            customer, refund, new Admin.Departures.MeetingPlan(meetingPoint, meetingTime), baseUrl), ct);
+
     public Task SendMeetingChangedAsync(ulong bookingId, Admin.Departures.MeetingPlan meeting, CancellationToken ct) =>
         SendAsync(bookingId, "meeting_changed", (booking, customer, baseUrl) =>
             BookingEmail.BuildMeetingChanged(booking, customer, meeting, baseUrl), ct);
