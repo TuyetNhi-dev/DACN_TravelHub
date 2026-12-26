@@ -12,7 +12,7 @@ namespace TravelHub.Api.Features.Forecast;
 /// change onto this departure, in Vietnam days before departure. Simulated curves come from
 /// departure_booking_history (migration 031).
 /// </summary>
-public sealed class ForecastRepository(MySqlConnectionFactory connections)
+public sealed partial class ForecastRepository(MySqlConnectionFactory connections)
 {
     // Vietnam has no daylight saving: a fixed offset needs no time-zone tables in MySQL.
     private const string VietnamDay = "DATE(CONVERT_TZ({0}, '+00:00', '+07:00'))";

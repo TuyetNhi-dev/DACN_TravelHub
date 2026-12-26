@@ -72,11 +72,13 @@ public static class ServiceRegistration
         services.Configure<BookingOptions>(config.GetSection(BookingOptions.SectionName));
         // A missing Ticket:SigningKey is allowed at startup; ticket and scan endpoints then answer 503.
         services.Configure<TicketOptions>(config.GetSection(TicketOptions.SectionName));
+        services.Configure<ForecastOptions>(config.GetSection(ForecastOptions.Section));
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
         // Demand forecast (docs/forecast-theory.md): SSA via ML.NET where MKL loads, managed SSA otherwise.
         services.AddScoped<ForecastRepository>().AddSingleton<ISeasonalForecaster, SsaSeasonalForecaster>()
-            .AddTransient<DemandForecaster>();
+            .AddTransient<DemandForecaster>().AddScoped<ForecastService>();
+        services.AddHostedService<ForecastJob>();
         services.AddScoped<AdminToolRegistry>().AddScoped<AdminModelRunner>().AddScoped<AdminAssistantService>()
             .AddScoped<AdminBriefingService>().AddScoped<AdminDraftService>().AddScoped<AdminAssistantGateway>()
             .AddScoped<AdminAssistantRepository>().AddScoped<BookingLookupTool>().AddScoped<TourOptionsTool>()
@@ -86,7 +88,8 @@ public static class ServiceRegistration
             .AddScoped<IAdminTool>(sp => sp.GetRequiredService<TourOptionsTool>())
             .AddScoped<IAdminTool, PartnerOrdersOverdueTool>()
             .AddScoped<IAdminTool, DeparturesNeedingAttentionTool>().AddScoped<IAdminTool, PendingRefundsTool>()
-            .AddScoped<IAdminTool, SalesSummaryTool>().AddScoped<IAdminTool, AuditAnomaliesTool>();
+            .AddScoped<IAdminTool, SalesSummaryTool>().AddScoped<IAdminTool, AuditAnomaliesTool>()
+            .AddScoped<IAdminTool, DepartureForecastsTool>();
         // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment
         // (when Booking:SimulatedPaymentEnabled) keeps working and each real gateway reports its own configuration error when called.
         services.Configure<VnPayOptions>(config.GetSection(VnPayOptions.SectionName));
@@ -186,5 +189,6 @@ public static class ServiceRegistration
         app.MapCartEndpoints();
         app.MapAssistantEndpoints();
         app.MapAdminAssistantEndpoints();
+        app.MapForecastEndpoints();
     }
 }
