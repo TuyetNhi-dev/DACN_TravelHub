@@ -57,7 +57,7 @@ public sealed class TicketRepository(MySqlConnectionFactory connections)
         await using var command = new MySqlCommand("""
             SELECT p.full_name, p.passenger_type, c.passenger_id IS NOT NULL AS checked_in
             FROM booking_passengers p LEFT JOIN passenger_check_ins c ON c.passenger_id = p.id
-            WHERE p.booking_item_id = @item ORDER BY p.id
+            WHERE p.booking_item_id = @item AND p.cancelled_at IS NULL ORDER BY p.id
             """, connection);
         command.Parameters.AddWithValue("@item", itemId);
         return await command.ReadAllAsync(r => new TicketPassengerDto(r.GetString("full_name"),

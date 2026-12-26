@@ -8,6 +8,7 @@ import { getDashboard } from "@/services/admin-catalog";
 import { compactMoney, occupancyText, revenueChange, todoItems } from "@/lib/admin/dashboard";
 import type { Dashboard } from "@/types/admin";
 import { UnderMinimumPanel } from "@/components/admin/departures/UnderMinimumPanel";
+import { BriefingPanel } from "./BriefingPanel";
 import { RevenueChart } from "./RevenueChart";
 
 const MONEY_FORMAT = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND",
@@ -27,6 +28,7 @@ export function AdminDashboard() {
   return (
     <main id="main-content" className="sh-page adm-page adm-dashboard">
       <DashboardHeader fullName={context.fullName} scope={scope} options={context.scopeOptions} />
+      <BriefingPanel />
       <MetricGrid dashboard={dashboard} />
       <RevenuePanel dashboard={dashboard} />
       <DashboardQueues dashboard={dashboard} />

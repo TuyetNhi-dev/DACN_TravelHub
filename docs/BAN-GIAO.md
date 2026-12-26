@@ -216,7 +216,7 @@ docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroo
 Ghi vào bảng thứ tự trong [database/migrations.md](database/migrations.md).
 
 ### 6.2. Thứ tự hiện tại
-Migration 001–028, seed 001–016, seed demo `database/seeds/demo/000` → `001` → `002`.
+Migration 001–030, seed 001–016, seed demo `database/seeds/demo/000` → `001` → `002`.
 
 **Máy đã cài từ trước** phải chạy tay các migration mới, theo thứ tự, sau khi sao lưu (mục 6.3). Máy mới không cần:
 `init-db.sh` tự chạy.

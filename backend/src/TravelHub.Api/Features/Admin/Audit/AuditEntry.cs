@@ -20,10 +20,11 @@ public static class AuditEntities
     public const string Hotel = "hotel";
     public const string FlightOffer = "flight_offer";
     public const string Promotion = "promotion";
+    public const string Forecast = "forecast";
 
     public static readonly IReadOnlySet<string> All =
         new HashSet<string> { Tour, Departure, Booking, ServiceRequest, StaffAssignment, User, Hotel, FlightOffer,
-        Promotion };
+        Promotion, Forecast };
 }
 
 public static class AuditActions
@@ -52,6 +53,7 @@ public static class AuditActions
     public const string BookingCheckIn = "booking.check_in";
     public const string BookingCheckInUndo = "booking.check_in_undo";
     public const string BookingReminderPreview = "booking.reminder_preview";
+    public const string BookingDateChange = "booking.date_change";
     public const string RequestStatus = "service_request.status";
     public const string RequestNote = "service_request.note";
     public const string RequestAssign = "service_request.assign";
@@ -70,16 +72,18 @@ public static class AuditActions
     public const string FlightStatus = "flight_offer.status";
     public const string PromotionCreate = "promotion.create";
     public const string PromotionUpdate = "promotion.update";
+    public const string ForecastRecompute = "forecast.recompute";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>
     {
         TourCreate, TourUpdate, TourStatus, TourClone, TourImages, TourItinerary, TourInclusions, DepartureCreate,
         DepartureBulkCreate, DepartureUpdate, DepartureStatus, ManifestView, ManifestExport, BookingConfirm, BookingReject, BookingComplete,
         BookingCancel, BookingNote, BookingRefund,
-        BookingInvoice, BookingCheckIn, BookingCheckInUndo, BookingReminderPreview, RequestStatus, RequestNote,
+        BookingInvoice, BookingCheckIn, BookingCheckInUndo, BookingReminderPreview, BookingDateChange,
+        RequestStatus, RequestNote,
         RequestAssign, StaffAssign, StaffRevoke, UserLock, UserUnlock, HotelCreate, HotelUpdate, RoomTypeCreate,
         RoomTypeUpdate, HotelOfferCreate, HotelOfferUpdate, FlightAllotment, FlightFeatured, FlightStatus,
-        PromotionCreate, PromotionUpdate,
+        PromotionCreate, PromotionUpdate, ForecastRecompute,
     };
 }
 

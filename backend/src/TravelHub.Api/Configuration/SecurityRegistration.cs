@@ -116,6 +116,10 @@ public static class SecurityRegistration
     {
         options.AddPolicy(AssistantEndpoints.RateLimitPolicy,
             context => AssistantPartition(context, ai.EffectiveChatsPerMinute));
+        options.AddPolicy(Features.AdminAssistant.AdminAssistantEndpoints.RateLimitPolicy, context => FixedWindow(
+            "admin-ai:" + (context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ClientIp.Of(context)),
+            ai.AdminChatsPerMinute > 0 ? ai.AdminChatsPerMinute : Features.AdminAssistant.AdminAssistantRules
+                .DefaultChatsPerMinute));
         if (ai.GlobalChatsPerMinute > 0)
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(
                 context => AssistantSitePartition(context, ai.GlobalChatsPerMinute));

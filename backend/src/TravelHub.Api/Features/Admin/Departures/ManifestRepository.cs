@@ -49,7 +49,7 @@ public sealed class ManifestRepository(MySqlConnectionFactory connections)
         await using var command = new MySqlCommand("""
             SELECT p.booking_item_id, p.full_name, p.passenger_type, p.birth_date, p.note
             FROM booking_passengers p JOIN tour_booking_details td ON td.booking_item_id = p.booking_item_id
-            WHERE td.tour_departure_id = @id
+            WHERE td.tour_departure_id = @id AND p.cancelled_at IS NULL
             ORDER BY p.id
             """, connection);
         command.Parameters.AddWithValue("@id", departureId);

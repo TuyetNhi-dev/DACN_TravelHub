@@ -19,7 +19,7 @@ Cập nhật 15/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 | Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
 | Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
 | Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
-| DB: MySQL Docker local, migration 001–028, seed 001–016, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
+| DB: MySQL Docker local, migration 001–030, seed 001–016, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
 | Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | 🟡 Chạy 14/12/2026: bước 1–15 đúng (bước 15 chỉ thử `demo01@`); sửa trang Thống kê vỡ bố cục (`fix/admin-stats-layout`); còn danh sách lỗi nhỏ (nút "Đặt tour" có thể bị che, kịch bản bước 7 cũ, câu "Điều kiện" của đơn tour, hai cách đếm trên Dashboard, tên file Excel lặp "SH-"). Ảnh trong `.local/demo-screens/` (không commit) |
 
 ---|---|
@@ -221,6 +221,32 @@ Mỗi đợt một nhánh, nối tiếp nhau; báo cáo tổng ở [report-biz-1
 | 4 | `fix/biz-4-departure-changes` | Đổi điểm/giờ tập trung của lịch có khách đã thanh toán: sau khi lưu, gửi email cho từng đơn `confirmed` (ngoài transaction, lỗi gửi chỉ ghi log); form sửa lịch cảnh báo "Sẽ gửi thông báo cho N khách đã thanh toán". Check-in chỉ mở khi lịch `guaranteed`, `closed` hoặc `in_progress` (kiểm cả trong câu SQL khóa hành khách); seed demo đưa lịch check-in (+1) và nhắc khởi hành (+2) sang "Chốt danh sách" | ✅ |
 | 5 | `fix/biz-5-refunds` | Migration 028 (người tạo/xử lý khoản hoàn, `policy_amount`, `retry_of_refund_id`); "Tạo lại khoản hoàn" cho khoản thất bại (một lần, liên kết khoản cũ, audit), tổng tiền hoàn không vượt số đã thu (khóa dòng thanh toán trong transaction); khoản hoàn miễn/giảm phí so với bảng phí: người đánh dấu đã hoàn phải khác người tạo (403, UPDATE kiểm lại); hàng đợi và trang đơn hiện người tạo, người xử lý và khoản tạo lại | ✅ |
 | 6a | `fix/biz-6a-tour-snapshot` | Lịch trình và bao gồm/không bao gồm lưu vào snapshot đơn lúc đặt (trong transaction giữ chỗ); trang đơn, vé, email nhắc khởi hành đọc từ đơn; đơn cũ đọc chương trình hiện hành, ghi "Chương trình hiện hành" | ✅ |
+| 6b | `fix/biz-6b-partial-cancel` | Migration 029; "Hủy bớt khách" đơn tour đã thanh toán (chỉ nhân viên): báo giá theo bảng phí trên phần bị hủy, trả chỗ, cập nhật số khách/dòng giá, khoản hoàn, tăng `version` vé, `booking_changes` + audit, email; khách thấy "Lịch sử thay đổi" | ✅ |
+| 6c | `fix/biz-6c-date-change` | Migration 030; "Đổi ngày khởi hành" (chỉ nhân viên): chỉ sang lịch cùng tour giá không cao hơn, phí 0% / 10% / không cho dưới 7 ngày (`Booking:DateChangeTiers`), khóa hai lịch theo id tăng dần rồi mới khóa đơn, giữ chỗ lịch mới có điều kiện, khoản hoàn chênh lệch, tăng `version` vé (QR cũ bị check-in từ chối), `booking_changes` + audit, email; admin có danh sách lịch (lịch đắt hơn hiện mờ kèm lý do) | ✅ |
+
+## Trợ lý AI cho từng vai trò quản trị (26/12/2026)
+
+Chỉ đọc và soạn nháp, phạm vi lấy từ phiên đăng nhập; thiết kế ở [admin-assistant.md](architecture/admin-assistant.md).
+
+| Phần | Nhánh | Nội dung | Trạng thái |
+|---|---|---|---|
+| 0 | `feat/ai-0-foundation` | Thống nhất thứ tự khóa (hủy bớt khách khóa lịch trước đơn, test đồng thời với đổi ngày); nền trợ lý: registry công cụ theo vai trò, `POST /api/admin/assistant/chat`, dự phòng theo quy tắc khi không có Gemini, khung chat bên phải với câu gợi ý theo vai trò và thẻ liên kết | ✅ |
+| 1 | `feat/ai-1-manager` | Công cụ chỉ đọc theo phạm vi: `departures_needing_attention`, `pending_refunds`, `partner_orders_overdue`, `sales_summary` (cùng công thức Thống kê), `booking_lookup`; công cụ báo lỗi đầu vào thì model đọc lỗi thay vì hỏng lượt; "Bản tin hôm nay" trên Dashboard (quy tắc xếp ưu tiên, model chỉ tóm tắt, có dự phòng) | ✅ |
+| 2 | `feat/ai-2-staff` | "Soạn nháp bằng AI" trên trang yêu cầu dịch vụ (tối đa 3 lịch còn nhận khách qua `tour_options`, đúng giá/ngày) và trang đơn (tóm tắt trạng thái, bước tiếp, hạn thanh toán, ghi chú, thay đổi); ô sửa được + nút sao chép, không tự gửi; bản nháp có số tiền/ngày không có trong kết quả công cụ bị thay bằng bản nháp theo mẫu | ✅ |
+| 3 | `feat/ai-3-admin` | Công cụ `audit_anomalies` (chỉ ADMIN) và trang "Rà soát": hoàn tiền vượt bảng phí theo người tạo, sửa giá/điểm tập trung lịch đã có khách, hủy hàng loạt, thao tác ngoài giờ, khóa tài khoản/đổi quyền, đổi ngày miễn phí nhiều lần; mức độ, dòng bằng chứng, liên kết; tóm tắt AI bị bỏ nếu buộc tội hoặc bịa số | ✅ |
+| 4 | `feat/ai-4-eval` | Bộ đánh giá 40 câu (14/13/13 theo vai trò, 16 câu tấn công) chạy tự động với provider giả (41/41) và script Gemini thật chạy tay (chưa chạy: cần mật khẩu demo); header `X-Assistant-Tools` cho chat quản trị ở Development | ✅ |
+| 5 | `feat/ai-5-eval-fixes` | Sửa theo eval Gemini thật lần 1 (33/39): ghi nhận công cụ đã chạy kể cả khi báo lỗi; câu có mã đơn mà model không tra thì hỏi lại một lần rồi server tự tra theo phạm vi; câu eval nhân viên đổi sang đơn trong phạm vi HN (+1 câu đơn ngoài phạm vi); mở rộng tiêu chí từ chối | ✅ |
+
+## Dự báo số khách cho từng lịch khởi hành (26/12/2026)
+
+Từ nhánh `feat/ai-5-eval-fixes`. Lý thuyết ở [forecast-theory.md](forecast-theory.md), đánh giá ở
+[forecast-evaluation.md](forecast-evaluation.md), báo cáo ở [report-forecast.md](report-forecast.md).
+
+| Phần | Nhánh | Nội dung | Trạng thái |
+|---|---|---|---|
+| 1 | `feat/fc-1-data-model` | Migration 031 (`departure_booking_history`, `departure_forecasts`); seed lịch sử mô phỏng 24 tháng (chỉ `saihanh_public`); đường cong đặt chỗ thật từ `payments.paid_at`; 3 phương pháp (naive, additive pickup, pickup × mùa vụ SSA), khoảng 10–90%, rủi ro thiếu khách | ✅ |
+| 2 | `feat/fc-2-evaluation` | Backtest rolling-origin (mốc 30/14/7 ngày), MAE/RMSE/MAPE, độ phủ 10–90%, precision/recall thiếu khách; pickup thắng ở mốc 30 và 14 ngày, mùa vụ hòa ở mốc 7 ngày; lệnh chạy lại có cờ `SAIHANH_FORECAST_EVAL=1` | ✅ |
+| 3 | `feat/fc-3-ui` | Backend gần xong (tác vụ nền, API, bộ lọc nguy cơ, tool AI) nhưng **dừng theo quy tắc**: test DB đỏ sau 2 lần sửa; giao diện chưa làm. Xem [report-forecast.md](report-forecast.md) | 🔴 Dừng |
 
 ---
 

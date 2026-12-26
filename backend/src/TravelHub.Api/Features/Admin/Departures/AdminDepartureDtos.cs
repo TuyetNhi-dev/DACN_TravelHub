@@ -7,7 +7,8 @@ public sealed record AdminDepartureDto(string Id, string TourId, string TourCode
     int Capacity, int ReservedSeats, int MinGuests, decimal AdultPrice, decimal? ChildPrice, string Status,
     bool CanEdit, int ActiveBookings = 0, string? CancelReason = null, decimal? InfantPrice = null,
     bool IsNonRefundable = false, int PaidBookings = 0, decimal PaidTotal = 0, string? MeetingPoint = null,
-    string? MeetingTime = null, int PaidGuests = 0, int SalesCloseDays = DepartureSales.DefaultCloseDays);
+    string? MeetingTime = null, int PaidGuests = 0, int SalesCloseDays = DepartureSales.DefaultCloseDays,
+    Forecast.DepartureForecastDto? Forecast = null);
 
 /// <summary>Fields shared by one-day and weekly creation.</summary>
 /// <param name="SalesCloseDays">Days before departure when sales close (migration 026); empty means 2.</param>
@@ -54,8 +55,10 @@ public sealed record ValidDepartureTerms(ulong DepartureLocationId, ulong Operat
     int MinGuests, decimal AdultPrice, decimal? ChildPrice, decimal? InfantPrice, bool IsNonRefundable,
     int SalesCloseDays = DepartureSales.DefaultCloseDays);
 
+/// <param name="AtRisk">Only departures whose latest forecast is high or medium risk of ending under min_guests.
+/// </param>
 public sealed record AdminDepartureFilter(ulong? TourId, DateOnly? From, DateOnly? To, string? Status,
-    ulong? BranchId = null);
+    ulong? BranchId = null, bool AtRisk = false);
 
 /// <summary>
 /// Life of a departure: open (on sale) → guaranteed ("Đảm bảo khởi hành": the trip runs, still on sale) → closed

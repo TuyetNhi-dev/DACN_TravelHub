@@ -14,7 +14,7 @@ using TravelHub.Api.Features.Tours;
 namespace TravelHub.Api.Features.Admin.Departures;
 
 public sealed record AdminDepartureQuery(string? Scope, string? TourId, DateOnly? From, DateOnly? To,
-    string? Status, int? Page, int? PageSize, string? BranchId = null);
+    string? Status, int? Page, int? PageSize, string? BranchId = null, bool? AtRisk = null);
 
 /// <summary>Departure calendar. Changes need a branch manager or admin of the branch running the departure.</summary>
 public sealed class AdminDepartureService(AdminAccessService accessService, AdminDepartureRepository repository,
@@ -40,7 +40,7 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         var size = Math.Clamp(query.PageSize ?? DefaultPageSize, 1, 100);
         ulong? branchId = query.BranchId is null ? null : ResourceId.Parse(query.BranchId, "branchId");
         var (rows, total) = await repository.ListAsync(new AdminDepartureFilter(tourId, query.From, query.To,
-            query.Status, branchId), scope, (Math.Max(1, query.Page ?? 1) - 1) * size, size, ct);
+            query.Status, branchId, query.AtRisk == true), scope, (Math.Max(1, query.Page ?? 1) - 1) * size, size, ct);
         return (rows.Select(r => r.Departure with { CanEdit = access.Manage.Covers(r.BranchId) }).ToList(), total);
     }
 

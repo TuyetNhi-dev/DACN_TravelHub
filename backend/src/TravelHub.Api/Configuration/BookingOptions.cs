@@ -81,6 +81,20 @@ public sealed class BookingOptions
         new() { MinDaysBefore = 0, FeePercent = 100 },
     ];
 
+    /// <summary>
+    /// Fee for moving a paid tour to another date (plan-biz-6, 6c), by days left before the current departure; under
+    /// the lowest tier the date cannot change. Empty by default for the same binder reason as CancellationTiers.
+    /// </summary>
+    public List<CancellationTier> DateChangeTiers { get; set; } = [];
+    public static readonly IReadOnlyList<CancellationTier> DefaultDateChangeTiers =
+    [
+        new() { MinDaysBefore = 15, FeePercent = 0 },
+        new() { MinDaysBefore = 7, FeePercent = 10 },
+    ];
+    public IReadOnlyList<CancellationTier> EffectiveDateChangeTiers =>
+        (DateChangeTiers.Count > 0 ? DateChangeTiers : DefaultDateChangeTiers)
+            .OrderByDescending(tier => tier.MinDaysBefore).ToList();
+
     /// <summary>Configured tiers, or the defaults; always ordered from the furthest departure.</summary>
     public IReadOnlyList<CancellationTier> EffectiveCancellationTiers =>
         (CancellationTiers.Count > 0 ? CancellationTiers : DefaultCancellationTiers)

@@ -60,6 +60,11 @@ tạo); tour không có lịch trình (mảng rỗng, không phải null); đơn
 
 ## 2. Hủy bớt khách trong đơn tour đã thanh toán
 
+> ✅ **Đã làm (6b, `fix/biz-6b-partial-cancel`), theo phương án chốt: chỉ nhân viên** (quản lý chi nhánh bán / ADMIN),
+> không có API cho khách. Migration 029 (`booking_passengers.cancelled_at`, `cancelled_by_user_id`; bảng
+> `booking_changes`). Không thêm `bookings.current_total`: `total` vẫn là số đã thu, lịch sử thay đổi và khoản hoàn cho
+> biết phần trả lại. Trang đơn của khách hiện "Lịch sử thay đổi"; vé, danh sách đoàn, check-in bỏ khách đã hủy.
+
 **Mục tiêu:** khách (hoặc nhân viên) bỏ một số khách khỏi đơn đã thanh toán: trả chỗ, tính phí theo bảng phí trên
 phần bị hủy, tạo khoản hoàn, cấp lại vé.
 
@@ -114,6 +119,13 @@ kèm (400); hai yêu cầu cùng lúc hủy cùng khách (compare-and-set ở b�
 ---
 
 ## 3. Đổi ngày khởi hành cùng tour
+
+> ✅ **Đã làm (6c, `fix/biz-6c-date-change`), theo phương án chốt:** chỉ nhân viên; chỉ sang lịch cùng tour có giá
+> (cùng số khách, cùng tỷ lệ giảm giá) **không cao hơn** số còn đã trả, lịch đắt hơn trả 409 "Lịch này giá cao hơn:
+> vui lòng hủy và đặt lại"; **không** có thanh toán bổ sung, **không** thêm `payments.purpose`. Phí
+> `Booking:DateChangeTiers` (mặc định ≥ 15 ngày 0%, 7–14 ngày 10% trên số đã trả, < 7 ngày 409). Số hoàn = số còn đã
+> trả − giá mới − phí (≥ 0), `policy_amount` = số này. Migration 030 thêm `booking_changes.from_departure_id`,
+> `to_departure_id` (thay cho migration 031 dự kiến).
 
 **Mục tiêu:** chuyển cả đơn đã thanh toán sang lịch khác của **cùng tour**: giữ chỗ lịch mới, trả chỗ lịch cũ, xử
 lý chênh lệch giá, thu phí đổi theo cấu hình, cấp lại vé.

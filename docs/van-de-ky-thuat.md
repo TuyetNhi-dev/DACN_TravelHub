@@ -112,6 +112,18 @@ hai lượt quét cùng trả, khiến số chỗ trống tăng ảo.
 - `hold-countdown.test.cjs` (7 test): đồng hồ đếm theo giờ server, đổi màu khi còn ≤ 2 phút, khóa khi hết giờ.
 - Demo bước 4: đồng hồ "Giữ chỗ còn 09:53 · đến 20:21".
 
+**Quy ước thứ tự khóa (26/12/2026).** Mọi thao tác chạm cả lịch khởi hành lẫn đơn đều khóa **lịch trước, đơn sau**;
+khi có hai lịch thì khóa theo **id tăng dần** (`BookingWriteSession.LockDeparturesAsync`):
+- Đặt tour: UPDATE có điều kiện trên lịch, rồi mới tạo đơn.
+- Hủy lịch (`DepartureCancellation`): khóa lịch rồi mới khóa từng đơn.
+- Đổi ngày (`DateChangeService`): đọc lịch hiện tại không khóa → khóa hai lịch theo id tăng dần → khóa đơn → kiểm lại
+  đơn vẫn ở lịch cũ.
+- Hủy bớt khách (`PartialCancellationService`): đọc lịch của đơn không khóa → khóa lịch → khóa đơn → kiểm lại.
+Nhờ cùng thứ tự, hai thao tác trên cùng đơn hoặc cùng lịch chờ nhau chứ không khóa chéo. Nếu MySQL vẫn báo deadlock
+(1213) thì trả 409 "vui lòng thử lại", không có gì được ghi. Test: `DateChangeDatabaseTests` (đổi ngày A→B và B→A
+song song; hủy bớt khách và đổi ngày cùng lúc trên một đơn: một thao tác thành công, thao tác kia 409 vì báo giá đã
+đổi, không phải vì deadlock).
+
 ## 3. Thanh toán VNPAY: chữ ký, số tiền, gọi trùng
 
 **Vấn đề.**

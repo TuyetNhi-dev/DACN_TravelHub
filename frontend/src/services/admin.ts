@@ -1,11 +1,14 @@
 import { apiGet, apiPost } from "@/lib/api-client";
-import { itemEnvelope, listEnvelope, pagedListEnvelope, str } from "@/lib/decode";
+import { itemEnvelope, listEnvelope, num, pagedListEnvelope, str } from "@/lib/decode";
 import { adminActionBody, type AdminAction } from "@/lib/admin/booking-actions";
+import { decodeDateChangeOption, type DateChangeOption } from "@/lib/admin/date-change";
 import { decodeBookingActivity, decodeRefundQueueItem } from "@/lib/admin/ops-decode";
 import { query } from "@/services/admin-catalog";
 import { decodeBookingDetail, decodeBookingSummary } from "@/services/bookings";
 import type { Paged } from "@/types/admin";
-import type { BookingActivity, RefundOutcome, RefundQueueItem, RefundStatus } from "@/types/admin-ops";
+import type {
+  BookingActivity, PartialCancelInput, PartialCancelQuote, RefundOutcome, RefundQueueItem, RefundStatus,
+} from "@/types/admin-ops";
 import type { BookingDetail, BookingItemStatus, BookingSummary, ServiceType } from "@/types/booking";
 
 const RESOURCE = "đơn đặt chỗ";
@@ -53,6 +56,39 @@ export async function resolveRefund(bookingId: string, refundId: string, outcome
   const body = outcome === "succeeded" ? { outcome, providerRefundId: detail } : { outcome, reason: detail };
   const url = `${BASE}/${encodeURIComponent(bookingId)}/refunds/${encodeURIComponent(refundId)}/resolve`;
   return itemEnvelope(await apiPost(url, body), decodeBookingActivity, RESOURCE);
+}
+
+/** Fee-table quote for removing these travellers from a paid tour order (read-only). */
+export async function getPartialCancelQuote(bookingId: string, passengerIds: string[], signal?: AbortSignal)
+  : Promise<PartialCancelQuote> {
+  const url = `${BASE}/${encodeURIComponent(bookingId)}/partial-cancel/quote`
+    + query({ passengerIds: passengerIds.join(",") });
+  return itemEnvelope(await apiGet(url, signal), row => ({
+    seats: num(row, "seats", RESOURCE), cancelledAmount: num(row, "cancelledAmount", RESOURCE),
+    daysBeforeDeparture: num(row, "daysBeforeDeparture", RESOURCE), feePercent: num(row, "feePercent", RESOURCE),
+    fee: num(row, "fee", RESOURCE), policyRefund: num(row, "policyRefund", RESOURCE),
+  }), RESOURCE);
+}
+
+/** "Hủy bớt khách" (branch managers, admins): expectedPolicyRefund is the quote shown, refundAmount the choice. */
+export async function partialCancel(bookingId: string, input: PartialCancelInput): Promise<BookingDetail> {
+  const value = await apiPost(`${BASE}/${encodeURIComponent(bookingId)}/partial-cancel`,
+    { ...input, reason: input.reason.trim() });
+  return itemEnvelope(value, decodeBookingDetail, RESOURCE);
+}
+
+/** Departures of the same tour a paid order could move to, each with its price, fee and refund (read-only). */
+export async function getDateChangeOptions(bookingId: string, signal?: AbortSignal): Promise<DateChangeOption[]> {
+  return listEnvelope(await apiGet(`${BASE}/${encodeURIComponent(bookingId)}/date-change/options`, signal),
+    decodeDateChangeOption, RESOURCE);
+}
+
+/** "Đổi ngày khởi hành": expectedRefund is the refund the screen showed; a different one now is 409. */
+export async function changeDate(bookingId: string, departureId: string, expectedRefund: number)
+  : Promise<BookingDetail> {
+  const value = await apiPost(`${BASE}/${encodeURIComponent(bookingId)}/date-change`,
+    { departureId, expectedRefund, refundAmount: expectedRefund });
+  return itemEnvelope(value, decodeBookingDetail, RESOURCE);
 }
 
 /** "Tạo lại khoản hoàn" for a failed refund (managers): a new pending refund linked to the old one. */

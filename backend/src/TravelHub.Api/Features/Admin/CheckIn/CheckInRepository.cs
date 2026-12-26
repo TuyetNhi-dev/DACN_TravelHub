@@ -23,7 +23,7 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
             JOIN booking_items i ON i.id = td.booking_item_id
             JOIN bookings b ON b.id = i.booking_id
             JOIN users u ON u.id = b.customer_id
-            JOIN booking_passengers p ON p.booking_item_id = i.id
+            JOIN booking_passengers p ON p.booking_item_id = i.id AND p.cancelled_at IS NULL
             LEFT JOIN passenger_check_ins c ON c.passenger_id = p.id
             LEFT JOIN users actor ON actor.id = c.checked_in_by
             WHERE td.tour_departure_id = @departure AND i.status = '{BookingItemStatus.Confirmed}'
@@ -113,7 +113,7 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
                 AND d.status IN ('guaranteed', 'closed', 'in_progress')
             JOIN bookings b ON b.id = i.booking_id
             WHERE td.tour_departure_id = @departure AND i.status = '{BookingItemStatus.Confirmed}'
-              AND p.id IN ({string.Join(", ", names)})
+              AND p.cancelled_at IS NULL AND p.id IN ({string.Join(", ", names)})
             ORDER BY p.id
             FOR SHARE
             """, ("@departure", departureId));

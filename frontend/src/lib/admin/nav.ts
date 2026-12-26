@@ -59,6 +59,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { href: "/admin/staff", label: "Nhân viên & phân quyền", icon: "users", allowed: c => c.manageStaff },
       { href: "/admin/audit-logs", label: "Nhật ký thao tác", icon: "history", allowed: c => c.viewAudit },
+      // Reads every branch and names staff: admins only (the API refuses others with 403).
+      { href: "/admin/ra-soat", label: "Rà soát", icon: "eye", allowed: c => c.manageStaff },
     ],
   },
 ];

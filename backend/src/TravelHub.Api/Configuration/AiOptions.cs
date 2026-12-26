@@ -35,6 +35,9 @@ public sealed partial class AiOptions
     public int GlobalChatsPerMinute { get; init; }
     public int EffectiveChatsPerMinute => ChatsPerMinute > 0 ? ChatsPerMinute : DefaultChatsPerMinute;
 
+    /// <summary>Back-office assistant turns per minute for one operator (each may cost a few model calls).</summary>
+    public int AdminChatsPerMinute { get; init; } = Features.AdminAssistant.AdminAssistantRules.DefaultChatsPerMinute;
+
     public bool IsConfigured => !string.IsNullOrWhiteSpace(GeminiApiKey) && ModelId().IsMatch(GeminiModel);
 
     [GeneratedRegex("^[a-z0-9][a-z0-9.-]{0,63}$")]

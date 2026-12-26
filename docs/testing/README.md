@@ -10,6 +10,9 @@ dotnet build
 dotnet test
 ```
 
+Đánh giá trợ lý: Hành ([assistant-eval.md](assistant-eval.md)), trợ lý vận hành theo vai trò
+([admin-assistant-eval.md](admin-assistant-eval.md), phần provider giả chạy trong `dotnet test`).
+
 Test nằm ở `backend/tests/TravelHub.Api.Tests/` (xUnit), kiểm tra logic thuần không cần database: giá đặt chỗ,
 vòng đời đơn, kiểm tra request, giỏ hàng, số điện thoại, chữ ký và quyết định VNPAY, phân quyền nhân viên,
 OTP, đặt lại mật khẩu, và đăng ký DI (`DependencyInjectionTests` bắt lỗi thiếu service khi khởi động).

@@ -3,6 +3,7 @@ using MySqlConnector;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
+using TravelHub.Api.Features.Forecast;
 
 namespace TravelHub.Api.Features.Admin.Departures;
 
@@ -26,19 +27,21 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
              WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_total,
             (SELECT COALESCE(SUM(td.adult_count + td.child_count), 0) FROM tour_booking_details td
              JOIN booking_items i ON i.id = td.booking_item_id
-             WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_guests
+             WHERE td.tour_departure_id = d.id AND i.status = 'confirmed') AS paid_guests,
+        """ + " " + ForecastSql.Columns + " " + """
         FROM tour_departures d
         JOIN tours t ON t.id = d.tour_id
         JOIN branches b ON b.id = d.operating_branch_id
         JOIN locations l ON l.id = d.departure_location_id
-        """;
+        """ + ForecastSql.LatestJoin;
 
     public async Task<(IReadOnlyList<AdminDepartureRow> Rows, int Total)> ListAsync(AdminDepartureFilter filter,
         ScopeSet scope, int offset, int limit, CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var count = new MySqlCommand { Connection = connection };
-        count.CommandText = "SELECT COUNT(*) FROM tour_departures d" + Where(filter, scope, count);
+        count.CommandText = "SELECT COUNT(*) FROM tour_departures d" + ForecastSql.LatestJoin
+            + Where(filter, scope, count);
         var total = Convert.ToInt32(await count.ExecuteScalarAsync(ct));
         await using var command = new MySqlCommand { Connection = connection };
         command.CommandText = Select + Where(filter, scope, command)
@@ -167,6 +170,7 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         SqlFilter.AddIfPresent(sql, command, "d.departure_date <= @to", "@to", filter.To);
         SqlFilter.AddIfPresent(sql, command, "d.status = @status", "@status", filter.Status);
         SqlFilter.AddIfPresent(sql, command, "d.operating_branch_id = @branchId", "@branchId", filter.BranchId);
+        if (filter.AtRisk) sql.Append(" AND ").Append(ForecastSql.AtRiskCondition);
         return sql.ToString();
     }
 
@@ -178,7 +182,8 @@ public sealed class AdminDepartureRepository(MySqlConnectionFactory connections)
         r.GetNullableDecimal("child_price"), r.GetString("status"), false, r.GetInt32("active_bookings"),
         r.GetNullableString("cancel_reason"), r.GetNullableDecimal("infant_price"), r.GetBoolean("is_non_refundable"),
         r.GetInt32("paid_bookings"), r.GetDecimal("paid_total"), r.GetNullableString("meeting_point"),
-        MeetingTimeText(r), Convert.ToInt32(r.GetDecimal("paid_guests")), r.GetInt32("sales_close_days")),
+        MeetingTimeText(r), Convert.ToInt32(r.GetDecimal("paid_guests")), r.GetInt32("sales_close_days"),
+        ForecastSql.Read(r)),
         r.GetUInt64("operating_branch_id"));
 
     /// <summary>TIME column as "HH:mm"; null when no time is set.</summary>

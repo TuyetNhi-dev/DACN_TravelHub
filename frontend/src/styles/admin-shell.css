@@ -252,3 +252,72 @@
   .adm-content { padding: 0; }
   .adm-layout .sh-table tbody tr td { background: #fff; }
 }
+/* "Đổi ngày khởi hành": one departure per row; dearer or unavailable ones stay visible but muted. */
+.adm-date-options { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.adm-date-options li { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); }
+.adm-date-options li.is-unavailable { opacity: .6; }
+.adm-date-options li .btn { justify-self: start; }
+/* "Trợ lý": a right-hand panel over the workspace; read-only answers with links to the related admin pages. */
+.adm-ai-toggle { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 36px;
+  padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel);
+  color: var(--ink); font-weight: 650; cursor: pointer; }
+.adm-ai-toggle[aria-expanded="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.adm-ai-panel { position: fixed; top: 70px; right: 0; bottom: 0; z-index: 40; display: flex; flex-direction: column;
+  width: min(420px, 100vw); border-left: 1px solid var(--line); background: var(--panel);
+  box-shadow: -8px 0 24px rgb(0 0 0 / 12%); }
+.adm-ai-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+  border-bottom: 1px solid var(--line); }
+.adm-ai-head h2 { margin: 0; font-size: 16px; }
+.adm-ai-close { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0;
+  border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: pointer; }
+.adm-ai-log { flex: 1; display: grid; align-content: start; gap: 10px; margin: 0; padding: 14px 16px;
+  overflow-y: auto; list-style: none; }
+.adm-ai-line { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--surface); font-size: 14px; }
+.adm-ai-line.is-user { justify-self: end; max-width: 85%; background: var(--blue-soft); }
+.adm-ai-line.is-user p { margin: 0; white-space: pre-wrap; }
+.adm-ai-fallback { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+.adm-ai-cards { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.adm-ai-cards a { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
+.adm-ai-cards a:hover, .adm-ai-cards a:focus-visible { border-color: var(--blue); }
+.adm-ai-card-kind { color: var(--muted); font-size: 12px; }
+.adm-ai-suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+.adm-ai-panel .sh-error { margin: 0 16px 8px; }
+@media (max-width: 520px) {
+  .adm-ai-toggle span { display: none; }
+  .adm-ai-panel { top: 64px; }
+}
+@media print { .adm-ai-panel, .adm-ai-toggle { display: none; } }
+/* "Bản tin hôm nay": rule-ranked tasks; the colour stripe repeats the priority word, never replaces it. */
+.adm-briefing { margin-bottom: 18px; }
+.adm-briefing-summary { margin: 8px 0; color: var(--ink); font-weight: 600; }
+.adm-briefing-list { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.adm-briefing-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px;
+  padding: 8px 12px; border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius-sm); }
+.adm-briefing-list li.is-high { border-left-color: var(--danger); }
+.adm-briefing-list li.is-medium { border-left-color: var(--sun-ink); }
+.adm-briefing-list li.is-low { border-left-color: var(--line-strong); }
+.adm-briefing-list a { color: var(--blue); font-weight: 650; }
+.adm-briefing-list p { grid-column: 2; margin: 0; color: var(--text-secondary); font-size: 14px; }
+.adm-briefing-priority { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+/* "Soạn nháp bằng AI": the label stays above the box so nobody mistakes the draft for a sent message. */
+.adm-ai-draft-box { display: grid; gap: 8px; margin-top: 12px; }
+.adm-ai-draft-label { color: var(--sun-ink); font-size: 13px; font-weight: 700; }
+.adm-ai-draft textarea { width: 100%; min-height: 180px; padding: 10px 12px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm); background: var(--panel); color: var(--ink); font: inherit; line-height: 1.5;
+  resize: vertical; }
+.adm-ai-draft textarea:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
+/* "Rà soát": one card per finding with its audit lines; severity is written out, the stripe only repeats it. */
+.adm-review-days { max-width: 240px; margin-bottom: 16px; }
+.adm-review-list { display: grid; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
+.adm-review-finding { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line);
+  border-left-width: 4px; border-radius: var(--radius-sm); }
+.adm-review-finding.is-high { border-left-color: var(--danger); }
+.adm-review-finding.is-medium { border-left-color: var(--sun-ink); }
+.adm-review-finding.is-low { border-left-color: var(--line-strong); }
+.adm-review-finding h3 { margin: 0; font-size: 16px; }
+.adm-review-finding p { margin: 0; }
+.adm-review-finding a { color: var(--blue); font-weight: 650; }
+.adm-review-evidence { font-size: 13px; }

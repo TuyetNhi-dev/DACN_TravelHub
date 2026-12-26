@@ -128,6 +128,22 @@ public sealed class AdminEndpointAuthorizationTests
                 .CheckInAsync(a, "1", new CheckInRequest(["1"]), Ct)),
             ["DELETE /api/admin/departures/{id}/check-ins/{passengerId}"] = (Need.Manager,
                 (s, a) => Get<CheckInService>(s).UndoAsync(a, "1", "1", Ct)),
+            ["POST /api/admin/assistant/chat"] = (Need.Operator, (s, a) =>
+                Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).ChatAsync(a,
+                    new TravelHub.Api.Features.AdminAssistant.AdminAssistantRequest("Hôm nay có gì?", []), Ct)),
+            ["GET /api/admin/assistant/briefing"] = (Need.Operator, (s, a) =>
+                Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).BriefingAsync(a, Ct)),
+            ["GET /api/admin/departures/{id}/forecast"] = (Need.Operator, (s, a) =>
+                Get<TravelHub.Api.Features.Forecast.ForecastService>(s).DetailAsync(a, "1", Ct)),
+            ["POST /api/admin/forecasts/recompute"] = (Need.Admin, (s, a) =>
+                Get<TravelHub.Api.Features.Forecast.ForecastService>(s).RecomputeAsync(a, Ct)),
+            ["GET /api/admin/assistant/review"] = (Need.Admin, (s, a) =>
+                Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).ReviewAsync(a, null, Ct)),
+            ["POST /api/admin/assistant/drafts/service-requests/{id}"] = (Need.Operator, (s, a) =>
+                Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).DraftServiceRequestAsync(a, "1",
+                    Ct)),
+            ["POST /api/admin/assistant/drafts/bookings/{id}"] = (Need.Operator, (s, a) =>
+                Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).DraftBookingAsync(a, "1", Ct)),
             ["GET /api/admin/bookings"] = (Need.Operator, (s, a) => Get<AdminBookingService>(s).ListAsync(a,
                 new AdminBookingQuery(null, null, null), Ct)),
             ["GET /api/admin/bookings/{id}"] = (Need.Operator,
@@ -144,6 +160,15 @@ public sealed class AdminEndpointAuthorizationTests
                 (s, a) => Get<BookingActivityService>(s).GetAsync(a, "1", Ct)),
             ["POST /api/admin/bookings/{id}/notes"] = (Need.Operator, (s, a) => Get<BookingActivityService>(s)
                 .AddNoteAsync(a, "1", new BookingNoteRequest("Khách hẹn gọi lại"), Ct)),
+            ["GET /api/admin/bookings/{id}/partial-cancel/quote"] = (Need.Manager,
+                (s, a) => Get<PartialCancellationService>(s).QuoteAsync(a, "1", "1", Ct)),
+            ["POST /api/admin/bookings/{id}/partial-cancel"] = (Need.Manager, (s, a) =>
+                Get<PartialCancellationService>(s).CancelAsync(a, "1",
+                    new PartialCancelRequest(["1"], 0, 0, "Khách bận việc"), Ct)),
+            ["GET /api/admin/bookings/{id}/date-change/options"] = (Need.Manager,
+                (s, a) => Get<DateChangeService>(s).OptionsAsync(a, "1", Ct)),
+            ["POST /api/admin/bookings/{id}/date-change"] = (Need.Manager, (s, a) => Get<DateChangeService>(s)
+                .ChangeAsync(a, "1", new DateChangeRequest("2", 0, 0, null), Ct)),
             ["POST /api/admin/bookings/{id}/refunds/{refundId}/retry"] = (Need.Manager,
                 (s, a) => Get<BookingActivityService>(s).RetryRefundAsync(a, "1", "1", Ct)),
             ["POST /api/admin/bookings/{id}/refunds/{refundId}/resolve"] = (Need.Manager,

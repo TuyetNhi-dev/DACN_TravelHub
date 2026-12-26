@@ -14,6 +14,9 @@ using TravelHub.Api.Features.Admin.CheckIn;
 using TravelHub.Api.Features.Admin.Context;
 using TravelHub.Api.Features.Admin.Customers;
 using TravelHub.Api.Features.Admin.Dashboard;
+using TravelHub.Api.Features.AdminAssistant;
+using TravelHub.Api.Features.AdminAssistant.Tools;
+using TravelHub.Api.Features.Forecast;
 using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
@@ -69,8 +72,24 @@ public static class ServiceRegistration
         services.Configure<BookingOptions>(config.GetSection(BookingOptions.SectionName));
         // A missing Ticket:SigningKey is allowed at startup; ticket and scan endpoints then answer 503.
         services.Configure<TicketOptions>(config.GetSection(TicketOptions.SectionName));
+        services.Configure<ForecastOptions>(config.GetSection(ForecastOptions.Section));
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
+        // Demand forecast (docs/forecast-theory.md): SSA via ML.NET where MKL loads, managed SSA otherwise.
+        services.AddScoped<ForecastRepository>().AddSingleton<ISeasonalForecaster, SsaSeasonalForecaster>()
+            .AddTransient<DemandForecaster>().AddScoped<ForecastService>();
+        services.AddHostedService<ForecastJob>();
+        services.AddScoped<AdminToolRegistry>().AddScoped<AdminModelRunner>().AddScoped<AdminAssistantService>()
+            .AddScoped<AdminBriefingService>().AddScoped<AdminDraftService>().AddScoped<AdminAssistantGateway>()
+            .AddScoped<AdminAssistantRepository>().AddScoped<BookingLookupTool>().AddScoped<TourOptionsTool>()
+            .AddScoped<AuditReviewRepository>().AddScoped<AuditReviewFinder>().AddScoped<AuditReviewSummariser>().AddScoped<AuditReviewService>();
+        // Each tool is read-only and declares its minimum role; the registry filters them per request.
+        services.AddScoped<IAdminTool>(sp => sp.GetRequiredService<BookingLookupTool>())
+            .AddScoped<IAdminTool>(sp => sp.GetRequiredService<TourOptionsTool>())
+            .AddScoped<IAdminTool, PartnerOrdersOverdueTool>()
+            .AddScoped<IAdminTool, DeparturesNeedingAttentionTool>().AddScoped<IAdminTool, PendingRefundsTool>()
+            .AddScoped<IAdminTool, SalesSummaryTool>().AddScoped<IAdminTool, AuditAnomaliesTool>()
+            .AddScoped<IAdminTool, DepartureForecastsTool>();
         // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment
         // (when Booking:SimulatedPaymentEnabled) keeps working and each real gateway reports its own configuration error when called.
         services.Configure<VnPayOptions>(config.GetSection(VnPayOptions.SectionName));
@@ -119,6 +138,7 @@ public static class ServiceRegistration
         services.AddScoped<AdminHotelRepository>().AddScoped<AdminHotelWriter>().AddScoped<AdminHotelService>();
         services.AddScoped<AdminCustomerRepository>().AddScoped<AdminCustomerService>();
         services.AddScoped<InvoiceService>().AddScoped<ReminderPreviewService>();
+        services.AddScoped<PartialCancellationService>().AddScoped<DateChangeService>();
         services.AddScoped<PaidCancellationService>().AddScoped<RefundQueueRepository>()
             .AddScoped<RefundQueueService>();
         services.AddScoped<AdminPromotionRepository>().AddScoped<AdminPromotionService>();
@@ -168,5 +188,7 @@ public static class ServiceRegistration
         app.MapServiceRequestEndpoints();
         app.MapCartEndpoints();
         app.MapAssistantEndpoints();
+        app.MapAdminAssistantEndpoints();
+        app.MapForecastEndpoints();
     }
 }
