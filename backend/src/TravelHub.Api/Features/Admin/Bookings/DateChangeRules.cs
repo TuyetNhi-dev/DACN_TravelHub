@@ -1,5 +1,6 @@
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Configuration;
+using TravelHub.Api.Features.Bookings;
 
 namespace TravelHub.Api.Features.Admin.Bookings;
 
@@ -10,7 +11,9 @@ public sealed record DateChangeParty(int Adults, int Children, int Infants, deci
 public sealed record DateChangeFares(decimal Adult, decimal? Child, decimal? Infant);
 
 /// <param name="Refusal">Why this departure cannot be chosen (shown greyed out); null when it can.</param>
-public sealed record DateChangeOption(bool Allowed, string? Refusal, decimal NewPrice, decimal Fee, decimal Refund);
+/// <param name="Balance">Still owed after the change (deposit orders only; a paid-in-full order never owes more).</param>
+public sealed record DateChangeOption(bool Allowed, string? Refusal, decimal NewPrice, decimal Fee, decimal Refund,
+    decimal Balance = 0);
 
 /// <summary>
 /// Pure rules of "Đổi ngày khởi hành" (plan-biz-6, 6c, decided options): same tour, a departure costing the same or
@@ -39,6 +42,25 @@ public static class DateChangeRules
             ? Math.Round(gross * party.Discount / party.Subtotal, 0, MidpointRounding.AwayFromZero)
             : 0;
         return gross - share;
+    }
+
+    /// <summary>
+    /// A paid-in-full order (nothing owed) keeps the rule of 6c exactly: fee on what was paid, the refund left over,
+    /// never a charge. A deposit order follows the shared formula: fee on the order value, the customer owes the new
+    /// price plus the fee; more paid is refunded, less is owed.
+    /// </summary>
+    public static DateChangeOption Evaluate(DateChangeParty party, DateChangeFares fares, decimal paidLeft,
+        int feePercent, decimal orderTotal, decimal balanceDue)
+    {
+        if (balanceDue <= 0) return Evaluate(party, fares, paidLeft, feePercent);
+        if (party.Infants > 0 && fares.Infant is null)
+            return new DateChangeOption(false, "Lịch này không nhận em bé.", 0, 0, 0);
+        var price = NewPrice(party, fares);
+        if (price > orderTotal) return new DateChangeOption(false, MoreExpensive, price, 0, 0);
+        var fee = Math.Round(orderTotal * feePercent / FullPercent, 0, MidpointRounding.AwayFromZero);
+        var settled = CancellationPolicy.Settle(fee, price,
+            CancellationPolicy.PaidTowardOrder(orderTotal, balanceDue));
+        return new DateChangeOption(true, null, price, fee, settled.Refund, settled.Balance);
     }
 
     /// <param name="paidLeft">What the order paid less refunds already owed (a partial cancellation, say).</param>

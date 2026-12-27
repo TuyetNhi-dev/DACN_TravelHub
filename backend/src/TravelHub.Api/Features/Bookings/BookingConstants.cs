@@ -123,3 +123,20 @@ public static class BookingLimits
     public const int MaxIdempotencyKeyLength = 160;
     public const int ExpiredHoldBatchSize = 100;
 }
+
+/// <summary>bookings.payment_plan (migration 032).</summary>
+public static class PaymentPlan
+{
+    public const string Full = "full";
+    public const string Deposit = "deposit";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { Full, Deposit };
+}
+
+/// <summary>payments.purpose (migration 032): what one payment was for.</summary>
+public static class PaymentPurpose
+{
+    public const string Full = "full";
+    public const string Deposit = "deposit";
+    public const string Balance = "balance";
+}
