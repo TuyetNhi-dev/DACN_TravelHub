@@ -53,6 +53,12 @@ Khóa không bí mật, có giá trị mặc định (chỉ đặt khi cần đ�
 | `Booking:ReminderDaysBefore` | `2` | Gửi email nhắc cho đơn tour đã xác nhận khởi hành từ ngày mai tới hôm nay + số ngày này (giờ VN) |
 | `Booking:ReminderSweepMinutes` | `60` | Chu kỳ tác vụ nền gửi email nhắc trước khởi hành |
 | `Booking:DateChangeTiers` | 15 ngày → 0%, 7 ngày → 10% | Phí đổi ngày khởi hành theo số ngày còn lại trước lịch hiện tại (danh sách `MinDaysBefore`, `FeePercent`, đặt cả bảng); dưới bậc thấp nhất không cho đổi |
+| `Booking:Deposit:Enabled` | `true` | Cho phép đặt cọc đơn tour |
+| `Booking:Deposit:MinDaysBeforeDeparture` | `15` | Số ngày tối thiểu từ lúc đặt tới ngày khởi hành để được đặt cọc |
+| `Booking:Deposit:Percent` | `50` | Phần trăm tiền cọc trên tổng sau khuyến mãi (làm tròn lên 1.000 đ) |
+| `Booking:Deposit:BalanceDueDaysBefore` | `7` | Hạn trả phần còn lại: hết ngày khởi hành − N (giờ Việt Nam); quá hạn tác vụ nền tự hủy theo chính sách hủy |
+| `Booking:Deposit:ReminderDaysBefore` | `2` | Gửi một email nhắc trả phần còn lại trước hạn N ngày |
+| `Booking:Deposit:ReminderEnabled` | `true` | Bật email nhắc trả phần còn lại (riêng với `Booking:ReminderEnabled` của nhắc khởi hành) |
 | `Booking:PartnerPaymentHours` | `24` | Số giờ khách có để thanh toán đơn khách sạn/vé thường sau khi nhân viên xác nhận với đối tác; quá hạn thì tác vụ nền hủy đơn |
 | `Cors:AllowedOrigins` | `http://localhost:3000` | Origin được phép gọi API trực tiếp |
 | `Ai:ChatsPerMinute` | `6` | Số lượt chat với trợ lý Hành mỗi phút cho một tài khoản (khách chưa đăng nhập: một IP) |
