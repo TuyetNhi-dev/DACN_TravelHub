@@ -415,12 +415,20 @@
       "title": "Chính sách hủy & hoàn tiền: 4. Phí hủy tour đã thanh toán",
       "section": "Chính sách hủy & hoàn tiền",
       "url": "/huy-va-hoan-tien#phi-huy",
-      "text": "Phí tính trên tổng tiền đơn, theo số ngày từ hôm nay (giờ Việt Nam) đến ngày khởi hành; số tiền được làm tròn đến đồng. Bảng phí dưới đây lấy trực tiếp từ hệ thống, đúng mức được áp dụng khi bạn hủy."
+      "text": "Phí tính trên giá trị tour (tổng tiền đơn sau khuyến mãi; hủy bớt khách thì trên phần bị hủy), theo số ngày từ hôm nay (giờ Việt Nam) đến ngày khởi hành; số tiền được làm tròn đến đồng. Bạn được hoàn phần đã trả vượt quá phí; nếu đã trả ít hơn phí (đơn đặt cọc) thì không phải trả thêm khi hủy cả đơn. Bảng phí dưới đây lấy trực tiếp từ hệ thống, đúng mức được áp dụng khi bạn hủy."
+    },
+    {
+      "id": "policy:huy-va-hoan-tien#dat-coc",
+      "kind": "policy",
+      "title": "Chính sách hủy & hoàn tiền: 5. Đặt cọc",
+      "section": "Chính sách hủy & hoàn tiền",
+      "url": "/huy-va-hoan-tien#dat-coc",
+      "text": "Tour khởi hành từ 15 ngày trở lên tính từ ngày đặt có thể chọn đặt cọc 50% tổng tiền (làm tròn lên đến 1.000 đ) thay vì trả hết. Còn dưới 15 ngày, hoặc lịch \"Giá ưu đãi\" không hoàn tiền: cần trả hết.\nSau khi cọc, đơn được xác nhận và giữ chỗ chắc chắn. Phần còn lại thanh toán đến hết ngày khởi hành − 7 ngày (giờ Việt Nam) bằng nút \"Thanh toán phần còn lại\" trên trang đơn; SàiHành gửi email nhắc trước hạn 2 ngày.\nVé điện tử (mã QR) có sau khi thanh toán đủ; đơn còn nợ chưa check-in được.\nQuá hạn chưa thanh toán, đơn tự hủy theo chính sách hủy ở mục 4: phí tính trên giá trị tour, hoàn phần đã trả vượt quá phí (nếu có)."
     },
     {
       "id": "policy:huy-va-hoan-tien#hoan-tien",
       "kind": "policy",
-      "title": "Chính sách hủy & hoàn tiền: 5. Hoàn tiền",
+      "title": "Chính sách hủy & hoàn tiền: 6. Hoàn tiền",
       "section": "Chính sách hủy & hoàn tiền",
       "url": "/huy-va-hoan-tien#hoan-tien",
       "text": "Thanh toán hiện là mô phỏng, không trừ tiền thật, nên không phát sinh hoàn tiền thật.\nThanh toán qua VNPAY (môi trường thử nghiệm): khoản hoàn sau khi hủy được ghi nhận ngay và nhân viên hoàn thủ công qua VNPAY.\nKhi dùng cổng VNPAY (môi trường thử nghiệm): nếu VNPAY báo đã trừ tiền nhưng thời gian giữ chỗ đã hết và đơn đã tự hủy, giao dịch được ghi nhận là cần hoàn tiền và nhân viên xử lý hoàn tiền thủ công qua VNPAY. Việc hoàn tiền này đang áp dụng thử nghiệm."
@@ -428,7 +436,7 @@
     {
       "id": "policy:huy-va-hoan-tien#lien-he",
       "kind": "policy",
-      "title": "Chính sách hủy & hoàn tiền: 6. Liên hệ",
+      "title": "Chính sách hủy & hoàn tiền: 7. Liên hệ",
       "section": "Chính sách hủy & hoàn tiền",
       "url": "/huy-va-hoan-tien#lien-he",
       "text": "Email: hotro@saihanh.example · Tổng đài: 0123 456 789 (08:00 – 22:00 hằng ngày). Đây là thông tin liên hệ mô phỏng của đồ án; trong bản demo, nhóm thực hiện tiếp nhận yêu cầu trực tiếp."

@@ -27,6 +27,9 @@ public sealed class TourHoldExpiryJob(IServiceScopeFactory scopes, IOptions<Book
             var payments = scope.ServiceProvider.GetRequiredService<BookingPaymentService>();
             var cancelled = await payments.ExpireHoldsAsync(ct);
             if (cancelled > 0) logger.LogInformation("Cancelled {Count} expired tour holds", cancelled);
+            // Same sweep: the one "Nhắc thanh toán phần còn lại" per deposit order (Booking:Deposit:ReminderEnabled).
+            var reminded = await payments.SendBalanceRemindersAsync(ct);
+            if (reminded > 0) logger.LogInformation("Sent {Count} balance reminders", reminded);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

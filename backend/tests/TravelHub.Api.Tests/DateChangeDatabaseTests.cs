@@ -175,6 +175,40 @@ public sealed class DateChangeDatabaseTests
         }
     }
 
+    [DatabaseFact]
+    public async Task A_cheaper_date_refunds_the_difference_then_a_cancellation_refunds_by_the_new_value()
+    {
+        var scope = await ScopeAsync();
+        try
+        {
+            // 10tr paid in full (2 adults × 5tr), moved to an 8tr date (2 × 4tr) 20+ days ahead: fee 0%, 2tr back.
+            var (a, b) = (await DepartureAsync(scope, 20, daysAhead: 20), await DepartureAsync(scope, 20, daysAhead: 25));
+            await ExecuteAsync(scope, $"UPDATE tour_departures SET adult_price = 5000000 WHERE id = {a}");
+            await ExecuteAsync(scope, $"UPDATE tour_departures SET adult_price = 4000000 WHERE id = {b}");
+            var x = await PaidOrderAsync(scope, a, adults: 2);
+            await Service(scope.Connections).ChangeAsync(scope.Admin, x, new DateChangeRequest(Id(b), 2_000_000m,
+                2_000_000m, null), CancellationToken.None);
+            Assert.Equal(2_000_000UL, await ScalarAsync(scope, "SELECT COALESCE(SUM(r.amount), 0) FROM refunds r"
+                + $" JOIN payments p ON p.id = r.payment_id WHERE p.booking_id = {x}"));
+
+            // Then the customer cancels 20+ days before the new date: fee 10% × 8tr = 800k, 7,2tr back.
+            var (_, bookings, _) = Services(scope.Connections);
+            var quote = (await bookings.GetForCustomerAsync(scope.CustomerId, x, CancellationToken.None))
+                .CancellationQuote!;
+            Assert.Equal((800_000m, 7_200_000m), (quote.Fee, quote.RefundAmount));
+            await bookings.CancelForCustomerAsync(scope.CustomerId, x, new CancelBookingRequest(quote.RefundAmount),
+                CancellationToken.None);
+
+            var refunded = await ScalarAsync(scope, "SELECT COALESCE(SUM(r.amount), 0) FROM refunds r"
+                + $" JOIN payments p ON p.id = r.payment_id WHERE p.booking_id = {x}");
+            Assert.Equal(9_200_000UL, refunded); // ≤ 10tr collected: 800k kept, the fee on the value left
+        }
+        finally
+        {
+            await CleanupAsync(scope);
+        }
+    }
+
     /// <summary>200 on success, the API status on a refusal; any other failure (a deadlock error) propagates.</summary>
     private static async Task<int> Outcome(Func<Task> action)
     {
@@ -388,7 +422,9 @@ public sealed class DateChangeDatabaseTests
                 + $" i.id = c.booking_item_id WHERE i.booking_id = {booking}");
             var departure = await ScalarAsync(scope, "SELECT td.tour_departure_id FROM tour_booking_details td JOIN"
                 + $" booking_items i ON i.id = td.booking_item_id WHERE i.booking_id = {booking}");
-            var seats = await ScalarAsync(scope, "SELECT td.adult_count + td.child_count FROM tour_booking_details td"
+            // A cancelled order already gave its seats back: only a live one still holds them.
+            var seats = await ScalarAsync(scope, "SELECT IF(i.status IN ('pending', 'confirmed'), td.adult_count"
+                + " + td.child_count, 0) FROM tour_booking_details td"
                 + $" JOIN booking_items i ON i.id = td.booking_item_id WHERE i.booking_id = {booking}");
             await DeleteBookingAsync(scope.Connections, booking, Id(departure), (int)seats);
         }

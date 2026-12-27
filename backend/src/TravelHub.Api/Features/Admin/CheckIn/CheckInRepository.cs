@@ -68,6 +68,9 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
             var targets = await LockTargetsAsync(tx, departureId, passengerIds, ct);
             if (targets.Count != passengerIds.Count)
                 throw ApiException.NotFound("Không tìm thấy hành khách trong các đơn đã thanh toán của lịch này.");
+            if (targets.FirstOrDefault(t => t.BalanceDue > 0) is { } owing)
+                throw ApiException.Conflict($"Đơn {owing.BookingCode} còn nợ phần còn lại: khách thanh toán đủ mới "
+                    + "check-in được.");
             foreach (var target in targets) await InsertCheckInAsync(tx, target, actorId, ct);
             foreach (var order in targets.GroupBy(t => t.BookingId))
                 await AuditLogWriter.WriteAsync(tx.Connection, tx.Inner, audit(order.First(), order.Count()), ct);
@@ -97,7 +100,8 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
         }, ct);
 
     /// <summary>
-    /// The requested passengers that sit on a paid order of the departure. FOR SHARE keeps the order from being
+    /// The requested passengers that sit on a paid order of the departure, with what their order still owes (a
+    /// deposit order owing is refused by the caller). FOR SHARE keeps the order from being
     /// cancelled between this check and the commit.
     /// </summary>
     private static async Task<IReadOnlyList<CheckInTargetRow>> LockTargetsAsync(Transaction tx, ulong departureId,
@@ -105,7 +109,7 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
     {
         var names = passengerIds.Select((_, i) => "@passenger" + i).ToList();
         await using var command = tx.Command($"""
-            SELECT p.id AS passenger_id, p.booking_item_id, b.id AS booking_id, b.booking_code
+            SELECT p.id AS passenger_id, p.booking_item_id, b.id AS booking_id, b.booking_code, b.balance_due
             FROM booking_passengers p
             JOIN booking_items i ON i.id = p.booking_item_id
             JOIN tour_booking_details td ON td.booking_item_id = i.id
@@ -139,5 +143,6 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
     }
 
     private static CheckInTargetRow ReadTarget(MySqlDataReader r) => new(r.GetUInt64("passenger_id"),
-        r.GetUInt64("booking_item_id"), r.GetId("booking_id"), r.GetString("booking_code"));
+        r.GetUInt64("booking_item_id"), r.GetId("booking_id"), r.GetString("booking_code"),
+        r.GetDecimal("balance_due"));
 }

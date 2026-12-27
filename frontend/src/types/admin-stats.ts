@@ -60,6 +60,8 @@ export interface AdminStats {
   lowFillDepartures: LowFillDeparture[];
   refundQueue: { count: number; amount: number };
   underMinimum: UnderMinimumDeparture[];
+  /** "Còn phải thu": confirmed deposit orders still owing now, in the scope (not limited to the period). */
+  outstanding: { orders: number; amount: number };
 }
 
 /** "" = every service; dates "yyyy-mm-dd", both included. */

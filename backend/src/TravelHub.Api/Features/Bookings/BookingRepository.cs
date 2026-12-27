@@ -11,13 +11,25 @@ public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtota
     ulong CustomerId, ulong? SellingBranchId, string? ConfirmationCode, DateTime? PaidAt,
     BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null,
     BookingInvoiceDto? Invoice = null, string? TourId = null, TourProgramDto? Program = null,
-    IReadOnlyList<BookingChangeDto>? Changes = null);
+    IReadOnlyList<BookingChangeDto>? Changes = null, IReadOnlyList<PaymentRecordDto>? Payments = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
+/// <param name="Balance">Deposit orders by deadline (BalanceFilter): due within 3 days, or overdue; null = all.
+/// </param>
 public sealed record StaffBookingFilter(string? ItemStatus, string? ServiceType, ScopeSet Scope,
     DateTime? FromUtc = null, DateTime? ToUtc = null, ulong? BranchId = null, string? Query = null,
-    ulong? CustomerId = null, bool InvoicePending = false);
+    ulong? CustomerId = null, bool InvoicePending = false, string? Balance = null, DateTime? NowUtc = null);
+
+/// <summary>The "Đã thu / Còn nợ" filters of the admin order list.</summary>
+public static class BalanceFilter
+{
+    public const string DueSoon = "due_soon";
+    public const string Overdue = "overdue";
+    public const int DueSoonDays = 3;
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { DueSoon, Overdue };
+}
 
 public sealed class BookingRepository(MySqlConnectionFactory connections)
 {
@@ -28,6 +40,10 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         SELECT b.id, b.booking_code, b.status, b.subtotal, b.discount_total, b.total, b.created_at,
             b.customer_id, b.selling_branch_id, b.hold_expires_at, b.payment_due_at,
             (SELECT MAX(p.paid_at) FROM payments p WHERE p.booking_id = b.id AND p.status = 'succeeded') AS paid_at,
+            b.payment_plan, b.deposit_amount, b.balance_due, b.balance_due_at, b.order_value,
+            (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.booking_id = b.id AND p.status = 'succeeded')
+            - (SELECT COALESCE(SUM(r.amount), 0) FROM refunds r JOIN payments p ON p.id = r.payment_id
+               WHERE p.booking_id = b.id AND p.status = 'succeeded' AND r.status <> 'failed') AS amount_paid,
             i.id AS item_id, i.service_type, i.status AS item_status, i.supplier_confirmation_code, i.price_snapshot,
             u.full_name, u.email, u.phone, b.contact_name, b.contact_phone, b.contact_email,
             b.invoice_company_name, b.invoice_tax_code, b.invoice_address, b.invoice_email, b.invoice_number,
@@ -92,6 +108,15 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         if (filter.InvoicePending)
             sql.Append(" AND b.invoice_tax_code IS NOT NULL AND b.invoice_issued_at IS NULL")
                 .Append($" AND i.status IN ('{BookingItemStatus.Confirmed}', '{BookingItemStatus.Completed}')");
+        if (filter.Balance is not null && filter.NowUtc is { } now)
+        {
+            // Overdue lasts until the hold-expiry sweep (seconds) cancels the order: it mostly shows a stuck job.
+            sql.Append(filter.Balance == BalanceFilter.Overdue
+                ? " AND b.balance_due > 0 AND b.balance_due_at <= @balanceNow"
+                : " AND b.balance_due > 0 AND b.balance_due_at > @balanceNow"
+                  + $" AND b.balance_due_at <= @balanceNow + INTERVAL {BalanceFilter.DueSoonDays} DAY");
+            command.Parameters.AddWithValue("@balanceNow", now);
+        }
         if (filter.Query is not null)
         {
             sql.Append(" AND (b.booking_code = @code OR u.full_name LIKE @like OR u.email LIKE @like"
@@ -117,7 +142,21 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             Passengers = await ListPassengersAsync(connection, bookingId, ct),
             Program = await ProgramAsync(connection, row, ct),
             Changes = await ListChangesAsync(connection, bookingId, ct),
+            Payments = await ListPaymentsAsync(connection, bookingId, ct),
         };
+    }
+
+    private static async Task<IReadOnlyList<PaymentRecordDto>> ListPaymentsAsync(MySqlConnection connection,
+        ulong bookingId, CancellationToken ct)
+    {
+        await using var command = new MySqlCommand("""
+            SELECT id, provider, purpose, amount, status, paid_at, created_at FROM payments
+            WHERE booking_id = @id ORDER BY created_at, id
+            """, connection);
+        command.Parameters.AddWithValue("@id", bookingId);
+        return await command.ReadAllAsync(r => new PaymentRecordDto(r.GetId("id"), r.GetString("provider"),
+            r.GetString("purpose"), r.GetDecimal("amount"), r.GetString("status"), r.GetNullableUtcDateTime("paid_at"),
+            r.GetUtcDateTime("created_at")), ct);
     }
 
     /// <summary>
@@ -176,6 +215,33 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         return await command.ReadAllAsync(reader => reader.GetUInt64("id"), ct);
     }
 
+    /// <summary>Confirmed deposit orders still owing after their balance deadline, oldest deadline first.</summary>
+    public Task<IReadOnlyList<ulong>> ListOverdueBalancesAsync(DateTime nowUtc, CancellationToken ct) =>
+        ListBalanceAsync("b.balance_due_at <= @now", nowUtc, 0, ct);
+
+    /// <summary>Deposit orders owing, not reminded yet, whose deadline is within the reminder window (the due day and
+    /// the <paramref name="reminderDays"/> days before it), deadline not passed.</summary>
+    public Task<IReadOnlyList<ulong>> ListBalanceRemindersDueAsync(DateTime nowUtc, int reminderDays,
+        CancellationToken ct) =>
+        ListBalanceAsync("b.balance_reminder_sent_at IS NULL AND b.balance_due_at > @now"
+            + " AND b.balance_due_at <= @now + INTERVAL (@days + 1) DAY", nowUtc, reminderDays, ct);
+
+    private async Task<IReadOnlyList<ulong>> ListBalanceAsync(string condition, DateTime nowUtc, int days,
+        CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand($"""
+            SELECT b.id FROM bookings b JOIN booking_items i ON i.booking_id = b.id
+            WHERE b.balance_due > 0 AND i.status = @confirmed AND {condition}
+            ORDER BY b.balance_due_at, b.id LIMIT @limit
+            """, connection);
+        command.Parameters.AddWithValue("@now", nowUtc);
+        command.Parameters.AddWithValue("@days", days);
+        command.Parameters.AddWithValue("@confirmed", BookingItemStatus.Confirmed);
+        command.Parameters.AddWithValue("@limit", BookingLimits.ExpiredHoldBatchSize);
+        return await command.ReadAllAsync(reader => reader.GetUInt64("id"), ct);
+    }
+
     private static async Task<IReadOnlyList<PassengerDto>> ListPassengersAsync(MySqlConnection connection,
         ulong bookingId, CancellationToken ct)
     {
@@ -215,7 +281,10 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             snapshot?.Title ?? reader.GetString("booking_code"), snapshot?.Subtitle, snapshot?.StartDate,
             reader.GetDecimal("total"), reader.GetUtcDateTime("created_at"),
             reader.GetNullableUtcDateTime("hold_expires_at"), customer, reader.GetNullableString("departure_status"),
-            reader.GetNullableUtcDateTime("payment_due_at"));
+            reader.GetNullableUtcDateTime("payment_due_at"), new BookingPaymentDto(reader.GetString("payment_plan"),
+                reader.GetNullableDecimal("deposit_amount"), reader.GetDecimal("amount_paid"),
+                reader.GetDecimal("balance_due"), reader.GetNullableUtcDateTime("balance_due_at"),
+                reader.GetNullableDecimal("order_value")));
     }
 
     /// <summary>

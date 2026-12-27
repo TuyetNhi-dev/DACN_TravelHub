@@ -36,6 +36,20 @@ public sealed class BookingSnapshotTests
         Assert.Contains("không được hoàn tiền", terms);
     }
 
+    [Fact]
+    public void Tour_terms_explain_the_deposit_and_the_fee_on_the_tour_value()
+    {
+        var deposit = new TravelHub.Api.Configuration.DepositOptions();
+        var terms = BookingSnapshots.Tour(Tour, Quote, TimeSpan.FromMinutes(10), null, deposit).Terms!;
+        Assert.Contains("Đặt cọc 50%", terms);
+        Assert.Contains("khởi hành − 7 ngày", terms);
+        Assert.Contains("tự hủy theo chính sách hủy", terms);
+        Assert.Contains("Phí hủy tính trên giá trị tour", terms);
+        // A promotional date takes no deposit, so its terms do not offer one.
+        Assert.DoesNotContain("Đặt cọc", BookingSnapshots.Tour(Tour with { NonRefundable = true }, Quote,
+            TimeSpan.FromMinutes(10), null, deposit).Terms);
+    }
+
     private static readonly TourProgram Program = new(
         [new ItineraryDayDto(1, "Hà Nội – Hạ Long", "Lên du thuyền"),
             new ItineraryDayDto(2, "Hang Sửng Sốt", null)],

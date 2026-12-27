@@ -58,7 +58,8 @@ public sealed class AdminStatsService(AdminAccessService accessService, AdminSta
                 ? await repository.LowFillDeparturesAsync(scope, today, today.AddDays(AdminStatsRules.UpcomingDays),
                     AdminStatsRules.LowFillPercent, AdminStatsRules.MaxLowFillRows, ct)
                 : [],
-            new RefundQueueTotalsDto(refundCount, refundAmount), await underMinimum.ListAsync(scope, today, ct));
+            new RefundQueueTotalsDto(refundCount, refundAmount), await underMinimum.ListAsync(scope, today, ct),
+            await repository.OutstandingAsync(scope, serviceType, ct));
     }
 
     /// <summary>The figure cards of the stats page for a scope the caller already narrowed (the assistant tool).

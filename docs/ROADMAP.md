@@ -248,6 +248,17 @@ Từ nhánh `feat/ai-5-eval-fixes`. Lý thuyết ở [forecast-theory.md](foreca
 | 2 | `feat/fc-2-evaluation` | Backtest rolling-origin (mốc 30/14/7 ngày), MAE/RMSE/MAPE, độ phủ 10–90%, precision/recall thiếu khách; pickup thắng ở mốc 30 và 14 ngày, mùa vụ hòa ở mốc 7 ngày; lệnh chạy lại có cờ `SAIHANH_FORECAST_EVAL=1` | ✅ |
 | 3 | `feat/fc-3-ui` → `dev` | Tác vụ nền mỗi đêm (2:00 giờ VN, chạy bù khi khởi động) và "Tính lại" cho ADMIN (audit); API chi tiết + bộ lọc `atRisk`; cột "Dự báo" và lọc "Nguy cơ thiếu khách" ở `/admin/departures`; biểu đồ đường cong đặt chỗ `/admin/departures/[id]/du-bao`; thẻ Dashboard 14 ngày; tool AI `departure_forecasts` (quản lý, trong bản tin) + 2 câu eval | ✅ |
 
+## Đặt cọc 50% cho tour (27/12/2026)
+
+Trên nhánh `dev`. Báo cáo ở [report-deposit.md](report-deposit.md).
+
+| Việc | Nội dung | Trạng thái |
+|---|---|---|
+| Migration 032 | `bookings.payment_plan`, `deposit_amount`, `balance_due`, `balance_due_at`, `balance_reminder_sent_at`, `order_value`; `payments.purpose`; `audit_logs.actor_user_id` cho phép NULL (thao tác của hệ thống) | ✅ (`saihanh_public`; `saihanh_db` chờ chạy tay) |
+| Nghiệp vụ | Cọc 50% khi còn ≥ 15 ngày (không cho lịch giá ưu đãi); xác nhận và giữ chỗ chắc chắn; phần còn lại trả bằng giao dịch VNPAY mới (hoặc mô phỏng) đến hết ngày khởi hành − 7; không vé QR, không check-in khi còn nợ; nhắc một lần trước hạn 2 ngày; quá hạn tác vụ nền tự hủy theo chính sách hủy, trả chỗ, hoàn phần vượt phí, ghi audit hệ thống | ✅ |
+| Công thức chung | Phí = % × giá trị phần bị hủy; khách phải trả = tổng mới + phí; thừa thì hoàn, thiếu thì còn nợ; hủy cả đơn không đòi thêm. Đơn trả hết giữ nguyên kết quả cũ (test cũ không đổi) | ✅ |
+| Giao diện | Chọn "Trả hết / Đặt cọc 50%" ở bước Xác nhận; trang đơn: Đã trả / Còn lại / Hạn trả + "Thanh toán phần còn lại"; admin: cột "Đã thu / Còn nợ", lọc "Sắp đến hạn trả", "Quá hạn", lịch sử thanh toán; Thống kê: "Còn phải thu"; điều khoản và chính sách hủy | ✅ (chưa xem trên trình duyệt) |
+
 ---
 
 ## Tuần 11 — 21–27/12/2026

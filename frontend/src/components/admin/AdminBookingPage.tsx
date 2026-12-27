@@ -17,6 +17,7 @@ import { PaidCancelPanel } from "./PaidCancelPanel";
 import { PartialCancelPanel } from "./PartialCancelPanel";
 import { ReminderPreviewPanel } from "./ReminderPreviewPanel";
 import { AiDraftPanel } from "./assistant/AiDraftPanel";
+import { PaymentHistory } from "./PaymentHistory";
 import { useAdmin } from "./shell/AdminProvider";
 
 export function AdminBookingPage({ bookingId }: { bookingId: string }) {
@@ -44,6 +45,7 @@ function AdminBookingDetail({ bookingId }: { bookingId: string }) {
       <BookingDetailView booking={state.data}
         actions={<AdminBookingActions booking={state.data} onChanged={replace} />} />
       <AiDraftPanel target="booking" id={state.data.id} />
+      <PaymentHistory booking={state.data} />
       {canChangeDate(state.data, vietnamToday(), capabilities) &&
         <DateChangePanel key={state.data.startDate} booking={state.data} onChanged={replace} />}
       {canPartialCancel(state.data, vietnamToday(), capabilities) &&

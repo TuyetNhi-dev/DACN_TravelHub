@@ -5,17 +5,23 @@ namespace TravelHub.Api.Features.Bookings;
 public sealed record PassengerInput(string? FullName, string? PassengerType, DateOnly? BirthDate, string? Note = null);
 
 /// <param name="InfantCount">Optional for older clients; infants need a birth date in Passengers.</param>
+/// <param name="PaymentPlan">"full" (default) or "deposit" (DepositRules: 400 when not allowed).</param>
 public sealed record CreateTourBookingRequest(string? DepartureId, int AdultCount, int ChildCount,
     IReadOnlyList<PassengerInput>? Passengers, int InfantCount = 0, BookingContactInput? Contact = null,
-    string? PromotionCode = null, BookingInvoiceInput? Invoice = null);
+    string? PromotionCode = null, BookingInvoiceInput? Invoice = null, string? PaymentPlan = null);
 
 /// <summary>Prices a tour order exactly as creating it would, without holding seats or using the promotion.</summary>
 public sealed record TourQuoteRequest(string? DepartureId, int AdultCount, int ChildCount, int InfantCount = 0,
     string? PromotionCode = null);
 
 /// <param name="SeatsLeft">Seats still free on the departure now, so the page can say when it changed.</param>
+/// <param name="Deposit">Set when the departure allows "Đặt cọc": the amount and when the rest is due.</param>
+/// <param name="DepositRefusal">Why the deposit is not offered (under 15 days, promotional date…).</param>
 public sealed record TourQuoteDto(IReadOnlyList<PriceLineDto> PriceLines, decimal Subtotal, decimal Discount,
-    decimal Total, int SeatsLeft);
+    decimal Total, int SeatsLeft, DepositOfferDto? Deposit = null, string? DepositRefusal = null);
+
+/// <param name="BalanceDueDate">Last Vietnam day to pay the rest; overdue from the next day.</param>
+public sealed record DepositOfferDto(decimal Amount, decimal Balance, DateOnly BalanceDueDate);
 
 public sealed record CreateHotelBookingRequest(string? RoomTypeId, DateOnly? CheckIn, DateOnly? CheckOut,
     int RoomCount, int GuestCount, string? LeadGuestName, BookingContactInput? Contact = null,
@@ -60,7 +66,21 @@ public sealed record BookingSummaryDto(
     /// <summary>Tours: the departure's status (open, guaranteed, in_progress, completed…); null otherwise.</summary>
     string? DepartureStatus = null,
     /// <summary>Partner orders confirmed by staff: pay before this (UTC, migration 027); null otherwise.</summary>
-    DateTime? PaymentDueAt = null);
+    DateTime? PaymentDueAt = null,
+    /// <summary>How the order is paid: plan, deposit, collected so far, still owed and its deadline (migration 032).
+    /// </summary>
+    BookingPaymentDto? Payment = null);
+
+/// <param name="AmountPaid">Collected (succeeded payments) less refunds owed or made.</param>
+/// <param name="BalanceDue">Still owed; 0 when paid in full.</param>
+/// <param name="BalanceDueAt">UTC instant the balance becomes overdue (end of the due day, Vietnam time).</param>
+/// <param name="OrderValue">The order's value after changes (null = the booked total).</param>
+public sealed record BookingPaymentDto(string Plan, decimal? DepositAmount, decimal AmountPaid, decimal BalanceDue,
+    DateTime? BalanceDueAt, decimal? OrderValue = null);
+
+/// <summary>One payment of the order (the history on the admin order page).</summary>
+public sealed record PaymentRecordDto(string Id, string Provider, string Purpose, decimal Amount, string Status,
+    DateTime? PaidAt, DateTime CreatedAt);
 
 public sealed record BookingDetailDto(
     string Id,
@@ -110,7 +130,14 @@ public sealed record BookingDetailDto(
     /// <summary>Tours: the program sold (snapshot), or the current one on older orders (IsCurrent).</summary>
     TourProgramDto? Program = null,
     /// <summary>Changes after booking, shown to the customer as "Lịch sử thay đổi".</summary>
-    IReadOnlyList<BookingChangeDto>? Changes = null);
+    IReadOnlyList<BookingChangeDto>? Changes = null,
+    BookingPaymentDto? Payment = null,
+    /// <summary>A confirmed deposit order still owing before its deadline: "Thanh toán phần còn lại".</summary>
+    bool CanPayBalance = false,
+    /// <summary>What the next payment asks for (deposit, total or balance); null when nothing is due.</summary>
+    decimal? AmountDueNow = null,
+    /// <summary>Every payment of the order, oldest first (staff reads only).</summary>
+    IReadOnlyList<PaymentRecordDto>? Payments = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.

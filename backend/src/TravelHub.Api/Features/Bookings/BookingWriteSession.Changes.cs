@@ -87,17 +87,10 @@ public sealed partial class BookingWriteSession
     /// <summary>The order's paid amount and what its pending + succeeded refunds owe; payment row locked.</summary>
     public async Task<(decimal Paid, decimal Owed)> LockPaymentRoomAsync(ulong bookingId, CancellationToken ct)
     {
-        await using var command = Command("""
-            SELECT p.amount, (SELECT COALESCE(SUM(r.amount), 0) FROM refunds r
-                WHERE r.payment_id = p.id AND r.status <> 'failed') AS owed
-            FROM payments p WHERE p.booking_id = @booking AND p.status = 'succeeded'
-            ORDER BY p.id DESC LIMIT 1 FOR UPDATE
-            """);
-        command.Parameters.AddWithValue("@booking", bookingId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        if (!await reader.ReadAsync(ct))
-            throw new InvalidOperationException($"Paid booking {bookingId} has no payment.");
-        return (reader.GetDecimal("amount"), reader.GetDecimal("owed"));
+        // Every payment of the order (a deposit order may have two), all locked: refunds never pass what was collected.
+        var rooms = await PaymentRoomsAsync(bookingId, ct);
+        if (rooms.Count == 0) throw new InvalidOperationException($"Paid booking {bookingId} has no payment.");
+        return (rooms.Sum(r => r.Amount), rooms.Sum(r => r.Amount - r.Room));
     }
 
     /// <summary>The refund just inserted on this connection, for booking_changes.refund_id.</summary>

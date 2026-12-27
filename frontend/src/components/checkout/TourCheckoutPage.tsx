@@ -21,7 +21,7 @@ import { seatsNeeded, shortageText } from "@/lib/tours/nearby-departures";
 import { createTourBooking } from "@/services/bookings";
 import { getTour } from "@/services/tours";
 import { NearbyDepartures, SimilarTours } from "@/components/tours/NearbyDepartures";
-import type { PassengerInput } from "@/types/booking";
+import type { PassengerInput, PaymentPlan } from "@/types/booking";
 import type { TourDeparture, TourDetail } from "@/types/tour";
 import { CheckoutInfoStep } from "./CheckoutInfoStep";
 import { CheckoutReview } from "./CheckoutReview";
@@ -104,11 +104,11 @@ function CheckoutSteps(props: CheckoutFlowProps & { departure: TourDeparture }) 
     infantCount: choice.infantCount, promotionCode: draft.promotionCode || null };
   const incomplete = useBackWhenIncomplete(step, draft.passengers, choice);
 
-  function confirm() {
+  function confirm(paymentPlan: PaymentPlan) {
     void submit(async () => {
       const booking = await createTourBooking({
         ...request, passengers: trimPassengers(draft.passengers), contact: orderContact(draft.contact, account),
-        invoice: toInvoiceInput(draft.invoice),
+        invoice: toInvoiceInput(draft.invoice), paymentPlan,
       });
       clear();
       await removeDeparture(departure.id);

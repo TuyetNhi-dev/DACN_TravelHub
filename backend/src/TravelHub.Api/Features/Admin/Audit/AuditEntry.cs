@@ -6,7 +6,8 @@ namespace TravelHub.Api.Features.Admin.Audit;
 public sealed record AuditChange(string Field, string? Old, string? New);
 
 /// <summary>A row of audit_logs, written in the transaction of the change it describes.</summary>
-public sealed record AuditEntry(ulong ActorId, string Action, string EntityType, string EntityId, ulong? BranchId,
+/// <param name="ActorId">Null for a system action (a scheduled job, migration 032).</param>
+public sealed record AuditEntry(ulong? ActorId, string Action, string EntityType, string EntityId, ulong? BranchId,
     ulong? RegionId, string Summary, IReadOnlyList<AuditChange>? Changes);
 
 public static class AuditEntities

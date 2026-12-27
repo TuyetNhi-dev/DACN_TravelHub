@@ -17,8 +17,9 @@ public sealed record ConfirmBookingRequest(string? SupplierConfirmationCode);
 /// <param name="To">Last Vietnamese day the order was placed on (inclusive).</param>
 /// <param name="Q">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="Invoice">"pending": paid orders whose company invoice is still to be issued.</param>
+/// <param name="Balance">"due_soon" (deposit balance due within 3 days) or "overdue" (BalanceFilter).</param>
 public sealed record AdminBookingQuery(string? Status, string? ServiceType, string? Scope, DateOnly? From = null,
-    DateOnly? To = null, string? BranchId = null, string? Q = null, string? Invoice = null);
+    DateOnly? To = null, string? BranchId = null, string? Q = null, string? Invoice = null, string? Balance = null);
 
 /// <summary>
 /// Operator back-office for orders. Every operator handles the orders sold by a branch of their scope; orders
@@ -45,13 +46,15 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
             "Mã chi nhánh sai.");
         errors.AddIf(query.Q?.Length > MaxSearchLength, "q", $"Từ khóa tối đa {MaxSearchLength} ký tự.");
         errors.AddIf(query.Invoice is not (null or InvoicePendingFilter), "invoice", "Bộ lọc hóa đơn không hợp lệ.");
+        errors.AddIf(query.Balance is not null && !BalanceFilter.All.Contains(query.Balance), "balance",
+            "Bộ lọc hạn trả không hợp lệ.");
         errors.ThrowIfAny();
         var text = string.IsNullOrWhiteSpace(query.Q) ? null : query.Q.Trim();
         return await repository.ListForStaffAsync(new StaffBookingFilter(query.Status, query.ServiceType, selected,
             query.From is { } from ? VietnamClock.StartOfDayUtc(from) : null,
             query.To is { } to ? VietnamClock.StartOfDayUtc(to.AddDays(1)) : null,
             query.BranchId is null ? null : ResourceId.Parse(query.BranchId, "branchId"), text,
-            InvoicePending: query.Invoice == InvoicePendingFilter), ct);
+            InvoicePending: query.Invoice == InvoicePendingFilter, Balance: query.Balance, NowUtc: clock.UtcNow), ct);
     }
 
     /// <summary>
@@ -83,14 +86,19 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
         return BookingMapper.ToDetail(row, canCancel: false, canPay: false, includeCustomer: true, PaidTourQuote(row));
     }
 
+    private static decimal Value(BookingSummaryDto summary) =>
+        CancellationPolicy.SettlementValue(summary.Total, summary.Payment?.OrderValue);
+
     /// <summary>The fee-table refund staff start from when cancelling a paid tour that has not left yet.</summary>
     private CancellationQuoteDto? PaidTourQuote(BookingDetailRow row)
     {
         var summary = row.Summary;
         var today = clock.Today;
         return BookingLifecycle.CustomerCanCancelPaid(summary.ServiceType, summary.ItemStatus, summary.StartDate, today)
-            ? CancellationPolicy.Quote(summary.Total, summary.StartDate!.Value, today,
-                row.Snapshot?.NonRefundable ?? false, options.Value.EffectiveCancellationTiers)
+            ? CancellationPolicy.Quote(Value(summary),
+                CancellationPolicy.PaidTowardOrder(Value(summary), summary.Payment?.BalanceDue ?? 0),
+                summary.StartDate!.Value, today, row.Snapshot?.NonRefundable ?? false,
+                options.Value.EffectiveCancellationTiers)
             : null;
     }
 

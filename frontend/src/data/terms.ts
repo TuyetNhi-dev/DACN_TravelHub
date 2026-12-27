@@ -76,10 +76,22 @@ export const cancellationPolicy: ContentDocument = {
         + "Bạn chưa thanh toán ở bước này nên không mất phí.",
     ] },
     { id: "phi-huy", heading: "4. Phí hủy tour đã thanh toán", paragraphs: [
-      "Phí tính trên tổng tiền đơn, theo số ngày từ hôm nay (giờ Việt Nam) đến ngày khởi hành; số tiền được làm tròn "
-        + "đến đồng. Bảng phí dưới đây lấy trực tiếp từ hệ thống, đúng mức được áp dụng khi bạn hủy.",
+      "Phí tính trên giá trị tour (tổng tiền đơn sau khuyến mãi; hủy bớt khách thì trên phần bị hủy), theo số ngày "
+        + "từ hôm nay (giờ Việt Nam) đến ngày khởi hành; số tiền được làm tròn đến đồng. Bạn được hoàn phần đã trả "
+        + "vượt quá phí; nếu đã trả ít hơn phí (đơn đặt cọc) thì không phải trả thêm khi hủy cả đơn. Bảng phí dưới đây "
+        + "lấy trực tiếp từ hệ thống, đúng mức được áp dụng khi bạn hủy.",
     ] },
-    { id: "hoan-tien", heading: "5. Hoàn tiền", items: [
+    { id: "dat-coc", heading: "5. Đặt cọc", items: [
+      "Tour khởi hành từ 15 ngày trở lên tính từ ngày đặt có thể chọn đặt cọc 50% tổng tiền (làm tròn lên đến "
+        + "1.000 đ) thay vì trả hết. Còn dưới 15 ngày, hoặc lịch \"Giá ưu đãi\" không hoàn tiền: cần trả hết.",
+      "Sau khi cọc, đơn được xác nhận và giữ chỗ chắc chắn. Phần còn lại thanh toán đến hết ngày khởi hành − 7 ngày "
+        + "(giờ Việt Nam) bằng nút \"Thanh toán phần còn lại\" trên trang đơn; SàiHành gửi email nhắc trước hạn "
+        + "2 ngày.",
+      "Vé điện tử (mã QR) có sau khi thanh toán đủ; đơn còn nợ chưa check-in được.",
+      "Quá hạn chưa thanh toán, đơn tự hủy theo chính sách hủy ở mục 4: phí tính trên giá trị tour, hoàn phần đã "
+        + "trả vượt quá phí (nếu có).",
+    ] },
+    { id: "hoan-tien", heading: "6. Hoàn tiền", items: [
       "Thanh toán hiện là mô phỏng, không trừ tiền thật, nên không phát sinh hoàn tiền thật.",
       "Thanh toán qua VNPAY (môi trường thử nghiệm): khoản hoàn sau khi hủy được ghi nhận ngay và nhân viên hoàn thủ "
         + "công qua VNPAY.",
@@ -87,6 +99,6 @@ export const cancellationPolicy: ContentDocument = {
         + "tự hủy, giao dịch được ghi nhận là cần hoàn tiền và nhân viên xử lý hoàn tiền thủ công qua VNPAY. Việc hoàn "
         + "tiền này đang áp dụng thử nghiệm.",
     ] },
-    { id: "lien-he", heading: "6. Liên hệ", paragraphs: [CONTACT_LINE] },
+    { id: "lien-he", heading: "7. Liên hệ", paragraphs: [CONTACT_LINE] },
   ],
 };

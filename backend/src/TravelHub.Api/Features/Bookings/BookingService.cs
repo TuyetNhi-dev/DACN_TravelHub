@@ -32,10 +32,16 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             // Throws 400 and rolls the seat reservation back with the transaction.
             var (quote, promo) = await PriceTourAsync(session, pricing, tour, request.PromotionCode, customerId, ct);
             var program = await session.GetTourProgramAsync(pricing.TourId, ct);
+            var discount = promo?.Discount ?? 0;
+            // Throws 400 (rolling the seats back) when a deposit is asked for but not allowed.
+            var plan = DepositRules.Plan(request.PaymentPlan, options.Value.Deposit, ServiceType.Tour,
+                pricing.DepartureDate, today, pricing.NonRefundable);
+            var deposit = plan == PaymentPlan.Deposit
+                ? DepositRules.Amount(quote.AfterDiscount(discount), options.Value.Deposit) : (decimal?)null;
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
-                BookingSnapshots.Tour(pricing, quote, options.Value.TourHold, program),
+                BookingSnapshots.Tour(pricing, quote, options.Value.TourHold, program, options.Value.Deposit),
                 clock.UtcNow + options.Value.TourHold,
-                contact, promo?.Discount ?? 0, invoice);
+                contact, discount, invoice, plan, deposit);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
             await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
@@ -65,8 +71,11 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
         var (quote, promo) = await PriceTourAsync(session, pricing, tour, request.PromotionCode, customerId, ct);
         var discount = promo?.Discount ?? 0;
-        return new TourQuoteDto(quote.Lines, quote.Total, discount, quote.AfterDiscount(discount),
-            state.Capacity - state.ReservedSeats);
+        var total = quote.AfterDiscount(discount);
+        var deposit = options.Value.Deposit;
+        return new TourQuoteDto(quote.Lines, quote.Total, discount, total, state.Capacity - state.ReservedSeats,
+            DepositRules.Offer(deposit, total, pricing.DepartureDate, today, pricing.NonRefundable),
+            DepositRules.Refusal(deposit, ServiceType.Tour, pricing.DepartureDate, today, pricing.NonRefundable));
     }
 
     /// <summary>Infant fare check, price lines and mã giảm giá: shared by the order and its quote.</summary>
@@ -206,7 +215,9 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         if (!BookingLifecycle.CustomerCanCancelPaid(item.ServiceType, item.Status, item.StartDate, today))
             throw ApiException.Conflict(
                 "Đơn này không tự hủy được trên website. Vui lòng liên hệ tổng đài để được hỗ trợ.");
-        var quote = Quote(item.Total, item.StartDate!.Value, today, item.NonRefundable);
+        var value = item.SettlementValue;
+        var quote = Quote(value, CancellationPolicy.PaidTowardOrder(value, item.BalanceDue), item.StartDate!.Value,
+            today, item.NonRefundable);
         if (request.ExpectedRefund != quote.RefundAmount)
             throw new ApiException(StatusCodes.Status409Conflict,
                 "Số tiền hoàn đã thay đổi. Vui lòng tải lại đơn để xem mức phí mới trước khi hủy.",
@@ -219,8 +230,11 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         return quote.RefundAmount;
     }
 
-    private CancellationQuoteDto Quote(decimal paid, DateOnly departure, DateOnly today, bool nonRefundable) =>
-        CancellationPolicy.Quote(paid, departure, today, nonRefundable, options.Value.EffectiveCancellationTiers);
+    /// <summary>The one quote for the screen and the refund: fee on the order value, refund from what was paid.
+    /// </summary>
+    private CancellationQuoteDto Quote(decimal total, decimal paid, DateOnly departure, DateOnly today,
+        bool nonRefundable) =>
+        CancellationPolicy.Quote(total, paid, departure, today, nonRefundable, options.Value.EffectiveCancellationTiers);
 
     private async Task<BookingDetailDto> GetForCustomerAsync(ulong customerId, ulong bookingId, CancellationToken ct)
     {
@@ -234,13 +248,22 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         var holdsSeats = BookingLifecycle.HoldsSeats(summary.ServiceType, summary.HoldExpiresAt);
         var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow,
             summary.PaymentDueAt);
+        var balance = summary.Payment?.BalanceDue ?? 0;
+        var value = CancellationPolicy.SettlementValue(summary.Total, summary.Payment?.OrderValue);
         var quote = paidCancel
-            ? Quote(summary.Total, summary.StartDate!.Value, today, row.Snapshot?.NonRefundable ?? false)
+            ? Quote(value, CancellationPolicy.PaidTowardOrder(value, balance), summary.StartDate!.Value, today,
+                row.Snapshot?.NonRefundable ?? false)
             : null;
+        var canPayBalance = DepositRules.CanPayBalance(summary.ItemStatus, balance, summary.Payment?.BalanceDueAt,
+            clock.UtcNow);
+        var due = canPay || canPayBalance ? DepositRules.AmountDue(summary.ItemStatus,
+            summary.Payment?.Plan ?? PaymentPlan.Full, summary.Payment?.DepositAmount, summary.Total, balance) : null;
         return BookingMapper.ToDetail(row, canCancel, canPay, includeCustomer: false, quote, clock.UtcNow) with
         {
             HoldMinutes = holdsSeats ? options.Value.HoldMinutesFor(summary.ServiceType) : null,
-            CanPaySimulated = canPay && options.Value.SimulatedPaymentEnabled,
+            CanPaySimulated = (canPay || canPayBalance) && options.Value.SimulatedPaymentEnabled,
+            CanPayBalance = canPayBalance,
+            AmountDueNow = due?.Amount,
         };
     }
 

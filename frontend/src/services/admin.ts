@@ -25,6 +25,8 @@ export interface AdminBookingFilter {
   q: string;
   /** "pending": paid orders whose company invoice is still to be issued. */
   invoice?: "pending" | "";
+  /** Deposit orders by balance deadline: "due_soon" (≤ 3 days) or "overdue". */
+  balance?: "due_soon" | "overdue" | "";
 }
 
 export type { AdminAction } from "@/lib/admin/booking-actions";

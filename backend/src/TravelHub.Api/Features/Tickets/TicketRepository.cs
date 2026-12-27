@@ -15,7 +15,7 @@ public sealed class TicketRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand($"""
-            SELECT i.id AS item_id, b.id AS booking_id, b.booking_code, i.status, t.code AS tour_code,
+            SELECT i.id AS item_id, b.id AS booking_id, b.booking_code, i.status, b.balance_due, t.code AS tour_code,
                 t.title AS tour_title, l.name AS departure_from, d.departure_date, d.return_date
             FROM bookings b
             JOIN booking_items i ON i.booking_id = b.id AND i.service_type = '{ServiceType.Tour}'
@@ -30,7 +30,7 @@ public sealed class TicketRepository(MySqlConnectionFactory connections)
         return await command.ReadSingleAsync(r => new CustomerTourItemRow(r.GetUInt64("item_id"),
             r.GetId("booking_id"), r.GetString("booking_code"), r.GetString("status"), r.GetString("tour_code"),
             r.GetString("tour_title"), r.GetString("departure_from"), r.GetDateOnly("departure_date"),
-            r.GetDateOnly("return_date")), ct);
+            r.GetDateOnly("return_date"), r.GetDecimal("balance_due")), ct);
     }
 
     /// <summary>The item's ticket, created on first use. Safe under concurrent calls: the item key is unique.</summary>

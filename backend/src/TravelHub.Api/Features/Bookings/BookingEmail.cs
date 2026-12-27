@@ -10,7 +10,7 @@ namespace TravelHub.Api.Features.Bookings;
 /// Vietnamese booking emails (seat hold created, payment received, cancelled, refunded), as HTML and plain
 /// text. Pure: the caller supplies a booking loaded with its customer.
 /// </summary>
-public static class BookingEmail
+public static partial class BookingEmail
 {
     private const string DateFormat = "dd/MM/yyyy";
     private const string DateTimeFormat = "HH:mm dd/MM/yyyy";
@@ -76,6 +76,8 @@ public static class BookingEmail
             ? [new Link("Xem vé điện tử", bookingUrl + TicketPathSuffix), new Link("Xem đơn", bookingUrl)]
             : [new Link("Xem đơn", bookingUrl)];
         var paidAt = booking.PaidAt is { } paid ? FormatTime(paid) : "";
+        if (booking.Payment is { BalanceDue: > 0 } owing) return BuildDepositReceived(booking, customer, owing, paidAt,
+            frontendBaseUrl);
         return Compose(customer, new Content(
             $"Đã thanh toán đơn {booking.Code}",
             "Thanh toán thành công",

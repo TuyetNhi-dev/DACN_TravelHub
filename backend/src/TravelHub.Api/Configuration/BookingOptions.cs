@@ -95,10 +95,30 @@ public sealed class BookingOptions
         (DateChangeTiers.Count > 0 ? DateChangeTiers : DefaultDateChangeTiers)
             .OrderByDescending(tier => tier.MinDaysBefore).ToList();
 
+    /// <summary>"Đặt cọc" for tour orders (Booking:Deposit).</summary>
+    public DepositOptions Deposit { get; set; } = new();
+
     /// <summary>Configured tiers, or the defaults; always ordered from the furthest departure.</summary>
     public IReadOnlyList<CancellationTier> EffectiveCancellationTiers =>
         (CancellationTiers.Count > 0 ? CancellationTiers : DefaultCancellationTiers)
             .OrderByDescending(tier => tier.MinDaysBefore).ToList();
+}
+
+/// <summary>Booking:Deposit: a tour leaving far enough ahead may be confirmed with a deposit, the rest due later.
+/// </summary>
+public sealed class DepositOptions
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Days before departure needed, at booking, to offer the deposit.</summary>
+    public int MinDaysBeforeDeparture { get; set; } = 15;
+    public int Percent { get; set; } = 50;
+    /// <summary>The balance is due by the end of the Vietnam day departure − this many days.</summary>
+    public int BalanceDueDaysBefore { get; set; } = 7;
+    /// <summary>The one reminder email goes this many days before the due day.</summary>
+    public int ReminderDaysBefore { get; set; } = 2;
+    /// <summary>Separate from Booking:ReminderEnabled (the departure reminder): it is part of the deposit itself.
+    /// </summary>
+    public bool ReminderEnabled { get; set; } = true;
 }
 
 /// <summary>

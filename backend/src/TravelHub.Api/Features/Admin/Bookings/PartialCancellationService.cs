@@ -17,8 +17,9 @@ namespace TravelHub.Api.Features.Admin.Bookings;
 public sealed record PartialCancelRequest(IReadOnlyList<string>? PassengerIds, decimal? RefundAmount,
     decimal? ExpectedPolicyRefund, string? Reason);
 
+/// <param name="BalanceAfter">Still owed after the change (deposit orders); 0 when paid in full.</param>
 public sealed record PartialCancelQuoteDto(int Seats, decimal CancelledAmount, int DaysBeforeDeparture,
-    int FeePercent, decimal Fee, decimal PolicyRefund);
+    int FeePercent, decimal Fee, decimal PolicyRefund, decimal BalanceAfter = 0);
 
 /// <summary>
 /// "Hủy bớt khách" (plan-biz-6, 6b): branch managers and admins of the selling branch remove travellers from a paid
@@ -33,8 +34,10 @@ public sealed class PartialCancellationService(AdminAccessService accessService,
     private const int Deadlock = 1213;
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
 
+    /// <param name="Settled">The shared formula: the customer owes the new total plus the fee; paid in full this
+    /// refunds the cancelled value less the fee, as before.</param>
     private sealed record Prepared(LockedItem Item, IReadOnlyList<OrderPassengerRow> Passengers,
-        PartialCancelPlan Plan, CancellationQuoteDto Quote);
+        PartialCancelPlan Plan, CancellationQuoteDto Quote, SettlementDto Settled);
 
     /// <summary>Read-only: the transaction is never committed, so nothing is changed or kept locked.</summary>
     public async Task<PartialCancelQuoteDto> QuoteAsync(Account account, string rawId, string? passengerIds,
@@ -44,9 +47,9 @@ public sealed class PartialCancellationService(AdminAccessService accessService,
         var ids = Ids(passengerIds?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         await using var session = await repository.BeginWriteAsync(ct);
         var prepared = await PrepareAsync(session, access, ResourceId.Parse(rawId, "id"), ids, ct);
-        var (plan, quote) = (prepared.Plan, prepared.Quote);
+        var (plan, quote, settled) = (prepared.Plan, prepared.Quote, prepared.Settled);
         return new PartialCancelQuoteDto(plan.Seats, plan.CancelledAmount, quote.DaysBeforeDeparture,
-            quote.FeePercent, quote.Fee, quote.RefundAmount);
+            quote.FeePercent, quote.Fee, settled.Refund, settled.Balance);
     }
 
     public async Task<BookingDetailDto> CancelAsync(Account account, string rawId, PartialCancelRequest request,
@@ -75,11 +78,15 @@ public sealed class PartialCancellationService(AdminAccessService accessService,
         IReadOnlyList<ulong> ids, PartialCancelRequest request, string reason, CancellationToken ct)
     {
         await using var session = await repository.BeginWriteAsync(ct);
-        var (item, passengers, plan, quote) = await PrepareAsync(session, access, bookingId, ids, ct);
-        if (request.ExpectedPolicyRefund != quote.RefundAmount)
+        var (item, passengers, plan, quote, settled) = await PrepareAsync(session, access, bookingId, ids, ct);
+        if (request.ExpectedPolicyRefund != settled.Refund)
             throw ApiException.Conflict("Mức phí đã thay đổi, vui lòng xem lại báo giá trước khi hủy.");
         var refund = request.RefundAmount ?? throw Field("refundAmount", "Nhập số tiền hoàn (0 nếu không hoàn).");
-        PaidCancellationRules.CheckAmount(refund, plan.CancelledAmount, quote.RefundAmount);
+        var owing = item.BalanceDue > 0;
+        // An order still owing settles by the formula only: waiving a fee there would lower the debt, not refund.
+        if (owing && refund != settled.Refund)
+            throw Field("refundAmount", "Đơn còn nợ: số hoàn theo công thức, không chỉnh tay ở đây.");
+        PaidCancellationRules.CheckAmount(refund, plan.CancelledAmount, settled.Refund);
         var names = passengers.Where(p => ids.Contains(p.Id)).Select(p => p.FullName).ToList();
         if (!await session.CancelPassengersAsync(item.ItemId, ids, access.UserId, ct)
             || !await session.ShrinkTourItemAsync(item.ItemId, plan.Adults, plan.Children, plan.Infants,
@@ -88,9 +95,13 @@ public sealed class PartialCancellationService(AdminAccessService accessService,
         if (plan.Seats > 0) await session.ReleaseSeatsAsync(item.DepartureId!.Value, plan.Seats, ct);
         var refundId = await QueueRefundAsync(session, item, refund, quote.RefundAmount, access.UserId, ct);
         await session.BumpTicketVersionAsync(item.ItemId, ct);
-        var summary = Summary(names, refund, plan.CancelledAmount - refund);
+        var fee = owing ? quote.Fee : plan.CancelledAmount - refund;
+        await session.SetOrderValueAsync(bookingId, item.SettlementValue - plan.CancelledAmount, ct);
+        if (owing && !await session.SetBalanceAsync(bookingId, item.BalanceDue, settled.Balance, null, ct))
+            throw ApiException.Conflict("Đơn vừa được người khác cập nhật, hãy tải lại.");
+        var summary = Summary(names, refund, fee) + (owing ? $" Còn nợ {Money(settled.Balance)}." : "");
         await session.InsertBookingChangeAsync(new NewBookingChange(bookingId, BookingChangeType.PartialCancel,
-            -plan.Seats, -refund, plan.CancelledAmount - refund, refundId, summary, reason, access.UserId), ct);
+            -plan.Seats, -refund, fee, refundId, summary, reason, access.UserId), ct);
         await session.WriteAuditAsync(await accessService.AuditAsync(access, AuditActions.BookingCancel,
             AuditEntities.Booking, ResourceId.Format(bookingId), item.SellingBranchId,
             $"{summary} Đơn #{bookingId}. Lý do: {reason}",
@@ -119,7 +130,9 @@ public sealed class PartialCancellationService(AdminAccessService accessService,
             item.Snapshot.PriceLines, item.Subtotal, item.Discount);
         var quote = CancellationPolicy.Quote(plan.CancelledAmount, item.StartDate!.Value, today, item.NonRefundable,
             options.Value.EffectiveCancellationTiers);
-        return new Prepared(item, passengers, plan, quote);
+        var settled = CancellationPolicy.Settle(quote.Fee, item.SettlementValue - plan.CancelledAmount,
+            CancellationPolicy.PaidTowardOrder(item.SettlementValue, item.BalanceDue));
+        return new Prepared(item, passengers, plan, quote, settled);
     }
 
     /// <summary>The payment row is locked while its refunds are summed, so they never pass what it collected.</summary>

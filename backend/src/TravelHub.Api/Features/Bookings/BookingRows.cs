@@ -25,9 +25,11 @@ public sealed record FlightQuoteRow(ulong FlightId, ulong OfferId, string Flight
 
 /// <summary>HoldExpiresAt (UTC) is set for seat holds only (tours, flight deals): when unpaid seats go back.</summary>
 /// <param name="Discount">Taken off Quote.Total by a mã giảm giá; the order total is what the customer pays.</param>
+/// <param name="DepositAmount">Set with the deposit plan (migration 032): what the hold asks the customer to pay.
+/// </param>
 public sealed record NewBooking(ulong CustomerId, ulong? SellingBranchId, string ServiceType, PriceQuote Quote,
     BookingSnapshot Snapshot, DateTime? HoldExpiresAt = null, BookingContactDto? Contact = null, decimal Discount = 0,
-    BookingInvoiceDto? Invoice = null)
+    BookingInvoiceDto? Invoice = null, string PaymentPlan = Bookings.PaymentPlan.Full, decimal? DepositAmount = null)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
 }
@@ -36,7 +38,12 @@ public sealed record NewBooking(ulong CustomerId, ulong? SellingBranchId, string
 public sealed record LockedItem(ulong BookingId, ulong ItemId, ulong CustomerId, ulong? SellingBranchId,
     string ServiceType, string Status, ulong? DepartureId, int Seats, DateOnly? StartDate, DateOnly? EndDate,
     DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null, bool NonRefundable = false,
-    DateTime? PaymentDueAt = null, BookingSnapshot? Snapshot = null, decimal Subtotal = 0, decimal Discount = 0)
+    DateTime? PaymentDueAt = null, BookingSnapshot? Snapshot = null, decimal Subtotal = 0, decimal Discount = 0,
+    string PaymentPlan = Bookings.PaymentPlan.Full, decimal? DepositAmount = null, decimal BalanceDue = 0,
+    DateTime? BalanceDueAt = null, decimal? OrderValue = null)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
+
+    /// <summary>What a cancellation or change settles against: the order's value after changes.</summary>
+    public decimal SettlementValue => CancellationPolicy.SettlementValue(Total, OrderValue);
 }

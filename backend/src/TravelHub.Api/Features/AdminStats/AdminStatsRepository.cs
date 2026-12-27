@@ -39,6 +39,24 @@ public sealed class AdminStatsRepository(MySqlConnectionFactory connections)
         WHERE b.created_at >= @start AND b.created_at < @end
         """;
 
+    /// <summary>Balances still owed by confirmed deposit orders of the scope (and service), whenever booked.</summary>
+    public async Task<OutstandingTotalsDto> OutstandingAsync(ScopeSet scope, string? serviceType, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand { Connection = connection };
+        var sql = new StringBuilder("""
+            SELECT COUNT(*) AS orders, COALESCE(SUM(b.balance_due), 0) AS amount
+            FROM bookings b JOIN booking_items i ON i.booking_id = b.id
+            WHERE b.balance_due > 0 AND i.status = @confirmed
+            """);
+        ScopeSql.AppendBranchFilter(sql, command, "b.selling_branch_id", scope);
+        SqlFilter.AddIfPresent(sql, command, "i.service_type = @serviceType", "@serviceType", serviceType);
+        command.CommandText = sql.ToString();
+        command.Parameters.AddWithValue("@confirmed", BookingItemStatus.Confirmed);
+        return (await command.ReadAllAsync(r => new OutstandingTotalsDto(Convert.ToInt32(r.GetValue(0)),
+            r.GetDecimal("amount")), ct)).Single();
+    }
+
     public Task<decimal> CollectedAsync(StatsFilter filter, CancellationToken ct) =>
         SumAsync("SELECT COALESCE(SUM(p.amount), 0) " + PaymentsFrom, filter, ct);
 

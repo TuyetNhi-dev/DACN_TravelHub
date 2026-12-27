@@ -26,10 +26,11 @@ public sealed class AuditLogRepository(MySqlConnectionFactory connections)
 
         await using var command = new MySqlCommand { Connection = connection };
         command.CommandText = """
-            SELECT a.id, a.created_at, a.actor_user_id, u.full_name AS actor_name, a.action, a.entity_type,
+            SELECT a.id, a.created_at, a.actor_user_id, COALESCE(u.full_name, 'Hệ thống') AS actor_name, a.action,
+                a.entity_type,
                 a.entity_id,
                 b.name AS branch_name, a.summary, a.changes
-            FROM audit_logs a JOIN users u ON u.id = a.actor_user_id LEFT JOIN branches b ON b.id = a.branch_id
+            FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_user_id LEFT JOIN branches b ON b.id = a.branch_id
             """ + Where(filter, command) + " ORDER BY a.created_at DESC, a.id DESC LIMIT @limit OFFSET @offset";
         command.Parameters.AddWithValue("@limit", limit);
         command.Parameters.AddWithValue("@offset", offset);
@@ -61,7 +62,7 @@ public sealed class AuditLogRepository(MySqlConnectionFactory connections)
     private static AuditLogDto Read(MySqlDataReader r) => new(r.GetId("id"), r.GetUtcDateTime("created_at"),
         r.GetString("actor_name"), r.GetString("action"), r.GetString("entity_type"), r.GetString("entity_id"),
         r.GetNullableString("branch_name"), r.GetString("summary"), ParseChanges(r.GetNullableString("changes")),
-        r.GetId("actor_user_id"));
+        r.IsDBNull(r.GetOrdinal("actor_user_id")) ? "" : r.GetId("actor_user_id"));
 
     public static IReadOnlyList<AuditChange> ParseChanges(string? json)
     {

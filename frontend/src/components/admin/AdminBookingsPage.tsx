@@ -13,6 +13,7 @@ import { getAdminBookings, type AdminBookingFilter } from "@/services/admin";
 import type { BookingItemStatus, BookingSummary, ServiceType } from "@/types/booking";
 import { useAdmin } from "./shell/AdminProvider";
 import type { BranchLookup } from "@/types/admin";
+import { BALANCE_FILTERS, balanceDueLabel, collectedOwedText, isOwing } from "@/lib/booking/deposit";
 
 const DEFAULT_FILTER: AdminBookingFilter = {
   status: "", serviceType: "", from: "", to: "", branchId: "", q: "",
@@ -68,6 +69,7 @@ function readBookingFilter(search: string): AdminBookingFilter {
     serviceType: Object.hasOwn(SERVICE_LABELS, serviceType) ? serviceType as ServiceType : "",
     from: params.get("from") ?? "", to: params.get("to") ?? "", branchId: params.get("branchId") ?? "",
     q: params.get("q") ?? "", invoice: params.get("invoice") === "pending" ? "pending" : "",
+    balance: BALANCE_FILTERS.find(item => item.value === params.get("balance"))?.value ?? "",
   };
 }
 
@@ -107,6 +109,11 @@ function BookingSelectFilters({ filter, onChange }: {
       <option value="">Tất cả</option>
       <option value="pending">Chờ xuất hóa đơn</option>
     </select></label>
+    <label className="sh-field">Hạn trả (đặt cọc)<select value={filter.balance ?? ""} onChange={event =>
+      onChange({ balance: BALANCE_FILTERS.find(item => item.value === event.target.value)?.value ?? "" })}>
+      <option value="">Tất cả</option>{BALANCE_FILTERS.map(option =>
+        <option key={option.value} value={option.value}>{option.label}</option>)}
+    </select></label>
   </>;
 }
 
@@ -127,8 +134,9 @@ function BookingDateFilters({ filter, branches, onChange }: {
 }
 
 // Header cells and the phone card labels (td[data-label]) share these names.
-const BOOKING_COLUMNS = ["Mã đơn", "Dịch vụ", "Khách hàng", "Ngày sử dụng", "Tổng", "Trạng thái"] as const;
-const [CODE, SERVICE, CUSTOMER, START_DATE, TOTAL, STATUS] = BOOKING_COLUMNS;
+const BOOKING_COLUMNS = ["Mã đơn", "Dịch vụ", "Khách hàng", "Ngày sử dụng", "Tổng", "Đã thu / Còn nợ",
+  "Trạng thái"] as const;
+const [CODE, SERVICE, CUSTOMER, START_DATE, TOTAL, COLLECTED, STATUS] = BOOKING_COLUMNS;
 
 function BookingTable({ bookings }: { bookings: BookingSummary[] }) {
   return (
@@ -152,6 +160,10 @@ function BookingTable({ bookings }: { bookings: BookingSummary[] }) {
               </td>
               <td data-label={START_DATE}>{formatDate(booking.startDate)}</td>
               <td data-label={TOTAL}>{formatCurrency(booking.total)}</td>
+              <td data-label={COLLECTED}>
+                {collectedOwedText(booking.payment)}
+                {isOwing(booking.payment) && <small>Hạn trả {balanceDueLabel(booking.payment.balanceDueAt)}</small>}
+              </td>
               <td data-label={STATUS}><StatusBadge status={booking.itemStatus} /></td>
             </tr>
           ))}
