@@ -7,7 +7,7 @@
 
 ## Trạng thái hiện tại
 
-Cập nhật 15/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới.
+Cập nhật 27/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới. Từ 26/12 làm trên nhánh `dev`, kiểm tra xong mới merge vào `main` ([branching.md](branching.md)); `main` đã merge `dev` qua PR #25 (27/12).
 
 | Phần | Trạng thái |
 |---|---|
@@ -18,8 +18,11 @@ Cập nhật 15/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 | Tài khoản: đăng ký bằng mã email, đăng nhập Google; 5 tác nhân (Vãng lai, CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN) theo phạm vi chi nhánh, xem [role-matrix.md](architecture/role-matrix.md) | ✅ Xong |
 | Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
 | Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
+| Trợ lý vận hành theo vai trò trong `/admin` (chỉ đọc, soạn nháp, bản tin, rà soát nhật ký); eval Gemini thật lần 2: 39/40 | ✅ Xong 26/12/2026 |
+| Dự báo số khách từng lịch (pickup, SSA mùa vụ, backtest), cột dự báo, biểu đồ, thẻ Dashboard, tool AI | ✅ Xong 26/12/2026 (chưa xem trên trình duyệt) |
+| Đặt cọc 50% cho tour: trả phần còn lại qua VNPAY/mô phỏng, nhắc, tự hủy quá hạn; công thức chung cho hủy, hủy bớt khách, đổi ngày | ✅ Xong 27/12/2026 (chưa xem trên trình duyệt) |
 | Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
-| DB: MySQL Docker local, migration 001–030, seed 001–016, seed demo 000 → 001 → 002 | ✅ Xong (Aiven hết hạn 21/12) |
+| DB: MySQL Docker local, migration 001–032 (đã áp cả `saihanh_db` và `saihanh_public`), seed 001–016, seed demo 000 → 001 → 002; lịch sử dự báo mô phỏng chỉ ở `saihanh_public` | ✅ Xong (Aiven hết hạn 21/12) |
 | Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | 🟡 Chạy 14/12/2026: bước 1–15 đúng (bước 15 chỉ thử `demo01@`); sửa trang Thống kê vỡ bố cục (`fix/admin-stats-layout`); còn danh sách lỗi nhỏ (nút "Đặt tour" có thể bị che, kịch bản bước 7 cũ, câu "Điều kiện" của đơn tour, hai cách đếm trên Dashboard, tên file Excel lặp "SH-"). Ảnh trong `.local/demo-screens/` (không commit) |
 
 ---|---|
@@ -250,14 +253,15 @@ Từ nhánh `feat/ai-5-eval-fixes`. Lý thuyết ở [forecast-theory.md](foreca
 
 ## Đặt cọc 50% cho tour (27/12/2026)
 
-Trên nhánh `dev`. Báo cáo ở [report-deposit.md](report-deposit.md).
+Trên nhánh `dev`, đã merge vào `main` (PR #25). Báo cáo ở [report-deposit.md](report-deposit.md).
 
 | Việc | Nội dung | Trạng thái |
 |---|---|---|
-| Migration 032 | `bookings.payment_plan`, `deposit_amount`, `balance_due`, `balance_due_at`, `balance_reminder_sent_at`, `order_value`; `payments.purpose`; `audit_logs.actor_user_id` cho phép NULL (thao tác của hệ thống) | ✅ (`saihanh_public`; `saihanh_db` chờ chạy tay) |
+| Migration 032 | `bookings.payment_plan`, `deposit_amount`, `balance_due`, `balance_due_at`, `balance_reminder_sent_at`, `order_value`; `payments.purpose`; `audit_logs.actor_user_id` cho phép NULL (thao tác của hệ thống) | ✅ Đã áp cả `saihanh_public` và `saihanh_db` (27/12, sao lưu ở `.local/`) |
 | Nghiệp vụ | Cọc 50% khi còn ≥ 15 ngày (không cho lịch giá ưu đãi); xác nhận và giữ chỗ chắc chắn; phần còn lại trả bằng giao dịch VNPAY mới (hoặc mô phỏng) đến hết ngày khởi hành − 7; không vé QR, không check-in khi còn nợ; nhắc một lần trước hạn 2 ngày; quá hạn tác vụ nền tự hủy theo chính sách hủy, trả chỗ, hoàn phần vượt phí, ghi audit hệ thống | ✅ |
 | Công thức chung | Phí = % × giá trị phần bị hủy; khách phải trả = tổng mới + phí; thừa thì hoàn, thiếu thì còn nợ; hủy cả đơn không đòi thêm. Đơn trả hết giữ nguyên kết quả cũ (test cũ không đổi) | ✅ |
 | Giao diện | Chọn "Trả hết / Đặt cọc 50%" ở bước Xác nhận; trang đơn: Đã trả / Còn lại / Hạn trả + "Thanh toán phần còn lại"; admin: cột "Đã thu / Còn nợ", lọc "Sắp đến hạn trả", "Quá hạn", lịch sử thanh toán; Thống kê: "Còn phải thu"; điều khoản và chính sách hủy | ✅ (chưa xem trên trình duyệt) |
+| Sửa hoàn tiền sau thay đổi | Mọi đơn (kể cả trả hết) tính phí và hoàn trên giá trị còn lại (`order_value`, NULL thì lấy `total`); phí đã giữ ở lần trước không bị trả lại; tổng hoàn không vượt số đã thu. Test: hủy bớt khách rồi hủy cả đơn; đổi sang lịch rẻ hơn (hoàn chênh lệch ngay) rồi hủy | ✅ |
 
 ---
 
