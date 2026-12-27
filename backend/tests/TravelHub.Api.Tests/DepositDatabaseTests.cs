@@ -180,6 +180,35 @@ public sealed class DepositDatabaseTests
             + " p.id = r.payment_id WHERE p.booking_id = @id", order.Id));
     }
 
+    [DatabaseFact]
+    public async Task Cancelling_a_paid_order_after_removing_a_traveller_refunds_by_the_value_left()
+    {
+        await using var scope = await Scope.OpenAsync();
+        var order = await scope.DepositOrderAsync(children: 1, plan: PaymentPlan.Full);
+        await scope.Payments.PayAsync(scope.Customer, order.Id, new PayBookingRequest(null, null),
+            CancellationToken.None);
+        var detail = await scope.Staff.GetAsync(scope.Admin, order.Id, CancellationToken.None);
+        var child = detail.Passengers.Single(p => p.PassengerType == PassengerType.Child).Id!;
+        var service = scope.PartialCancellations();
+        var quote = await service.QuoteAsync(scope.Admin, order.Id, child, CancellationToken.None);
+        await service.CancelAsync(scope.Admin, order.Id,
+            new PartialCancelRequest([child], quote.PolicyRefund, quote.PolicyRefund, "Bé ốm"), CancellationToken.None);
+
+        var before = await scope.Bookings.GetForCustomerAsync(scope.Customer, order.Id, CancellationToken.None);
+        var cancelQuote = before.CancellationQuote!;
+        await scope.Bookings.CancelForCustomerAsync(scope.Customer, order.Id, new CancelBookingRequest(cancelQuote.RefundAmount),
+            CancellationToken.None);
+
+        var valueLeft = order.Total - quote.CancelledAmount;
+        var expected = CancellationPolicy.Quote(valueLeft, valueLeft, order.StartDate!.Value, Clock.Today, false,
+            Settings.EffectiveCancellationTiers);
+        Assert.Equal((expected.Fee, expected.RefundAmount), (cancelQuote.Fee, cancelQuote.RefundAmount));
+        var refunded = await scope.CountAsync("SELECT COALESCE(SUM(r.amount), 0) FROM refunds r JOIN payments p"
+            + " ON p.id = r.payment_id WHERE p.booking_id = @id", order.Id);
+        Assert.Equal((long)(quote.PolicyRefund + expected.RefundAmount), refunded);
+        Assert.True(refunded <= (long)order.Total, "Refunds must never pass what was collected.");
+    }
+
     private static CreateTourBookingRequest Request(string departureId, string plan, int children = 0) =>
         new(departureId, 2, children, [
             new PassengerInput("Khách Cọc Một", PassengerType.Adult, null),
@@ -244,10 +273,10 @@ public sealed class DepositDatabaseTests
 
         /// <summary>A refundable open departure at least 30 days ahead (deposit allowed), and a 2-adult deposit order.
         /// </summary>
-        public async Task<BookingDetailDto> DepositOrderAsync(int children = 0)
+        public async Task<BookingDetailDto> DepositOrderAsync(int children = 0, string plan = PaymentPlan.Deposit)
         {
             var departure = await DepartureAsync(fromDays: 30, toDays: 400, seats: 2 + children);
-            var order = await Bookings.CreateTourAsync(Customer, Request(departure, PaymentPlan.Deposit, children),
+            var order = await Bookings.CreateTourAsync(Customer, Request(departure, plan, children),
                 CancellationToken.None);
             orders.Add((order.Id, departure));
             return order;

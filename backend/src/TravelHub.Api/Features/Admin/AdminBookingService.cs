@@ -86,8 +86,8 @@ public sealed class AdminBookingService(BookingRepository repository, AdminAcces
         return BookingMapper.ToDetail(row, canCancel: false, canPay: false, includeCustomer: true, PaidTourQuote(row));
     }
 
-    private static decimal Value(BookingSummaryDto summary) => CancellationPolicy.SettlementValue(
-        summary.Payment?.Plan ?? PaymentPlan.Full, summary.Total, summary.Payment?.OrderValue);
+    private static decimal Value(BookingSummaryDto summary) =>
+        CancellationPolicy.SettlementValue(summary.Total, summary.Payment?.OrderValue);
 
     /// <summary>The fee-table refund staff start from when cancelling a paid tour that has not left yet.</summary>
     private CancellationQuoteDto? PaidTourQuote(BookingDetailRow row)

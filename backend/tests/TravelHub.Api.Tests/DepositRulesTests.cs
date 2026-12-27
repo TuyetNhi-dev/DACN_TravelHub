@@ -152,4 +152,20 @@ public sealed class DepositRulesTests
         Assert.Equal(PaymentPlan.Deposit,
             DepositRules.Plan(PaymentPlan.Deposit, Deposit, ServiceType.Tour, Departure, Departure.AddDays(-15), false));
     }
+
+    [Fact]
+    public void Cancelling_a_paid_in_full_order_after_removing_a_traveller_never_refunds_more_than_was_collected()
+    {
+        // 10tr paid in full; a 4tr traveller removed 20 days before: fee 400k, 3,6tr back.
+        var first = CancellationPolicy.Quote(4_000_000m, Departure, Departure.AddDays(-20), false, Tiers).Fee;
+        var removed = CancellationPolicy.Settle(first, newTotal: 6_000_000m, paid: Tour);
+        Assert.Equal((400_000m, 3_600_000m, 0m), (first, removed.Refund, removed.Balance));
+
+        // Then the whole order, 20 days before: fee 10% × 6tr = 600k on the value left; the 400k kept stays kept.
+        var value = CancellationPolicy.SettlementValue(Tour, orderValue: 6_000_000m);
+        var whole = CancellationPolicy.Quote(value, CancellationPolicy.PaidTowardOrder(value, 0), Departure,
+            Departure.AddDays(-20), false, Tiers);
+        Assert.Equal((600_000m, 5_400_000m), (whole.Fee, whole.RefundAmount));
+        Assert.Equal(9_000_000m, removed.Refund + whole.RefundAmount); // ≤ 10tr collected; 1tr kept = 10% × 10tr
+    }
 }

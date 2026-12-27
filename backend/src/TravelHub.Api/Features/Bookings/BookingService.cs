@@ -249,8 +249,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow,
             summary.PaymentDueAt);
         var balance = summary.Payment?.BalanceDue ?? 0;
-        var value = CancellationPolicy.SettlementValue(summary.Payment?.Plan ?? PaymentPlan.Full, summary.Total,
-            summary.Payment?.OrderValue);
+        var value = CancellationPolicy.SettlementValue(summary.Total, summary.Payment?.OrderValue);
         var quote = paidCancel
             ? Quote(value, CancellationPolicy.PaidTowardOrder(value, balance), summary.StartDate!.Value, today,
                 row.Snapshot?.NonRefundable ?? false)

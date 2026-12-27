@@ -44,7 +44,6 @@ public sealed record LockedItem(ulong BookingId, ulong ItemId, ulong CustomerId,
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
 
-    /// <summary>What a cancellation or change settles against: a deposit order its value after changes; a
-    /// paid-in-full order the booked total, exactly as before deposits existed.</summary>
-    public decimal SettlementValue => CancellationPolicy.SettlementValue(PaymentPlan, Total, OrderValue);
+    /// <summary>What a cancellation or change settles against: the order's value after changes.</summary>
+    public decimal SettlementValue => CancellationPolicy.SettlementValue(Total, OrderValue);
 }
