@@ -417,7 +417,7 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
             SELECT b.id AS booking_id, i.id AS item_id, b.customer_id, b.selling_branch_id, i.service_type,
                 i.status, td.tour_departure_id, i.quantity, i.price_snapshot, b.hold_expires_at, b.total,
                 fd.flight_offer_id, b.payment_due_at, b.subtotal, b.discount_total, b.payment_plan, b.deposit_amount,
-                b.balance_due, b.balance_due_at
+                b.balance_due, b.balance_due_at, b.order_value
             FROM bookings b
             JOIN booking_items i ON i.booking_id = b.id
             LEFT JOIN tour_booking_details td ON td.booking_item_id = i.id
@@ -623,7 +623,7 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
             snapshot?.NonRefundable ?? false, r.GetNullableUtcDateTime("payment_due_at"), snapshot,
             r.GetDecimal("subtotal"), r.GetDecimal("discount_total"), r.GetString("payment_plan"),
             r.GetNullableDecimal("deposit_amount"), r.GetDecimal("balance_due"),
-            r.GetNullableUtcDateTime("balance_due_at"));
+            r.GetNullableUtcDateTime("balance_due_at"), r.GetNullableDecimal("order_value"));
     }
 }
 

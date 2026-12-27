@@ -74,8 +74,9 @@ public sealed record BookingSummaryDto(
 /// <param name="AmountPaid">Collected (succeeded payments) less refunds owed or made.</param>
 /// <param name="BalanceDue">Still owed; 0 when paid in full.</param>
 /// <param name="BalanceDueAt">UTC instant the balance becomes overdue (end of the due day, Vietnam time).</param>
+/// <param name="OrderValue">The order's value after changes (null = the booked total).</param>
 public sealed record BookingPaymentDto(string Plan, decimal? DepositAmount, decimal AmountPaid, decimal BalanceDue,
-    DateTime? BalanceDueAt);
+    DateTime? BalanceDueAt, decimal? OrderValue = null);
 
 /// <summary>One payment of the order (the history on the admin order page).</summary>
 public sealed record PaymentRecordDto(string Id, string Provider, string Purpose, decimal Amount, string Status,

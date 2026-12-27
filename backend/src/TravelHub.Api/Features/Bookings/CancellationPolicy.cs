@@ -57,6 +57,11 @@ public static class CancellationPolicy
     /// fees kept by earlier changes are not part of it).</summary>
     public static decimal PaidTowardOrder(decimal total, decimal balanceDue) => total - balanceDue;
 
+    /// <summary>Deposit orders settle against their value after changes (bookings.order_value); every other order
+    /// keeps the booked total, so its quotes are unchanged.</summary>
+    public static decimal SettlementValue(string plan, decimal total, decimal? orderValue) =>
+        plan == PaymentPlan.Deposit ? orderValue ?? total : total;
+
     public static string RefundReason(CancellationQuoteDto quote) => quote.NonRefundable
         ? "Khách hủy đơn giá ưu đãi (không hoàn tiền)"
         : $"Khách hủy trước {quote.DaysBeforeDeparture} ngày, phí {quote.FeePercent}%";

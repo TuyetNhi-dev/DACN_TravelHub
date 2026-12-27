@@ -1,3 +1,5 @@
+using TravelHub.Api.Features.AdminAssistant;
+using TravelHub.Api.Features.AdminAssistant.Tools;
 using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Payments;
 
@@ -64,5 +66,18 @@ public sealed class DepositPaymentTests
         Assert.False(DepositRules.CanPayBalance(owing.Status, owing.BalanceDue, owing.BalanceDueAt, Now.AddDays(21)));
         Assert.False(DepositRules.CanPayBalance(BookingItemStatus.Confirmed, 0, null, Now));
         Assert.True(DepositRules.IsBalanceOverdue(owing.Status, owing.BalanceDue, owing.BalanceDueAt, Now.AddDays(20)));
+    }
+
+    [Fact]
+    public void The_assistant_order_summary_says_what_was_paid_and_what_is_left()
+    {
+        var facts = new BookingFacts("5", "SH5", ServiceType.Tour, BookingItemStatus.Confirmed, "Tour Huế", null,
+            new DateOnly(2027, 2, 1), 10_000_000m, Now, null, null, "open", Now, "Khách",
+            new Dictionary<string, int> { ["adult"] = 2 }, [], [], PaymentPlan.Deposit, 5_000_000m, 5_000_000m,
+            new DateTime(2027, 1, 25, 17, 0, 0, DateTimeKind.Utc));
+        var text = AdminDraftRules.BookingSummary(facts);
+
+        Assert.Contains("đã trả 5.000.000 ₫, còn lại 5.000.000 ₫", text);
+        Assert.Contains("thanh toán phần còn lại 5.000.000 ₫ trước 00:00 26/01/2027", text);
     }
 }

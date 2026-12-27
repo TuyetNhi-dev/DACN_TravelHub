@@ -13,9 +13,10 @@ using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Admin.Bookings;
 
+/// <param name="BalanceAfter">Still owed after the move (deposit orders); 0 when paid in full.</param>
 public sealed record DateChangeOptionDto(string DepartureId, DateOnly DepartureDate, DateOnly ReturnDate,
     string DepartureFrom, int SeatsLeft, decimal NewPrice, int FeePercent, decimal Fee, decimal Refund, bool Allowed,
-    string? Refusal);
+    string? Refusal, decimal BalanceAfter = 0);
 
 /// <param name="ExpectedRefund">The fee-table refund the screen showed; a different one now means 409.</param>
 /// <param name="RefundAmount">What staff refund: at least the fee-table refund (raise it to waive the fee).</param>
@@ -50,7 +51,7 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
         var paidLeft = await PaidLeftAsync(session, item.BookingId, ct);
         return (await session.ListTourDeparturesAsync(current.TourId, today, ct))
             .Where(d => d.Id != departureId)
-            .Select(d => Option(d, party, paidLeft, feePercent, today)).ToList();
+            .Select(d => Option(d, party, item, paidLeft, feePercent, today)).ToList();
     }
 
     public async Task<BookingDetailDto> ChangeAsync(Account account, string rawId, DateChangeRequest request,
@@ -100,8 +101,14 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
             throw ApiException.Conflict("Đơn vừa được người khác cập nhật, hãy tải lại.");
         var refundId = await QueueRefundAsync(session, item, refund, choice.Refund, access.UserId, ct);
         await session.BumpTicketVersionAsync(item.ItemId, ct);
+        await session.SetOrderValueAsync(bookingId, choice.NewPrice, ct);
+        // A deposit order owes by the new date: the deadline (and its one reminder) follows the new departure.
+        if (item.BalanceDue > 0 && !await session.SetBalanceAsync(bookingId, item.BalanceDue, choice.BalanceAfter,
+                DepositRules.DueAtUtc(to.DepartureDate, options.Value.Deposit), ct))
+            throw ApiException.Conflict("Đơn vừa được người khác cập nhật, hãy tải lại.");
         var summary = $"Đổi ngày khởi hành từ {Day(from.DepartureDate)} sang {Day(to.DepartureDate)}, hoàn "
-            + $"{Money(refund)}, phí {Money(choice.Fee)}.";
+            + $"{Money(refund)}, phí {Money(choice.Fee)}."
+            + (item.BalanceDue > 0 ? $" Còn nợ {Money(choice.BalanceAfter)}." : "");
         await session.InsertBookingChangeAsync(new NewBookingChange(bookingId, BookingChangeType.DateChange, 0,
             -refund, choice.Fee, refundId, summary, reason, access.UserId, from.Id, to.Id), ct);
         await session.WriteAuditAsync(await accessService.AuditAsync(access, AuditActions.BookingDateChange,
@@ -124,12 +131,15 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
             throw ApiException.Conflict("Đơn đã có khách check-in, không đổi ngày được.");
         var party = await PartyAsync(session, item, ct);
         var paidLeft = await PaidLeftAsync(session, item.BookingId, ct);
-        var choice = Option(to, party, paidLeft, feePercent, today);
+        var choice = Option(to, party, item, paidLeft, feePercent, today);
         if (!choice.Allowed) throw ApiException.Conflict(choice.Refusal!);
         if (request.ExpectedRefund != choice.Refund)
             throw ApiException.Conflict("Số tiền hoàn đã thay đổi, vui lòng xem lại danh sách lịch.");
         var refund = request.RefundAmount ?? choice.Refund;
-        PaidCancellationRules.CheckAmount(refund, paidLeft - choice.NewPrice, choice.Refund);
+        // An order still owing moves by the formula only: a waived fee would lower its debt, not refund.
+        if (item.BalanceDue > 0 && refund != choice.Refund)
+            throw Field("refundAmount", "Đơn còn nợ: số hoàn theo công thức, không chỉnh tay ở đây.");
+        if (item.BalanceDue <= 0) PaidCancellationRules.CheckAmount(refund, paidLeft - choice.NewPrice, choice.Refund);
         return (choice, refund);
     }
 
@@ -160,18 +170,21 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
     }
 
     /// <summary>A candidate as the screen shows it: price rules first, then sale state and seats.</summary>
-    private static DateChangeOptionDto Option(DepartureLockRow d, DateChangeParty party, decimal paidLeft,
+    private DateChangeOptionDto Option(DepartureLockRow d, DateChangeParty party, LockedItem item, decimal paidLeft,
         int feePercent, DateOnly today)
     {
         var option = DateChangeRules.Evaluate(party, new DateChangeFares(d.AdultPrice, d.ChildPrice, d.InfantPrice),
-            paidLeft, feePercent);
+            paidLeft, feePercent, item.SettlementValue, item.BalanceDue);
         var seatsLeft = Math.Max(0, d.Capacity - d.ReservedSeats);
         var refusal = option.Refusal
+            ?? DepositRules.DateChangeRefusal(options.Value.Deposit, d.DepartureDate, today, option.Balance)
+            ?? (option.Balance > 0 && d.NonRefundable
+                ? "Lịch giá ưu đãi chỉ nhận đơn đã thanh toán đủ: vui lòng thanh toán phần còn lại trước." : null)
             ?? (!DepartureSales.IsOnSale(d.Status, d.DepartureDate, d.SalesCloseDays, today)
                 ? "Lịch này đã ngừng nhận khách." : null)
             ?? (seatsLeft < party.Adults + party.Children ? $"Không đủ chỗ (còn {seatsLeft})." : null);
         return new DateChangeOptionDto(ResourceId.Format(d.Id), d.DepartureDate, d.ReturnDate, d.DepartureFrom,
-            seatsLeft, option.NewPrice, feePercent, option.Fee, option.Refund, refusal is null, refusal);
+            seatsLeft, option.NewPrice, feePercent, option.Fee, option.Refund, refusal is null, refusal, option.Balance);
     }
 
     private static BookingSnapshot NewSnapshot(LockedItem item, DepartureLockRow to, TourCounts counts)

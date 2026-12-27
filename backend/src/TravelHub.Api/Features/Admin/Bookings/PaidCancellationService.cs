@@ -34,7 +34,9 @@ public sealed class PaidCancellationService(AdminAccessService accessService, Bo
             AdminAccessService.EnsureCanManage(access, item.SellingBranchId, NotFound);
             if (PaidCancellationRules.Refusal(item.Status, item.StartDate, today) is { } refusal)
                 throw ApiException.Conflict(refusal);
-            PaidCancellationRules.CheckAmount(form.RefundAmount, item.Total,
+            // A deposit order refunds at most what was paid toward it (total − still owed).
+            PaidCancellationRules.CheckAmount(form.RefundAmount,
+                CancellationPolicy.PaidTowardOrder(item.SettlementValue, item.BalanceDue),
                 PaidCancellationRules.MinimumRefund(item.ServiceType, Quote(item, today)));
             await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);
             if (form.RefundAmount > 0)
@@ -57,7 +59,8 @@ public sealed class PaidCancellationService(AdminAccessService accessService, Bo
     /// <summary>The fee-table quote a paid tour gets today (null for hotels and flights).</summary>
     public CancellationQuoteDto? Quote(LockedItem item, DateOnly today) =>
         item.ServiceType == ServiceType.Tour && item.StartDate is { } start
-            ? CancellationPolicy.Quote(item.Total, start, today, item.NonRefundable,
-                options.Value.EffectiveCancellationTiers)
+            ? CancellationPolicy.Quote(item.SettlementValue,
+                CancellationPolicy.PaidTowardOrder(item.SettlementValue, item.BalanceDue),
+                start, today, item.NonRefundable, options.Value.EffectiveCancellationTiers)
             : null;
 }

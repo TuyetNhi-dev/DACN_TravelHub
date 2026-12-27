@@ -49,8 +49,8 @@ public sealed partial class BookingPaymentService
                 if (item?.StartDate is not { } departure
                     || !DepositRules.IsBalanceOverdue(item.Status, item.BalanceDue, item.BalanceDueAt, clock.UtcNow))
                     continue;
-                var quote = CancellationPolicy.Quote(item.Total,
-                    CancellationPolicy.PaidTowardOrder(item.Total, item.BalanceDue), departure, clock.Today,
+                var quote = CancellationPolicy.Quote(item.SettlementValue,
+                    CancellationPolicy.PaidTowardOrder(item.SettlementValue, item.BalanceDue), departure, clock.Today,
                     item.NonRefundable, options.Value.EffectiveCancellationTiers);
                 refund = quote.RefundAmount;
                 await BookingLifecycle.CloseAsync(session, item, BookingItemStatus.Cancelled, ct);

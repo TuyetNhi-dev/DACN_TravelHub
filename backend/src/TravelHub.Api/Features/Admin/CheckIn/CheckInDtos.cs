@@ -25,4 +25,7 @@ public sealed record CheckInRequest(IReadOnlyList<string>? PassengerIds);
 public sealed record TicketLookupRow(string BookingId, int Version, string ItemStatus, ulong DepartureId);
 
 /// <summary>A passenger about to be checked in, with the order it belongs to (for the audit row).</summary>
-public sealed record CheckInTargetRow(ulong PassengerId, ulong ItemId, string BookingId, string BookingCode);
+/// <param name="BalanceDue">Still owed on a deposit order: such a passenger is refused (409) until paid in full.
+/// </param>
+public sealed record CheckInTargetRow(ulong PassengerId, ulong ItemId, string BookingId, string BookingCode,
+    decimal BalanceDue = 0);

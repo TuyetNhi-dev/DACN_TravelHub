@@ -101,6 +101,9 @@ public static class AdminDraftRules
             "- Bước tiếp theo: " + NextStep(facts),
         };
         if (facts.StartDate is { } start) lines.Add($"- Ngày sử dụng dịch vụ: {Day(start)}.");
+        if (facts.AmountPaid is { } paid && facts.PaymentPlan == PaymentPlan.Deposit)
+            lines.Add($"- Thanh toán (đặt cọc): đã trả {BriefingRules.Money(paid)}, còn lại "
+                + $"{BriefingRules.Money(facts.BalanceDue)}.");
         if (facts.PassengerNotes.Count > 0)
             lines.Add("- Ghi chú hành khách: " + string.Join("; ", facts.PassengerNotes.Select(Unwrap)));
         if (facts.RecentChanges.Count > 0)
@@ -114,6 +117,9 @@ public static class AdminDraftRules
         BookingItemStatus.AwaitingSupplier => "liên hệ đối tác xác nhận chỗ, rồi báo khách.",
         BookingItemStatus.AwaitingPayment when facts.PaymentDueAt is { } due =>
             $"khách cần thanh toán trước {Time(due)}.",
+        BookingItemStatus.Confirmed when facts.BalanceDue > 0 && facts.BalanceDueAt is { } due =>
+            $"khách cần thanh toán phần còn lại {BriefingRules.Money(facts.BalanceDue)} trước {Time(due)} (quá hạn "
+            + "đơn tự hủy theo chính sách hủy).",
         BookingItemStatus.Confirmed => facts.StartDate is { } start ? $"chuẩn bị dịch vụ cho ngày {Day(start)}."
             : "không cần thao tác thêm.",
         BookingItemStatus.Cancelled or BookingItemStatus.Failed => "kiểm tra khoản hoàn tiền (nếu có) trên trang đơn.",

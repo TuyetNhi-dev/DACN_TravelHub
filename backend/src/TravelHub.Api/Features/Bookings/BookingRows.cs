@@ -40,7 +40,11 @@ public sealed record LockedItem(ulong BookingId, ulong ItemId, ulong CustomerId,
     DateTime? HoldExpiresAt = null, decimal Total = 0, ulong? FlightOfferId = null, bool NonRefundable = false,
     DateTime? PaymentDueAt = null, BookingSnapshot? Snapshot = null, decimal Subtotal = 0, decimal Discount = 0,
     string PaymentPlan = Bookings.PaymentPlan.Full, decimal? DepositAmount = null, decimal BalanceDue = 0,
-    DateTime? BalanceDueAt = null)
+    DateTime? BalanceDueAt = null, decimal? OrderValue = null)
 {
     public bool HoldsSeats => BookingLifecycle.HoldsSeats(ServiceType, HoldExpiresAt);
+
+    /// <summary>What a cancellation or change settles against: a deposit order its value after changes; a
+    /// paid-in-full order the booked total, exactly as before deposits existed.</summary>
+    public decimal SettlementValue => CancellationPolicy.SettlementValue(PaymentPlan, Total, OrderValue);
 }

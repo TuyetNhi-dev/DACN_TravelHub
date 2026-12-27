@@ -33,7 +33,12 @@ public sealed record AdminStatsDto(DateOnly From, DateOnly To, DateOnly Previous
     string GroupBy, string? ServiceType, StatsCardsDto Cards, IReadOnlyList<RevenuePointDto> Revenue,
     IReadOnlyList<CountByKeyDto> OrdersByStatus, IReadOnlyList<AmountByKeyDto> PaymentsByProvider,
     IReadOnlyList<TopTourDto> TopTours, IReadOnlyList<LowFillDepartureDto> LowFillDepartures,
-    RefundQueueTotalsDto RefundQueue, IReadOnlyList<UnderMinimumDepartureDto> UnderMinimum);
+    RefundQueueTotalsDto RefundQueue, IReadOnlyList<UnderMinimumDepartureDto> UnderMinimum,
+    OutstandingTotalsDto? Outstanding = null);
+
+/// <summary>"Còn phải thu": what confirmed deposit orders of the scope still owe, now (not limited to the period).
+/// Revenue stays collected minus refunded, so a deposit counts when paid and the balance when paid.</summary>
+public sealed record OutstandingTotalsDto(int Orders, decimal Amount);
 
 /// <summary>Order counts of one period, read in one query.</summary>
 public sealed record OrderTotals(int Orders, int Confirmed, int Cancelled, int PaidOrders, decimal PaidTotal);

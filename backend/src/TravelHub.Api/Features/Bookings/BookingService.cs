@@ -215,8 +215,9 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         if (!BookingLifecycle.CustomerCanCancelPaid(item.ServiceType, item.Status, item.StartDate, today))
             throw ApiException.Conflict(
                 "Đơn này không tự hủy được trên website. Vui lòng liên hệ tổng đài để được hỗ trợ.");
-        var quote = Quote(item.Total, CancellationPolicy.PaidTowardOrder(item.Total, item.BalanceDue),
-            item.StartDate!.Value, today, item.NonRefundable);
+        var value = item.SettlementValue;
+        var quote = Quote(value, CancellationPolicy.PaidTowardOrder(value, item.BalanceDue), item.StartDate!.Value,
+            today, item.NonRefundable);
         if (request.ExpectedRefund != quote.RefundAmount)
             throw new ApiException(StatusCodes.Status409Conflict,
                 "Số tiền hoàn đã thay đổi. Vui lòng tải lại đơn để xem mức phí mới trước khi hủy.",
@@ -248,9 +249,11 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         var canPay = BookingLifecycle.CanPay(holdsSeats, summary.ItemStatus, summary.HoldExpiresAt, clock.UtcNow,
             summary.PaymentDueAt);
         var balance = summary.Payment?.BalanceDue ?? 0;
+        var value = CancellationPolicy.SettlementValue(summary.Payment?.Plan ?? PaymentPlan.Full, summary.Total,
+            summary.Payment?.OrderValue);
         var quote = paidCancel
-            ? Quote(summary.Total, CancellationPolicy.PaidTowardOrder(summary.Total, balance), summary.StartDate!.Value,
-                today, row.Snapshot?.NonRefundable ?? false)
+            ? Quote(value, CancellationPolicy.PaidTowardOrder(value, balance), summary.StartDate!.Value, today,
+                row.Snapshot?.NonRefundable ?? false)
             : null;
         var canPayBalance = DepositRules.CanPayBalance(summary.ItemStatus, balance, summary.Payment?.BalanceDueAt,
             clock.UtcNow);

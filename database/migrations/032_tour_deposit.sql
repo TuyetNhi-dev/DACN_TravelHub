@@ -9,6 +9,8 @@
 --   (partial cancellation, date change) so it never has to be rebuilt from fees.
 -- * bookings.balance_due_at: UTC instant the balance is overdue (end of the due day, Vietnam time).
 -- * bookings.balance_reminder_sent_at: the one reminder email, sent ReminderDaysBefore days before the due day.
+-- * bookings.order_value: the order's value after changes (travellers removed, new date); NULL = total. bookings.total
+--   keeps the price at booking (6b/6c never change it), so deposit orders settle against this instead.
 -- * payments.purpose: full payment, deposit or balance (one row per payment already; shown as payment history).
 -- Run inside the application database, after 031:
 --   docker exec -i saihanh-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot saihanh_db' \
@@ -20,6 +22,7 @@ ALTER TABLE bookings
   ADD COLUMN balance_due DECIMAL(15,2) NOT NULL DEFAULT 0 AFTER deposit_amount,
   ADD COLUMN balance_due_at DATETIME(6) NULL COMMENT 'UTC' AFTER balance_due,
   ADD COLUMN balance_reminder_sent_at DATETIME(6) NULL COMMENT 'UTC' AFTER balance_due_at,
+  ADD COLUMN order_value DECIMAL(15,2) NULL COMMENT 'Value after changes; NULL = total' AFTER balance_reminder_sent_at,
   ADD INDEX idx_bookings_balance_due_at (balance_due_at),
   ADD CONSTRAINT chk_bookings_balance_due CHECK (balance_due >= 0);
 

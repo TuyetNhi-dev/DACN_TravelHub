@@ -15,9 +15,21 @@ public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtota
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
+/// <param name="Balance">Deposit orders by deadline (BalanceFilter): due within 3 days, or overdue; null = all.
+/// </param>
 public sealed record StaffBookingFilter(string? ItemStatus, string? ServiceType, ScopeSet Scope,
     DateTime? FromUtc = null, DateTime? ToUtc = null, ulong? BranchId = null, string? Query = null,
-    ulong? CustomerId = null, bool InvoicePending = false);
+    ulong? CustomerId = null, bool InvoicePending = false, string? Balance = null, DateTime? NowUtc = null);
+
+/// <summary>The "Đã thu / Còn nợ" filters of the admin order list.</summary>
+public static class BalanceFilter
+{
+    public const string DueSoon = "due_soon";
+    public const string Overdue = "overdue";
+    public const int DueSoonDays = 3;
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { DueSoon, Overdue };
+}
 
 public sealed class BookingRepository(MySqlConnectionFactory connections)
 {
@@ -28,7 +40,7 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         SELECT b.id, b.booking_code, b.status, b.subtotal, b.discount_total, b.total, b.created_at,
             b.customer_id, b.selling_branch_id, b.hold_expires_at, b.payment_due_at,
             (SELECT MAX(p.paid_at) FROM payments p WHERE p.booking_id = b.id AND p.status = 'succeeded') AS paid_at,
-            b.payment_plan, b.deposit_amount, b.balance_due, b.balance_due_at,
+            b.payment_plan, b.deposit_amount, b.balance_due, b.balance_due_at, b.order_value,
             (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.booking_id = b.id AND p.status = 'succeeded')
             - (SELECT COALESCE(SUM(r.amount), 0) FROM refunds r JOIN payments p ON p.id = r.payment_id
                WHERE p.booking_id = b.id AND p.status = 'succeeded' AND r.status <> 'failed') AS amount_paid,
@@ -96,6 +108,15 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
         if (filter.InvoicePending)
             sql.Append(" AND b.invoice_tax_code IS NOT NULL AND b.invoice_issued_at IS NULL")
                 .Append($" AND i.status IN ('{BookingItemStatus.Confirmed}', '{BookingItemStatus.Completed}')");
+        if (filter.Balance is not null && filter.NowUtc is { } now)
+        {
+            // Overdue lasts until the hold-expiry sweep (seconds) cancels the order: it mostly shows a stuck job.
+            sql.Append(filter.Balance == BalanceFilter.Overdue
+                ? " AND b.balance_due > 0 AND b.balance_due_at <= @balanceNow"
+                : " AND b.balance_due > 0 AND b.balance_due_at > @balanceNow"
+                  + $" AND b.balance_due_at <= @balanceNow + INTERVAL {BalanceFilter.DueSoonDays} DAY");
+            command.Parameters.AddWithValue("@balanceNow", now);
+        }
         if (filter.Query is not null)
         {
             sql.Append(" AND (b.booking_code = @code OR u.full_name LIKE @like OR u.email LIKE @like"
@@ -262,7 +283,8 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             reader.GetNullableUtcDateTime("hold_expires_at"), customer, reader.GetNullableString("departure_status"),
             reader.GetNullableUtcDateTime("payment_due_at"), new BookingPaymentDto(reader.GetString("payment_plan"),
                 reader.GetNullableDecimal("deposit_amount"), reader.GetDecimal("amount_paid"),
-                reader.GetDecimal("balance_due"), reader.GetNullableUtcDateTime("balance_due_at")));
+                reader.GetDecimal("balance_due"), reader.GetNullableUtcDateTime("balance_due_at"),
+                reader.GetNullableDecimal("order_value")));
     }
 
     /// <summary>
