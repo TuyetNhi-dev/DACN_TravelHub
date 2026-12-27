@@ -207,6 +207,7 @@ Script kiểm tra 002–023 (001 là nền, có thì mới chạy được các 
 | 029 | Cột `booking_passengers.cancelled_at`, `cancelled_by_user_id`; bảng `booking_changes` (hủy bớt khách, đổi ngày) |
 | 030 | Cột `booking_changes.from_departure_id`, `to_departure_id` (đổi ngày khởi hành) |
 | 031 | Bảng `departure_booking_history` (đường cong đặt chỗ của lịch đã đi; `is_simulated = 1` là dữ liệu mô phỏng cho demo, không tạo đơn hay thanh toán giả) và `departure_forecasts` (kết quả dự báo từng lần chạy) |
+| 032 | Đặt cọc tour: cột `bookings.payment_plan` (`full`/`deposit`), `deposit_amount`, `balance_due` (còn nợ, 0 = đã trả hết), `balance_due_at` (UTC), `balance_reminder_sent_at`; `payments.purpose` (`full`/`deposit`/`balance`). Đơn cũ là đã trả hết |
 
 Lịch sử mô phỏng cho dự báo (chỉ nạp vào `saihanh_public`, `saihanh_db` chỉ nhận migration 031): sinh bằng
 `database/seeds/forecast-history.mjs` (cách chạy ở đầu file; cùng `--today` và `--seed` thì ra cùng dữ liệu). File SQL
