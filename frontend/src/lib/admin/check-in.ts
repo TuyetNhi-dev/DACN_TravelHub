@@ -20,8 +20,12 @@ export const ticketQrFileName = (ticketCode: string) => `ve-saihanh-${ticketCode
 export const ticketHref =(bookingId: string) => `/don-hang/${encodeURIComponent(bookingId)}/ve`;
 export const checkInHref = (departureId: string) => `/admin/departures/${encodeURIComponent(departureId)}/check-in`;
 
-export function hasTicket(booking: { serviceType: ServiceType; itemStatus: BookingItemStatus }): boolean {
-  return booking.serviceType === "tour" && TICKET_STATUSES.includes(booking.itemStatus);
+/** A paid tour order has its QR; a deposit order still owing gets it once paid in full (TicketService). */
+export function hasTicket(booking: {
+  serviceType: ServiceType; itemStatus: BookingItemStatus; payment?: { balanceDue: number } | null;
+}): boolean {
+  return booking.serviceType === "tour" && TICKET_STATUSES.includes(booking.itemStatus)
+    && !((booking.payment?.balanceDue ?? 0) > 0);
 }
 
 export function isTicketPayload(text: string): boolean {

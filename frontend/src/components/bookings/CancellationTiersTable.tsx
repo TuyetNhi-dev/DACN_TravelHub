@@ -18,7 +18,7 @@ export function CancellationTiersTable() {
   return (
     <div className="sh-table-wrap">
     <table className="sh-table sh-table--compact">
-      <caption>Phí hủy tour đã thanh toán, tính trên tổng tiền đơn</caption>
+      <caption>Phí hủy tour, tính trên giá trị tour (tổng tiền đơn)</caption>
       <thead><tr><th scope="col">Thời điểm hủy</th><th scope="col">Phí hủy</th></tr></thead>
       <tbody>
         {cancellationTierRows(state.data).map(row => (

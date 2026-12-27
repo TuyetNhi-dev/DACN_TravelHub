@@ -12,7 +12,7 @@ import { formatCurrency, formatDate, vietnamToday } from "@/lib/format";
 import { getAdminStats } from "@/services/admin-stats";
 import type { AdminStats, StatFigure, StatsFilter } from "@/types/admin-stats";
 import {
-  LowFillDepartures, OrdersByStatus, PaymentShares, RefundQueue, TopTours,
+  LowFillDepartures, OrdersByStatus, Outstanding, PaymentShares, RefundQueue, TopTours,
 } from "./StatsBreakdowns";
 import { UnderMinimumPanel } from "@/components/admin/departures/UnderMinimumPanel";
 import { StatsRevenueChart } from "./StatsRevenueChart";
@@ -88,6 +88,7 @@ function StatsBody({ stats }: { stats: AdminStats }) {
       <LowFillDepartures rows={stats.lowFillDepartures} />
       <RefundQueue queue={stats.refundQueue} />
     </div>
+    <Outstanding outstanding={stats.outstanding} />
   </>;
 }
 

@@ -60,6 +60,8 @@ export interface BookingSummary {
   departureStatus: string | null;
   /** Hotels and ordinary flights confirmed by the partner: pay before this UTC instant; null otherwise. */
   paymentDueAt: string | null;
+  /** Plan, collected, still owed and its deadline; null from an older API (then read as paid in full). */
+  payment: BookingPayment | null;
 }
 
 export interface PriceLine {
@@ -87,6 +89,9 @@ export interface TourQuote {
   total: number;
   /** Free seats on the departure now. */
   seatsLeft: number;
+  /** Set when "Đặt cọc" is offered; null otherwise (see depositRefusal). */
+  deposit: DepositOffer | null;
+  depositRefusal: string | null;
 }
 
 export interface TourQuoteRequest {
@@ -133,6 +138,12 @@ export interface BookingDetail extends BookingSummary {
   program: TourProgram | null;
   /** Changes after booking ("Lịch sử thay đổi"); empty from an older API. */
   changes: BookingChange[];
+  /** A confirmed deposit order still owing before its deadline: "Thanh toán phần còn lại". */
+  canPayBalance: boolean;
+  /** What the next payment asks for (deposit, total or balance); null when nothing is due. */
+  amountDueNow: number | null;
+  /** Every payment of the order (staff reads only); empty for customers. */
+  payments: PaymentRecord[];
 }
 
 /** Company details for a VAT invoice (doanh nghiệp only). */
@@ -170,6 +181,8 @@ export interface TourBookingRequest {
   /** Mã giảm giá checked with "Áp dụng"; the server checks it again. */
   promotionCode?: string | null;
   invoice?: BookingInvoiceInput | null;
+  /** "deposit" asks for the deposit (refused with 400 when not allowed); default "full". */
+  paymentPlan?: PaymentPlan;
 }
 
 export interface HotelBookingRequest {
@@ -190,4 +203,40 @@ export interface FlightBookingRequest {
   contact: BookingContactInput | null;
   promotionCode?: string | null;
   invoice?: BookingInvoiceInput | null;
+}
+
+export type PaymentPlan = "full" | "deposit";
+export type PaymentPurpose = "full" | "deposit" | "balance";
+
+/** How an order is paid (mirrors BookingPaymentDto, migration 032). */
+export interface BookingPayment {
+  plan: PaymentPlan;
+  depositAmount: number | null;
+  /** Collected less refunds. */
+  amountPaid: number;
+  /** Still owed; 0 when paid in full. */
+  balanceDue: number;
+  /** UTC instant the balance becomes overdue (00:00 the day after the due day, Vietnam time). */
+  balanceDueAt: string | null;
+  /** The order's value after changes; null = the booked total. */
+  orderValue: number | null;
+}
+
+/** One payment of the order (admin order page). */
+export interface PaymentRecord {
+  id: string;
+  provider: string;
+  purpose: PaymentPurpose;
+  amount: number;
+  status: string;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+/** Offered by the quote when the departure allows a deposit. */
+export interface DepositOffer {
+  amount: number;
+  balance: number;
+  /** Last Vietnam day to pay the rest. */
+  balanceDueDate: string;
 }

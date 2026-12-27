@@ -3,6 +3,7 @@ import {
   bool, invalid, isRecord, itemEnvelope, list, listEnvelope, num, optIsoDate, optNum, optStr, str, type Row,
 } from "@/lib/decode";
 import { decodeTourProgram } from "@/lib/booking/tour-program";
+import { decodeDepositDetail, decodeOffer, decodePayment } from "@/lib/booking/deposit-decode";
 import type {
   BookingChange, BookingContact, BookingCustomer, BookingDetail, BookingInvoice, BookingInvoiceInput, BookingItemStatus,
   BookingStatus, BookingSummary, CancellationQuote, CancellationTier, FlightBookingRequest, HotelBookingRequest,
@@ -46,6 +47,7 @@ export function decodeBookingSummary(row: Row): BookingSummary {
     customer: decodeCustomer(row.customer),
     departureStatus: optStr(row, "departureStatus", RESOURCE),
     paymentDueAt: optStr(row, "paymentDueAt", RESOURCE),
+    payment: decodePayment(row.payment),
   };
 }
 
@@ -96,6 +98,7 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     holdMinutes: optNum(row, "holdMinutes", RESOURCE),
     program: decodeTourProgram(row.program),
     changes: row.changes === undefined || row.changes === null ? [] : list(row.changes, decodeChange, RESOURCE),
+    ...decodeDepositDetail(row),
   };
 }
 
@@ -189,7 +192,8 @@ export async function quoteTourBooking(request: TourQuoteRequest, signal?: Abort
   return itemEnvelope(await apiPost("/api/bookings/tours/quote", request, signal), row => ({
     priceLines: list(row.priceLines, decodePriceLine, RESOURCE), subtotal: num(row, "subtotal", RESOURCE),
     discount: num(row, "discount", RESOURCE), total: num(row, "total", RESOURCE),
-    seatsLeft: num(row, "seatsLeft", RESOURCE),
+    seatsLeft: num(row, "seatsLeft", RESOURCE), deposit: decodeOffer(row.deposit),
+    depositRefusal: optStr(row, "depositRefusal", RESOURCE),
   }), RESOURCE);
 }
 

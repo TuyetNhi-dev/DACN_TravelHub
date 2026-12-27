@@ -43,5 +43,8 @@ export function decodeAdminStats(row: Row): AdminStats {
     }), R),
     refundQueue: { count: num(refundQueue, "count", R), amount: num(refundQueue, "amount", R) },
     underMinimum: list(row.underMinimum, decodeUnderMinimum, R),
+    outstanding: isRecord(row.outstanding)
+      ? { orders: num(row.outstanding, "orders", R), amount: num(row.outstanding, "amount", R) }
+      : { orders: 0, amount: 0 },
   };
 }

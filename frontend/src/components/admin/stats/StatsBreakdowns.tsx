@@ -84,3 +84,15 @@ export function RefundQueue({ queue }: { queue: AdminStats["refundQueue"] }) {
     <p className="adm-note">Tính tới hiện tại, không phụ thuộc kỳ đang chọn.</p>
   </section>;
 }
+
+/** "Còn phải thu": deposit balances still owed. Revenue counts each payment when it is collected, so a deposit is in
+ * revenue already and its balance joins it when paid; this figure is not revenue. */
+export function Outstanding({ outstanding }: { outstanding: AdminStats["outstanding"] }) {
+  return <section className="adm-panel" aria-labelledby="stats-outstanding-title">
+    <div className="adm-panel-head"><h2 id="stats-outstanding-title">Còn phải thu (đặt cọc)</h2>
+      <Link href="/admin/bookings?balance=due_soon">Sắp đến hạn</Link></div>
+    <p className="adm-stats-queue"><strong>{outstanding.orders.toLocaleString("vi-VN")}</strong> đơn ·{" "}
+      <strong>{formatCurrency(outstanding.amount)}</strong></p>
+    <p className="adm-note">Tính tới hiện tại, không phụ thuộc kỳ đang chọn; không cộng vào doanh thu.</p>
+  </section>;
+}

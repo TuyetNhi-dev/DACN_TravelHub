@@ -91,6 +91,17 @@ test('the decoder keeps negative revenue and null comparisons as sent', () => {
   assert.throws(() => statsDecode.decodeAdminStats({ from: '2026-11-14' }));
 });
 
+test('the deposit balances still owed come with the figures, zero from an older API', () => {
+  const base = { from: '2026-11-14', to: '2026-12-13', previousFrom: '2026-10-15', previousTo: '2026-11-13',
+    groupBy: 'day', serviceType: null, cards: { revenue: figure(0, 0, null), orders: figure(0, 0, null),
+      confirmed: figure(0, 0, null), cancelRate: figure(null, null, null), averageOrder: figure(null, null, null) },
+    revenue: [], ordersByStatus: [], paymentsByProvider: [], topTours: [], lowFillDepartures: [],
+    refundQueue: { count: 0, amount: 0 }, underMinimum: [] };
+  assert.deepEqual(plain(statsDecode.decodeAdminStats({ ...base, outstanding: { orders: 2, amount: 9000000 } })
+    .outstanding), { orders: 2, amount: 9000000 });
+  assert.deepEqual(plain(statsDecode.decodeAdminStats(base).outstanding), { orders: 0, amount: 0 });
+});
+
 test('the menu shows Thống kê to managers and admins only', () => {
   const caps = manageCatalog => ({ manageCatalog, viewAudit: false, manageStaff: false, viewNationwide: false,
     manageNationwide: false });

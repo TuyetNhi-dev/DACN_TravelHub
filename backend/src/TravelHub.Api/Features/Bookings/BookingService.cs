@@ -39,7 +39,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
             var deposit = plan == PaymentPlan.Deposit
                 ? DepositRules.Amount(quote.AfterDiscount(discount), options.Value.Deposit) : (decimal?)null;
             var booking = new NewBooking(customerId, pricing.OperatingBranchId, ServiceType.Tour, quote,
-                BookingSnapshots.Tour(pricing, quote, options.Value.TourHold, program),
+                BookingSnapshots.Tour(pricing, quote, options.Value.TourHold, program, options.Value.Deposit),
                 clock.UtcNow + options.Value.TourHold,
                 contact, discount, invoice, plan, deposit);
             bookingId = await session.InsertBookingAsync(booking, today, ct);

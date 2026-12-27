@@ -7,6 +7,7 @@ const lib = loadTs('src/lib/admin/partial-cancel.ts');
 class ApiError extends Error {}
 const decode = loadTs('src/lib/decode.ts', { '@/lib/api-client': { ApiError } });
 const bookings = loadTs('src/services/bookings.ts', {
+  '@/lib/booking/deposit-decode': loadTs('src/lib/booking/deposit-decode.ts', { '@/lib/decode': decode }),
   '@/lib/api-client': {}, '@/lib/decode': decode,
   '@/lib/booking/tour-program': loadTs('src/lib/booking/tour-program.ts', { '@/lib/decode': decode }),
 });
