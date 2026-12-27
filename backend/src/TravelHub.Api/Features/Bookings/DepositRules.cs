@@ -65,4 +65,42 @@ public static class DepositRules
             ? $"Lịch mới còn dưới {options.MinDaysBeforeDeparture} ngày mà đơn còn nợ: vui lòng thanh toán phần còn "
               + "lại trước khi đổi ngày."
             : null;
+
+    /// <summary>What the order asks for now: the deposit or the total while seats are held (or a partner order waits
+    /// for payment), the balance once a deposit order is confirmed; null when nothing is owed.</summary>
+    public static (decimal Amount, string Purpose)? AmountDue(LockedItem item) =>
+        AmountDue(item.Status, item.PaymentPlan, item.DepositAmount, item.Total, item.BalanceDue);
+
+    public static (decimal Amount, string Purpose)? AmountDue(string itemStatus, string plan, decimal? depositAmount,
+        decimal total, decimal balanceDue) => itemStatus switch
+    {
+        BookingItemStatus.Pending or BookingItemStatus.AwaitingPayment => plan == PaymentPlan.Deposit
+            && depositAmount is { } deposit ? (deposit, PaymentPurpose.Deposit) : (total, PaymentPurpose.Full),
+        BookingItemStatus.Confirmed when balanceDue > 0 => (balanceDue, PaymentPurpose.Balance),
+        _ => null,
+    };
+
+    /// <summary>The offer shown before booking: the deposit and the rest with its last day; null when refused.
+    /// </summary>
+    public static DepositOfferDto? Offer(DepositOptions options, decimal total, DateOnly departure, DateOnly today,
+        bool nonRefundable)
+    {
+        if (!IsAllowed(options, ServiceType.Tour, departure, today, nonRefundable)) return null;
+        var deposit = Amount(total, options);
+        return new DepositOfferDto(deposit, total - deposit, DueDay(departure, options));
+    }
+
+    /// <summary>Amounts a callback for this order may legitimately carry once nothing is due (late or duplicate
+    /// charges, queued for refund): the total, or for a deposit order the deposit and the first balance too.</summary>
+    public static IReadOnlySet<decimal> ChargeableAmounts(LockedItem item) =>
+        item.PaymentPlan == PaymentPlan.Deposit && item.DepositAmount is { } deposit
+            ? new HashSet<decimal> { item.Total, deposit, item.Total - deposit }
+            : new HashSet<decimal> { item.Total };
+
+    public static bool CanPayBalance(string itemStatus, decimal balanceDue, DateTime? balanceDueAt, DateTime nowUtc) =>
+        itemStatus == BookingItemStatus.Confirmed && balanceDue > 0 && balanceDueAt is { } due && nowUtc < due;
+
+    public static bool IsBalanceOverdue(string itemStatus, decimal balanceDue, DateTime? balanceDueAt,
+        DateTime nowUtc) =>
+        itemStatus == BookingItemStatus.Confirmed && balanceDue > 0 && balanceDueAt is { } due && nowUtc >= due;
 }

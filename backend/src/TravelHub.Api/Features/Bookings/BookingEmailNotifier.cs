@@ -46,6 +46,11 @@ public sealed class BookingEmailNotifier(
     public Task SendPaymentReceivedAsync(ulong bookingId, CancellationToken ct) =>
         SendAsync(bookingId, "receipt", BookingEmail.BuildPaymentReceived, ct);
 
+    /// <summary>The one "Nhắc thanh toán phần còn lại" of a deposit order; true when the owner's email went out.
+    /// </summary>
+    public Task<bool> SendBalanceReminderAsync(ulong bookingId, CancellationToken ct) =>
+        SendAsync(bookingId, "balance_reminder", BookingEmail.BuildBalanceReminder, ct);
+
     /// <param name="refund">Owed back to the customer (0: nothing); null when the order was never paid.</param>
     public Task SendCancelledAsync(ulong bookingId, decimal? refund, string? reason, CancellationToken ct) =>
         SendAsync(bookingId, "cancelled", (booking, customer, baseUrl) =>

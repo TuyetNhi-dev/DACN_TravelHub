@@ -64,13 +64,16 @@ public sealed partial class BookingPaymentService(
                 throw new ApiException(StatusCodes.Status409Conflict,
                     "Đã quá hạn thanh toán nên đơn đã bị hủy. Vui lòng đặt lại.", PaymentOverdueCode);
             }
-            if (!BookingLifecycle.CanPay(item.HoldsSeats, item.Status, item.HoldExpiresAt, now, item.PaymentDueAt))
+            var balance = DepositRules.CanPayBalance(item.Status, item.BalanceDue, item.BalanceDueAt, now);
+            if (!balance
+                && !BookingLifecycle.CanPay(item.HoldsSeats, item.Status, item.HoldExpiresAt, now, item.PaymentDueAt))
                 throw ApiException.Conflict(item.HoldsSeats
                     ? "Đơn không còn ở trạng thái chờ thanh toán."
                     : "Đơn chưa được đối tác xác nhận hoặc đã được thanh toán.");
-            if (!await session.TryInsertPaymentAsync(bookingId, item.Total, key, now, ct))
+            var (amount, purpose) = DepositRules.AmountDue(item)!.Value;
+            if (!await session.TryInsertPaymentAsync(bookingId, amount, key, now, ct, purpose))
                 throw ApiException.Conflict("Mã thanh toán đã được dùng cho một đơn khác.");
-            await BookingLifecycle.TransitionAsync(session, item, BookingItemStatus.Confirmed, null, ct);
+            await RecordPaidAsync(session, item, purpose, ct);
             await session.CommitAsync(ct);
         }
         logger.LogInformation("Booking {BookingId} paid (simulated)", bookingId);
@@ -92,7 +95,7 @@ public sealed partial class BookingPaymentService(
             await ReleaseExpiredAsync(session, item, ct);
             cancelled++;
         }
-        return cancelled + await ExpireOverduePaymentsAsync(ct);
+        return cancelled + await ExpireOverduePaymentsAsync(ct) + await ExpireOverdueBalancesAsync(ct);
     }
 
     /// <summary>
@@ -128,16 +131,20 @@ public sealed partial class BookingPaymentService(
     {
         var now = clock.UtcNow;
         var detail = await bookings.GetForCustomerAsync(customerId, rawId, ct);
-        if (!detail.CanPay)
+        if (!detail.CanPay && !detail.CanPayBalance)
             throw ApiException.Conflict(detail.HoldExpiresAt <= now
                 ? "Đã hết thời gian giữ chỗ. Vui lòng đặt lại."
                 : "Đơn không ở trạng thái chờ thanh toán.");
 
         var bookingId = ResourceId.Parse(rawId, "id");
-        var orderInfo = $"Thanh toan tour {detail.Code}";
+        // A new transaction for exactly what is due now: the deposit, the total, or the balance.
+        var orderInfo = detail.CanPayBalance ? $"Thanh toan phan con lai tour {detail.Code}"
+            : detail.Payment?.Plan == PaymentPlan.Deposit ? $"Thanh toan coc tour {detail.Code}"
+            : $"Thanh toan tour {detail.Code}";
+        var deadline = detail.CanPayBalance ? BalanceDeadline(detail.Payment!.BalanceDueAt!.Value, now)
+            : VnPayDeadline(detail.HoldExpiresAt);
         var urlRequest = new CreatePaymentUrlRequest(
-            detail.Code, (long)detail.Total, orderInfo,
-            now, VnPayDeadline(detail.HoldExpiresAt), clientIpAddress);
+            detail.Code, (long)detail.AmountDueNow!.Value, orderInfo, now, deadline, clientIpAddress);
 
         var result = vnPayGateway.CreatePaymentUrl(urlRequest);
         logger.LogInformation("VNPAY payment URL created for booking {BookingId}", bookingId);
@@ -303,10 +310,11 @@ public sealed partial class BookingPaymentService(
                 return new VnPayConfirmResult(replayed, await LoadBookingDetailAsync(bookingId.Value, ct),
                     bookingId.Value.ToString());
 
-            case VnPayConfirmOutcome.Confirm:
-                await session.TryInsertGatewayPaymentAsync(bookingId.Value, item.Total, txnRef,
-                    transactionNo, PaymentStatus.Succeeded, rawCallback, clock.UtcNow, ct);
-                await BookingLifecycle.TransitionAsync(session, item, BookingItemStatus.Confirmed, null, ct);
+            case VnPayConfirmOutcome.Confirm or VnPayConfirmOutcome.ConfirmBalance:
+                var (due, purpose) = DepositRules.AmountDue(item)!.Value;
+                await session.TryInsertGatewayPaymentAsync(bookingId.Value, due, txnRef,
+                    transactionNo, PaymentStatus.Succeeded, rawCallback, clock.UtcNow, ct, purpose: purpose);
+                await RecordPaidAsync(session, item, purpose, ct);
                 await session.CommitAsync(ct);
                 logger.LogInformation("VNPAY booking {BookingId} confirmed, TxnRef {TxnRef}", bookingId, txnRef);
                 await emails.SendPaymentReceivedAsync(bookingId.Value, ct);

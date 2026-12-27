@@ -97,7 +97,8 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
         }, ct);
 
     /// <summary>
-    /// The requested passengers that sit on a paid order of the departure. FOR SHARE keeps the order from being
+    /// The requested passengers that sit on a paid order of the departure (paid in full: a deposit order still owing
+    /// is not checked in). FOR SHARE keeps the order from being
     /// cancelled between this check and the commit.
     /// </summary>
     private static async Task<IReadOnlyList<CheckInTargetRow>> LockTargetsAsync(Transaction tx, ulong departureId,
@@ -113,7 +114,7 @@ public sealed class CheckInRepository(MySqlConnectionFactory connections)
                 AND d.status IN ('guaranteed', 'closed', 'in_progress')
             JOIN bookings b ON b.id = i.booking_id
             WHERE td.tour_departure_id = @departure AND i.status = '{BookingItemStatus.Confirmed}'
-              AND p.cancelled_at IS NULL AND p.id IN ({string.Join(", ", names)})
+              AND b.balance_due = 0 AND p.cancelled_at IS NULL AND p.id IN ({string.Join(", ", names)})
             ORDER BY p.id
             FOR SHARE
             """, ("@departure", departureId));

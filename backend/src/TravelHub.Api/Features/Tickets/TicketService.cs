@@ -22,6 +22,9 @@ public sealed class TicketService(TicketRepository repository, BookingRepository
             ?? throw ApiException.NotFound("Không tìm thấy vé điện tử của đơn này.");
         if (!TicketStatuses.Contains(item.ItemStatus))
             throw ApiException.Conflict("Vé điện tử có sau khi đơn tour được thanh toán.");
+        // A deposit order holds its seats, but the QR (and so the check-in) waits for the full payment.
+        if (item.BalanceDue > 0)
+            throw ApiException.Conflict("Vé điện tử có sau khi thanh toán đủ. Vui lòng thanh toán phần còn lại.");
         var key = RequireSigningKey(options.Value);
         var ticket = await repository.EnsureTicketAsync(item.ItemId, ct);
         var passengers = await repository.ListPassengersAsync(item.ItemId, ct);

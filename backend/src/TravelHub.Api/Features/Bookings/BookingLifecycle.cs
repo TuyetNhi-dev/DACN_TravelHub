@@ -71,6 +71,8 @@ public static class BookingLifecycle
         CancellationToken ct)
     {
         await TransitionAsync(session, item, closedStatus, null, ct);
+        // A closed order owes nothing more (a deposit order cancelled before paying the rest).
+        if (item.BalanceDue > 0) await session.SetBalanceAsync(item.BookingId, item.BalanceDue, 0, null, ct);
         // An unpaid order gives its mã giảm giá use back; a paid one keeps it (the refund is on what was paid).
         if (item.Status != BookingItemStatus.Confirmed) await session.ReleasePromotionAsync(item.BookingId, ct);
         if (!item.HoldsSeats || !HasSeatsOut(item.Status)) return;

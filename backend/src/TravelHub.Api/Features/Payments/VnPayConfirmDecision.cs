@@ -6,6 +6,8 @@ public enum VnPayConfirmOutcome
 {
     /// <summary>Booking is pending (seats held); proceed to confirm.</summary>
     Confirm,
+    /// <summary>A confirmed deposit order paying its balance: record it, nothing is owed after.</summary>
+    ConfirmBalance,
     /// <summary>A payment row already exists for this TxnRef — idempotent, return existing state.</summary>
     AlreadyProcessed,
     /// <summary>VNPAY amount ÷ 100 does not match booking.total — reject and log.</summary>
@@ -48,8 +50,13 @@ public static class VnPayConfirmDecision
     {
         if (alreadyProcessed) return VnPayConfirmOutcome.AlreadyProcessed;
 
-        // Amount is verified against booking.total (server-authoritative), never the client's value.
-        if (amountVnd != (long)item.Total) return VnPayConfirmOutcome.AmountMismatch;
+        // The amount is checked against what the server says is due (deposit, total or balance), never the client's.
+        if (DepositRules.AmountDue(item) is { } due)
+        {
+            if (amountVnd != (long)due.Amount) return VnPayConfirmOutcome.AmountMismatch;
+            if (due.Purpose == PaymentPurpose.Balance) return VnPayConfirmOutcome.ConfirmBalance;
+        }
+        else if (!DepositRules.ChargeableAmounts(item).Contains(amountVnd)) return VnPayConfirmOutcome.AmountMismatch;
 
         return item.Status switch
         {

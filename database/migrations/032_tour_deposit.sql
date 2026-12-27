@@ -25,3 +25,7 @@ ALTER TABLE bookings
 
 ALTER TABLE payments
   ADD COLUMN purpose ENUM('full', 'deposit', 'balance') NOT NULL DEFAULT 'full' AFTER amount;
+
+-- The hold-expiry job cancels overdue deposit orders and logs it: a system action has no operator.
+ALTER TABLE audit_logs
+  MODIFY COLUMN actor_user_id BIGINT UNSIGNED NULL COMMENT 'NULL = done by the system (scheduled job)';

@@ -38,6 +38,8 @@ public static class BookingMapper
             DepartureStatus: summary.DepartureStatus,
             PaymentDueAt: summary.PaymentDueAt,
             Program: row.Program,
-            Changes: row.Changes ?? []);
+            Changes: row.Changes ?? [],
+            Payment: summary.Payment,
+            Payments: includeCustomer ? row.Payments ?? [] : null);
     }
 }

@@ -318,28 +318,77 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     /// </summary>
     /// <param name="policyAmount">What the fee table gives back (migration 028); null when no table applies.</param>
     /// <param name="createdBy">The staff member queueing it; null for the customer's own cancellation.</param>
+    /// <summary>
+    /// Queues a refund on the order's payments, newest first, never more on one payment than it still holds (a deposit
+    /// order paid twice may need both). An order paid once gets one row, as it always did.
+    /// </summary>
     public async Task InsertRefundAsync(ulong bookingId, ulong itemId, decimal amount, string reason,
+        decimal? policyAmount, ulong? createdBy, CancellationToken ct)
+    {
+        var rooms = await PaymentRoomsAsync(bookingId, ct);
+        // A confirmed tour always has its payment; without one the cancellation must not commit.
+        if (rooms.Count == 0)
+            throw new InvalidOperationException($"Confirmed booking {bookingId} has no successful payment to refund.");
+        var shares = RefundShares(rooms, amount);
+        foreach (var (payment, share) in shares)
+        {
+            // Each row keeps the refund's ratio to the fee table, so the second-person rule reads the same per row.
+            var policy = policyAmount is { } p ? (p >= amount ? share : Math.Round(share * p / amount, 0)) : (decimal?)null;
+            await InsertRefundRowAsync(payment, itemId, share, reason, policy, createdBy, ct);
+        }
+    }
+
+    /// <summary>Newest payment first, up to what each still holds; anything left goes on the newest (as before).
+    /// </summary>
+    private static List<(PaymentRoom Payment, decimal Share)> RefundShares(IReadOnlyList<PaymentRoom> rooms,
+        decimal amount)
+    {
+        var shares = new List<(PaymentRoom, decimal)>();
+        var left = amount;
+        foreach (var room in rooms.Where(r => r.Room > 0))
+        {
+            if (left <= 0) break;
+            var take = Math.Min(room.Room, left);
+            shares.Add((room, take));
+            left -= take;
+        }
+        if (left > 0 && shares.Count == 0) shares.Add((rooms[0], left));
+        else if (left > 0) shares[0] = (shares[0].Item1, shares[0].Item2 + left);
+        return shares;
+    }
+
+    private sealed record PaymentRoom(ulong Id, string Provider, decimal Amount, decimal Room);
+
+    private async Task<IReadOnlyList<PaymentRoom>> PaymentRoomsAsync(ulong bookingId, CancellationToken ct)
+    {
+        await using var command = Command("""
+            SELECT p.id, p.provider, p.amount, p.amount - (SELECT COALESCE(SUM(r.amount), 0) FROM refunds r
+                WHERE r.payment_id = p.id AND r.status <> 'failed') AS room
+            FROM payments p WHERE p.booking_id = @booking AND p.status = @paid
+            ORDER BY p.id DESC FOR UPDATE
+            """);
+        command.Parameters.AddWithValue("@booking", bookingId);
+        command.Parameters.AddWithValue("@paid", PaymentStatus.Succeeded);
+        return await command.ReadAllAsync(r => new PaymentRoom(r.GetUInt64("id"), r.GetString("provider"),
+            r.GetDecimal("amount"), r.GetDecimal("room")), ct);
+    }
+
+    private async Task InsertRefundRowAsync(PaymentRoom payment, ulong itemId, decimal amount, string reason,
         decimal? policyAmount, ulong? createdBy, CancellationToken ct)
     {
         await using var command = Command("""
             INSERT INTO refunds (payment_id, booking_item_id, amount, reason, status, policy_amount, created_by_user_id)
-            SELECT p.id, @item, @amount, @reason, IF(p.provider = @simulated, @succeeded, @pending), @policy, @createdBy
-            FROM payments p WHERE p.booking_id = @booking AND p.status = @paid
-            ORDER BY p.id DESC LIMIT 1
+            VALUES (@payment, @item, @amount, @reason, @status, @policy, @createdBy)
             """);
-        command.Parameters.AddWithValue("@policy", policyAmount);
-        command.Parameters.AddWithValue("@createdBy", createdBy);
+        command.Parameters.AddWithValue("@payment", payment.Id);
         command.Parameters.AddWithValue("@item", itemId);
         command.Parameters.AddWithValue("@amount", amount);
         command.Parameters.AddWithValue("@reason", reason);
-        command.Parameters.AddWithValue("@simulated", PaymentProvider.Simulated);
-        command.Parameters.AddWithValue("@succeeded", RefundStatus.Succeeded);
-        command.Parameters.AddWithValue("@pending", RefundStatus.Pending);
-        command.Parameters.AddWithValue("@booking", bookingId);
-        command.Parameters.AddWithValue("@paid", PaymentStatus.Succeeded);
-        // A confirmed tour always has its payment; without one the cancellation must not commit.
-        if (await command.ExecuteNonQueryAsync(ct) != 1)
-            throw new InvalidOperationException($"Confirmed booking {bookingId} has no successful payment to refund.");
+        command.Parameters.AddWithValue("@status",
+            payment.Provider == PaymentProvider.Simulated ? RefundStatus.Succeeded : RefundStatus.Pending);
+        command.Parameters.AddWithValue("@policy", policyAmount);
+        command.Parameters.AddWithValue("@createdBy", createdBy);
+        await command.ExecuteNonQueryAsync(ct);
     }
 
     /// <summary>
@@ -367,7 +416,8 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         await using var command = Command("""
             SELECT b.id AS booking_id, i.id AS item_id, b.customer_id, b.selling_branch_id, i.service_type,
                 i.status, td.tour_departure_id, i.quantity, i.price_snapshot, b.hold_expires_at, b.total,
-                fd.flight_offer_id, b.payment_due_at, b.subtotal, b.discount_total
+                fd.flight_offer_id, b.payment_due_at, b.subtotal, b.discount_total, b.payment_plan, b.deposit_amount,
+                b.balance_due, b.balance_due_at
             FROM bookings b
             JOIN booking_items i ON i.booking_id = b.id
             LEFT JOIN tour_booking_details td ON td.booking_item_id = i.id
@@ -417,13 +467,14 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     /// retried request never charges twice.
     /// </summary>
     public async Task<bool> TryInsertPaymentAsync(ulong bookingId, decimal amount, string idempotencyKey,
-        DateTime nowUtc, CancellationToken ct)
+        DateTime nowUtc, CancellationToken ct, string purpose = PaymentPurpose.Full)
     {
         await using var command = Command("""
-            INSERT INTO payments (booking_id, provider, provider_transaction_id, idempotency_key, amount, currency,
-                status, paid_at)
-            VALUES (@booking, @provider, @transaction, @key, @amount, 'VND', @status, @now)
+            INSERT INTO payments (booking_id, provider, provider_transaction_id, idempotency_key, amount, purpose,
+                currency, status, paid_at)
+            VALUES (@booking, @provider, @transaction, @key, @amount, @purpose, 'VND', @status, @now)
             """);
+        command.Parameters.AddWithValue("@purpose", purpose);
         command.Parameters.AddWithValue("@booking", bookingId);
         command.Parameters.AddWithValue("@provider", PaymentProvider.Simulated);
         var transactionId = PaymentProvider.SimulatedTransactionPrefix + Guid.NewGuid().ToString("N");
@@ -475,13 +526,14 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
     public async Task<bool> TryInsertGatewayPaymentAsync(ulong bookingId, decimal amount,
         string idempotencyKey, string providerTransactionId, string status,
         IDictionary<string, string>? gatewayMeta, DateTime nowUtc, CancellationToken ct,
-        string provider = PaymentProvider.VnPay)
+        string provider = PaymentProvider.VnPay, string purpose = PaymentPurpose.Full)
     {
         await using var command = Command("""
             INSERT INTO payments (booking_id, provider, provider_transaction_id, idempotency_key,
-                amount, currency, gateway_meta, status, paid_at)
-            VALUES (@booking, @provider, @txnNo, @key, @amount, 'VND', @meta, @status, @paidAt)
+                amount, purpose, currency, gateway_meta, status, paid_at)
+            VALUES (@booking, @provider, @txnNo, @key, @amount, @purpose, 'VND', @meta, @status, @paidAt)
             """);
+        command.Parameters.AddWithValue("@purpose", purpose);
         command.Parameters.AddWithValue("@booking", bookingId);
         command.Parameters.AddWithValue("@provider", provider);
         command.Parameters.AddWithValue("@txnNo", providerTransactionId);
@@ -523,10 +575,10 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         await using var command = Command("""
             INSERT INTO bookings (booking_code, customer_id, selling_branch_id, contact_name, contact_phone,
                 contact_email, invoice_company_name, invoice_tax_code, invoice_address, invoice_email, status,
-                currency, subtotal, discount_total, total, hold_expires_at)
+                currency, subtotal, discount_total, total, hold_expires_at, payment_plan, deposit_amount)
             VALUES (@code, @customer, @branch, @contactName, @contactPhone, @contactEmail, @invoiceName,
                 @invoiceTaxCode, @invoiceAddress, @invoiceEmail, @status, 'VND', @subtotal, @discount, @total,
-                @holdExpiresAt)
+                @holdExpiresAt, @plan, @deposit)
             """);
         command.Parameters.AddWithValue("@code", code);
         command.Parameters.AddWithValue("@customer", booking.CustomerId);
@@ -543,6 +595,8 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
         command.Parameters.AddWithValue("@discount", booking.Discount);
         command.Parameters.AddWithValue("@total", booking.Quote.AfterDiscount(booking.Discount));
         command.Parameters.AddWithValue("@holdExpiresAt", booking.HoldExpiresAt);
+        command.Parameters.AddWithValue("@plan", booking.PaymentPlan);
+        command.Parameters.AddWithValue("@deposit", booking.DepositAmount);
         await command.ExecuteNonQueryAsync(ct);
         return (ulong)command.LastInsertedId;
     }
@@ -567,7 +621,9 @@ public sealed partial class BookingWriteSession(MySqlConnection connection, MySq
             r.GetNullableUtcDateTime("hold_expires_at"), r.GetDecimal("total"),
             r.IsDBNull(r.GetOrdinal("flight_offer_id")) ? null : r.GetUInt64("flight_offer_id"),
             snapshot?.NonRefundable ?? false, r.GetNullableUtcDateTime("payment_due_at"), snapshot,
-            r.GetDecimal("subtotal"), r.GetDecimal("discount_total"));
+            r.GetDecimal("subtotal"), r.GetDecimal("discount_total"), r.GetString("payment_plan"),
+            r.GetNullableDecimal("deposit_amount"), r.GetDecimal("balance_due"),
+            r.GetNullableUtcDateTime("balance_due_at"));
     }
 }
 

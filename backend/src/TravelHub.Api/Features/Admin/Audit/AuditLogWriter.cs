@@ -19,7 +19,7 @@ public static class AuditLogWriter
                 changes)
             VALUES (@actor, @action, @entityType, @entityId, @branch, @region, @summary, @changes)
             """, connection, transaction);
-        command.Parameters.AddWithValue("@actor", entry.ActorId);
+        command.Parameters.AddWithValue("@actor", entry.ActorId is { } actor ? actor : DBNull.Value);
         command.Parameters.AddWithValue("@action", entry.Action);
         command.Parameters.AddWithValue("@entityType", entry.EntityType);
         command.Parameters.AddWithValue("@entityId", entry.EntityId);
