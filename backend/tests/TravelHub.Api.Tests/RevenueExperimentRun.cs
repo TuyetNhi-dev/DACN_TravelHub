@@ -128,7 +128,7 @@ public static class RevenueScenarios
     /// <summary>Lowest fare at <paramref name="x"/> of the top fare, the middle one halfway between.</summary>
     private static RevenueManagementOptions WithLowRatio(double x)
     {
-        var options = new RevenueManagementOptions();
+        var options = new RevenueManagementOptions { FareClasses = RevenueManagementOptions.Defaults() };
         options.FareClasses[1].PriceRatio = (1 + x) / 2;
         options.FareClasses[2].PriceRatio = x;
         return options;
