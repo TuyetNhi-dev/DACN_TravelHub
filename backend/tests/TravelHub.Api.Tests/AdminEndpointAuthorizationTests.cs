@@ -135,6 +135,8 @@ public sealed class AdminEndpointAuthorizationTests
                 Get<TravelHub.Api.Features.AdminAssistant.AdminAssistantGateway>(s).BriefingAsync(a, Ct)),
             ["GET /api/admin/departures/{id}/forecast"] = (Need.Operator, (s, a) =>
                 Get<TravelHub.Api.Features.Forecast.ForecastService>(s).DetailAsync(a, "1", Ct)),
+            ["GET /api/admin/departures/{id}/fare-plan"] = (Need.Operator, (s, a) =>
+                Get<TravelHub.Api.Features.RevenueManagement.FareAllocationService>(s).DetailAsync(a, "1", Ct)),
             ["POST /api/admin/forecasts/recompute"] = (Need.Admin, (s, a) =>
                 Get<TravelHub.Api.Features.Forecast.ForecastService>(s).RecomputeAsync(a, Ct)),
             ["GET /api/admin/assistant/review"] = (Need.Admin, (s, a) =>

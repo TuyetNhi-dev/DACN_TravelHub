@@ -63,7 +63,15 @@ public sealed record TourDepartureDto(
     /// <summary>Guests needed for the trip to run (tour_departures.min_guests); the page shows it while open.</summary>
     int MinGuests = 0,
     /// <summary>"Nhận khách đến hết ngày …" (DepartureSales.LastBookingDate); null when not on sale.</summary>
-    DateOnly? LastBookingDate = null);
+    DateOnly? LastBookingDate = null,
+    /// <summary>Fare classes still before their last purchase day, dearest first; null when seats are not sold by
+    /// class here. The page shows the cheapest one whose <see cref="DepartureFareDto.SeatsAvailable"/> fits.</summary>
+    IReadOnlyList<DepartureFareDto>? Fares = null);
+
+/// <param name="SeatsAvailable">Guests this class can still take in one order (0 = closed by its limit).</param>
+/// <param name="LastPurchaseDate">Null when the class sells until the departure's cut-off.</param>
+public sealed record DepartureFareDto(string Code, string Name, decimal AdultPrice, decimal? ChildPrice,
+    DateOnly? LastPurchaseDate, int SeatsAvailable);
 
 /// <summary>
 /// One bookable departure leaving soon (home "Sắp khởi hành"). Seats and price are this departure's own values

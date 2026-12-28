@@ -115,6 +115,8 @@ export interface AdminDeparture {
   meetingTime: string | null;
   /** Latest demand forecast; null until the forecast job has run for it. */
   forecast?: DepartureForecast | null;
+  /** A fare class is closed by its limit ("Đang giữ chỗ cho giá cao"); false while classes are off. */
+  protectingHighFares?: boolean;
 }
 
 /** Sent with PUT /departures/{id}; empty clears it. */

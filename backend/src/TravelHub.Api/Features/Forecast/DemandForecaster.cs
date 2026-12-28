@@ -17,23 +17,27 @@ public sealed class DemandForecaster(ISeasonalForecaster seasons)
         var empty = new ForecastResult(method, null, null, null, null, null, target.PaidNow, daysBefore, null);
         if (PickupModel.Reference(past, target.TourId, target.Region, target.DurationDays) is not var (curves, basis))
             return empty;
-        var predicted = Predict(method, target, daysBefore, curves, past, today);
+        var unconstrained = Unconstrained(method, target, daysBefore, curves, past, today);
         var residuals = Residuals(method, curves, daysBefore);
-        if (predicted is not { } value || residuals.Count < ForecastRules.MinSamples) return empty;
+        if (unconstrained is not { } raw || residuals.Count < ForecastRules.MinSamples) return empty;
+        // Guests expected = min(demand, seats): the warnings and the chart; revenue management reads the demand.
+        var value = ForecastRules.Clamp(raw, target.PaidNow, target.Capacity);
+        var demand = Math.Max(raw, target.PaidNow);
         var (low, high) = ForecastRules.Interval(value, residuals, target.PaidNow, target.Capacity);
+        var (demandLow, demandHigh) = ForecastRules.DemandInterval(demand, residuals, target.PaidNow);
         var probability = ForecastRules.ShortageProbability(value, residuals, target.MinGuests, target.PaidNow);
         return new ForecastResult(method, value, low, high, ForecastRules.RiskLevel(probability), probability,
-            target.PaidNow, daysBefore, basis);
+            target.PaidNow, daysBefore, basis, demand, demandLow, demandHigh);
     }
 
-    private double? Predict(string method, ForecastTarget target, int daysBefore, IReadOnlyList<DepartureCurve> curves,
-        IReadOnlyList<DepartureCurve> past, DateOnly today) => method switch
+    /// <summary>The model's value before the capacity cap (PickupModel.Additive and Naive apply that cap).</summary>
+    private double? Unconstrained(string method, ForecastTarget target, int daysBefore,
+        IReadOnlyList<DepartureCurve> curves, IReadOnlyList<DepartureCurve> past, DateOnly today) => method switch
     {
-        ForecastMethods.Naive => PickupModel.Naive(target.PaidNow, daysBefore, target.Capacity),
-        ForecastMethods.Pickup => PickupModel.Additive(target.PaidNow, PickupModel.MeanPickup(curves, daysBefore),
-            target.Capacity),
-        ForecastMethods.Seasonal => PickupModel.Additive(target.PaidNow,
-            PickupModel.MeanPickup(curves, daysBefore) * SeasonFactor(target, past, today), target.Capacity),
+        ForecastMethods.Naive => PickupModel.NaiveDemand(target.PaidNow, daysBefore),
+        ForecastMethods.Pickup => target.PaidNow + PickupModel.MeanPickup(curves, daysBefore),
+        ForecastMethods.Seasonal => target.PaidNow
+            + PickupModel.MeanPickup(curves, daysBefore) * SeasonFactor(target, past, today),
         _ => throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown forecast method."),
     };
 

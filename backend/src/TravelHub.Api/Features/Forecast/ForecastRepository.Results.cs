@@ -24,7 +24,8 @@ public sealed partial class ForecastRepository
             await using var command = new MySqlCommand { Connection = connection, Transaction = transaction };
             var values = batch.Select((row, i) => Values(command, i, row.DepartureId, row.Result));
             command.CommandText = "INSERT INTO departure_forecasts (departure_id, computed_at, method, predicted, low,"
-                + " high, risk, risk_probability, paid_now, days_before, basis, trained_on_simulated) VALUES "
+                + " high, demand, demand_low, demand_high, risk, risk_probability, paid_now, days_before, basis,"
+                + " trained_on_simulated) VALUES "
                 + string.Join(", ", values);
             command.Parameters.AddWithValue("@at", computedAt);
             command.Parameters.AddWithValue("@simulated", simulated);
@@ -42,13 +43,17 @@ public sealed partial class ForecastRepository
         Add("p", r.Predicted is { } p ? Math.Round((decimal)p, 2) : null);
         Add("lo", r.Low);
         Add("hi", r.High);
+        Add("dm", r.Demand is { } demand ? Math.Round((decimal)demand, 2) : null);
+        Add("dl", r.DemandLow);
+        Add("dh", r.DemandHigh);
         Add("r", r.Risk);
         Add("q", r.RiskProbability is { } q ? Math.Round((decimal)q, 4) : null);
         Add("n", r.PaidNow);
         Add("db", r.DaysBefore);
         Add("b", r.Basis);
         return string.Create(CultureInfo.InvariantCulture,
-            $"(@d{i}, @at, @m{i}, @p{i}, @lo{i}, @hi{i}, @r{i}, @q{i}, @n{i}, @db{i}, @b{i}, @simulated)");
+                $"(@d{i}, @at, @m{i}, @p{i}, @lo{i}, @hi{i}, @dm{i}, @dl{i}, @dh{i}, ")
+            + string.Create(CultureInfo.InvariantCulture, $"@r{i}, @q{i}, @n{i}, @db{i}, @b{i}, @simulated)");
     }
 
     public async Task<DateTime?> LatestComputedAtAsync(CancellationToken ct)

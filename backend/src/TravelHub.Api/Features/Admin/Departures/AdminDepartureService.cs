@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Common.Http;
@@ -8,6 +9,7 @@ using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Admin.Tours;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
+using TravelHub.Api.Features.RevenueManagement;
 using A = TravelHub.Api.Features.Admin.Audit.AuditActions;
 using TravelHub.Api.Features.Tours;
 
@@ -17,9 +19,11 @@ public sealed record AdminDepartureQuery(string? Scope, string? TourId, DateOnly
     string? Status, int? Page, int? PageSize, string? BranchId = null, bool? AtRisk = null);
 
 /// <summary>Departure calendar. Changes need a branch manager or admin of the branch running the departure.</summary>
+/// <param name="revenue">With <paramref name="fareClasses"/>, null where a test builds the service by hand.</param>
 public sealed class AdminDepartureService(AdminAccessService accessService, AdminDepartureRepository repository,
     DepartureCancellation cancellation, DepartureCompletion completion, VietnamClock clock,
-    BookingEmailNotifier emails)
+    BookingEmailNotifier emails, IOptions<RevenueManagementOptions>? revenue = null,
+    FareClassRepository? fareClasses = null)
 {
     public const int DefaultPageSize = 30;
     private const int MissingReference = 1452;
@@ -41,7 +45,24 @@ public sealed class AdminDepartureService(AdminAccessService accessService, Admi
         ulong? branchId = query.BranchId is null ? null : ResourceId.Parse(query.BranchId, "branchId");
         var (rows, total) = await repository.ListAsync(new AdminDepartureFilter(tourId, query.From, query.To,
             query.Status, branchId, query.AtRisk == true), scope, (Math.Max(1, query.Page ?? 1) - 1) * size, size, ct);
-        return (rows.Select(r => r.Departure with { CanEdit = access.Manage.Covers(r.BranchId) }).ToList(), total);
+        var protecting = await ProtectingAsync(rows.Select(r => r.Departure).ToList(), ct);
+        return (rows.Select(r => r.Departure with
+        {
+            CanEdit = access.Manage.Covers(r.BranchId), ProtectingHighFares = protecting.Contains(r.Departure.Id),
+        }).ToList(), total);
+    }
+
+    /// <summary>Departures where a class is closed by its limit ("Đang giữ chỗ cho giá cao"); only when seats are
+    /// really sold by class, since the suggestion alone closes nothing.</summary>
+    private async Task<HashSet<string>> ProtectingAsync(IReadOnlyList<AdminDepartureDto> rows, CancellationToken ct)
+    {
+        if (revenue?.Value.FareClassesEnabled != true || fareClasses is null || rows.Count == 0) return [];
+        var today = clock.Today;
+        var classes = await fareClasses.ListAsync(rows.Select(r => ResourceId.Parse(r.Id, "id")).ToList(), ct);
+        return rows.Where(r => DepartureSales.IsOnSale(r.Status, r.DepartureDate, r.SalesCloseDays, today)
+                && classes.TryGetValue(ResourceId.Parse(r.Id, "id"), out var list)
+                && FareClassRules.IsProtecting(list, Math.Max(0, r.Capacity - r.ReservedSeats), r.DepartureDate, today))
+            .Select(r => r.Id).ToHashSet();
     }
 
     public async Task<AdminDepartureDto> CreateAsync(Account account, string rawTourId, CreateDepartureRequest request,

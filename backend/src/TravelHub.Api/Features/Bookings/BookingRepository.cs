@@ -1,9 +1,11 @@
 using System.Text;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Data;
 using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
+using TravelHub.Api.Features.RevenueManagement;
 
 namespace TravelHub.Api.Features.Bookings;
 
@@ -11,7 +13,8 @@ public sealed record BookingDetailRow(BookingSummaryDto Summary, decimal Subtota
     ulong CustomerId, ulong? SellingBranchId, string? ConfirmationCode, DateTime? PaidAt,
     BookingSnapshot? Snapshot, IReadOnlyList<PassengerDto> Passengers, BookingContactDto? Contact = null,
     BookingInvoiceDto? Invoice = null, string? TourId = null, TourProgramDto? Program = null,
-    IReadOnlyList<BookingChangeDto>? Changes = null, IReadOnlyList<PaymentRecordDto>? Payments = null);
+    IReadOnlyList<BookingChangeDto>? Changes = null, IReadOnlyList<PaymentRecordDto>? Payments = null,
+    string? FareClassName = null);
 
 /// <param name="Query">Exact booking code, or part of the customer's name, email or phone.</param>
 /// <param name="CustomerId">Only this customer's orders (the admin customer profile).</param>
@@ -31,8 +34,13 @@ public static class BalanceFilter
     public static readonly IReadOnlySet<string> All = new HashSet<string> { DueSoon, Overdue };
 }
 
-public sealed class BookingRepository(MySqlConnectionFactory connections)
+/// <param name="revenue">Names the fare class on a tour order; null where a test builds the repository by hand
+/// (the default class names then apply).</param>
+public sealed class BookingRepository(MySqlConnectionFactory connections,
+    IOptions<RevenueManagementOptions>? revenue = null)
 {
+    private static readonly RevenueManagementOptions DefaultRevenue = new();
+
     private const int MaxCustomerOrders = 100;
 
     // Each order has exactly one item in this version; the subquery keeps the join one row per order.
@@ -143,7 +151,19 @@ public sealed class BookingRepository(MySqlConnectionFactory connections)
             Program = await ProgramAsync(connection, row, ct),
             Changes = await ListChangesAsync(connection, bookingId, ct),
             Payments = await ListPaymentsAsync(connection, bookingId, ct),
+            FareClassName = await FareClassNameAsync(connection, row, bookingId, ct),
         };
+    }
+
+    /// <summary>The fare class a tour order bought; every order before migration 033 is the standard class.</summary>
+    private async Task<string?> FareClassNameAsync(MySqlConnection connection, BookingDetailRow row, ulong bookingId,
+        CancellationToken ct)
+    {
+        if (row.Summary.ServiceType != ServiceType.Tour) return null;
+        await using var command = new MySqlCommand("SELECT fare_class FROM bookings WHERE id = @id", connection);
+        command.Parameters.AddWithValue("@id", bookingId);
+        var code = await command.ExecuteScalarAsync(ct) as string ?? FareClassCodes.Standard;
+        return (revenue?.Value ?? DefaultRevenue).NameOf(code);
     }
 
     private static async Task<IReadOnlyList<PaymentRecordDto>> ListPaymentsAsync(MySqlConnection connection,

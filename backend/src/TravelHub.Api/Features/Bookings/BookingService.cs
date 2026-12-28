@@ -5,6 +5,7 @@ using TravelHub.Api.Common.Time;
 using TravelHub.Api.Configuration;
 
 using TravelHub.Api.Features.Promotions;
+using TravelHub.Api.Features.RevenueManagement;
 
 namespace TravelHub.Api.Features.Bookings;
 
@@ -12,8 +13,10 @@ namespace TravelHub.Api.Features.Bookings;
 /// Customer-side ordering. Tours hold real seats until a server-computed deadline; hotels and flights only
 /// request a partner quote.
 /// </summary>
+/// <param name="revenue">Null where a test builds the service by hand: seats are then never sold by class.</param>
 public sealed class BookingService(BookingRepository repository, VietnamClock clock, IOptions<BookingOptions> options,
-    IOptions<SePayOptions> sePay, BookingEmailNotifier emails, ILogger<BookingService> logger)
+    IOptions<SePayOptions> sePay, BookingEmailNotifier emails, ILogger<BookingService> logger,
+    IOptions<RevenueManagementOptions>? revenue = null)
 {
     public async Task<BookingDetailDto> CreateTourAsync(ulong customerId, CreateTourBookingRequest request,
         CancellationToken ct)
@@ -26,11 +29,14 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         await using (var session = await repository.BeginWriteAsync(ct))
         {
             var seats = tour.Adults + tour.Children;
+            // The class is chosen under the departure's row lock, then the seats are taken in the same transaction.
+            var fare = await TourFares.ChooseAsync(session, revenue?.Value, tour.DepartureId, seats, today, true, ct);
             if (!await session.TryReserveSeatsAsync(tour.DepartureId, seats, today, ct))
                 throw await ExplainReservationFailureAsync(session, tour.DepartureId, seats, today, ct);
-            var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
+            var pricing = TourFares.Apply(await session.GetTourPricingAsync(tour.DepartureId, ct), fare);
             // Throws 400 and rolls the seat reservation back with the transaction.
             var (quote, promo) = await PriceTourAsync(session, pricing, tour, request.PromotionCode, customerId, ct);
+            TourFares.EnsureExpected(request.FareClass, fare, pricing, quote, revenue?.Value);
             var program = await session.GetTourProgramAsync(pricing.TourId, ct);
             var discount = promo?.Discount ?? 0;
             // Throws 400 (rolling the seats back) when a deposit is asked for but not allowed.
@@ -43,6 +49,7 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
                 clock.UtcNow + options.Value.TourHold,
                 contact, discount, invoice, plan, deposit);
             bookingId = await session.InsertBookingAsync(booking, today, ct);
+            if (fare is not null) await session.SetFareClassAsync(bookingId, fare.Code, ct);
             await PromotionApplier.RedeemAsync(session, promo, bookingId, customerId, ct);
             var itemId = await session.InsertItemAsync(bookingId, booking, ct);
             await session.InsertTourDetailAsync(itemId, tour, ct);
@@ -68,14 +75,16 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         if (state is null || !state.IsOnSale(today)
             || state.Capacity - state.ReservedSeats < seats)
             throw await ExplainReservationFailureAsync(session, tour.DepartureId, seats, today, ct);
-        var pricing = await session.GetTourPricingAsync(tour.DepartureId, ct);
+        var fare = await TourFares.ChooseAsync(session, revenue?.Value, tour.DepartureId, seats, today, false, ct);
+        var pricing = TourFares.Apply(await session.GetTourPricingAsync(tour.DepartureId, ct), fare);
         var (quote, promo) = await PriceTourAsync(session, pricing, tour, request.PromotionCode, customerId, ct);
         var discount = promo?.Discount ?? 0;
         var total = quote.AfterDiscount(discount);
         var deposit = options.Value.Deposit;
         return new TourQuoteDto(quote.Lines, quote.Total, discount, total, state.Capacity - state.ReservedSeats,
             DepositRules.Offer(deposit, total, pricing.DepartureDate, today, pricing.NonRefundable),
-            DepositRules.Refusal(deposit, ServiceType.Tour, pricing.DepartureDate, today, pricing.NonRefundable));
+            DepositRules.Refusal(deposit, ServiceType.Tour, pricing.DepartureDate, today, pricing.NonRefundable),
+            TourFares.Describe(fare, revenue?.Value, pricing.DepartureDate));
     }
 
     /// <summary>Infant fare check, price lines and mã giảm giá: shared by the order and its quote.</summary>

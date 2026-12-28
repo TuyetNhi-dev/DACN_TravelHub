@@ -34,6 +34,8 @@ public sealed class ApiErrorMiddleware(RequestDelegate next, ILogger<ApiErrorMid
                     title: ProblemTitles.For(validation.StatusCode), extensions: traceId);
             case ApiException business:
                 if (business.Code is not null) traceId["code"] = business.Code;
+                foreach (var (key, value) in business.Extensions ?? new Dictionary<string, object?>())
+                    traceId.TryAdd(key, value);
                 return Results.Problem(statusCode: business.StatusCode, title: ProblemTitles.For(business.StatusCode),
                     detail: business.Message, extensions: traceId);
             case BadHttpRequestException:

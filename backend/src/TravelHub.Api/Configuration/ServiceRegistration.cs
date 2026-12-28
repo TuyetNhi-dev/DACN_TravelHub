@@ -17,6 +17,7 @@ using TravelHub.Api.Features.Admin.Dashboard;
 using TravelHub.Api.Features.AdminAssistant;
 using TravelHub.Api.Features.AdminAssistant.Tools;
 using TravelHub.Api.Features.Forecast;
+using TravelHub.Api.Features.RevenueManagement;
 using TravelHub.Api.Features.AdminStats;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Admin.FlightDeals;
@@ -73,6 +74,8 @@ public static class ServiceRegistration
         // A missing Ticket:SigningKey is allowed at startup; ticket and scan endpoints then answer 503.
         services.Configure<TicketOptions>(config.GetSection(TicketOptions.SectionName));
         services.Configure<ForecastOptions>(config.GetSection(ForecastOptions.Section));
+        services.Configure<RevenueManagementOptions>(config.GetSection(RevenueManagementOptions.Section));
+        services.AddScoped<FareClassRepository>().AddScoped<FarePlanService>().AddScoped<FareAllocationService>();
         services.AddScoped<TicketRepository>().AddScoped<TicketService>();
         AddAssistant(services, config);
         // Demand forecast (docs/forecast-theory.md): SSA via ML.NET where MKL loads, managed SSA otherwise.
@@ -87,7 +90,7 @@ public static class ServiceRegistration
         services.AddScoped<IAdminTool>(sp => sp.GetRequiredService<BookingLookupTool>())
             .AddScoped<IAdminTool>(sp => sp.GetRequiredService<TourOptionsTool>())
             .AddScoped<IAdminTool, PartnerOrdersOverdueTool>()
-            .AddScoped<IAdminTool, DeparturesNeedingAttentionTool>().AddScoped<IAdminTool, PendingRefundsTool>()
+            .AddScoped<IAdminTool, DeparturesNeedingAttentionTool>().AddScoped<IAdminTool, DepartureFarePlanTool>().AddScoped<IAdminTool, PendingRefundsTool>()
             .AddScoped<IAdminTool, SalesSummaryTool>().AddScoped<IAdminTool, AuditAnomaliesTool>()
             .AddScoped<IAdminTool, DepartureForecastsTool>();
         // Payment gateways are stateless. Missing provider credentials are allowed at startup; simulated payment

@@ -23,7 +23,14 @@ public sealed record DashboardDto(int OrdersToday, decimal RevenueThisMonth, dec
     decimal? RevenueChangePercent, int PendingItems, decimal? OccupancyPercent,
     IReadOnlyList<UpcomingDepartureDto> Upcoming, IReadOnlyList<RegionRevenueDto> RevenueByRegion,
     IReadOnlyList<MonthRevenueDto> RevenueSeries, DashboardTodoDto Todo,
-    IReadOnlyList<UnderMinimumDepartureDto> UnderMinimum);
+    IReadOnlyList<UnderMinimumDepartureDto> UnderMinimum, FareClassSummaryDto? FareClasses = null);
+
+public sealed record ClassRevenueDto(string Code, string Name, decimal Revenue);
+
+/// <summary>The fare-class card, only while seats are sold by class.</summary>
+/// <param name="ProtectingDepartures">Departures on sale with a class closed by its limit.</param>
+/// <param name="RevenueByClass">Net tour revenue this month per class, configured classes first.</param>
+public sealed record FareClassSummaryDto(int ProtectingDepartures, IReadOnlyList<ClassRevenueDto> RevenueByClass);
 
 /// <summary>Seats sold and offered over a period, for the occupancy card.</summary>
 public sealed record SeatTotals(int Reserved, int Capacity);

@@ -9,6 +9,7 @@ using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
+using TravelHub.Api.Features.RevenueManagement;
 using TravelHub.Api.Features.Tours;
 
 namespace TravelHub.Api.Features.Admin.Bookings;
@@ -27,10 +28,12 @@ public sealed record DateChangeRequest(string? DepartureId, decimal? ExpectedRef
 /// "Đổi ngày khởi hành" (plan-biz-6, 6c): branch managers and admins of the selling branch move a paid tour order to
 /// another departure of the same tour costing the same or less. Departures are locked in id order before the order;
 /// one transaction moves the seats, the item, its lines, the refund, the ticket version, booking_changes and audit.
+/// When seats are sold by class, a departure is priced at the cheapest class open for the order's travellers.
 /// </summary>
+/// <param name="revenue">Null where a test builds the service by hand: departures then keep their single fare.</param>
 public sealed class DateChangeService(AdminAccessService accessService, BookingRepository repository,
     AdminBookingService bookings, VietnamClock clock, IOptions<BookingOptions> options, BookingEmailNotifier emails,
-    ILogger<DateChangeService> logger)
+    ILogger<DateChangeService> logger, IOptions<RevenueManagementOptions>? revenue = null)
 {
     private const string NotFound = "Không tìm thấy đơn đặt chỗ.";
     private const int Deadlock = 1213;
@@ -49,9 +52,11 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
             options.Value.EffectiveDateChangeTiers);
         var party = await PartyAsync(session, item, ct);
         var paidLeft = await PaidLeftAsync(session, item.BookingId, ct);
-        return (await session.ListTourDeparturesAsync(current.TourId, today, ct))
-            .Where(d => d.Id != departureId)
-            .Select(d => Option(d, party, item, paidLeft, feePercent, today)).ToList();
+        var candidates = (await session.ListTourDeparturesAsync(current.TourId, today, ct))
+            .Where(d => d.Id != departureId).ToList();
+        var classes = await ClassesAsync(session, candidates.Select(d => d.Id).ToList(), ct);
+        return candidates.Select(d => Option(d, party, item, paidLeft, feePercent, today,
+            FareFor(d, classes, party, today))).ToList();
     }
 
     public async Task<BookingDetailDto> ChangeAsync(Account account, string rawId, DateChangeRequest request,
@@ -91,14 +96,17 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
         var item = await ManagedItemAsync(session, access, bookingId, ct);
         if (item.DepartureId != fromId) throw ApiException.Conflict("Đơn vừa được đổi lịch, hãy tải lại.");
         if (to.TourId != from.TourId) throw Field("departureId", "Chỉ đổi sang lịch của cùng tour.");
-        var (choice, refund) = await DecideAsync(session, item, from, to, request, ct);
+        var party = await PartyAsync(session, item, ct);
+        var fare = FareFor(to, await ClassesAsync(session, [to.Id], ct), party, clock.Today);
+        var (choice, refund) = await DecideAsync(session, item, from, to, fare, request, ct);
         var counts = await session.GetTourCountsAsync(item.ItemId, ct);
         var seats = counts.Adults + counts.Children;
         if (!await session.TryReserveSeatsAsync(to.Id, seats, clock.Today, ct))
             throw ApiException.Conflict("Lịch mới vừa hết chỗ hoặc ngừng nhận khách, vui lòng chọn lịch khác.");
         await session.ReleaseSeatsAsync(from.Id, seats, ct);
-        if (!await session.MoveTourItemAsync(item.ItemId, from.Id, to.Id, NewSnapshot(item, to, counts), ct))
+        if (!await session.MoveTourItemAsync(item.ItemId, from.Id, to.Id, NewSnapshot(item, to, counts, fare), ct))
             throw ApiException.Conflict("Đơn vừa được người khác cập nhật, hãy tải lại.");
+        if (fare is not null) await session.SetFareClassAsync(bookingId, fare.Code, ct);
         var refundId = await QueueRefundAsync(session, item, refund, choice.Refund, access.UserId, ct);
         await session.BumpTicketVersionAsync(item.ItemId, ct);
         await session.SetOrderValueAsync(bookingId, choice.NewPrice, ct);
@@ -122,7 +130,7 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
     /// <summary>The checks of the decided options, under the locks; returns the refund staff confirmed.</summary>
     private async Task<(DateChangeOptionDto Choice, decimal Refund)> DecideAsync(
         BookingWriteSession session, LockedItem item, DepartureLockRow from, DepartureLockRow to,
-        DateChangeRequest request, CancellationToken ct)
+        DepartureFareClass? fare, DateChangeRequest request, CancellationToken ct)
     {
         var today = clock.Today;
         var feePercent = DateChangeRules.FeePercent(from.DepartureDate, today,
@@ -131,7 +139,7 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
             throw ApiException.Conflict("Đơn đã có khách check-in, không đổi ngày được.");
         var party = await PartyAsync(session, item, ct);
         var paidLeft = await PaidLeftAsync(session, item.BookingId, ct);
-        var choice = Option(to, party, item, paidLeft, feePercent, today);
+        var choice = Option(to, party, item, paidLeft, feePercent, today, fare);
         if (!choice.Allowed) throw ApiException.Conflict(choice.Refusal!);
         if (request.ExpectedRefund != choice.Refund)
             throw ApiException.Conflict("Số tiền hoàn đã thay đổi, vui lòng xem lại danh sách lịch.");
@@ -169,12 +177,32 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
         return paid - owed;
     }
 
+    private async Task<Dictionary<ulong, IReadOnlyList<DepartureFareClass>>> ClassesAsync(
+        BookingWriteSession session, IReadOnlyCollection<ulong> departureIds, CancellationToken ct) =>
+        revenue?.Value.FareClassesEnabled == true ? await session.ReadFareClassesAsync(departureIds, ct) : [];
+
+    /// <summary>The cheapest class open on <paramref name="d"/> for the order's travellers; null = single fare.
+    /// </summary>
+    private static DepartureFareClass? FareFor(DepartureLockRow d,
+        IReadOnlyDictionary<ulong, IReadOnlyList<DepartureFareClass>> classes, DateChangeParty party, DateOnly today) =>
+        classes.TryGetValue(d.Id, out var list)
+            ? FareClassRules.Choose(list, Math.Max(0, d.Capacity - d.ReservedSeats), party.Adults + party.Children,
+                d.DepartureDate, today)
+            : null;
+
+    private static DateChangeFares Fares(DepartureLockRow d, DepartureFareClass? fare)
+    {
+        if (fare is null) return new DateChangeFares(d.AdultPrice, d.ChildPrice, d.InfantPrice);
+        var fares = FareClassRules.Fares(d.AdultPrice, d.ChildPrice, d.InfantPrice, fare.PriceRatio);
+        return new DateChangeFares(fares.Adult, fares.Child, fares.Infant);
+    }
+
     /// <summary>A candidate as the screen shows it: price rules first, then sale state and seats.</summary>
     private DateChangeOptionDto Option(DepartureLockRow d, DateChangeParty party, LockedItem item, decimal paidLeft,
-        int feePercent, DateOnly today)
+        int feePercent, DateOnly today, DepartureFareClass? fare)
     {
-        var option = DateChangeRules.Evaluate(party, new DateChangeFares(d.AdultPrice, d.ChildPrice, d.InfantPrice),
-            paidLeft, feePercent, item.SettlementValue, item.BalanceDue);
+        var option = DateChangeRules.Evaluate(party, Fares(d, fare), paidLeft, feePercent, item.SettlementValue,
+            item.BalanceDue);
         var seatsLeft = Math.Max(0, d.Capacity - d.ReservedSeats);
         var refusal = option.Refusal
             ?? DepositRules.DateChangeRefusal(options.Value.Deposit, d.DepartureDate, today, option.Balance)
@@ -187,10 +215,12 @@ public sealed class DateChangeService(AdminAccessService accessService, BookingR
             seatsLeft, option.NewPrice, feePercent, option.Fee, option.Refund, refusal is null, refusal, option.Balance);
     }
 
-    private static BookingSnapshot NewSnapshot(LockedItem item, DepartureLockRow to, TourCounts counts)
+    private static BookingSnapshot NewSnapshot(LockedItem item, DepartureLockRow to, TourCounts counts,
+        DepartureFareClass? fare)
     {
-        var quote = BookingPricing.ForTour(to.AdultPrice, to.ChildPrice, counts.Adults, counts.Children,
-            to.InfantPrice, counts.Infants);
+        var fares = Fares(to, fare);
+        var quote = BookingPricing.ForTour(fares.Adult, fares.Child, counts.Adults, counts.Children,
+            fares.Infant, counts.Infants);
         return item.Snapshot! with
         {
             StartDate = to.DepartureDate, EndDate = to.ReturnDate, PriceLines = quote.Lines,

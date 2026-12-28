@@ -10,6 +10,7 @@ import type { Dashboard } from "@/types/admin";
 import { UnderMinimumPanel } from "@/components/admin/departures/UnderMinimumPanel";
 import { AtRiskCard } from "./AtRiskCard";
 import { BriefingPanel } from "./BriefingPanel";
+import { FareClassCard } from "./FareClassCard";
 import { RevenueChart } from "./RevenueChart";
 
 const MONEY_FORMAT = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND",
@@ -31,6 +32,7 @@ export function AdminDashboard() {
       <DashboardHeader fullName={context.fullName} scope={scope} options={context.scopeOptions} />
       <BriefingPanel />
       <AtRiskCard />
+      <FareClassCard summary={dashboard.fareClasses} />
       <MetricGrid dashboard={dashboard} />
       <RevenuePanel dashboard={dashboard} />
       <DashboardQueues dashboard={dashboard} />

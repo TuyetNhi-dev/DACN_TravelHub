@@ -1,5 +1,6 @@
 using TravelHub.Api.Common.Http;
 using TravelHub.Api.Features.Auth;
+using TravelHub.Api.Features.RevenueManagement;
 
 namespace TravelHub.Api.Features.Forecast;
 
@@ -11,6 +12,12 @@ public static class ForecastEndpoints
         app.MapGet("/api/admin/departures/{id}/forecast", async (string id, HttpContext http, ForecastService service,
                 CancellationToken ct) =>
                 Results.Ok(new ItemResponse<DepartureForecastDetailDto>(
+                    await service.DetailAsync(http.GetRequiredAccount(), id, ct))))
+            .WithTags("Admin")
+            .RequireAuthorization();
+        app.MapGet("/api/admin/departures/{id}/fare-plan", async (string id, HttpContext http,
+                FareAllocationService service, CancellationToken ct) =>
+                Results.Ok(new ItemResponse<FareAllocationDto>(
                     await service.DetailAsync(http.GetRequiredAccount(), id, ct))))
             .WithTags("Admin")
             .RequireAuthorization();

@@ -5,10 +5,13 @@ import { Badge } from "@/components/ui/Badge";
 import { ErrorState, LoadingState } from "@/components/ui/StateMessage";
 import { useResource } from "@/hooks/useResource";
 import { DEPARTURES_HREF } from "@/lib/admin/departures";
-import { FORECAST_NOTE, RISK_LABELS, SIMULATED_NOTE, forecastText } from "@/lib/admin/forecast";
+import {
+  DEMAND_NOTE, FORECAST_NOTE, RISK_LABELS, SIMULATED_NOTE, demandText, forecastText,
+} from "@/lib/admin/forecast";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { getDepartureForecast } from "@/services/admin-forecasts";
 import type { DepartureForecastDetail } from "@/types/admin-forecast";
+import { FarePlanSection } from "./FarePlanSection";
 import { ForecastChart } from "./ForecastChart";
 
 function Summary({ detail }: { detail: DepartureForecastDetail }) {
@@ -16,7 +19,8 @@ function Summary({ detail }: { detail: DepartureForecastDetail }) {
   const risk = forecast?.risk ? RISK_LABELS[forecast.risk] : null;
   return (
     <section className="adm-panel" aria-labelledby="forecast-summary">
-      <h2 id="forecast-summary">Dự báo tại ngày khởi hành: {forecastText(forecast)}</h2>
+      <h2 id="forecast-summary">Số khách dự kiến tại ngày khởi hành: {forecastText(forecast)}</h2>
+      <DemandLine detail={detail} />
       {risk && <p><Badge tone={risk.tone}>{risk.label}</Badge>
         {forecast?.riskProbability !== null && ` · khả năng ${Math.round(100 * (forecast?.riskProbability ?? 0))}%`}
       </p>}
@@ -29,6 +33,18 @@ function Summary({ detail }: { detail: DepartureForecastDetail }) {
       {forecast?.trainedOnSimulated && <p className="adm-warn">{SIMULATED_NOTE}</p>}
       <p className="adm-note">{FORECAST_NOTE}</p>
     </section>
+  );
+}
+
+/** Unconstrained demand (what the fare plan reads) next to guests expected; nothing for older forecasts. */
+function DemandLine({ detail }: { detail: DepartureForecastDetail }) {
+  const demand = demandText(detail.forecast);
+  if (!demand) return null;
+  return (
+    <>
+      <p>Nhu cầu chưa kẹp theo số chỗ ({detail.capacity} chỗ): {demand}</p>
+      <p className="adm-note">{DEMAND_NOTE}</p>
+    </>
   );
 }
 
@@ -52,6 +68,7 @@ export function DepartureForecastPage({ departureId }: { departureId: string }) 
         <h2 id="forecast-curve">Đường cong đặt chỗ</h2>
         <ForecastChart detail={detail} />
       </section>
+      <FarePlanSection departureId={departureId} />
     </main>
   );
 }

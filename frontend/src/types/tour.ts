@@ -86,6 +86,21 @@ export interface TourDeparture {
   minGuests: number;
   /** Last day customers can book (sales close sales_close_days before departure); null when not on sale. */
   lastBookingDate?: string | null;
+  /** Fare classes still before their last purchase day, dearest first; null when seats are not sold by class. */
+  fares?: DepartureFare[] | null;
+}
+
+/** One fare class of a departure (revenue management); the server picks the same class when booking. */
+export interface DepartureFare {
+  code: string;
+  name: string;
+  adultPrice: number;
+  /** Null: children pay this class's adult fare. */
+  childPrice: number | null;
+  /** Last day this class can be bought; null when it sells until the departure's cut-off. */
+  lastPurchaseDate: string | null;
+  /** Guests this class can still take in one order (0 = closed by its limit). */
+  seatsAvailable: number;
 }
 
 /** A public place (city or landmark) on the tour map. */

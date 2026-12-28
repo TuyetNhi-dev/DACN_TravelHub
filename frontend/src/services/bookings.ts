@@ -1,13 +1,14 @@
 import { apiGet, apiPost, apiPut } from "@/lib/api-client";
 import {
-  bool, invalid, isRecord, itemEnvelope, list, listEnvelope, num, optIsoDate, optNum, optStr, str, type Row,
+  bool, invalid, isoDate, isRecord, itemEnvelope, list, listEnvelope, num, optIsoDate, optNum, optStr, str,
+  type Row,
 } from "@/lib/decode";
 import { decodeTourProgram } from "@/lib/booking/tour-program";
 import { decodeDepositDetail, decodeOffer, decodePayment } from "@/lib/booking/deposit-decode";
 import type {
   BookingChange, BookingContact, BookingCustomer, BookingDetail, BookingInvoice, BookingInvoiceInput, BookingItemStatus,
   BookingStatus, BookingSummary, CancellationQuote, CancellationTier, FlightBookingRequest, HotelBookingRequest,
-  PassengerInput, PassengerType, PriceLine, ServiceType, TourBookingRequest, TourQuote, TourQuoteRequest,
+  PassengerInput, PassengerType, PriceLine, ServiceType, TourBookingRequest, TourFare, TourQuote, TourQuoteRequest,
 } from "@/types/booking";
 
 const RESOURCE = "đơn đặt chỗ";
@@ -99,6 +100,7 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     holdMinutes: optNum(row, "holdMinutes", RESOURCE),
     program: decodeTourProgram(row.program),
     changes: row.changes === undefined || row.changes === null ? [] : list(row.changes, decodeChange, RESOURCE),
+    fareClassName: optStr(row, "fareClassName", RESOURCE),
     ...decodeDepositDetail(row),
   };
 }
@@ -194,8 +196,20 @@ export async function quoteTourBooking(request: TourQuoteRequest, signal?: Abort
     priceLines: list(row.priceLines, decodePriceLine, RESOURCE), subtotal: num(row, "subtotal", RESOURCE),
     discount: num(row, "discount", RESOURCE), total: num(row, "total", RESOURCE),
     seatsLeft: num(row, "seatsLeft", RESOURCE), deposit: decodeOffer(row.deposit),
-    depositRefusal: optStr(row, "depositRefusal", RESOURCE),
+    depositRefusal: optStr(row, "depositRefusal", RESOURCE), fare: decodeFare(row.fare),
   }), RESOURCE);
+}
+
+/** Error code of the 409 when the class closed (or a cheaper one opened) between the quote and the booking. */
+export const FARE_CLASS_CHANGED = "fare_class_changed";
+
+function decodeFare(value: unknown): TourFare | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) return invalid(RESOURCE);
+  return {
+    code: str(value, "code", RESOURCE), name: str(value, "name", RESOURCE),
+    lastPurchaseDate: value.lastPurchaseDate ? isoDate(value, "lastPurchaseDate", RESOURCE) : null,
+  };
 }
 
 /** Back from SePay: the server asks SePay itself whether the order was paid and returns the order as it now is. */

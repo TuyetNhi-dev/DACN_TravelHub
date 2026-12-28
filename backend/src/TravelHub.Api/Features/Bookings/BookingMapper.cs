@@ -40,6 +40,7 @@ public static class BookingMapper
             Program: row.Program,
             Changes: row.Changes ?? [],
             Payment: summary.Payment,
-            Payments: includeCustomer ? row.Payments ?? [] : null);
+            Payments: includeCustomer ? row.Payments ?? [] : null,
+            FareClassName: row.FareClassName);
     }
 }

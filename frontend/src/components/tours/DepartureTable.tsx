@@ -1,5 +1,6 @@
 import { formatCurrency, formatDate } from "@/lib/format";
 import { departureRunText, lunarDateLabel, departureSeatText, tripHolidayNames } from "@/lib/tours/display";
+import { fareLabel, pricedDeparture, cheapestFare } from "@/lib/tours/fare-classes";
 import type { TourDeparture } from "@/types/tour";
 
 // Header cells and the phone card labels (td[data-label]) share these names.
@@ -46,6 +47,7 @@ interface DepartureRowProps {
 function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
   const holidays = tripHolidayNames(departure);
   const date = formatDate(departure.departureDate);
+
   return (
     <tr className={selected ? "is-selected" : undefined}>
       <td data-label={DEPART}>
@@ -59,8 +61,7 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
         <LunarDate iso={departure.returnDate} />
       </td>
       <td data-label={PICKUP}>{departure.departureFrom}</td>
-      <td data-label={ADULT}>{formatCurrency(departure.adultPrice)}</td>
-      <td data-label={CHILD}>{formatCurrency(departure.childPrice ?? departure.adultPrice)}</td>
+      <PriceCells departure={departure} />
       <td data-label={INFANT}>
         {departure.infantPrice === null ? "Không nhận" : formatCurrency(departure.infantPrice)}
       </td>
@@ -78,6 +79,21 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
         )}
       </td>
     </tr>
+  );
+}
+
+/** Sold by class: the cheapest class open for one guest; the booking panel prices the whole party. */
+function PriceCells({ departure }: { departure: TourDeparture }) {
+  const fare = cheapestFare(departure, 1);
+  const priced = pricedDeparture(departure, 1);
+  return (
+    <>
+      <td data-label={ADULT}>
+        {formatCurrency(priced.adultPrice)}
+        {fare && <span className="departure-run">{fareLabel(fare)}</span>}
+      </td>
+      <td data-label={CHILD}>{formatCurrency(priced.childPrice ?? priced.adultPrice)}</td>
+    </>
   );
 }
 

@@ -20,6 +20,15 @@ export function forecastText(forecast: DepartureForecast | null | undefined): st
   return `${Math.round(forecast.predicted)} khách (${forecast.low}–${forecast.high})`;
 }
 
+export const DEMAND_NOTE = "Nhu cầu chưa kẹp là số khách sẽ đặt nếu không giới hạn chỗ, dùng để phân bổ chỗ theo "
+  + "hạng giá; số khách dự kiến = min(nhu cầu, số chỗ), dùng cho cảnh báo và biểu đồ.";
+
+/** "21 khách (15–29)", or null when the forecast has no unconstrained demand (older rows, not enough data). */
+export function demandText(forecast: DepartureForecast | null | undefined): string | null {
+  if (!forecast || forecast.demand === null || forecast.demand === undefined) return null;
+  return `${Math.round(forecast.demand)} khách (${forecast.demandLow}–${forecast.demandHigh})`;
+}
+
 export function forecastHref(departureId: string): string {
   return `/admin/departures/${encodeURIComponent(departureId)}/du-bao`;
 }
