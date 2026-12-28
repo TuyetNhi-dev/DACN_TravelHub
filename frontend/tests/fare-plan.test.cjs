@@ -49,3 +49,15 @@ test('the protecting badge and the dashboard card show only when the API sends t
   assert.deepEqual(plain(card), { protectingDepartures: 2,
     revenueByClass: [{ code: 'standard', name: 'Tiêu chuẩn', revenue: 1_000 }] });
 });
+
+test('the forecast page shows the unconstrained demand next to guests expected, only when the API sends it', () => {
+  const forecast = loadTs('src/lib/admin/forecast.ts');
+  const row = { method: 'pickup', predicted: 12, low: 5, high: 12, risk: 'low', riskProbability: 0, paidNow: 0,
+    daysBefore: 45, basis: 'tour', trainedOnSimulated: true, computedAt: '2026-12-28T16:53:33Z' };
+  const decoded = adminDecode.decodeForecast({ ...row, demand: 21.48, demandLow: 15, demandHigh: 29 });
+  assert.equal(forecast.forecastText(decoded), '12 khách (5–12)');
+  assert.equal(forecast.demandText(decoded), '21 khách (15–29)');
+  assert.equal(forecast.demandText(adminDecode.decodeForecast(row)), null);
+  assert.equal(adminDecode.decodeForecast(row).demand, undefined);
+  assert.match(forecast.DEMAND_NOTE, /min\(nhu cầu, số chỗ\)/);
+});

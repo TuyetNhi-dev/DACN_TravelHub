@@ -71,7 +71,9 @@ public sealed class FareClassRepository(MySqlConnectionFactory connections)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand($"""
-            SELECT d.id, d.departure_date, d.capacity - d.reserved_seats AS seats_left, f.predicted, f.low, f.high
+            SELECT d.id, d.departure_date, d.capacity - d.reserved_seats AS seats_left,
+                COALESCE(f.demand, f.predicted) AS demand, COALESCE(f.demand_low, f.low) AS demand_low,
+                COALESCE(f.demand_high, f.high) AS demand_high
             FROM tour_departures d {ForecastSql.LatestJoin}
             WHERE {DepartureSales.OnSaleSql}
               AND EXISTS (SELECT 1 FROM departure_fare_classes c WHERE c.departure_id = d.id)
@@ -170,10 +172,12 @@ public sealed class FareClassRepository(MySqlConnectionFactory connections)
         return rows.ToDictionary(row => row.Item1, row => row.Item2);
     }
 
+    /// <summary>The unconstrained demand: EMSR-b needs what people would book, not what the seats allow (forecasts
+    /// from before migration 034 fall back to the capped value).</summary>
     private static DemandOutlook? Outlook(MySqlDataReader r) =>
-        r.GetNullableDecimal("predicted") is { } predicted && r.GetNullableInt("low") is { } low
-            && r.GetNullableInt("high") is { } high
-            ? new DemandOutlook((double)predicted, low, high) : null;
+        r.GetNullableDecimal("demand") is { } demand && r.GetNullableInt("demand_low") is { } low
+            && r.GetNullableInt("demand_high") is { } high
+            ? new DemandOutlook((double)demand, low, high) : null;
 
     private static async Task<Dictionary<ulong, IReadOnlyDictionary<string, int>>> SoldAsync(
         MySqlConnection connection, IReadOnlyCollection<ulong> departureIds, CancellationToken ct)

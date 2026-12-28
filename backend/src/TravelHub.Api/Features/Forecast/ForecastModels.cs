@@ -19,10 +19,14 @@ public sealed record DepartureCurve(ulong TourId, string Region, int DurationDay
 public sealed record ForecastTarget(ulong DepartureId, ulong TourId, string Region, int DurationDays,
     DateOnly DepartureDate, int Capacity, int MinGuests, int PaidNow);
 
-/// <param name="Predicted">Paid guests expected on the day of departure; null = not enough history.</param>
+/// <param name="Predicted">Paid guests expected on the day of departure (at most the capacity); null = not enough
+/// history.</param>
 /// <param name="Basis">Which past departures the forecast learned from (<see cref="ForecastBasis"/>).</param>
+/// <param name="Demand">The same model without the capacity cap (unconstrained demand, for revenue management):
+/// guests who would book if seats were unlimited; at least what is paid.</param>
 public sealed record ForecastResult(string Method, double? Predicted, int? Low, int? High, string? Risk,
-    double? RiskProbability, int PaidNow, int DaysBefore, string? Basis);
+    double? RiskProbability, int PaidNow, int DaysBefore, string? Basis, double? Demand = null, int? DemandLow = null,
+    int? DemandHigh = null);
 
 public static class ForecastMethods
 {

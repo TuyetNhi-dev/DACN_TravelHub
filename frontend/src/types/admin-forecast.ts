@@ -17,6 +17,10 @@ export interface DepartureForecast {
   /** The model learned from simulated history; the UI says so. */
   trainedOnSimulated: boolean;
   computedAt: string;
+  /** Unconstrained demand (no capacity cap) behind `predicted` = min(demand, seats); null/absent before 034. */
+  demand?: number | null;
+  demandLow?: number | null;
+  demandHigh?: number | null;
 }
 
 export interface CurvePoint {

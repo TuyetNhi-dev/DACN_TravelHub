@@ -14,6 +14,7 @@ public static class ForecastSql
 
     public const string Columns = """
         f.id AS fc_id, f.method AS fc_method, f.predicted AS fc_predicted, f.low AS fc_low, f.high AS fc_high,
+            f.demand AS fc_demand, f.demand_low AS fc_demand_low, f.demand_high AS fc_demand_high,
             f.risk AS fc_risk, f.risk_probability AS fc_probability, f.paid_now AS fc_paid_now,
             f.days_before AS fc_days_before, f.basis AS fc_basis, f.trained_on_simulated AS fc_simulated,
             f.computed_at AS fc_computed_at
@@ -30,7 +31,9 @@ public static class ForecastSql
         return new DepartureForecastDto(r.GetString("fc_method"), predicted is { } p ? (double)p : null,
             NullableInt(r, "fc_low"), NullableInt(r, "fc_high"), r.GetNullableString("fc_risk"),
             probability is { } q ? (double)q : null, r.GetInt32("fc_paid_now"), r.GetInt32("fc_days_before"),
-            r.GetNullableString("fc_basis"), r.GetBoolean("fc_simulated"), r.GetUtcDateTime("fc_computed_at"));
+            r.GetNullableString("fc_basis"), r.GetBoolean("fc_simulated"), r.GetUtcDateTime("fc_computed_at"),
+            r.GetNullableDecimal("fc_demand") is { } demand ? (double)demand : null, NullableInt(r, "fc_demand_low"),
+            NullableInt(r, "fc_demand_high"));
     }
 
     private static int? NullableInt(MySqlDataReader r, string column) =>

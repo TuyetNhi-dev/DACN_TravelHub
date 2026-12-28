@@ -1,6 +1,6 @@
 namespace TravelHub.Api.Features.RevenueManagement;
 
-/// <summary>The latest demand forecast of a departure: final paid guests and its 10%–90% band.</summary>
+/// <summary>The latest unconstrained demand forecast of a departure (no capacity cap) and its 10%–90% band.</summary>
 public sealed record DemandOutlook(double Predicted, int Low, int High);
 
 /// <summary>A class's new protection level and the demand still expected for it.</summary>

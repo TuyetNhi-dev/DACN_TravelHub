@@ -82,6 +82,24 @@ cho đúng ghế nguyên gần y\* nhất. Sau làm tròn, mức giữ được 
   - K = 1 trùng EMSR-b tĩnh.
   - Một ví dụ nhỏ cho thấy tính lại nhả ghế đã giữ cho khách hạng cao, khi họ đã đến.
 
+### Nhu cầu chưa kẹp
+
+EMSR-b cần **nhu cầu chưa kẹp** (unconstrained demand): số khách sẽ đặt nếu không giới hạn chỗ. Nó không dùng số
+khách tối đa mà lịch chứa được.
+
+- Mô hình pickup cho ra nhu cầu = số đã trả + pickup trung bình, chỉ kẹp dưới bằng số đã trả.
+- Hệ thống lưu hai giá trị riêng trong `departure_forecasts` (migration 034):
+  - `demand` (khoảng 10–90%: `demand_low`–`demand_high`) cho phân bổ chỗ theo hạng;
+  - `predicted` = min(nhu cầu, số chỗ) cho cột "Dự báo", biểu đồ và cảnh báo thiếu khách.
+- Nếu dùng số đã kẹp, một lịch có cầu vượt cung sẽ trông như vừa đủ chỗ, và EMSR-b giữ quá ít chỗ cho hạng cao.
+- Ví dụ trên dữ liệu demo:
+  - Lịch 12 chỗ có nhu cầu khoảng 21,5 khách (15–29). Số khách dự kiến là 12. Hạng Siêu tiết kiệm bị giữ trọn 12
+    chỗ, nên đóng.
+  - Nếu dùng số đã kẹp (12, khoảng 5–12), mức giữ chỗ thấp hơn và hạng rẻ vẫn bán.
+- **Hạn chế:** lịch sử là số khách đã bán, nên cũng bị kẹp bởi số chỗ của các lịch cũ (dữ liệu bị kiểm duyệt,
+  censored). Nhu cầu thật của lịch từng bán hết có thể còn cao hơn. Chưa hiệu chỉnh phần này (unconstraining,
+  Talluri & van Ryzin 2004, ch. 9).
+
 ## 4. Thiết lập thực nghiệm
 
 **5 chính sách**, dùng cùng một dãy khách trong mỗi lần lặp (số ngẫu nhiên chung, nên các so sánh là theo cặp):
@@ -290,8 +308,9 @@ price). Thực nghiệm này không làm hai mô hình đó.
 
 - **Dữ liệu mô phỏng.** Mọi dự báo trong `saihanh_public` học từ lịch sử mô phỏng (`trained_on_simulated` = 1).
   Tỉ lệ hạng 30/40/30 và hai đường cong khách đến là giả định.
-- **Dự báo bị kẹp ở số chỗ.** `predicted`, `low`, `high` không vượt capacity, nên nhu cầu thật có thể bị đánh giá
-  thấp. Với #201 và #873, σ suy từ khoảng 10–90% bị thu hẹp.
+- **Thực nghiệm dùng dự báo đã kẹp.** Mô phỏng ở mục 4–6 lấy `predicted`, `low`, `high` (không vượt capacity),
+  nên nhu cầu của #201 và #873 bị đánh giá thấp. Hệ thống từ migration 034 dùng nhu cầu chưa kẹp (mục "Nhu cầu chưa
+  kẹp"); thực nghiệm chưa chạy lại với giá trị này.
 - **Nhu cầu độc lập, phân phối chuẩn, không đổi hạng.** Thực tế khách hạng cao sẽ mua hạng rẻ nếu hạng đó còn mở.
   Hiện tượng này (buy-down, spiral-down) làm lợi ích thật nhỏ hơn.
 - **Mỗi khách một chỗ.** Đơn nhóm nhiều khách chưa được mô hình.

@@ -53,14 +53,11 @@ const regionRevenue = (r: Row): RegionRevenue => ({
   code: str(r, "code", R), name: str(r, "name", R), revenue: num(r, "revenue", R),
 });
 
-function decodeFareClassSummary(row: Row): FareClassSummary {
-  return {
-    protectingDepartures: num(row, "protectingDepartures", R),
-    revenueByClass: list(row.revenueByClass, c => ({
-      code: str(c, "code", R), name: str(c, "name", R), revenue: num(c, "revenue", R),
-    }), R),
-  };
-}
+const decodeFareClassSummary = (row: Row): FareClassSummary => ({
+  protectingDepartures: num(row, "protectingDepartures", R),
+  revenueByClass: list(row.revenueByClass, c => ({ code: str(c, "code", R), name: str(c, "name", R),
+    revenue: num(c, "revenue", R) }), R),
+});
 
 export function decodeDashboard(row: Row): Dashboard {
   const todo = isRecord(row.todo) ? row.todo : null;
@@ -177,6 +174,9 @@ export function decodeForecast(value: unknown): DepartureForecast | null {
     riskProbability: optNum(value, "riskProbability", R), paidNow: num(value, "paidNow", R),
     daysBefore: num(value, "daysBefore", R), basis: optStr(value, "basis", R),
     trainedOnSimulated: bool(value, "trainedOnSimulated", R), computedAt: str(value, "computedAt", R),
+    // Unconstrained demand (migration 034); absent from older APIs and forecasts.
+    ...(value.demand === undefined ? {} : { demand: optNum(value, "demand", R),
+      demandLow: optNum(value, "demandLow", R), demandHigh: optNum(value, "demandHigh", R) }),
   };
 }
 

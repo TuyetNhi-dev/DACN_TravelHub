@@ -8,11 +8,15 @@ public static class PickupModel
 {
     /// <summary>Paid now × selling days in total / selling days so far, at most the capacity; null when no selling
     /// day has passed yet.</summary>
-    public static double? Naive(int paidNow, int daysBefore, int capacity)
+    public static double? Naive(int paidNow, int daysBefore, int capacity) =>
+        NaiveDemand(paidNow, daysBefore) is { } demand ? Math.Min(capacity, demand) : null;
+
+    /// <summary>The naive scaling without the capacity cap.</summary>
+    public static double? NaiveDemand(int paidNow, int daysBefore)
     {
         var sold = ForecastRules.SalesWindowDays - daysBefore;
         if (sold <= 0) return null;
-        return Math.Min(capacity, paidNow * (double)ForecastRules.SalesWindowDays / sold);
+        return paidNow * (double)ForecastRules.SalesWindowDays / sold;
     }
 
     public static double MeanPickup(IReadOnlyList<DepartureCurve> reference, int daysBefore) =>

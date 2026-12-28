@@ -1,3 +1,4 @@
+using TravelHub.Api.Features.Forecast;
 using TravelHub.Api.Features.RevenueManagement;
 
 namespace TravelHub.Api.Tests;
@@ -59,15 +60,25 @@ public sealed class FarePlannerTests
         Assert.Equal(["standard"], Plan(new DemandOutlook(40, 30, 50), 0, 0).Select(p => p.Code));
     }
 
-    /// <summary>The two demo departures of scripts/demo/fare-class-demo.sh write these levels: keep them in step.
-    /// </summary>
-    [Theory]
-    [InlineData(20, 34, 28, 40, 8, 20)]
-    [InlineData(25, 32, 26, 38, 7, 20)]
-    public void Demo_departures_get_the_levels_the_demo_script_writes(int seats, double predicted, int low, int high,
-        int saver, int superSaver)
+    [Fact]
+    public void Unconstrained_demand_over_the_seats_protects_while_guests_expected_stay_at_the_seats()
     {
-        var plan = Plan(new DemandOutlook(predicted, low, high), seats, 45);
-        Assert.Equal([0, saver, superSaver], plan.Select(p => p.ProtectionLevel));
+        // Ten past departures of 45 seats that picked up ~35 guests from 45 days out; the new one has 20 seats.
+        var history = Enumerable.Range(0, 10).Select(i => new DepartureCurve(1, "NORTH", 3, Today.AddDays(-20 - i),
+            45, 10, [new CurvePoint(90, 0), new CurvePoint(45, 5), new CurvePoint(0, 38 + i % 5)], true)).ToList();
+        var target = new ForecastTarget(99, 1, "NORTH", 3, Today.AddDays(45), 20, 10, 0);
+        var forecast = new DemandForecaster(new SsaSeasonalForecaster())
+            .Forecast(target, history, ForecastMethods.Pickup, Today);
+
+        Assert.Equal(20, forecast.Predicted);
+        Assert.Equal(20, forecast.High);
+        Assert.True(forecast.Demand > 30, $"demand {forecast.Demand}");
+        Assert.True(forecast.DemandHigh > 20);
+        var demand = Plan(new DemandOutlook(forecast.Demand!.Value, forecast.DemandLow!.Value,
+            forecast.DemandHigh!.Value), 20, 45);
+        var capped = Plan(new DemandOutlook(forecast.Predicted!.Value, forecast.Low!.Value, forecast.High!.Value),
+            20, 45);
+        Assert.True(demand[2].ProtectionLevel > capped[2].ProtectionLevel);
+        Assert.Equal(20, demand[2].ProtectionLevel);
     }
 }

@@ -33,6 +33,14 @@ public static class ForecastRules
         return (Math.Clamp(low, paidNow, capacity), Math.Clamp(high, paidNow, capacity));
     }
 
+    /// <summary>The same band for the unconstrained demand: never under what is paid, no capacity cap.</summary>
+    public static (int Low, int High) DemandInterval(double demand, IReadOnlyList<double> residuals, int paidNow)
+    {
+        var low = (int)Math.Round(demand + Quantile(residuals, LowQuantile), MidpointRounding.AwayFromZero);
+        var high = (int)Math.Round(demand + Quantile(residuals, HighQuantile), MidpointRounding.AwayFromZero);
+        return (Math.Max(low, paidNow), Math.Max(high, paidNow));
+    }
+
     /// <summary>P(final &lt; min_guests): the share of past errors that would land under the minimum. Zero once the
     /// minimum is already paid.</summary>
     public static double ShortageProbability(double predicted, IReadOnlyList<double> residuals, int minGuests,
