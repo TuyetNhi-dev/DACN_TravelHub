@@ -7,18 +7,18 @@
 
 ## Trạng thái hiện tại
 
-Cập nhật 27/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới. Từ 26/12 làm trên nhánh `dev`, kiểm tra xong mới merge vào `main` ([branching.md](branching.md)); `main` đã merge `dev` qua PR #25 (27/12).
+Cập nhật 28/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới. Từ 26/12 làm trên nhánh `dev`, kiểm tra xong mới merge vào `main` ([branching.md](branching.md)); `main` đã merge `dev` qua PR #25 (27/12). Bốn lỗi từ đợt bạn bè thử bản demo công khai đã sửa trên `dev` (28/12, đã push, chưa merge `main`).
 
 | Phần | Trạng thái |
 |---|---|
 | Tour: tìm, lọc, sắp xếp ở server; lịch âm và ngày lễ; thời tiết; bản đồ lộ trình; gợi ý tour (9.3, theo ngân sách) | ✅ Xong |
 | Đặt tour `/dat-tour`: giữ chỗ 10 phút bằng UPDATE có điều kiện, tác vụ nền trả chỗ đúng 1 lần, giá do server tính, gợi ý lịch gần khi hết chỗ | ✅ Xong |
 | Khách sạn, vé máy bay: báo giá của đối tác, chờ nhân viên xác nhận; vé deal có quỹ ghế, giữ ghế như tour | ✅ Xong |
-| Thanh toán: mô phỏng (mặc định), VNPAY sandbox (đã chạy thử), SePay (code xong, chưa chạy sandbox thật) | ✅ / 🟡 SePay |
+| Thanh toán: mô phỏng (mặc định), VNPAY sandbox (đã chạy thử), SePay (code xong, chưa chạy sandbox thật; nút tự ẩn khi server chưa cấu hình SePay) | ✅ / 🟡 SePay |
 | Tài khoản: đăng ký bằng mã email, đăng nhập Google; 5 tác nhân (Vãng lai, CUSTOMER, STAFF, BRANCH_MANAGER, ADMIN) theo phạm vi chi nhánh, xem [role-matrix.md](architecture/role-matrix.md) | ✅ Xong |
 | Admin: tour, lịch khởi hành, đơn, hoàn tiền, khách hàng, nhân viên, nhật ký thao tác, mã giảm giá, hóa đơn VAT, check-in QR, danh sách đoàn + Excel, thống kê kinh doanh | ✅ Xong |
 | Trợ lý Hành (Gemini, tool calling, chống prompt injection) | ✅ Xong |
-| Trợ lý vận hành theo vai trò trong `/admin` (chỉ đọc, soạn nháp, bản tin, rà soát nhật ký); eval Gemini thật lần 2: 39/40 | ✅ Xong 26/12/2026 |
+| Trợ lý vận hành theo vai trò trong `/admin` (chỉ đọc, soạn nháp, bản tin, rà soát nhật ký); eval Gemini thật lần 2: 39/40 | ✅ Xong 26/12/2026; sửa lỗi sập trang 28/12 (đã chạy lại trên Chrome) |
 | Dự báo số khách từng lịch (pickup, SSA mùa vụ, backtest), cột dự báo, biểu đồ, thẻ Dashboard, tool AI | ✅ Xong 26/12/2026 (chưa xem trên trình duyệt) |
 | Đặt cọc 50% cho tour: trả phần còn lại qua VNPAY/mô phỏng, nhắc, tự hủy quá hạn; công thức chung cho hủy, hủy bớt khách, đổi ngày | ✅ Xong 27/12/2026 (chưa xem trên trình duyệt) |
 | Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
@@ -265,6 +265,21 @@ Trên nhánh `dev`, đã merge vào `main` (PR #25). Báo cáo ở [report-depos
 
 ---
 
+## Sửa lỗi sau đợt thử bản demo công khai (28/12/2026)
+
+Bạn bè thử qua `scripts/demo/public-demo.sh`. Sửa trên nhánh `dev`, mỗi lỗi một commit, đã push, chưa merge vào `main`. Bản demo công khai đang chạy vẫn là bản cũ: cần `npm run build` rồi chạy lại script.
+
+| Lỗi | Nguyên nhân và cách sửa | Trạng thái |
+|---|---|---|
+| Trợ lý vận hành làm sập cả trang (mọi vai trò) | Chrome 159 trả Promise từ `scrollIntoView()`; effect cuộn trả thẳng giá trị đó nên React gọi nó như hàm dọn dẹp và ném lỗi. Sửa effect; panel có error boundary riêng ("Trợ lý tạm thời không trả lời được"); thêm test API lỗi, thiếu trường và một test chặn effect trả về lệnh cuộn | ✅ Tái hiện và kiểm lại trên Chrome |
+| SePay báo "Hệ thống đang gián đoạn" | Chưa cấu hình SePay thì backend trả 503. Chi tiết đơn thêm `canPaySePay` (đủ khóa SePay và trả toàn bộ); không có thì ẩn nút. `public-demo.sh` không cấp SePay nên bản công khai ẩn nút | ✅ (thêm test DB) |
+| Ô tick "Tôi đặt hộ người khác", "Xuất hóa đơn VAT" vỡ bố cục | Luật chung `.sh-hotels input` (khách sạn) và `.sf label` (vé máy bay) đè lên `.sh-check`; hai luật này nay bỏ qua ô tick. Khối hóa đơn VAT có card riêng ở form khách sạn, vé, tour. Sửa thêm: ô liên hệ ở form tour tràn ngang trên điện thoại (`.sh-field` một cột co được) | ✅ Đã xem sáng/tối, desktop 1400px, điện thoại 390px |
+| Nút Đăng xuất của admin khó thấy | Menu tài khoản ở góc phải header admin (tên · vai trò → "Đăng xuất"), dùng được bằng bàn phím; giữ nút ở thanh bên. Chữ "Đăng xuất" (cả menu phía khách) đổi sang `--focus-brand`, đạt AA ở cả hai giao diện (cũ: 2.9:1 ở giao diện tối) | ✅ |
+
+Kiểm tra cuối: backend 1220 test qua (40 bỏ qua), frontend 405/405, lint, tsc, build sạch.
+
+---
+
 ## Tuần 11 — 21–27/12/2026
 
 **Chủ đề:** Kiểm thử · Dọn code · Merge
@@ -292,6 +307,7 @@ Trên nhánh `dev`, đã merge vào `main` (PR #25). Báo cáo ở [report-depos
 | Làm slide thuyết trình |
 | Chuẩn bị kịch bản demo — **demo bằng luồng đặt tour trọn vẹn** 📝 Bản nháp 01/12/2026: `docs/demo/kich-ban-demo.md` (chuẩn bị, 9 bước, phần cần mạng, dự phòng); cần chạy thử trên database đủ 001–020 |
 | Chạy thử demo trên máy không có mạng (thanh toán mô phỏng) |
+| Sửa 4 lỗi từ đợt thử bản demo công khai ✅ Xong 28/12/2026 (mục riêng ở trên); còn build lại và chạy lại bản công khai |
 
 ---
 
