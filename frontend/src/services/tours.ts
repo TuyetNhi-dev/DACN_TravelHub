@@ -4,7 +4,8 @@ import {
   type Row,
 } from "@/lib/decode";
 import type {
-  ItineraryDay, MapPoint, TourCollection, TourCollectionDetail, TourDeparture, TourDetail, TourImage, TourInclusions,
+  DepartureFare, ItineraryDay, MapPoint, TourCollection, TourCollectionDetail, TourDeparture, TourDetail, TourImage,
+  TourInclusions,
   TourDayCount, TourDestination, TourSuggestion, TourSuggestions, TourSummary, UpcomingDeparture,
 } from "@/types/tour";
 
@@ -47,6 +48,16 @@ function decodeDeparture(row: Row): TourDeparture {
     departurePoint: decodeMapPoint(row.departurePoint),
     minGuests: optNum(row, "minGuests", RESOURCE) ?? 0,
     lastBookingDate: row.lastBookingDate ? isoDate(row, "lastBookingDate", RESOURCE) : null,
+    fares: row.fares === null || row.fares === undefined ? null : list(row.fares, decodeFare, RESOURCE),
+  };
+}
+
+function decodeFare(row: Row): DepartureFare {
+  return {
+    code: str(row, "code", RESOURCE), name: str(row, "name", RESOURCE), adultPrice: num(row, "adultPrice", RESOURCE),
+    childPrice: optNum(row, "childPrice", RESOURCE),
+    lastPurchaseDate: row.lastPurchaseDate ? isoDate(row, "lastPurchaseDate", RESOURCE) : null,
+    seatsAvailable: num(row, "seatsAvailable", RESOURCE),
   };
 }
 

@@ -9,6 +9,7 @@ import { FORECAST_NOTE, RISK_LABELS, SIMULATED_NOTE, forecastText } from "@/lib/
 import { formatDate, formatDateTime } from "@/lib/format";
 import { getDepartureForecast } from "@/services/admin-forecasts";
 import type { DepartureForecastDetail } from "@/types/admin-forecast";
+import { FarePlanSection } from "./FarePlanSection";
 import { ForecastChart } from "./ForecastChart";
 
 function Summary({ detail }: { detail: DepartureForecastDetail }) {
@@ -52,6 +53,7 @@ export function DepartureForecastPage({ departureId }: { departureId: string }) 
         <h2 id="forecast-curve">Đường cong đặt chỗ</h2>
         <ForecastChart detail={detail} />
       </section>
+      <FarePlanSection departureId={departureId} />
     </main>
   );
 }

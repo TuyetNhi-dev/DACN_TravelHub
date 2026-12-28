@@ -4,8 +4,8 @@ import {
   bool, invalid, isoDate, isRecord, list, num, optIsoDate, optNum, optStr, str, type Row,
 } from "@/lib/decode";
 import type {
-  AdminContext, AdminLookups, AuditLog, BranchLookup, Dashboard, Lookup, RegionRevenue, ScopeOption, StaffMember,
-  UnderMinimumDeparture,
+  AdminContext, AdminLookups, AuditLog, BranchLookup, Dashboard, FareClassSummary, Lookup, RegionRevenue, ScopeOption,
+  StaffMember, UnderMinimumDeparture,
 } from "@/types/admin";
 import type {
   AdminDeparture, AdminTourDetail, AdminTourSummary, DepartureStatus, InclusionType, Manifest, ManifestBooking,
@@ -53,6 +53,15 @@ const regionRevenue = (r: Row): RegionRevenue => ({
   code: str(r, "code", R), name: str(r, "name", R), revenue: num(r, "revenue", R),
 });
 
+function decodeFareClassSummary(row: Row): FareClassSummary {
+  return {
+    protectingDepartures: num(row, "protectingDepartures", R),
+    revenueByClass: list(row.revenueByClass, c => ({
+      code: str(c, "code", R), name: str(c, "name", R), revenue: num(c, "revenue", R),
+    }), R),
+  };
+}
+
 export function decodeDashboard(row: Row): Dashboard {
   const todo = isRecord(row.todo) ? row.todo : null;
   const revenueByRegion = list(row.revenueByRegion, regionRevenue, R);
@@ -75,6 +84,7 @@ export function decodeDashboard(row: Row): Dashboard {
     revenueByRegion, revenueSeries,
     // Older APIs had no such list: treat it as empty rather than failing the whole dashboard.
     underMinimum: Array.isArray(row.underMinimum) ? list(row.underMinimum, decodeUnderMinimum, R) : [],
+    fareClasses: isRecord(row.fareClasses) ? decodeFareClassSummary(row.fareClasses) : null,
     todo: todo ? {
       overduePendingItems: num(todo, "overduePendingItems", R),
       newServiceRequests: num(todo, "newServiceRequests", R),
@@ -149,6 +159,7 @@ export function decodeDeparture(r: Row): AdminDeparture {
     cancelReason: optStr(r, "cancelReason", R),
     meetingPoint: optStr(r, "meetingPoint", R), meetingTime: optStr(r, "meetingTime", R),
     forecast: decodeForecast(r.forecast),
+    protectingHighFares: r.protectingHighFares === true,
   };
 }
 

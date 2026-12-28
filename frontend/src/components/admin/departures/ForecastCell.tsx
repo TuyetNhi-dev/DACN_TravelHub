@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
+import { PROTECTING_LABEL } from "@/lib/admin/fare-plan";
 import { RISK_LABELS, forecastHref, forecastText } from "@/lib/admin/forecast";
 import type { AdminDeparture } from "@/types/admin-catalog";
 
@@ -11,6 +12,7 @@ export function ForecastCell({ departure }: { departure: AdminDeparture }) {
     <>
       {forecastText(forecast)}
       {risk && <small><Badge tone={risk.tone}>{risk.label}</Badge></small>}
+      {departure.protectingHighFares && <small><Badge tone="brand">{PROTECTING_LABEL}</Badge></small>}
       {forecast && <small><Link href={forecastHref(departure.id)}>Xem biểu đồ</Link></small>}
     </>
   );

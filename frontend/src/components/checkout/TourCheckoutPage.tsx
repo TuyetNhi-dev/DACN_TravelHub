@@ -17,8 +17,9 @@ import { toInvoiceInput } from "@/lib/booking/invoice";
 import { passengersIssue, resizePassengers, trimPassengers } from "@/lib/booking/rules";
 import { tourPrefillHref } from "@/lib/cart/rules";
 import { tourHref } from "@/lib/tours/display";
+import { pricedDeparture } from "@/lib/tours/fare-classes";
 import { seatsNeeded, shortageText } from "@/lib/tours/nearby-departures";
-import { createTourBooking } from "@/services/bookings";
+import { createTourBooking, FARE_CLASS_CHANGED } from "@/services/bookings";
 import { getTour } from "@/services/tours";
 import { NearbyDepartures, SimilarTours } from "@/components/tours/NearbyDepartures";
 import type { PassengerInput, PaymentPlan } from "@/types/booking";
@@ -88,7 +89,9 @@ function CheckoutFlow({ detail, choice, step, account }: CheckoutFlowProps) {
       </EmptyState>
     );
   }
-  return <CheckoutSteps detail={detail} choice={choice} step={step} account={account} departure={departure} />;
+  // Estimates use the class this party would get now; the quote on "Xác nhận" is the server's own price.
+  return <CheckoutSteps detail={detail} choice={choice} step={step} account={account}
+    departure={pricedDeparture(departure, seatsNeeded(choice))} />;
 }
 
 function CheckoutSteps(props: CheckoutFlowProps & { departure: TourDeparture }) {
@@ -97,18 +100,18 @@ function CheckoutSteps(props: CheckoutFlowProps & { departure: TourDeparture }) 
   const { draft: stored, setDraft, clear } = useCheckoutDraft(choice.tourId, () => emptyDraft(account));
   const draft = { ...stored, passengers: resizePassengers(stored.passengers, choice.adultCount,
     choice.childCount, choice.infantCount) };
-  const { submit, busy, error, errorStatus } = useBookingSubmit();
+  const { submit, busy, error, errorStatus, errorCode } = useBookingSubmit();
   const shortage = useShortageAfterConflict(choice, errorStatus);
   const { removeDeparture } = useCart();
   const request = { departureId: departure.id, adultCount: choice.adultCount, childCount: choice.childCount,
     infantCount: choice.infantCount, promotionCode: draft.promotionCode || null };
   const incomplete = useBackWhenIncomplete(step, draft.passengers, choice);
 
-  function confirm(paymentPlan: PaymentPlan) {
+  function confirm(paymentPlan: PaymentPlan, fareClass: string | null) {
     void submit(async () => {
       const booking = await createTourBooking({
         ...request, passengers: trimPassengers(draft.passengers), contact: orderContact(draft.contact, account),
-        invoice: toInvoiceInput(draft.invoice), paymentPlan,
+        invoice: toInvoiceInput(draft.invoice), paymentPlan, fareClass,
       });
       clear();
       await removeDeparture(departure.id);
@@ -129,7 +132,7 @@ function CheckoutSteps(props: CheckoutFlowProps & { departure: TourDeparture }) 
       ) : (
         <CheckoutReview request={request} departure={departure} account={account} draft={draft}
           holdMinutes={detail.holdMinutes} busy={busy} error={error} editHref={checkoutHref(choice)}
-          onConfirm={confirm} />
+          quoteKey={errorCode === FARE_CLASS_CHANGED ? error : ""} onConfirm={confirm} />
       )}
     </div>
   );

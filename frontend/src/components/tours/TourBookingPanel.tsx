@@ -7,6 +7,7 @@ import { checkoutHref } from "@/lib/booking/checkout";
 import { holdButtonHint } from "@/lib/booking/hold";
 import { MAX_TOUR_TRAVELERS } from "@/lib/booking/rules";
 import { bookableCounts } from "@/lib/tours/display";
+import { fareNote, pricedDeparture } from "@/lib/tours/fare-classes";
 import { seatsNeeded, shortageText } from "@/lib/tours/nearby-departures";
 import type { TourDeparture, TravelerCounts } from "@/types/tour";
 import { NearbyDepartures, SimilarTours } from "./NearbyDepartures";
@@ -60,7 +61,10 @@ function TourChoicePanel(props: TourBookingPanelProps & { bookable: TourDepartur
   const maxTravelers = Math.min(MAX_TOUR_TRAVELERS, departure.availableSeats);
   const [chosenCounts, setChosenCounts] = useState(() => startCounts(initialCounts));
   const counts = bookableCounts(chosenCounts);
-  const shortage = shortageText(departure, seatsNeeded(counts));
+  const seats = seatsNeeded(counts);
+  const shortage = shortageText(departure, seats);
+  // The cart keeps the standard fare (decided for Lượt B); the estimate shows the class the order would get now.
+  const note = fareNote(departure, seats);
   const noInfants = counts.infantCount > 0 && departure.infantPrice === null;
   const blocked = shortage !== null || noInfants;
   const choice = { tourId, departureId: departure.id, ...counts };
@@ -69,9 +73,10 @@ function TourChoicePanel(props: TourBookingPanelProps & { bookable: TourDepartur
     <div className="sh-form">
       <TourChoiceFields departures={options} departure={departure} counts={counts} maxTravelers={maxTravelers}
         onDepartureChange={onDepartureChange} onCountsChange={setChosenCounts} />
-      <NearbyDepartures tourId={tourId} departures={departures} chosen={departure} seats={seatsNeeded(counts)}
+      <NearbyDepartures tourId={tourId} departures={departures} chosen={departure} seats={seats}
         onPick={onDepartureChange} />
-      {!blocked && <TourEstimate departure={departure} counts={counts} />}
+      {!blocked && <TourEstimate departure={pricedDeparture(departure, seats)} counts={counts} />}
+      {!blocked && note && <p className="sh-hint" role="note">{note}</p>}
       <div className="tour-booking-actions">
         <div className="tour-booking-hold">
           {blocked

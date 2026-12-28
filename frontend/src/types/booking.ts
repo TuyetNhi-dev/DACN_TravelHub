@@ -92,6 +92,15 @@ export interface TourQuote {
   /** Set when "Đặt cọc" is offered; null otherwise (see depositRefusal). */
   deposit: DepositOffer | null;
   depositRefusal: string | null;
+  /** The fare class this party gets now; null when seats are not sold by class. */
+  fare: TourFare | null;
+}
+
+/** A fare class as the quote names it ("Siêu tiết kiệm · bán đến 12/01"). */
+export interface TourFare {
+  code: string;
+  name: string;
+  lastPurchaseDate: string | null;
 }
 
 export interface TourQuoteRequest {
@@ -185,6 +194,8 @@ export interface TourBookingRequest {
   invoice?: BookingInvoiceInput | null;
   /** "deposit" asks for the deposit (refused with 400 when not allowed); default "full". */
   paymentPlan?: PaymentPlan;
+  /** The class the quote showed; another class now answers 409 fare_class_changed with the new price. */
+  fareClass?: string | null;
 }
 
 export interface HotelBookingRequest {

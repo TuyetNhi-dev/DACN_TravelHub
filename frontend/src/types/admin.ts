@@ -93,6 +93,15 @@ export interface Dashboard {
   todo: DashboardTodo | null;
   /** Next 7 days, confirmed guests under the minimum (open or closed departures). */
   underMinimum: UnderMinimumDeparture[];
+  /** The fare-class card; null while seats are not sold by class. */
+  fareClasses: FareClassSummary | null;
+}
+
+export interface FareClassSummary {
+  /** Departures on sale with a class closed by its limit. */
+  protectingDepartures: number;
+  /** Net tour revenue this month per class, configured classes first. */
+  revenueByClass: { code: string; name: string; revenue: number }[];
 }
 
 export interface UnderMinimumDeparture {

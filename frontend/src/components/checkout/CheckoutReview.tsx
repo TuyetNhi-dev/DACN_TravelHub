@@ -9,6 +9,7 @@ import { useResource } from "@/hooks/useResource";
 import { orderContact, type AccountContact, type CheckoutDraft } from "@/lib/booking/checkout";
 import { holdButtonHint } from "@/lib/booking/hold";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { fareLabel, quoteFareClass } from "@/lib/tours/fare-classes";
 import { quoteTourBooking } from "@/services/bookings";
 import type { PaymentPlan, TourQuote, TourQuoteRequest } from "@/types/booking";
 import { PaymentPlanChoice } from "./PaymentPlanChoice";
@@ -24,26 +25,30 @@ interface CheckoutReviewProps {
   error: string;
   /** Back to "Điền thông tin"; the draft is kept. */
   editHref: string;
-  onConfirm: (plan: PaymentPlan) => void;
+  /** Changes when the price must be read again (the class changed at booking): the quote reloads. */
+  quoteKey: string;
+  /** The plan chosen and the fare class the quote showed (null when seats are not sold by class). */
+  onConfirm: (plan: PaymentPlan, fareClass: string | null) => void;
 }
 
 /** "Xác nhận": the server's price for exactly this order, everything typed, and the only button that books. */
 export function CheckoutReview(props: CheckoutReviewProps) {
-  const { request, departure, busy, error, editHref, onConfirm } = props;
-  const { state, retry } = useResource(`tour-quote:${JSON.stringify(request)}`,
+  const { request, departure, busy, error, editHref, quoteKey, onConfirm } = props;
+  const { state, retry } = useResource(`tour-quote:${JSON.stringify(request)}:${quoteKey}`,
     signal => quoteTourBooking(request, signal));
+  const quote = state.status === "ready" ? state.data : null;
   const [agreed, setAgreed] = useState(false);
   const [plan, setPlan] = useState<PaymentPlan>("full");
   // A deposit chosen on an earlier quote is dropped when the server no longer offers it.
-  const chosen: PaymentPlan = state.status === "ready" && state.data.deposit ? plan : "full";
+  const chosen: PaymentPlan = quote?.deposit ? plan : "full";
   return (
     <div className="sh-form">
       {state.status === "loading" && <LoadingState label="Đang tính giá với SàiHành…" />}
       {state.status === "error" && (
         <ErrorState error={state.error} onRetry={retry} backHref={editHref} backLabel="Sửa thông tin" />
       )}
-      {state.status === "ready" && <QuotePanel quote={state.data} seatsSeen={departure.availableSeats} />}
-      {state.status === "ready" && <PaymentPlanChoice quote={state.data} plan={chosen} onChange={setPlan} />}
+      {quote && <QuotePanel quote={quote} seatsSeen={departure.availableSeats} />}
+      {quote && <PaymentPlanChoice quote={quote} plan={chosen} onChange={setPlan} />}
       <ReviewDetails {...props} />
       <CancellationSection nonRefundable={departure.isNonRefundable} />
       <label className="sh-check">
@@ -53,9 +58,9 @@ export function CheckoutReview(props: CheckoutReviewProps) {
       {error && <p className="sh-error" role="alert">{error}</p>}
       <div className="sh-state-actions">
         <Link className="btn btn-outline" href={editHref} aria-disabled={busy}>Sửa</Link>
-        <button type="button" className="btn btn-primary" onClick={() => onConfirm(chosen)}
+        <button type="button" className="btn btn-primary" onClick={() => onConfirm(chosen, quoteFareClass(quote))}
           aria-describedby="checkout-hold-hint"
-          disabled={busy || !agreed || state.status !== "ready"}>
+          disabled={busy || !agreed || !quote}>
           {busy ? "Đang tạo đơn…" : "Xác nhận & thanh toán"}
         </button>
       </div>
@@ -87,6 +92,7 @@ function QuotePanel({ quote, seatsSeen }: { quote: TourQuote; seatsSeen: number 
   return (
     <section className="sh-panel" aria-labelledby="checkout-price-title">
       <h2 id="checkout-price-title">Giá do SàiHành tính</h2>
+      {quote.fare && <p className="sh-hint" role="note">Hạng giá: {fareLabel(quote.fare)}</p>}
       {quote.seatsLeft < seatsSeen && (
         <p className="sh-hint" role="status">Lịch này vừa còn {quote.seatsLeft} chỗ trống.</p>
       )}
