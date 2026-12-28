@@ -145,7 +145,9 @@ public sealed record BookingDetailDto(
     /// <summary>What the next payment asks for (deposit, total or balance); null when nothing is due.</summary>
     decimal? AmountDueNow = null,
     /// <summary>Every payment of the order, oldest first (staff reads only).</summary>
-    IReadOnlyList<PaymentRecordDto>? Payments = null);
+    IReadOnlyList<PaymentRecordDto>? Payments = null,
+    /// <summary>Tours: the fare class bought ("Tiêu chuẩn" for orders before fare classes); null otherwise.</summary>
+    string? FareClassName = null);
 
 /// <summary>
 /// IdempotencyKey lets a retried simulated-pay request return the same result instead of paying twice.

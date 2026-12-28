@@ -100,6 +100,7 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     holdMinutes: optNum(row, "holdMinutes", RESOURCE),
     program: decodeTourProgram(row.program),
     changes: row.changes === undefined || row.changes === null ? [] : list(row.changes, decodeChange, RESOURCE),
+    fareClassName: optStr(row, "fareClassName", RESOURCE),
     ...decodeDepositDetail(row),
   };
 }

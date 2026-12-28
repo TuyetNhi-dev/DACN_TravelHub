@@ -82,6 +82,7 @@ function BookingOverview({ booking }: { booking: BookingDetail }) {
         {booking.supplierConfirmationCode && (
           <div><dt>Mã xác nhận</dt><dd>{booking.supplierConfirmationCode}</dd></div>
         )}
+        {booking.fareClassName && <div><dt>Hạng giá</dt><dd>{booking.fareClassName}</dd></div>}
       </dl>
     </section>
   );

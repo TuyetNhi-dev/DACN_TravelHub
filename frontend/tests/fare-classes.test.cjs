@@ -71,3 +71,14 @@ test('the quote names the class bought, and the confirmation sends it back', asy
   assert.equal(fares.quoteFareClass({ fare: null }), null);
   assert.equal(bookings.FARE_CLASS_CHANGED, 'fare_class_changed');
 });
+
+test('an order names the fare class it bought; older APIs and other services send none', () => {
+  const row = { id: '7', code: 'SH1', serviceType: 'tour', status: 'pending', itemStatus: 'pending', title: 'T',
+    subtitle: null, startDate: '2027-02-11', total: 1, createdAt: '2026-12-01T00:00:00Z', holdExpiresAt: null,
+    customer: null, endDate: null, subtotal: 1, discountTotal: 0, supplierConfirmationCode: null, terms: null,
+    priceLines: [], passengers: [], paidAt: null, canCancel: true, canPay: true, canPaySimulated: false,
+    canPaySePay: false, cancellationQuote: null, nonRefundable: false };
+  assert.equal(bookings.decodeBookingDetail({ ...row, fareClassName: 'Tiêu chuẩn' }).fareClassName, 'Tiêu chuẩn');
+  assert.equal(bookings.decodeBookingDetail(row).fareClassName, null);
+  assert.throws(() => bookings.decodeBookingDetail({ ...row, fareClassName: 3 }));
+});

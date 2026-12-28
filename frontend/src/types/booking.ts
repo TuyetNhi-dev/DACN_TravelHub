@@ -117,6 +117,8 @@ export interface CancellationTier {
 }
 
 export interface BookingDetail extends BookingSummary {
+  /** Tours: the fare class bought ("Tiêu chuẩn" for orders before fare classes); null otherwise. */
+  fareClassName?: string | null;
   endDate: string | null;
   subtotal: number;
   discountTotal: number;

@@ -41,6 +41,8 @@ public sealed class FareClassDatabaseTests
         var pair = await scope.BookAsync(departure, adults: 2);
         Assert.Equal(2 * FareClassRules.Price(scope.AdultPrice, 0.70m), pair.Total);
         Assert.Equal("super_saver", await scope.FareClassOfAsync(pair.Id));
+        Assert.Equal("Siêu tiết kiệm", (await scope.Bookings.GetForCustomerAsync(scope.Customer, pair.Id,
+            CancellationToken.None)).FareClassName);
         // 8 seats left, 6 kept for the dearer classes: 4 guests no longer fit the cheapest class.
         var group = await scope.BookAsync(departure, adults: 4);
         Assert.Equal(4 * FareClassRules.Price(scope.AdultPrice, 0.85m), group.Total);
@@ -108,6 +110,7 @@ public sealed class FareClassDatabaseTests
         var order = await scope.BookAsync(departure, adults: 2);
         Assert.Equal(2 * scope.AdultPrice, order.Total);
         Assert.Equal(FareClassCodes.Standard, await scope.FareClassOfAsync(order.Id));
+        Assert.Equal("Tiêu chuẩn", order.FareClassName);
     }
 
     [DatabaseFact]
@@ -142,8 +145,11 @@ public sealed class FareClassDatabaseTests
         Assert.True(option.Allowed);
         Assert.Equal((classPrice, expected.Refund), (option.NewPrice, option.Refund));
 
-        await scope.DateChanges().ChangeAsync(scope.Admin, order.Id,
+        Assert.Equal("Tiêu chuẩn", order.FareClassName);
+        // The staff view of the moved order names its new class.
+        var moved = await scope.DateChanges().ChangeAsync(scope.Admin, order.Id,
             new DateChangeRequest(to, option.Refund, null, "Đổi sang lịch có hạng giá"), CancellationToken.None);
+        Assert.Equal("Siêu tiết kiệm", moved.FareClassName);
         Assert.Equal("super_saver", await scope.FareClassOfAsync(order.Id));
         Assert.Equal((long)option.Refund, await scope.ScalarAsync("SELECT COALESCE(SUM(r.amount), 0) FROM refunds r"
             + " JOIN payments p ON p.id = r.payment_id WHERE p.booking_id = @id", order.Id));
