@@ -8,7 +8,7 @@ public sealed record AdminDepartureDto(string Id, string TourId, string TourCode
     bool CanEdit, int ActiveBookings = 0, string? CancelReason = null, decimal? InfantPrice = null,
     bool IsNonRefundable = false, int PaidBookings = 0, decimal PaidTotal = 0, string? MeetingPoint = null,
     string? MeetingTime = null, int PaidGuests = 0, int SalesCloseDays = DepartureSales.DefaultCloseDays,
-    Forecast.DepartureForecastDto? Forecast = null);
+    Forecast.DepartureForecastDto? Forecast = null, bool ProtectingHighFares = false);
 
 /// <summary>Fields shared by one-day and weekly creation.</summary>
 /// <param name="SalesCloseDays">Days before departure when sales close (migration 026); empty means 2.</param>

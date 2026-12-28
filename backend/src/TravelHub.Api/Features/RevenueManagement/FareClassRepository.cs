@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Text;
 using MySqlConnector;
 using TravelHub.Api.Data;
+using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Forecast;
 using TravelHub.Api.Features.Tours;
@@ -10,6 +12,13 @@ namespace TravelHub.Api.Features.RevenueManagement;
 /// <summary>What the nightly plan needs about one departure on sale that has classes.</summary>
 public sealed record PlanInput(ulong DepartureId, DateOnly DepartureDate, int SeatsLeft, DemandOutlook? Outlook,
     IReadOnlyList<DepartureFareClass> Classes, IReadOnlyDictionary<string, int> Sold);
+
+/// <summary>A departure on sale that has classes, within an operator's scope.</summary>
+public sealed record ClassedDeparture(ulong Id, string TourCode, DateOnly DepartureDate, int Capacity,
+    int ReservedSeats, decimal AdultPrice)
+{
+    public int SeatsLeft => Math.Max(0, Capacity - ReservedSeats);
+}
 
 /// <summary>departure_fare_classes for the nightly plan and the pages; booking reads them in its transaction.</summary>
 public sealed class FareClassRepository(MySqlConnectionFactory connections)
@@ -100,6 +109,65 @@ public sealed class FareClassRepository(MySqlConnectionFactory connections)
             await command.ExecuteNonQueryAsync(ct);
         }
         await transaction.CommitAsync(ct);
+    }
+
+    /// <summary>Seats each class of each departure holds now (unpaid holds and paid orders).</summary>
+    public async Task<Dictionary<ulong, IReadOnlyDictionary<string, int>>> SoldAsync(
+        IReadOnlyCollection<ulong> departureIds, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        return await SoldAsync(connection, departureIds, ct);
+    }
+
+    /// <summary>Departures on sale with classes run by a branch of <paramref name="scope"/>, leaving by
+    /// <paramref name="until"/> (null = any date), soonest first.</summary>
+    public async Task<IReadOnlyList<ClassedDeparture>> OnSaleAsync(ScopeSet scope, DateOnly today, DateOnly? until,
+        CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand { Connection = connection };
+        var sql = new StringBuilder($"""
+            SELECT d.id, t.code, d.departure_date, d.capacity, d.reserved_seats, d.adult_price
+            FROM tour_departures d JOIN tours t ON t.id = d.tour_id
+            WHERE {DepartureSales.OnSaleSql} AND (@until IS NULL OR d.departure_date <= @until)
+              AND EXISTS (SELECT 1 FROM departure_fare_classes c WHERE c.departure_id = d.id)
+            """);
+        ScopeSql.AppendBranchFilter(sql, command, "d.operating_branch_id", scope);
+        command.CommandText = sql.Append(" ORDER BY d.departure_date, d.id").ToString();
+        command.Parameters.AddWithValue("@today", today);
+        command.Parameters.AddWithValue("@until", until);
+        return await command.ReadAllAsync(r => new ClassedDeparture(r.GetUInt64("id"), r.GetString("code"),
+            r.GetDateOnly("departure_date"), r.GetInt32("capacity"), r.GetInt32("reserved_seats"),
+            r.GetDecimal("adult_price")), ct);
+    }
+
+    /// <summary>Net tour revenue per fare class in [start, end): the dashboard's definition (succeeded payments
+    /// paid in the period less succeeded refunds made in it), by the selling branch.</summary>
+    public async Task<IReadOnlyDictionary<string, decimal>> RevenueByClassAsync(ScopeSet scope, DateTime start,
+        DateTime end, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand { Connection = connection };
+        var sql = new StringBuilder("""
+            SELECT b.fare_class, SUM(m.amount) AS revenue
+            FROM (
+                SELECT p.booking_id, p.amount FROM payments p
+                WHERE p.status = 'succeeded' AND p.paid_at >= @start AND p.paid_at < @end
+                UNION ALL
+                SELECT p.booking_id, -rf.amount FROM refunds rf JOIN payments p ON p.id = rf.payment_id
+                WHERE rf.status = 'succeeded' AND p.status = 'succeeded'
+                    AND rf.created_at >= @start AND rf.created_at < @end
+            ) m
+            JOIN bookings b ON b.id = m.booking_id
+            WHERE EXISTS (SELECT 1 FROM booking_items i WHERE i.booking_id = b.id AND i.service_type = @tour)
+            """);
+        ScopeSql.AppendBranchFilter(sql, command, "b.selling_branch_id", scope);
+        command.CommandText = sql.Append(" GROUP BY b.fare_class").ToString();
+        command.Parameters.AddWithValue("@start", start);
+        command.Parameters.AddWithValue("@end", end);
+        command.Parameters.AddWithValue("@tour", ServiceType.Tour);
+        var rows = await command.ReadAllAsync(r => (r.GetString("fare_class"), r.GetDecimal("revenue")), ct);
+        return rows.ToDictionary(row => row.Item1, row => row.Item2);
     }
 
     private static DemandOutlook? Outlook(MySqlDataReader r) =>
