@@ -8,7 +8,8 @@
 .sh-hotels p { color:var(--text-secondary); overflow-wrap:anywhere; }
 .sh-hotels a,.sh-hotels button,.sh-hotels summary { touch-action:manipulation; }
 .sh-hotels :is(a,button,input,select,textarea,summary):focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
-.sh-hotels input,.sh-hotels select,.sh-hotels textarea { width:100%; min-width:0; min-height:44px; border:1px solid var(--line); border-radius:9px; padding:11px 12px; background:var(--panel); color:var(--ink); font-size:max(13px, var(--text-min)); font-family:inherit; }
+/* Text-like fields only: a checkbox or radio keeps its own size (.sh-check), with the same specificity as before. */
+.sh-hotels input:where(:not([type="checkbox"],[type="radio"])),.sh-hotels select,.sh-hotels textarea { width:100%; min-width:0; min-height:44px; border:1px solid var(--line); border-radius:9px; padding:11px 12px; background:var(--panel); color:var(--ink); font-size:max(13px, var(--text-min)); font-family:inherit; }
 .sh-hotels button { font-family:inherit; }
 .sh-hotels .btn { min-height:44px; text-align:center; }
 .sh-hotels .kicker { font-size:max(10px, var(--text-min)); line-height:1.7; margin-bottom:10px; }

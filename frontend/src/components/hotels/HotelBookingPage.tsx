@@ -102,7 +102,7 @@ function HotelBookingForm({ detail, roomTypeId, initialStay, defaultGuestName }:
           onStayChange={setStay} />
         <LeadGuestField value={guestName} onChange={setGuestName} />
         <ContactDetails contact={contact} onContactChange={setContact} />
-        <InvoiceFields form={invoice.form} onChange={invoice.setForm} idPrefix="hotel" />
+        <InvoiceFields form={invoice.form} onChange={invoice.setForm} idPrefix="hotel" framed />
       </div>
       <HotelRequestSummary name={detail.hotel.name} stay={stay} room={room} promo={promo} error={error}
         hasPhone={hasPhone} busy={busy} />
