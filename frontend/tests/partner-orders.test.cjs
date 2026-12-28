@@ -31,6 +31,7 @@ const detail = extra => ({
   subtitle: null, startDate: '2026-12-20', total: 1, createdAt: '2026-12-01T00:00:00Z', holdExpiresAt: null,
   customer: null, endDate: null, subtotal: 1, discountTotal: 0, supplierConfirmationCode: 'HTL', terms: null,
   priceLines: [], passengers: [], paidAt: null, canCancel: true, canPay: true, canPaySimulated: true,
+  canPaySePay: false,
   cancellationQuote: null, nonRefundable: false, ...extra,
 });
 

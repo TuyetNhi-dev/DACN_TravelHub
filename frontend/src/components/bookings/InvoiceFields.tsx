@@ -9,6 +9,8 @@ interface InvoiceFieldsProps {
   /** Keeps ids unique when the fields appear on several forms of a page. */
   idPrefix: string;
   errorOf?: (key: string) => string | undefined;
+  /** Booking forms: a card of its own, like the contact card above it. */
+  framed?: boolean;
 }
 
 const FIELDS: { key: Exclude<keyof InvoiceForm, "wanted">; label: string; hint?: string; type?: string }[] = [
@@ -19,8 +21,8 @@ const FIELDS: { key: Exclude<keyof InvoiceForm, "wanted">; label: string; hint?:
 ];
 
 /** Company VAT invoice: optional, all four fields once ticked. Details stay editable until the invoice is issued. */
-export function InvoiceFields({ form, onChange, idPrefix, errorOf }: InvoiceFieldsProps) {
-  return (
+export function InvoiceFields({ form, onChange, idPrefix, errorOf, framed = false }: InvoiceFieldsProps) {
+  const fields = (
     <fieldset className="adm-fieldset">
       <label className="sh-check">
         <input name="invoiceWanted" type="checkbox" checked={form.wanted}
@@ -40,4 +42,5 @@ export function InvoiceFields({ form, onChange, idPrefix, errorOf }: InvoiceFiel
       )}
     </fieldset>
   );
+  return framed ? <section className="sh-panel" aria-label="Hóa đơn VAT">{fields}</section> : fields;
 }

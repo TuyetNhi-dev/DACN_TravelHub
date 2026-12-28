@@ -125,6 +125,9 @@ public sealed record BookingDetailDto(
     string? DepartureStatus = null,
     /// <summary>CanPay and the server allows simulated payment (Booking:SimulatedPaymentEnabled).</summary>
     bool CanPaySimulated = false,
+    /// <summary>CanPay in full and SePay is configured (SePay:MerchantId and keys); false hides the SePay button.
+    /// </summary>
+    bool CanPaySePay = false,
     /// <summary>Partner orders confirmed by staff: pay before this (UTC, migration 027); null otherwise.</summary>
     DateTime? PaymentDueAt = null,
     /// <summary>Tours: the program sold (snapshot), or the current one on older orders (IsCurrent).</summary>

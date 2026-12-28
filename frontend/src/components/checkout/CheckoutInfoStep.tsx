@@ -60,7 +60,7 @@ export function CheckoutInfoStep(props: CheckoutInfoStepProps) {
       <CheckoutContactFields contact={draft.contact} account={account}
         onChange={contact => onDraftChange({ ...draft, contact })} />
       <InvoiceFields form={draft.invoice} onChange={invoice => onDraftChange({ ...draft, invoice })}
-        idPrefix="checkout" />
+        idPrefix="checkout" framed />
       <TourEstimate departure={departure} counts={counts} />
       <PromotionCodeField promo={promo} idPrefix="checkout" />
       {error && <p className="sh-error" role="alert">{error}</p>}

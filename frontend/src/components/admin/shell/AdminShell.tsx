@@ -12,6 +12,7 @@ import { adminBreadcrumb } from "@/lib/admin/nav";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AdminAssistantPanel } from "../assistant/AdminAssistantPanel";
+import { AssistantErrorBoundary } from "../assistant/AssistantErrorBoundary";
 
 /**
  * Frame of every /admin page. The gate runs first so a customer never calls GET /api/admin/context; the provider
@@ -65,7 +66,9 @@ function AdminFrame({ children }: { children: ReactNode }) {
         onClick={() => setMenuOpen(false)} />}
       <AdminSidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
       <div className="adm-content"><AdminBreadcrumb />{children}</div>
-      {assistantOpen && <AdminAssistantPanel onClose={() => setAssistantOpen(false)} />}
+      {assistantOpen && <AssistantErrorBoundary onClose={() => setAssistantOpen(false)}>
+        <AdminAssistantPanel onClose={() => setAssistantOpen(false)} />
+      </AssistantErrorBoundary>}
     </div>
   );
 }

@@ -18,7 +18,8 @@
   width: 100%;
   font-size: max(13px, var(--text-min));
 }
-.sf label { font-size: max(12px, var(--text-min)); font-weight: 500; display: grid; gap: 8px; min-width: 0; }
+/* Field labels stack their control; a .sh-check label keeps the box left of its text. */
+.sf label:where(:not(.sh-check)) { font-size: max(12px, var(--text-min)); font-weight: 500; display: grid; gap: 8px; min-width: 0; }
 .sf :is(input, button, select, a):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .sf input:is([type=checkbox], [type=radio]) {
   width: 17px;

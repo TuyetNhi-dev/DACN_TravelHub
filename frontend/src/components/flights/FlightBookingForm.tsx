@@ -57,7 +57,7 @@ export function FlightBookingForm({ offer, passengers: count, submitLabel, onCre
         <FlightCard offer={offer} passengers={count} showTerms />
         <FlightPassengers passengers={passengers} onChange={setPassengers} />
         <ContactDetails contact={contact} onContactChange={setContact} />
-        <InvoiceFields form={invoice.form} onChange={invoice.setForm} idPrefix="flight" />
+        <InvoiceFields form={invoice.form} onChange={invoice.setForm} idPrefix="flight" framed />
       </div>
       <FlightRequestSummary offer={offer} count={count} promo={promo} shortage={shortage} error={error}
         hasPhone={hasPhone} busy={busy} submitLabel={submitLabel} />

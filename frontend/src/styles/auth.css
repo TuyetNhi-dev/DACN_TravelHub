@@ -137,7 +137,8 @@
 .account-signout button:focus-visible { background: var(--surface); outline: none; }
 .account-links a.is-current { color: var(--blue); font-weight: 700; }
 .account-signout { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
-.account-signout button { color: var(--brand); }
+/* --brand is 2.9:1 on the dark panel; --focus-brand stays --brand in light and is a 6.6:1 pink in dark. */
+.account-signout button { color: var(--focus-brand); }
 .account-signout button:disabled { opacity: .6; cursor: progress; }
 /* Hamburger panel: the same entries, listed in place. */
 .account-panel--inline { position: static; flex: 1; width: auto; max-width: none; padding: 0; border: 0;

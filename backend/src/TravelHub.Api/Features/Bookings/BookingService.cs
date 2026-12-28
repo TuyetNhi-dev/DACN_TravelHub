@@ -13,7 +13,7 @@ namespace TravelHub.Api.Features.Bookings;
 /// request a partner quote.
 /// </summary>
 public sealed class BookingService(BookingRepository repository, VietnamClock clock, IOptions<BookingOptions> options,
-    BookingEmailNotifier emails, ILogger<BookingService> logger)
+    IOptions<SePayOptions> sePay, BookingEmailNotifier emails, ILogger<BookingService> logger)
 {
     public async Task<BookingDetailDto> CreateTourAsync(ulong customerId, CreateTourBookingRequest request,
         CancellationToken ct)
@@ -262,6 +262,9 @@ public sealed class BookingService(BookingRepository repository, VietnamClock cl
         {
             HoldMinutes = holdsSeats ? options.Value.HoldMinutesFor(summary.ServiceType) : null,
             CanPaySimulated = (canPay || canPayBalance) && options.Value.SimulatedPaymentEnabled,
+            // SePay takes full payments only, and only when the merchant keys are set (else the button is hidden).
+            CanPaySePay = canPay && !canPayBalance && summary.Payment?.Plan != PaymentPlan.Deposit
+                && sePay.Value.IsConfigured,
             CanPayBalance = canPayBalance,
             AmountDueNow = due?.Amount,
         };

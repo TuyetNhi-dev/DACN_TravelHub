@@ -86,3 +86,41 @@ test('only admins see the Rà soát menu item', () => {
   assert.ok(hrefs(caps(true)).includes('/admin/ra-soat'));
   assert.ok(!hrefs(caps(false)).includes('/admin/ra-soat'));
 });
+
+const askWith = apiPost => loadTs('src/services/admin-assistant.ts', {
+  '@/lib/api-client': { apiPost }, '@/lib/decode': decode, '@/lib/admin/assistant': helpers,
+});
+
+test('an API error reaches the panel as that error, not as a crash', async () => {
+  const failure = new Error('Bạn thao tác quá nhanh. Vui lòng chờ một phút rồi thử lại.');
+  const ask = askWith(async () => { throw failure; });
+  await assert.rejects(ask.askAdminAssistant('Đơn chờ?', []), failure);
+});
+
+test('a reply missing fields is refused with the format message instead of rendering half a bubble', async () => {
+  for (const data of [{ reply: 'Có 1 đơn', usedAi: true }, { cards: [], usedAi: true }, { reply: 'x', cards: [] },
+    { reply: 'x', cards: null, usedAi: false }]) {
+    const ask = askWith(async () => ({ data }));
+    await assert.rejects(ask.askAdminAssistant('Đơn chờ?', []), /trợ lý vận hành.*chưa đúng định dạng/);
+  }
+  await assert.rejects(askWith(async () => null).askAdminAssistant('Đơn chờ?', []), /chưa đúng định dạng/);
+});
+
+test('a render error inside the panel shows a message in the panel', () => {
+  const jsx = (type, props) => ({ type, props });
+  const { AssistantErrorBoundary } = loadTs('src/components/admin/assistant/AssistantErrorBoundary.tsx', {
+    react: { Component: class { constructor(props) { this.props = props; } } },
+    'react/jsx-runtime': { jsx, jsxs: jsx }, '@/components/ui/Icon': { Icon: 'Icon' },
+    '@/lib/admin/assistant': helpers,
+  });
+  const boundary = new AssistantErrorBoundary({ children: 'panel', onClose: () => {} });
+  assert.equal(boundary.render(), 'panel');
+  boundary.state = AssistantErrorBoundary.getDerivedStateFromError(new TypeError('i is not a function'));
+  assert.match(JSON.stringify(boundary.render()), /Trợ lý tạm thời không trả lời được/);
+});
+
+test('no effect returns the value of a scroll call (Chrome returns a Promise, React calls it as cleanup)', () => {
+  const { execSync } = require('node:child_process');
+  const hits = execSync('grep -rnE "use(Layout)?Effect\\(\\(\\) => [^{(]*scroll" src || true', { encoding: 'utf8' });
+  assert.equal(hits.trim(), '');
+});

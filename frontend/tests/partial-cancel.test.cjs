@@ -44,7 +44,7 @@ test('order detail decodes traveller ids and the change history', () => {
     id: '7', code: 'SH1', serviceType: 'tour', status: 'confirmed', itemStatus: 'confirmed', title: 'Hạ Long',
     subtitle: null, startDate: '2027-01-10', total: 1, createdAt: '2026-12-01T00:00:00Z', holdExpiresAt: null,
     customer: null, endDate: null, subtotal: 1, discountTotal: 0, supplierConfirmationCode: null, terms: null,
-    priceLines: [], paidAt: null, canCancel: false, canPay: false, canPaySimulated: false,
+    priceLines: [], paidAt: null, canCancel: false, canPay: false, canPaySimulated: false, canPaySePay: false,
     cancellationQuote: null, nonRefundable: false,
     passengers: [{ id: '5', fullName: 'A', passengerType: 'adult', birthDate: null, note: null }],
     changes: [{ at: '2026-12-26T01:00:00Z', type: 'partial_cancel', summary: 'Hủy 1 khách', amountDelta: -900000 }],

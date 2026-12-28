@@ -30,6 +30,22 @@ namespace TravelHub.Api.Tests;
 public sealed class DepositDatabaseTests
 {
     private static readonly BookingOptions Settings = new() { SimulatedPaymentEnabled = true };
+    /// <summary>Placeholder keys: only BookingService reads IsConfigured; no SePay call is made here.</summary>
+    private static readonly SePayOptions SePayKeys = new()
+        { MerchantId = "test-merchant", MerchantSecretKey = "test-secret", IpNSecretKey = "test-ipn" };
+
+    [DatabaseFact]
+    public async Task SePay_is_offered_for_a_full_payment_only_never_for_a_deposit_or_its_balance()
+    {
+        await using var scope = await Scope.OpenAsync();
+        Assert.True((await scope.DepositOrderAsync(plan: PaymentPlan.Full)).CanPaySePay);
+        var deposit = await scope.DepositOrderAsync();
+        Assert.False(deposit.CanPaySePay);
+        var paid = await scope.Payments.PayAsync(scope.Customer, deposit.Id, new PayBookingRequest(null, null),
+            CancellationToken.None);
+        Assert.True(paid.CanPayBalance);
+        Assert.False(paid.CanPaySePay);
+    }
 
     [DatabaseFact]
     public async Task A_deposit_confirms_the_order_and_the_balance_paid_by_vnpay_is_recorded_once()
@@ -252,7 +268,8 @@ public sealed class DepositDatabaseTests
             var options = Options.Create(Settings);
             var emails = new BookingEmailNotifier(repository, mail, Options.Create(new EmailOptions()),
                 NullLogger<BookingEmailNotifier>.Instance);
-            var bookings = new BookingService(repository, Clock, options, emails, NullLogger<BookingService>.Instance);
+            var bookings = new BookingService(repository, Clock, options, Options.Create(SePayKeys), emails,
+                NullLogger<BookingService>.Instance);
             var payments = new BookingPaymentService(repository, bookings, Clock,
                 NullLogger<BookingPaymentService>.Instance, new VnPayPaymentGateway(Options.Create(new VnPayOptions())),
                 new SePayPaymentGateway(Options.Create(new SePayOptions())),

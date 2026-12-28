@@ -56,8 +56,8 @@ public static class LocalTestDatabase
         var repository = new BookingRepository(connections);
         var emails = new BookingEmailNotifier(repository, new SilentEmailSender(), Options.Create(new EmailOptions()),
             NullLogger<BookingEmailNotifier>.Instance);
-        var bookings = new BookingService(repository, Clock, Options.Create(new BookingOptions()), emails,
-            NullLogger<BookingService>.Instance);
+        var bookings = new BookingService(repository, Clock, Options.Create(new BookingOptions()),
+            Options.Create(new SePayOptions()), emails, NullLogger<BookingService>.Instance);
         return (repository, bookings, emails);
     }
 
