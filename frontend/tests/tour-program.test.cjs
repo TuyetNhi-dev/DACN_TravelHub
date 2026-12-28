@@ -32,7 +32,7 @@ test('order detail carries the program', () => {
     id: '7', code: 'SH1', serviceType: 'tour', status: 'confirmed', itemStatus: 'confirmed', title: 'Hạ Long',
     subtitle: null, startDate: '2027-01-10', total: 1, createdAt: '2026-12-01T00:00:00Z', holdExpiresAt: null,
     customer: null, endDate: null, subtotal: 1, discountTotal: 0, supplierConfirmationCode: null, terms: null,
-    priceLines: [], passengers: [], paidAt: null, canCancel: false, canPay: false, canPaySimulated: false,
+    priceLines: [], passengers: [], paidAt: null, canCancel: false, canPay: false, canPaySimulated: false, canPaySePay: false,
     cancellationQuote: null, nonRefundable: false, program: raw,
   });
   assert.equal(detail.program.itinerary[0].title, 'Hà Nội – Hạ Long');

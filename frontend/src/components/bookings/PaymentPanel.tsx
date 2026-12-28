@@ -37,8 +37,6 @@ function PayingPanel({ booking, onChanged, onReload }: PaymentPanelProps) {
   const left = useCountdown(booking.canPay ? booking.holdExpiresAt : null, booking.serverNow);
   const payment = useBookingPayment(booking.id, onChanged, onReload);
   const expired = left === 0;
-  // A deposit and its balance go through VNPAY or the simulated payment only (SePay: full payments).
-  const partial = booking.canPayBalance || booking.payment?.plan === "deposit";
   return (
     <section className="payment-panel" aria-labelledby="payment-title">
       <h2 id="payment-title">{booking.canPayBalance ? "Thanh toán phần còn lại" : "Thanh toán"}</h2>
@@ -48,9 +46,9 @@ function PayingPanel({ booking, onChanged, onReload }: PaymentPanelProps) {
       </p>
       {payment.error && <p className="sh-error" role="alert">{payment.error}</p>}
       <PaymentButtons canUseVnPay={booking.holdExpiresAt !== null || booking.canPayBalance}
-        canUseSePay={!partial} canPaySimulated={booking.canPaySimulated} locked={expired} {...payment} />
+        canUseSePay={booking.canPaySePay} canPaySimulated={booking.canPaySimulated} locked={expired} {...payment} />
       {expired && <ExpiredActions tourId={booking.tourId} onReload={onReload} />}
-      <SandboxCaption simulated={booking.canPaySimulated} />
+      <SandboxCaption simulated={booking.canPaySimulated} sePay={booking.canPaySePay} />
     </section>
   );
 }
@@ -76,10 +74,10 @@ function ExpiredActions({ tourId, onReload }: { tourId: string | null; onReload:
   );
 }
 
-function SandboxCaption({ simulated }: { simulated: boolean }) {
+function SandboxCaption({ simulated, sePay }: { simulated: boolean; sePay: boolean }) {
   return (
     <p className="sh-hotel-caption">
-      VNPAY và SePay đang chạy ở môi trường thử nghiệm (sandbox).
+      {sePay ? "VNPAY và SePay đang" : "VNPAY đang"} chạy ở môi trường thử nghiệm (sandbox).
       {simulated && " Thanh toán mô phỏng không trừ tiền thật."}
     </p>
   );
@@ -111,7 +109,7 @@ function HoldTimer({ seconds, deadline }: { seconds: number; deadline: string })
 
 interface PaymentButtonsProps {
   canUseVnPay: boolean;
-  /** Off unless the server allows it (Booking:SimulatedPaymentEnabled). */
+  /** Server-decided: SePay configured and a full payment (deposits and balances go through VNPAY). */
   canUseSePay: boolean;
   canPaySimulated: boolean;
   /** The hold ran out: the server would refuse the payment, so the buttons stay disabled. */

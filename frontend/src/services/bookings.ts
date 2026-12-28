@@ -89,6 +89,7 @@ export function decodeBookingDetail(row: Row): BookingDetail {
     canCancel: bool(row, "canCancel", RESOURCE),
     canPay: bool(row, "canPay", RESOURCE),
     canPaySimulated: bool(row, "canPaySimulated", RESOURCE),
+    canPaySePay: bool(row, "canPaySePay", RESOURCE),
     cancellationQuote: decodeQuote(row.cancellationQuote),
     nonRefundable: bool(row, "nonRefundable", RESOURCE),
     contact: decodeContact(row.contact),

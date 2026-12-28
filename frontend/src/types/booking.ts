@@ -120,6 +120,8 @@ export interface BookingDetail extends BookingSummary {
   canPay: boolean;
   /** canPay and the server allows simulated payment (off outside Development). */
   canPaySimulated: boolean;
+  /** Full payment due and SePay configured on the server; false hides the SePay button (deposits never use it). */
+  canPaySePay: boolean;
   /** Set only when cancelling costs a fee (a paid tour); the cancel request must echo its refund. */
   cancellationQuote: CancellationQuote | null;
   /** Ordered at a "giá ưu đãi, không hoàn hủy" rate. */
