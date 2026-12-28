@@ -16,8 +16,6 @@
 .adm-user-menu .account-trigger { gap: 8px; text-align: left; }
 .adm-user-menu .account-panel { width: 220px; }
 .adm-user-menu .account-signout { margin-top: 0; padding-top: 0; border-top: 0; }
-/* --brand on the dark panel is 2.9:1; --ink passes AA in both themes. */
-.adm-user-menu .account-signout button { color: var(--ink); }
 .adm-user-menu .account-signout button:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
 .adm-user-name { color: var(--ink); font-size: 14px; font-weight: 650; white-space: nowrap; }
 .adm-user-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 500; }
