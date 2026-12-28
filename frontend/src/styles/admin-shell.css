@@ -11,6 +11,14 @@
 .adm-topbar { grid-area: top; position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 22px;
   min-width: 0; padding: 0 30px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .adm-topbar-title { margin-right: auto; color: var(--ink); font-size: 19px; font-weight: 700; }
+/* Top-bar account menu: reuses .account-* from auth.css; one entry, so no divider, and a ring for keyboard focus. */
+.adm-user-menu { flex: 0 0 auto; }
+.adm-user-menu .account-trigger { gap: 8px; text-align: left; }
+.adm-user-menu .account-panel { width: 220px; }
+.adm-user-menu .account-signout { margin-top: 0; padding-top: 0; border-top: 0; }
+/* --brand on the dark panel is 2.9:1; --ink passes AA in both themes. */
+.adm-user-menu .account-signout button { color: var(--ink); }
+.adm-user-menu .account-signout button:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
 .adm-user-name { color: var(--ink); font-size: 14px; font-weight: 650; white-space: nowrap; }
 .adm-user-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 500; }
 .adm-content { grid-area: main; min-width: 0; padding: 28px 30px 48px; }
@@ -231,8 +239,11 @@
   .adm-staff-form .sh-success, .adm-staff-form .sh-error { grid-column: auto; }
   .adm-metrics { gap: 8px; }
   .adm-metric { padding: 14px; }
-  .adm-scope.sh-field { flex: 0 0 auto; gap: 5px; margin-left: auto; }
-  .adm-scope select { width: auto; min-height: 36px; max-width: 120px; padding: 0 8px; }
+  .adm-scope.sh-field { flex: 0 1 auto; min-width: 0; gap: 5px; margin-left: auto; }
+  .adm-scope select { width: auto; min-width: 0; min-height: 36px; max-width: 120px; padding: 0 8px; }
+  /* Phones: the account button is the avatar alone, so the top bar keeps every control on screen. */
+  .adm-user-menu .account-trigger { padding: 4px; }
+  .adm-user-menu .account-trigger svg { display: none; }
   .adm-page-head { grid-template-columns: minmax(0, 1fr); }
   /* Phones: the buttons move under the fields so inputs keep the full width. */
   .adm-row { grid-template-columns: minmax(0, 1fr); }
