@@ -7,16 +7,19 @@ using TravelHub.Api.Features.Admin.Access;
 using TravelHub.Api.Features.Admin.Audit;
 using TravelHub.Api.Features.Admin.Departures;
 using TravelHub.Api.Features.Auth;
+using TravelHub.Api.Features.RevenueManagement;
 
 namespace TravelHub.Api.Features.Forecast;
 
 /// <summary>
 /// Runs the forecast for every departure on sale and serves it. Forecasting only warns: nothing here changes a
-/// departure, an order or sends anything; the one write is departure_forecasts (and its audit line).
+/// departure or an order, or sends anything; it writes departure_forecasts (and its audit line), then the fare plan
+/// recomputes the protection levels of departure_fare_classes from the new forecast.
 /// </summary>
+/// <param name="farePlans">Null only where a test runs the forecast alone.</param>
 public sealed class ForecastService(ForecastRepository repository, AdminDepartureRepository departures,
     AdminAccessService accessService, DemandForecaster forecaster, IOptions<ForecastOptions> options,
-    VietnamClock clock, ILogger<ForecastService> logger)
+    VietnamClock clock, ILogger<ForecastService> logger, FarePlanService? farePlans = null)
 {
     private const string NotFound = "Không tìm thấy lịch khởi hành.";
 
@@ -39,6 +42,7 @@ public sealed class ForecastService(ForecastRepository repository, AdminDepartur
         var results = targets.Select(t => (t.DepartureId, forecaster.Forecast(t, history, method, today))).ToList();
         var at = clock.UtcNow;
         await repository.SaveAsync(results, at, history.Any(c => c.IsSimulated), audit, ct);
+        if (farePlans is not null) await farePlans.RunAsync(ct);
         logger.LogInformation("Forecast run: {Count} departures, {Forecast} with a forecast, method {Method}, {Ms} ms",
             results.Count, results.Count(r => r.Item2.Predicted is not null), method, watch.ElapsedMilliseconds);
         return new ForecastRunDto(results.Count, at, method);

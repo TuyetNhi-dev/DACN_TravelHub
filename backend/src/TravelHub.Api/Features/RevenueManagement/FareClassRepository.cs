@@ -1,0 +1,135 @@
+using System.Globalization;
+using MySqlConnector;
+using TravelHub.Api.Data;
+using TravelHub.Api.Features.Bookings;
+using TravelHub.Api.Features.Forecast;
+using TravelHub.Api.Features.Tours;
+
+namespace TravelHub.Api.Features.RevenueManagement;
+
+/// <summary>What the nightly plan needs about one departure on sale that has classes.</summary>
+public sealed record PlanInput(ulong DepartureId, DateOnly DepartureDate, int SeatsLeft, DemandOutlook? Outlook,
+    IReadOnlyList<DepartureFareClass> Classes, IReadOnlyDictionary<string, int> Sold);
+
+/// <summary>departure_fare_classes for the nightly plan and the pages; booking reads them in its transaction.</summary>
+public sealed class FareClassRepository(MySqlConnectionFactory connections)
+{
+    public async Task<Dictionary<ulong, IReadOnlyList<DepartureFareClass>>> ListAsync(
+        IReadOnlyCollection<ulong> departureIds, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        return await FareClassSql.ReadAsync(connection, null, departureIds, ct);
+    }
+
+    /// <summary>Gives every departure on sale without classes the configured ones (non-refundable departures keep
+    /// their single price). Returns how many departures got classes.</summary>
+    public async Task<int> EnsureClassesAsync(IReadOnlyList<FareClassOption> classes, DateOnly today,
+        CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var find = new MySqlCommand($"""
+            SELECT d.id FROM tour_departures d
+            WHERE {DepartureSales.OnSaleSql} AND d.is_non_refundable = 0
+              AND NOT EXISTS (SELECT 1 FROM departure_fare_classes f WHERE f.departure_id = d.id)
+            """, connection);
+        find.Parameters.AddWithValue("@today", today);
+        var missing = await find.ReadAllAsync(r => r.GetUInt64("id"), ct);
+        if (missing.Count == 0 || classes.Count == 0) return 0;
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        foreach (var batch in missing.Chunk(100))
+        {
+            await using var insert = new MySqlCommand { Connection = connection, Transaction = transaction };
+            for (var k = 0; k < classes.Count; k++)
+            {
+                insert.Parameters.AddWithValue($"@c{k}", classes[k].Code);
+                insert.Parameters.AddWithValue($"@r{k}", Math.Round((decimal)classes[k].PriceRatio, 4));
+                insert.Parameters.AddWithValue($"@u{k}", classes[k].SalesUntilDays);
+            }
+            for (var i = 0; i < batch.Length; i++) insert.Parameters.AddWithValue($"@d{i}", batch[i]);
+            var values = batch.SelectMany((_, i) => classes.Select((_, k) => string.Create(CultureInfo.InvariantCulture,
+                $"(@d{i}, @c{k}, {k}, @r{k}, @u{k})")));
+            insert.CommandText = "INSERT IGNORE INTO departure_fare_classes (departure_id, fare_class, class_rank, "
+                + "price_ratio, sales_until_days) VALUES " + string.Join(", ", values);
+            await insert.ExecuteNonQueryAsync(ct);
+        }
+        await transaction.CommitAsync(ct);
+        return missing.Count;
+    }
+
+    /// <summary>Departures on sale with classes, their latest forecast and the seats each class holds (unpaid holds
+    /// and paid orders, as reserved_seats counts them).</summary>
+    public async Task<IReadOnlyList<PlanInput>> PlanInputsAsync(DateOnly today, CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var command = new MySqlCommand($"""
+            SELECT d.id, d.departure_date, d.capacity - d.reserved_seats AS seats_left, f.predicted, f.low, f.high
+            FROM tour_departures d {ForecastSql.LatestJoin}
+            WHERE {DepartureSales.OnSaleSql}
+              AND EXISTS (SELECT 1 FROM departure_fare_classes c WHERE c.departure_id = d.id)
+            """, connection);
+        command.Parameters.AddWithValue("@today", today);
+        var rows = await command.ReadAllAsync(r => (Id: r.GetUInt64("id"), Date: r.GetDateOnly("departure_date"),
+            SeatsLeft: Convert.ToInt32(r.GetValue(r.GetOrdinal("seats_left"))), Outlook: Outlook(r)), ct);
+        var ids = rows.Select(r => r.Id).ToList();
+        var classes = await FareClassSql.ReadAsync(connection, null, ids, ct);
+        var sold = await SoldAsync(connection, ids, ct);
+        return rows.Select(r => new PlanInput(r.Id, r.Date, r.SeatsLeft, r.Outlook, classes[r.Id],
+            sold.GetValueOrDefault(r.Id) ?? new Dictionary<string, int>())).ToList();
+    }
+
+    public async Task SavePlansAsync(IReadOnlyList<(ulong DepartureId, ClassPlan Plan)> plans, DateTime computedAt,
+        CancellationToken ct)
+    {
+        await using var connection = await connections.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        await using var command = new MySqlCommand("""
+            UPDATE departure_fare_classes SET protection_level = @level, forecast_demand = @demand, computed_at = @at
+            WHERE departure_id = @id AND fare_class = @code
+            """, connection, transaction);
+        var level = command.Parameters.Add("@level", MySqlDbType.Int32);
+        var demand = command.Parameters.Add("@demand", MySqlDbType.Decimal);
+        var id = command.Parameters.Add("@id", MySqlDbType.UInt64);
+        var code = command.Parameters.Add("@code", MySqlDbType.VarChar);
+        command.Parameters.AddWithValue("@at", computedAt);
+        foreach (var (departureId, plan) in plans)
+        {
+            level.Value = plan.ProtectionLevel;
+            demand.Value = plan.ForecastDemand is { } value ? (decimal)value : DBNull.Value;
+            id.Value = departureId;
+            code.Value = plan.Code;
+            await command.ExecuteNonQueryAsync(ct);
+        }
+        await transaction.CommitAsync(ct);
+    }
+
+    private static DemandOutlook? Outlook(MySqlDataReader r) =>
+        r.GetNullableDecimal("predicted") is { } predicted && r.GetNullableInt("low") is { } low
+            && r.GetNullableInt("high") is { } high
+            ? new DemandOutlook((double)predicted, low, high) : null;
+
+    private static async Task<Dictionary<ulong, IReadOnlyDictionary<string, int>>> SoldAsync(
+        MySqlConnection connection, IReadOnlyCollection<ulong> departureIds, CancellationToken ct)
+    {
+        if (departureIds.Count == 0) return [];
+        await using var command = new MySqlCommand { Connection = connection };
+        var names = departureIds.Select((id, i) =>
+        {
+            command.Parameters.AddWithValue($"@d{i}", id);
+            return $"@d{i}";
+        }).ToList();
+        command.CommandText = $"""
+            SELECT td.tour_departure_id, b.fare_class, SUM(td.adult_count + td.child_count) AS seats
+            FROM tour_booking_details td
+            JOIN booking_items i ON i.id = td.booking_item_id AND i.status IN (@pending, @confirmed)
+            JOIN bookings b ON b.id = i.booking_id
+            WHERE td.tour_departure_id IN ({string.Join(", ", names)})
+            GROUP BY td.tour_departure_id, b.fare_class
+            """;
+        command.Parameters.AddWithValue("@pending", BookingItemStatus.Pending);
+        command.Parameters.AddWithValue("@confirmed", BookingItemStatus.Confirmed);
+        var rows = await command.ReadAllAsync(r => (r.GetUInt64("tour_departure_id"), r.GetString("fare_class"),
+            Convert.ToInt32(r.GetValue(r.GetOrdinal("seats")))), ct);
+        return rows.GroupBy(r => r.Item1).ToDictionary(g => g.Key,
+            g => (IReadOnlyDictionary<string, int>)g.ToDictionary(r => r.Item2, r => r.Item3));
+    }
+}
