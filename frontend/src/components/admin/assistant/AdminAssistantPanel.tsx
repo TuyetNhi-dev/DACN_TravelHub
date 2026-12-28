@@ -57,7 +57,10 @@ export function AdminAssistantPanel({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     document.getElementById(INPUT_ID)?.focus();
   }, []);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [lines.length, sending]);
+  // Braces matter: Chrome now returns a Promise from scrollIntoView, and React would call it as the effect cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [lines.length, sending]);
 
   async function submit(text: string) {
     setDraft("");

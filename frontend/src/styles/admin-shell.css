@@ -271,6 +271,7 @@
 .adm-ai-head h2 { margin: 0; font-size: 16px; }
 .adm-ai-close { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0;
   border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: pointer; }
+.adm-ai-crash { margin: 16px; }
 .adm-ai-log { flex: 1; display: grid; align-content: start; gap: 10px; margin: 0; padding: 14px 16px;
   overflow-y: auto; list-style: none; }
 .adm-ai-line { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm);

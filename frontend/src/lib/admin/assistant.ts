@@ -7,6 +7,7 @@ import type { AdminAssistantLine, AdminCardKind, BriefingPriority, DraftTarget }
 const MAX_HISTORY_TEXT = 1500;
 
 export const ADMIN_ASSISTANT_TITLE = "Trợ lý vận hành";
+export const ASSISTANT_CRASH_MESSAGE = "Trợ lý tạm thời không trả lời được. Đóng và mở lại để thử tiếp.";
 export const DRAFT_NOTICE = "Trợ lý chỉ đọc số liệu và soạn nháp; mọi thao tác vẫn do bạn thực hiện.";
 
 const STAFF_QUESTIONS = ["Đơn đối tác nào chờ xác nhận quá lâu?", "Tra cứu một đơn theo mã"];
