@@ -47,4 +47,39 @@ public sealed class RevenueSimulationTests
             RevenueSimulation.Run(Scenario(ArrivalOrder.LowBeforeHigh, 400), 300));
         Assert.All(metrics, m => Assert.Equal(0, m.UpliftVsFcfs.Mean, 9));
     }
+
+    [Theory]
+    [InlineData(ArrivalOrder.LowBeforeHigh)]
+    [InlineData(ArrivalOrder.Interleaved)]
+    public void Reoptimizing_once_is_the_static_emsr_b_in_every_iteration(ArrivalOrder order)
+    {
+        var scenario = Scenario(order) with { Checkpoints = 1 };
+        var runs = RevenueSimulation.Run(scenario, 2_000);
+        var once = runs.Single(r => r.Policy == RevenuePolicy.EmsrBReoptimized);
+        var fixedPlan = runs.Single(r => r.Policy == RevenuePolicy.EmsrB);
+        Assert.Equal(fixedPlan.Revenue, once.Revenue);
+        Assert.Equal(fixedPlan.Sold, once.Sold);
+        Assert.Equal(fixedPlan.HighSpill, once.HighSpill);
+    }
+
+    [Fact]
+    public void Reoptimizing_releases_the_seats_kept_for_guests_who_have_already_come()
+    {
+        // Two dearest-fare guests are expected (σ = 0) and come first: the static plan still keeps 2 seats for them.
+        FareClass[] classes = [new("cao", 1000m, 2, 0), new("thấp", 500m, 10, 0)];
+        Arrival[] arrivals = [new(0.05, 0), new(0.08, 0), new(0.15, 1), new(0.25, 1), new(0.35, 1)];
+        Assert.Equal((2000.0, 2, 0), RevenueSimulation.Sell(EmsrB.Optimize(classes, 3), classes,
+            arrivals.Select(a => a.FareClass).ToArray()));
+        Assert.Equal((2500.0, 3, 0), RevenueSimulation.SellReoptimized(classes, 3, arrivals, 10));
+        Assert.Equal((2000.0, 2, 0), RevenueSimulation.SellReoptimized(classes, 3, arrivals, 1));
+    }
+
+    [Fact]
+    public void Remaining_demand_never_goes_below_zero_and_its_spread_shrinks_with_it()
+    {
+        var left = RevenueSimulation.Remaining(Classes, [12, 50, 0]);
+        Assert.Equal([18, 0, 30], left.Select(c => c.MeanDemand));
+        Assert.Equal(9 * Math.Sqrt(18.0 / 30), left[0].DemandStdDev, 9);
+        Assert.Equal(0, left[1].DemandStdDev);
+    }
 }

@@ -89,24 +89,33 @@ public static class RevenueScenarios
     public static readonly double[] LowPriceRatios = [0.5, 0.6, 0.7, 0.8, 0.9];
     public static readonly double[] Loads = [0.6, 1.0, 1.4];
     public static readonly double[] ErrorFactors = [0.5, 1, 2];
+    public static readonly int[] CheckpointCounts = [1, 5, 10, 30];
+
+    private const int K = RevenueSimulation.DefaultCheckpoints;
 
     public static IReadOnlyList<RevenueScenario> All(IReadOnlyList<ForecastDeparture> departures, int seed)
     {
         var options = new RevenueManagementOptions();
-        var specs = new List<(string Group, string Name, int Seats, IReadOnlyList<FareClass> Classes, double K)>();
+        var specs = new List<(string Group, string Name, int Seats, IReadOnlyList<FareClass> Classes, double K,
+            int Checkpoints)>();
         foreach (var d in departures)
             specs.Add(("real", $"{d.Code} #{d.Id}", d.SeatsLeft, options.Split(d.TourPrice, d.MeanDemand,
-                d.DemandStdDev), 1));
-        specs.Add(("synthetic", "base", SyntheticSeats, Synthetic(options, BaseLoad), 1));
+                d.DemandStdDev), 1, K));
+        specs.Add(("synthetic", "base", SyntheticSeats, Synthetic(options, BaseLoad), 1, K));
         foreach (var x in LowPriceRatios)
-            specs.Add(("price_ratio", F(x), SyntheticSeats, Synthetic(WithLowRatio(x), BaseLoad), 1));
+            specs.Add(("price_ratio", F(x), SyntheticSeats, Synthetic(WithLowRatio(x), BaseLoad), 1, K));
         foreach (var load in Loads)
-            specs.Add(("demand_level", F(load), SyntheticSeats, Synthetic(options, load), 1));
+            specs.Add(("demand_level", F(load), SyntheticSeats, Synthetic(options, load), 1, K));
         foreach (var k in ErrorFactors)
-            specs.Add(("forecast_error", F(k), SyntheticSeats, Synthetic(options, BaseLoad), k));
+            specs.Add(("forecast_error", F(k), SyntheticSeats, Synthetic(options, BaseLoad), k, K));
+        // Appended last so every earlier scenario keeps its seed.
+        foreach (var checkpoints in CheckpointCounts)
+            specs.Add(("checkpoints", checkpoints.ToString(CultureInfo.InvariantCulture), SyntheticSeats,
+                Synthetic(options, BaseLoad), 1, checkpoints));
         var orders = Enum.GetValues<ArrivalOrder>();
         return specs.SelectMany(s => orders.Select(o => (s, o)))
-            .Select((x, i) => new RevenueScenario(x.s.Group, x.s.Name, x.s.Seats, x.s.Classes, x.s.K, x.o, seed + i))
+            .Select((x, i) => new RevenueScenario(x.s.Group, x.s.Name, x.s.Seats, x.s.Classes, x.s.K, x.o, seed + i,
+                x.s.Checkpoints))
             .ToList();
     }
 
@@ -130,8 +139,8 @@ public static class RevenueScenarios
 
 public static class RevenueCsv
 {
-    private const string Header = "group,scenario,order,seats,mean_demand,sd_demand,error_factor,prices,"
-        + "policy,protection_levels,iterations,seed,revenue_mean,revenue_ci95,uplift_vs_fcfs_pct,uplift_ci95,"
+    private const string Header = "group,scenario,order,seats,mean_demand,sd_demand,error_factor,checkpoints,"
+        + "prices,policy,protection_levels,iterations,seed,revenue_mean,revenue_ci95,uplift_vs_fcfs_pct,uplift_ci95,"
         + "pct_of_hindsight,pct_of_hindsight_ci95,load_factor_pct,load_factor_ci95,high_spill_mean,high_spill_ci95";
 
     public static string Write(IReadOnlyList<PolicyMetrics> rows)
@@ -148,7 +157,7 @@ public static class RevenueCsv
         return
         [
             s.Group, s.Name, s.Order.ToString(), N(s.Seats), N(s.Forecast.Sum(c => c.MeanDemand), "0.##"),
-            N(Math.Sqrt(s.Forecast.Sum(c => c.DemandStdDev * c.DemandStdDev)), "0.##"), N(s.ErrorFactor),
+            N(Math.Sqrt(s.Forecast.Sum(c => c.DemandStdDev * c.DemandStdDev)), "0.##"), N(s.ErrorFactor), N(s.Checkpoints),
             string.Join('|', s.Forecast.Select(c => N((double)c.Price, "0"))), r.Runs.Policy.ToString(),
             r.Runs.Plan is { } plan ? string.Join('|', plan.ProtectionLevels) : "",
             N(r.Runs.Revenue.Length), N(s.Seed), N(r.Revenue.Mean, "0"), N(r.Revenue.HalfWidth, "0"),
