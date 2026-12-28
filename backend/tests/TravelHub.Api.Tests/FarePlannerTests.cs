@@ -58,4 +58,16 @@ public sealed class FarePlannerTests
         Assert.Equal(5, plan[2].ProtectionLevel);
         Assert.Equal(["standard"], Plan(new DemandOutlook(40, 30, 50), 0, 0).Select(p => p.Code));
     }
+
+    /// <summary>The two demo departures of scripts/demo/fare-class-demo.sh write these levels: keep them in step.
+    /// </summary>
+    [Theory]
+    [InlineData(20, 34, 28, 40, 8, 20)]
+    [InlineData(25, 32, 26, 38, 7, 20)]
+    public void Demo_departures_get_the_levels_the_demo_script_writes(int seats, double predicted, int low, int high,
+        int saver, int superSaver)
+    {
+        var plan = Plan(new DemandOutlook(predicted, low, high), seats, 45);
+        Assert.Equal([0, saver, superSaver], plan.Select(p => p.ProtectionLevel));
+    }
 }

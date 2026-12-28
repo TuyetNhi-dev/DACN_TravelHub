@@ -97,6 +97,7 @@ start_backend() {
     Ai__GlobalChatsPerMinute=10 \
     Booking__ReminderEnabled=false \
     Booking__SimulatedPaymentEnabled=true \
+    RevenueManagement__FareClassesEnabled=true \
     PublicDemo__TrustForwardedProto=true \
     dotnet run --project backend/src/TravelHub.Api --launch-profile http >"$BACKEND_LOG" 2>&1 &
   backend_pid=$!
