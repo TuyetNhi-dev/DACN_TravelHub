@@ -6,9 +6,12 @@ public sealed record PassengerInput(string? FullName, string? PassengerType, Dat
 
 /// <param name="InfantCount">Optional for older clients; infants need a birth date in Passengers.</param>
 /// <param name="PaymentPlan">"full" (default) or "deposit" (DepositRules: 400 when not allowed).</param>
+/// <param name="FareClass">The class the customer confirmed (from the quote); another class now means 409 with the
+/// new price. Ignored unless seats are sold by class.</param>
 public sealed record CreateTourBookingRequest(string? DepartureId, int AdultCount, int ChildCount,
     IReadOnlyList<PassengerInput>? Passengers, int InfantCount = 0, BookingContactInput? Contact = null,
-    string? PromotionCode = null, BookingInvoiceInput? Invoice = null, string? PaymentPlan = null);
+    string? PromotionCode = null, BookingInvoiceInput? Invoice = null, string? PaymentPlan = null,
+    string? FareClass = null);
 
 /// <summary>Prices a tour order exactly as creating it would, without holding seats or using the promotion.</summary>
 public sealed record TourQuoteRequest(string? DepartureId, int AdultCount, int ChildCount, int InfantCount = 0,
@@ -17,8 +20,10 @@ public sealed record TourQuoteRequest(string? DepartureId, int AdultCount, int C
 /// <param name="SeatsLeft">Seats still free on the departure now, so the page can say when it changed.</param>
 /// <param name="Deposit">Set when the departure allows "Đặt cọc": the amount and when the rest is due.</param>
 /// <param name="DepositRefusal">Why the deposit is not offered (under 15 days, promotional date…).</param>
+/// <param name="Fare">The fare class this party gets now; null when seats are not sold by class.</param>
 public sealed record TourQuoteDto(IReadOnlyList<PriceLineDto> PriceLines, decimal Subtotal, decimal Discount,
-    decimal Total, int SeatsLeft, DepositOfferDto? Deposit = null, string? DepositRefusal = null);
+    decimal Total, int SeatsLeft, DepositOfferDto? Deposit = null, string? DepositRefusal = null,
+    TourFareDto? Fare = null);
 
 /// <param name="BalanceDueDate">Last Vietnam day to pay the rest; overdue from the next day.</param>
 public sealed record DepositOfferDto(decimal Amount, decimal Balance, DateOnly BalanceDueDate);

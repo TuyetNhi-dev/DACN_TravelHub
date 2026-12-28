@@ -9,6 +9,8 @@ public class ApiException(int statusCode, string message, string? code = null) :
     public int StatusCode { get; } = statusCode;
     /// <summary>Optional machine-readable reason, written as "code" in the problem JSON.</summary>
     public string? Code { get; } = code;
+    /// <summary>Extra camelCase fields of the problem JSON the client acts on (a new price, say).</summary>
+    public IReadOnlyDictionary<string, object?>? Extensions { get; init; }
 
     public static ApiException BadRequest(string message, string? code = null) =>
         new(StatusCodes.Status400BadRequest, message, code);
@@ -16,7 +18,8 @@ public class ApiException(int statusCode, string message, string? code = null) :
     public static ApiException Forbidden(string message, string? code = null) =>
         new(StatusCodes.Status403Forbidden, message, code);
     public static ApiException NotFound(string message) => new(StatusCodes.Status404NotFound, message);
-    public static ApiException Conflict(string message) => new(StatusCodes.Status409Conflict, message);
+    public static ApiException Conflict(string message, string? code = null) =>
+        new(StatusCodes.Status409Conflict, message, code);
 }
 
 public sealed class ApiValidationException(IReadOnlyDictionary<string, string[]> errors)
