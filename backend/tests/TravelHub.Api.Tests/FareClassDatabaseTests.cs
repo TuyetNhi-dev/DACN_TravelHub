@@ -6,6 +6,10 @@ using TravelHub.Api.Common.Email;
 using TravelHub.Api.Common.Errors;
 using TravelHub.Api.Configuration;
 using TravelHub.Api.Data;
+using TravelHub.Api.Features.Admin;
+using TravelHub.Api.Features.Admin.Access;
+using TravelHub.Api.Features.Admin.Bookings;
+using TravelHub.Api.Features.Auth;
 using TravelHub.Api.Features.Bookings;
 using TravelHub.Api.Features.Payments;
 using TravelHub.Api.Features.RevenueManagement;
@@ -16,7 +20,8 @@ namespace TravelHub.Api.Tests;
 /// <summary>
 /// Selling by fare class on the real database (RevenueManagement:FareClassesEnabled = true): the cheapest class
 /// under the nested limit, a group moved up, two orders racing for the last cheap seat, the 409 with the new price,
-/// deposit and cancellation fee on the class price, and the plan leaving departures past their cut-off alone. Works
+/// deposit and cancellation fee on the class price, a date change priced at the new departure's cheapest open class
+/// (6c), and the plan leaving departures past their cut-off alone. Works
 /// on departures it creates (copies of a template) and deletes them with every order. Opt-in
 /// (<see cref="LocalTestDatabase"/>).
 /// </summary>
@@ -120,6 +125,49 @@ public sealed class FareClassDatabaseTests
         Assert.DoesNotContain(closed, ids);
     }
 
+    [DatabaseFact]
+    public async Task A_date_change_takes_the_cheapest_open_class_and_refunds_on_its_price()
+    {
+        await using var scope = await Scope.OpenAsync(On);
+        var from = await scope.DepartureAsync(0, 0, withClasses: false);
+        var order = await scope.PaidAsync(from);
+        Assert.Equal(2 * scope.AdultPrice, order.Total);
+        var to = await scope.DepartureAsync(saverProtection: 0, superProtection: 0);
+
+        var option = (await scope.DateChanges().OptionsAsync(scope.Admin, order.Id, CancellationToken.None))
+            .Single(o => o.DepartureId == to);
+        var classPrice = 2 * FareClassRules.Price(scope.AdultPrice, 0.70m);
+        var expected = DateChangeRules.Evaluate(new DateChangeParty(2, 0, 0, order.Total, 0),
+            new DateChangeFares(classPrice / 2, null, null), order.Total, option.FeePercent);
+        Assert.True(option.Allowed);
+        Assert.Equal((classPrice, expected.Refund), (option.NewPrice, option.Refund));
+
+        await scope.DateChanges().ChangeAsync(scope.Admin, order.Id,
+            new DateChangeRequest(to, option.Refund, null, "Đổi sang lịch có hạng giá"), CancellationToken.None);
+        Assert.Equal("super_saver", await scope.FareClassOfAsync(order.Id));
+        Assert.Equal((long)option.Refund, await scope.ScalarAsync("SELECT COALESCE(SUM(r.amount), 0) FROM refunds r"
+            + " JOIN payments p ON p.id = r.payment_id WHERE p.booking_id = @id", order.Id));
+    }
+
+    [DatabaseFact]
+    public async Task A_date_change_to_a_dearer_class_is_refused()
+    {
+        await using var scope = await Scope.OpenAsync(On);
+        var order = await scope.PaidAsync(await scope.DepartureAsync(saverProtection: 0, superProtection: 0));
+        Assert.Equal(2 * FareClassRules.Price(scope.AdultPrice, 0.70m), order.Total);
+        // Both cheaper classes closed by their limits: only the standard fare is open there, dearer than paid.
+        var to = await scope.DepartureAsync(saverProtection: Capacity, superProtection: Capacity);
+
+        var option = (await scope.DateChanges().OptionsAsync(scope.Admin, order.Id, CancellationToken.None))
+            .Single(o => o.DepartureId == to);
+        Assert.False(option.Allowed);
+        Assert.Equal(DateChangeRules.MoreExpensive, option.Refusal);
+        Assert.Equal(2 * scope.AdultPrice, option.NewPrice);
+        var error = await Assert.ThrowsAsync<ApiException>(() => scope.DateChanges().ChangeAsync(scope.Admin,
+            order.Id, new DateChangeRequest(to, 0, null, null), CancellationToken.None));
+        Assert.Equal(409, error.StatusCode);
+    }
+
     private sealed record Attempt(BookingDetailDto? Booking, ApiException? Error);
 
     /// <summary>Services with the given fare-class settings, the demo customer, and cleanup of every order and
@@ -129,11 +177,38 @@ public sealed class FareClassDatabaseTests
         private readonly List<(string Booking, string Departure)> orders = [];
         private readonly List<string> departures = [];
         private ulong template;
+        private ulong auditBefore;
 
         public required MySqlConnectionFactory Connections { get; init; }
         public required BookingService Bookings { get; init; }
         public required BookingPaymentService Payments { get; init; }
+        public required BookingRepository Repository { get; init; }
+        public required BookingEmailNotifier Emails { get; init; }
+        public required RevenueManagementOptions Revenue { get; init; }
         public ulong Customer { get; private set; }
+        public ulong AdminId { get; private set; }
+
+        public Account Admin => new(new AuthUserDto(AdminId.ToString(CultureInfo.InvariantCulture), "Quản trị",
+            "quantri@saihanh.example", null, [new RoleAssignmentDto(RoleCodes.Admin, RoleScopes.Global, null, null)]),
+            "hash", null, AccountStatus.Active);
+
+        public DateChangeService DateChanges()
+        {
+            var access = new AdminAccessService(new OrganizationRepository(Connections));
+            var options = Options.Create(Settings);
+            var staff = new AdminBookingService(Repository, access, Clock, options, Emails,
+                NullLogger<AdminBookingService>.Instance);
+            return new DateChangeService(access, Repository, staff, Clock, options, Emails,
+                NullLogger<DateChangeService>.Instance, Options.Create(Revenue));
+        }
+
+        /// <summary>A two-adult order on <paramref name="departure"/>, paid in full (simulated payment).</summary>
+        public async Task<BookingDetailDto> PaidAsync(string departure)
+        {
+            var order = await BookAsync(departure, adults: 2);
+            await Payments.PayAsync(Customer, order.Id, new PayBookingRequest(null, null), CancellationToken.None);
+            return order;
+        }
         public decimal AdultPrice { get; private set; }
 
         public static async Task<Scope> OpenAsync(RevenueManagementOptions revenue)
@@ -150,8 +225,12 @@ public sealed class FareClassDatabaseTests
                 new SePayPaymentGateway(Options.Create(new SePayOptions())),
                 new SePayOrderClient(new HttpClient(), Options.Create(new SePayOptions()),
                     NullLogger<SePayOrderClient>.Instance), emails, options);
-            var scope = new Scope { Connections = connections, Bookings = bookings, Payments = payments };
+            var scope = new Scope { Connections = connections, Bookings = bookings, Payments = payments,
+                Repository = repository, Emails = emails, Revenue = revenue };
             scope.Customer = (await FixturesAsync(connections)).Customer;
+            scope.AdminId = (ulong)await scope.ScalarAsync(
+                "SELECT id FROM users WHERE email = 'quantri@saihanh.example'", "0");
+            scope.auditBefore = (ulong)await scope.ScalarAsync("SELECT COALESCE(MAX(id), 0) FROM audit_logs", "0");
             scope.template = (ulong)await scope.ScalarAsync("""
                 SELECT d.id FROM tour_departures d JOIN tours t ON t.id = d.tour_id AND t.status = 'published'
                 WHERE d.status = 'open' AND d.is_non_refundable = 0 ORDER BY d.id LIMIT 1
@@ -165,7 +244,7 @@ public sealed class FareClassDatabaseTests
         /// <summary>A copy of the template <paramref name="fromDay"/>+ days ahead with 10 seats, no child fare, and
         /// the three default classes with the given protection levels.</summary>
         public async Task<string> DepartureAsync(int saverProtection, int superProtection, int salesCloseDays = 0,
-            int fromDay = 40)
+            int fromDay = 40, bool withClasses = true)
         {
             await using var connection = await Connections.OpenAsync(CancellationToken.None);
             var date = await FreeDayAsync(connection, fromDay);
@@ -185,6 +264,7 @@ public sealed class FareClassDatabaseTests
             await insert.ExecuteNonQueryAsync();
             var id = (ulong)insert.LastInsertedId;
             departures.Add(id.ToString(CultureInfo.InvariantCulture));
+            if (!withClasses) return departures[^1];
             await using var classes = new MySqlCommand("""
                 INSERT INTO departure_fare_classes (departure_id, fare_class, class_rank, price_ratio, sales_until_days,
                     protection_level)
@@ -229,8 +309,15 @@ public sealed class FareClassDatabaseTests
 
         public async ValueTask DisposeAsync()
         {
-            foreach (var (booking, departure) in orders)
+            foreach (var (booking, _) in orders)
             {
+                // A date change moves the order: its seats are on the departure it holds now.
+                var departure = Convert.ToString(await ScalarValueAsync("SELECT td.tour_departure_id FROM"
+                    + " tour_booking_details td JOIN booking_items i ON i.id = td.booking_item_id"
+                    + " WHERE i.booking_id = @id", booking), CultureInfo.InvariantCulture)!;
+                await ScalarValueAsync($"DELETE FROM audit_logs WHERE id > {auditBefore} AND entity_type = 'booking'"
+                    + " AND entity_id = @id", booking);
+                await ScalarValueAsync("DELETE FROM booking_changes WHERE booking_id = @id", booking);
                 var held = await ScalarAsync("SELECT IF(i.status IN ('pending', 'confirmed'), td.adult_count"
                     + " + td.child_count, 0) FROM booking_items i JOIN tour_booking_details td ON"
                     + " td.booking_item_id = i.id WHERE i.booking_id = @id", booking);
