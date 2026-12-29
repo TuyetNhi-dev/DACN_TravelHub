@@ -52,7 +52,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
           <Icon name={menuOpen ? "close" : "menu"} size={18} />
           <span className="sr-only">Menu quản trị</span>
         </button>
-        <strong className="adm-topbar-title">{pageTitle}</strong>
+        <strong className="adm-topbar-title" title={pageTitle}>{pageTitle}</strong>
         <AdminScopePicker />
         <button type="button" className="adm-ai-toggle" aria-label="Trợ lý" aria-expanded={assistantOpen}
           onClick={() => setAssistantOpen(open => !open)}>

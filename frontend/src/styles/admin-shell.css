@@ -10,7 +10,9 @@
   grid-template-rows: 70px minmax(0, 1fr); grid-template-areas: "side top" "side main"; align-items: stretch; }
 .adm-topbar { grid-area: top; position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 22px;
   min-width: 0; padding: 0 30px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.adm-topbar-title { margin-right: auto; color: var(--ink); font-size: 19px; font-weight: 700; }
+/* One line at every width: beside the scope picker and buttons a long title is cut with "…", never one word a line. */
+.adm-topbar-title { flex: 1 1 auto; min-width: 0; margin-right: auto; overflow: hidden; color: var(--ink);
+  font-size: 19px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 /* Top-bar account menu: reuses .account-* from auth.css; one entry, so no divider, and a ring for keyboard focus. */
 .adm-user-menu { flex: 0 0 auto; }
 .adm-user-menu .account-trigger { gap: 8px; text-align: left; }
@@ -228,7 +230,7 @@
 }
 @media (max-width: 520px) {
   .adm-topbar { justify-content: flex-start; gap: 10px; min-height: 64px; padding: 9px 14px; }
-  .adm-topbar-title { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-topbar-title { font-size: 15px; }
   .adm-user-name { display: none; }
   .adm-content { padding: 20px 15px 34px; }
   .adm-dashboard-columns { grid-template-columns: minmax(0, 1fr); }
