@@ -48,6 +48,14 @@ public static class ServiceRequestValidator
         throw Invalid("note", $"Ghi chú cần từ 1 đến {L.MaxInternalNoteLength} ký tự.");
     }
 
+    /// <summary>A message to or from the customer: plain text, shown as text everywhere (never as HTML).</summary>
+    public static string Message(string? raw)
+    {
+        var message = raw?.Trim();
+        if (message is { Length: > 0 and <= L.MaxMessageLength }) return message;
+        throw Invalid("message", $"Tin nhắn cần từ 1 đến {L.MaxMessageLength} ký tự.");
+    }
+
     /// <summary>Back-office list filter; unknown type or status is a 400 instead of an empty list.</summary>
     public static ServiceRequestFilter Filter(string? query, string? serviceType, string? status)
     {

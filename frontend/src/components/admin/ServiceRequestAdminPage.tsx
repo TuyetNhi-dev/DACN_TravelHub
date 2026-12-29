@@ -9,7 +9,7 @@ import { describeDetails } from "@/lib/admin/service-requests";
 import { getAdminServiceRequest } from "@/services/admin-service-requests";
 import type { ServiceRequestDetail } from "@/types/service-request";
 import { RequestFollowUp } from "./ServiceRequestFollowUp";
-import { AiDraftPanel } from "./assistant/AiDraftPanel";
+import { ServiceRequestReplies } from "./ServiceRequestReplies";
 import { RequestStatusBadge, ServiceTypeLabel } from "./ServiceRequestsAdminPage";
 
 const LIST_HREF = "/admin/service-requests";
@@ -33,7 +33,7 @@ function RequestDetail({ requestId }: { requestId: string }) {
   const onChanged = (next: ServiceRequestDetail) => {
     const before = state.status === "ready" ? state.data.summary.status : null;
     replace(next);
-    // Only a status change can move a request in or out of "new"; notes and assignment cannot.
+    // Only a status change (a first reply included) moves a request in or out of "new".
     if (next.summary.status !== before) refreshNewCount();
   };
   return (
@@ -46,7 +46,7 @@ function RequestDetail({ requestId }: { requestId: string }) {
         <div className="admin-request">
           <RequestInfo detail={state.data} />
           <RequestFollowUp detail={state.data} onChanged={onChanged} />
-          <AiDraftPanel target="service-request" id={state.data.summary.id} />
+          <ServiceRequestReplies detail={state.data} onChanged={onChanged} />
         </div>
       )}
     </>

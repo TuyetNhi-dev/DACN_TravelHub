@@ -21,6 +21,23 @@ export interface ServiceRequestSummary {
   assignedToName: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Customer messages no staff member has opened yet ("Khách trả lời mới"). */
+  unreadCustomerMessages: number;
+}
+
+/** service_request_messages.sender and email_status (migration 035). */
+export type MessageSender = "staff" | "customer";
+export type MessageEmailStatus = "sent" | "failed" | "no_address";
+
+/** One message of the conversation with the customer; internal notes are never messages. */
+export interface ServiceRequestMessage {
+  id: string;
+  sender: string;
+  authorName: string | null;
+  body: string;
+  /** Staff messages only. */
+  emailStatus: string | null;
+  createdAt: string;
 }
 
 export interface ServiceRequestNote {
@@ -37,6 +54,25 @@ export interface ServiceRequestDetail {
   details: Record<string, unknown>;
   consentAt: string;
   notes: ServiceRequestNote[];
+  messages: ServiceRequestMessage[];
+}
+
+/** Customer side ("Yêu cầu của tôi"): no notes, assignee or staff names. */
+export interface MyServiceRequestSummary {
+  id: string;
+  code: string;
+  serviceType: string;
+  status: string;
+  createdAt: string;
+  unreadMessages: number;
+  lastMessageAt: string | null;
+}
+
+export interface MyServiceRequestDetail {
+  summary: MyServiceRequestSummary;
+  customerNote: string | null;
+  details: Record<string, unknown>;
+  messages: ServiceRequestMessage[];
 }
 
 /** Response of POST /api/service-requests. */

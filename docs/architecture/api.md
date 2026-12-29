@@ -77,11 +77,15 @@ Quy ước chung:
 
 | Phương thức | Đường dẫn | Quyền |
 |---|---|---|
-| POST | `/api/service-requests` | Khách |
+| POST | `/api/service-requests` | Khách; nếu đang đăng nhập thì yêu cầu gắn với tài khoản (`user_id`, migration 035) |
 | GET | `/api/admin/service-requests` | STAFF/ADMIN; `q`, `serviceType`, `status`, `page`, `pageSize` |
 | GET | `/api/admin/service-requests/new-count` | STAFF/ADMIN; số yêu cầu chưa liên hệ |
-| GET | `/api/admin/service-requests/{id}` | STAFF/ADMIN |
+| GET | `/api/admin/service-requests/{id}` | STAFF/ADMIN; có `messages` (trao đổi với khách, tách khỏi `notes` nội bộ); mở trang thì tin của khách tính là đã đọc. Danh sách có `unreadCustomerMessages` |
 | POST | `/api/admin/service-requests/{id}/status`, `/notes`, `/assign-to-me`, `/unassign` | STAFF/ADMIN |
+| POST | `/api/admin/service-requests/{id}/replies` | STAFF/ADMIN; `{ message }` 1–2.000 ký tự. Lưu tin, ghi audit `service_request.reply`, yêu cầu `new` sang `contacted`, rồi gửi email (tiêu đề có mã yêu cầu). Email lỗi: tin vẫn lưu, `emailStatus = failed`; không có email: `no_address`. Giới hạn tốc độ theo người dùng |
+| POST | `/api/admin/service-requests/{id}/messages/{messageId}/resend` | STAFF/ADMIN; chỉ tin có email lỗi (khác: 404); ghi audit `service_request.reply_resend` |
+| GET | `/api/me/service-requests`, `/unread-count`, `/{id}` | Khách đã đăng nhập, chỉ yêu cầu của chính mình (khác: 404); không có ghi chú nội bộ, người phụ trách hay tên nhân viên. Mở chi tiết thì trả lời của nhân viên tính là đã đọc |
+| POST | `/api/me/service-requests/{id}/messages` | Khách trả lời `{ message }` 1–2.000 ký tự; giới hạn tốc độ theo người dùng. Khách gửi lúc chưa đăng nhập chỉ nhận email và trả lời qua hotline |
 
 ## Quản trị đơn (STAFF/ADMIN)
 

@@ -23,6 +23,7 @@ public static class SecurityRegistration
     private const int AuthRequestsPerMinute = 20;
     private const int BookingsPerMinute = 10;
     private const int ServiceRequestsPerWindow = 5;
+    private const int ServiceRequestMessagesPerWindow = 20;
     // The guest cart page asks for live prices on every visit; generous, but still a cap per client IP.
     private const int CartQuotesPerMinute = 60;
     private const int SandboxFlightSearchesPerMinute = 8;
@@ -105,6 +106,9 @@ public static class SecurityRegistration
             context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ClientIp.Of(context), BookingsPerMinute));
         options.AddPolicy(ServiceRequestEndpoints.CreateRateLimitPolicy, context => FixedWindow(
             ClientIp.Of(context), ServiceRequestsPerWindow, ServiceRequestWindow));
+        options.AddPolicy(ServiceRequestEndpoints.MessageRateLimitPolicy, context => FixedWindow(
+            "request-message:" + (context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ClientIp.Of(context)),
+            ServiceRequestMessagesPerWindow, ServiceRequestWindow));
         options.AddPolicy(CartEndpoints.QuoteRateLimitPolicy,
             context => FixedWindow(ClientIp.Of(context), CartQuotesPerMinute));
         options.AddPolicy(FlightEndpoints.SandboxRateLimitPolicy,

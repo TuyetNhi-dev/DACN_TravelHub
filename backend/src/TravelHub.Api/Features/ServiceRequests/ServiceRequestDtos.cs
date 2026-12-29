@@ -59,7 +59,8 @@ public sealed record ServiceRequestSummaryDto(
     string? AssignedUserId,
     string? AssignedToName,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    int UnreadCustomerMessages = 0);
 
 public sealed record ServiceRequestNoteDto(string Id, string AuthorName, string Note, DateTime CreatedAt);
 
@@ -68,7 +69,26 @@ public sealed record ServiceRequestDetailDto(
     string? CustomerNote,
     JsonElement Details,
     DateTime ConsentAt,
-    IReadOnlyList<ServiceRequestNoteDto> Notes);
+    IReadOnlyList<ServiceRequestNoteDto> Notes,
+    IReadOnlyList<ServiceRequestMessageDto>? Messages = null);
+
+/// <param name="EmailStatus">Staff messages only (<see cref="MessageEmailStatus"/>); null for customer messages.</param>
+/// <param name="ReadAt">When the other side opened the request after this message; null = unread.</param>
+public sealed record ServiceRequestMessageDto(string Id, string Sender, string? AuthorName, string Body,
+    string? EmailStatus, DateTime? ReadAt, DateTime CreatedAt);
+
+public sealed record SendServiceRequestMessageRequest(string? Message);
+
+// ---- Customer ("Yêu cầu của tôi") ------------------------------------------------------------------
+// Never carries internal notes, the assignee or staff names: only what the customer may see.
+
+public sealed record MyServiceRequestSummaryDto(string Id, string Code, string ServiceType, string Status,
+    DateTime CreatedAt, int UnreadMessages, DateTime? LastMessageAt);
+
+public sealed record MyServiceRequestMessageDto(string Id, string Sender, string Body, DateTime CreatedAt);
+
+public sealed record MyServiceRequestDetailDto(MyServiceRequestSummaryDto Summary, string? CustomerNote,
+    JsonElement Details, IReadOnlyList<MyServiceRequestMessageDto> Messages);
 
 public sealed record ServiceRequestCountDto(int Count);
 

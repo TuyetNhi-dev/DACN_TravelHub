@@ -4,7 +4,7 @@ import {
 } from "@/lib/decode";
 import { apiQuery, type AdminRequestFilter } from "@/lib/admin/service-requests";
 import type {
-  ServiceRequestDetail, ServiceRequestNote, ServiceRequestStatus, ServiceRequestSummary,
+  ServiceRequestDetail, ServiceRequestMessage, ServiceRequestNote, ServiceRequestStatus, ServiceRequestSummary,
 } from "@/types/service-request";
 
 const RESOURCE = "yêu cầu tư vấn";
@@ -25,6 +25,19 @@ export function decodeSummary(row: Row): ServiceRequestSummary {
     assignedToName: optStr(row, "assignedToName", RESOURCE),
     createdAt: str(row, "createdAt", RESOURCE),
     updatedAt: str(row, "updatedAt", RESOURCE),
+    unreadCustomerMessages: num(row, "unreadCustomerMessages", RESOURCE),
+  };
+}
+
+/** Shared with the customer pages, whose messages simply carry no author or email status. */
+export function decodeMessage(row: Row): ServiceRequestMessage {
+  return {
+    id: str(row, "id", RESOURCE),
+    sender: str(row, "sender", RESOURCE),
+    authorName: optStr(row, "authorName", RESOURCE),
+    body: str(row, "body", RESOURCE),
+    emailStatus: optStr(row, "emailStatus", RESOURCE),
+    createdAt: str(row, "createdAt", RESOURCE),
   };
 }
 
@@ -45,6 +58,7 @@ export function decodeDetail(row: Row): ServiceRequestDetail {
     details: row.details,
     consentAt: str(row, "consentAt", RESOURCE),
     notes: list(row.notes, decodeNote, RESOURCE),
+    messages: list(row.messages, decodeMessage, RESOURCE),
   };
 }
 
@@ -69,6 +83,16 @@ export async function updateServiceRequestStatus(id: string, status: ServiceRequ
 
 export async function addServiceRequestNote(id: string, note: string): Promise<ServiceRequestDetail> {
   return itemEnvelope(await apiPost(path(id, "/notes"), { note }), decodeDetail, RESOURCE);
+}
+
+/** "Gửi trả lời": saved first, then emailed; the returned request shows whether the email went out. */
+export async function sendServiceRequestReply(id: string, message: string): Promise<ServiceRequestDetail> {
+  return itemEnvelope(await apiPost(path(id, "/replies"), { message }), decodeDetail, RESOURCE);
+}
+
+export async function resendServiceRequestReply(id: string, messageId: string): Promise<ServiceRequestDetail> {
+  return itemEnvelope(await apiPost(path(id, `/messages/${encodeURIComponent(messageId)}/resend`)), decodeDetail,
+    RESOURCE);
 }
 
 export async function assignServiceRequest(id: string, toMe: boolean): Promise<ServiceRequestDetail> {

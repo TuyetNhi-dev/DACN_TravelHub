@@ -58,6 +58,8 @@ public static class AuditActions
     public const string RequestStatus = "service_request.status";
     public const string RequestNote = "service_request.note";
     public const string RequestAssign = "service_request.assign";
+    public const string RequestReply = "service_request.reply";
+    public const string RequestReplyResend = "service_request.reply_resend";
     public const string StaffAssign = "staff.assign";
     public const string StaffRevoke = "staff.revoke";
     public const string UserLock = "user.lock";
@@ -81,8 +83,8 @@ public static class AuditActions
         DepartureBulkCreate, DepartureUpdate, DepartureStatus, ManifestView, ManifestExport, BookingConfirm, BookingReject, BookingComplete,
         BookingCancel, BookingNote, BookingRefund,
         BookingInvoice, BookingCheckIn, BookingCheckInUndo, BookingReminderPreview, BookingDateChange,
-        RequestStatus, RequestNote,
-        RequestAssign, StaffAssign, StaffRevoke, UserLock, UserUnlock, HotelCreate, HotelUpdate, RoomTypeCreate,
+        RequestStatus, RequestNote, RequestAssign, RequestReply, RequestReplyResend,
+        StaffAssign, StaffRevoke, UserLock, UserUnlock, HotelCreate, HotelUpdate, RoomTypeCreate,
         RoomTypeUpdate, HotelOfferCreate, HotelOfferUpdate, FlightAllotment, FlightFeatured, FlightStatus,
         PromotionCreate, PromotionUpdate, ForecastRecompute,
     };
