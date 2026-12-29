@@ -7,7 +7,7 @@
 
 ## Trạng thái hiện tại
 
-Cập nhật 29/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới. Từ 26/12 làm trên nhánh `dev`, kiểm tra xong mới merge vào `main` ([branching.md](branching.md)); `main` đã merge `dev` qua PR #25 (27/12). Trên `dev`, chưa merge `main`: bốn lỗi từ đợt thử bản demo công khai (28/12), quản trị doanh thu theo hạng giá (28/12), trả lời khách trong Yêu cầu dịch vụ (29/12).
+Cập nhật 29/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới. Từ 26/12 làm trên nhánh `dev`, kiểm tra xong mới merge vào `main` ([branching.md](branching.md)); `main` đã merge `dev` qua PR #25 (27/12), #26 (28/12, bốn lỗi demo công khai), #28 (29/12, quản trị doanh thu kèm sửa nhu cầu chưa kẹp) và #29 (29/12, trả lời khách trong Yêu cầu dịch vụ). Trên `dev` không còn việc chưa merge `main`.
 
 | Phần | Trạng thái |
 |---|---|
@@ -122,7 +122,6 @@ Cập nhật 15/12/2026. Làm theo thứ tự: xong việc trước mới làm v
 - Đánh giá sau chuyến đi: chỉ khách có đơn tour đã hoàn tất mới được đánh giá (mỗi đơn một lần), nhân viên kiểm
   duyệt trước khi hiện, trang tour hiện điểm trung bình; sau đó AI tóm tắt các đánh giá đã duyệt (10.2). Bảng
   `reviews` đã có từ migration 001.
-- Đặt cọc tour rồi thanh toán phần còn lại trước ngày khởi hành (nhắc hạn, tự hủy khi quá hạn).
 - Điều hành tour: phân công hướng dẫn viên, đặt xe và nhà hàng cho từng lịch khởi hành.
 - Vé máy bay: đổi chuyến, mua thêm hành lý ký gửi sau khi đã đặt.
 - Khách sạn: xử lý khách không đến nhận phòng (no-show) và phí phát sinh.
@@ -269,7 +268,7 @@ Trên nhánh `dev`, đã merge vào `main` (PR #25). Báo cáo ở [report-depos
 
 ## Sửa lỗi sau đợt thử bản demo công khai (28/12/2026)
 
-Bạn bè thử qua `scripts/demo/public-demo.sh`. Sửa trên nhánh `dev`, mỗi lỗi một commit, đã push, chưa merge vào `main`. Bản demo công khai đang chạy vẫn là bản cũ: cần `npm run build` rồi chạy lại script.
+Bạn bè thử qua `scripts/demo/public-demo.sh`. Sửa trên nhánh `dev`, mỗi lỗi một commit, đã push, đã merge `main` (PR #26). Bản demo công khai đang chạy vẫn là bản cũ: cần `npm run build` rồi chạy lại script.
 
 | Lỗi | Nguyên nhân và cách sửa | Trạng thái |
 |---|---|---|
@@ -284,7 +283,7 @@ Kiểm tra cuối: backend 1220 test qua (40 bỏ qua), frontend 405/405, lint, 
 
 ## Quản trị doanh thu: hạng giá (28/12/2026)
 
-Trên nhánh `dev`, chưa merge `main`. Lý thuyết, thí nghiệm Monte Carlo và kết quả ở
+Trên nhánh `dev`, đã merge `main` (PR #28). Lý thuyết, thí nghiệm Monte Carlo và kết quả ở
 [revenue-management.md](research/revenue-management.md).
 
 | Lượt | Nội dung | Trạng thái |
@@ -296,7 +295,7 @@ Trên nhánh `dev`, chưa merge `main`. Lý thuyết, thí nghiệm Monte Carlo 
 
 ## Trả lời khách trong Yêu cầu dịch vụ (29/12/2026)
 
-Trên nhánh `dev`, chưa merge `main`. Không làm chat thời gian thực.
+Trên nhánh `dev`, đã merge `main` (PR #29). Không làm chat thời gian thực.
 
 | Phần | Nội dung | Trạng thái |
 |---|---|---|
