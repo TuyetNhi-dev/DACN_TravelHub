@@ -7,7 +7,7 @@
 
 ## Trạng thái hiện tại
 
-Cập nhật 28/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới. Từ 26/12 làm trên nhánh `dev`, kiểm tra xong mới merge vào `main` ([branching.md](branching.md)); `main` đã merge `dev` qua PR #25 (27/12). Bốn lỗi từ đợt bạn bè thử bản demo công khai đã sửa trên `dev` (28/12, đã push, chưa merge `main`).
+Cập nhật 29/12/2026. Chi tiết từng việc ở bảng "Việc còn lại" bên dưới. Từ 26/12 làm trên nhánh `dev`, kiểm tra xong mới merge vào `main` ([branching.md](branching.md)); `main` đã merge `dev` qua PR #25 (27/12). Trên `dev`, chưa merge `main`: bốn lỗi từ đợt thử bản demo công khai (28/12), quản trị doanh thu theo hạng giá (28/12), trả lời khách trong Yêu cầu dịch vụ (29/12).
 
 | Phần | Trạng thái |
 |---|---|
@@ -21,8 +21,10 @@ Cập nhật 28/12/2026. Chi tiết từng việc ở bảng "Việc còn lại"
 | Trợ lý vận hành theo vai trò trong `/admin` (chỉ đọc, soạn nháp, bản tin, rà soát nhật ký); eval Gemini thật lần 2: 39/40 | ✅ Xong 26/12/2026; sửa lỗi sập trang 28/12 (đã chạy lại trên Chrome) |
 | Dự báo số khách từng lịch (pickup, SSA mùa vụ, backtest), cột dự báo, biểu đồ, thẻ Dashboard, tool AI | ✅ Xong 26/12/2026 (chưa xem trên trình duyệt) |
 | Đặt cọc 50% cho tour: trả phần còn lại qua VNPAY/mô phỏng, nhắc, tự hủy quá hạn; công thức chung cho hủy, hủy bớt khách, đổi ngày | ✅ Xong 27/12/2026 (chưa xem trên trình duyệt) |
+| Quản trị doanh thu: hạng giá theo lịch (Littlewood / EMSR-b trên nhu cầu chưa kẹp), hạn mua, giới hạn bán; bật bằng `RevenueManagement:FareClassesEnabled` | ✅ Xong 28/12/2026 (chưa xem trên trình duyệt) |
+| Trả lời khách trong Yêu cầu dịch vụ: email kèm lịch sử tin nhắn, trang "Yêu cầu của tôi", chấm đỏ tin mới | ✅ Xong 29/12/2026 (chưa xem trên trình duyệt) |
 | Điều hành tour (việc 13–16): ghi chú từng khách, lịch chưa đủ khách, email nhắc trước khởi hành, khách thấy trạng thái lịch | ✅ Xong 13/12/2026 (chưa xem trên trình duyệt) |
-| DB: MySQL Docker local, migration 001–032 (đã áp cả `saihanh_db` và `saihanh_public`), seed 001–016, seed demo 000 → 001 → 002; lịch sử dự báo mô phỏng chỉ ở `saihanh_public` | ✅ Xong (Aiven hết hạn 21/12) |
+| DB: MySQL Docker local, migration 001–034 (đã áp cả `saihanh_db` và `saihanh_public`), 035 mới áp `saihanh_public`, seed 001–016, seed demo 000 → 001 → 002; lịch sử dự báo mô phỏng chỉ ở `saihanh_public` | ✅ Xong (Aiven hết hạn 21/12) |
 | Chạy trọn kịch bản demo trên trình duyệt, chụp ảnh báo cáo | 🟡 Chạy 14/12/2026: bước 1–15 đúng (bước 15 chỉ thử `demo01@`); sửa trang Thống kê vỡ bố cục (`fix/admin-stats-layout`); còn danh sách lỗi nhỏ (nút "Đặt tour" có thể bị che, kịch bản bước 7 cũ, câu "Điều kiện" của đơn tour, hai cách đếm trên Dashboard, tên file Excel lặp "SH-"). Ảnh trong `.local/demo-screens/` (không commit) |
 
 ---|---|
@@ -277,6 +279,31 @@ Bạn bè thử qua `scripts/demo/public-demo.sh`. Sửa trên nhánh `dev`, m�
 | Nút Đăng xuất của admin khó thấy | Menu tài khoản ở góc phải header admin (tên · vai trò → "Đăng xuất"), dùng được bằng bàn phím; giữ nút ở thanh bên. Chữ "Đăng xuất" (cả menu phía khách) đổi sang `--focus-brand`, đạt AA ở cả hai giao diện (cũ: 2.9:1 ở giao diện tối) | ✅ |
 
 Kiểm tra cuối: backend 1220 test qua (40 bỏ qua), frontend 405/405, lint, tsc, build sạch.
+
+---
+
+## Quản trị doanh thu: hạng giá (28/12/2026)
+
+Trên nhánh `dev`, chưa merge `main`. Lý thuyết, thí nghiệm Monte Carlo và kết quả ở
+[revenue-management.md](research/revenue-management.md).
+
+| Lượt | Nội dung | Trạng thái |
+|---|---|---|
+| A | Quy tắc Littlewood và EMSR-b (mức bảo vệ lồng nhau, làm tròn có hiệu chỉnh liên tục); mô phỏng Monte Carlo so FCFS, Littlewood, EMSR-b và "biết trước" (cùng số ngẫu nhiên, khoảng tin cậy 95%) | ✅ |
+| A2 | Chính sách "EMSR-b tính lại" ở K mốc theo thời điểm khách đến, so với EMSR-b tĩnh | ✅ |
+| B | Migration 033 (`departure_fare_classes`, `bookings.fare_class`); 3 hạng mặc định (tiêu chuẩn 100%, tiết kiệm 85% đến 14 ngày, siêu tiết kiệm 70% đến 30 ngày; áp cho người lớn và trẻ em, làm tròn 1.000 đ); mức bảo vệ tính lại sau mỗi lần dự báo; đặt tour theo hạng (giữ chỗ có khóa, hạng đổi thì 409 `fare_class_changed`); trang tour và `/dat-tour` hiện giá theo hạng; admin xem phân bổ từng lịch, nhãn "Đang giữ chỗ cho giá cao", thẻ Dashboard, tool AI `departure_fare_plan`. Giỏ hàng và thẻ danh sách tour giữ giá tiêu chuẩn | ✅ Tắt mặc định; bản demo công khai bật |
+| Sửa | Migration 034: dự báo lưu thêm nhu cầu chưa kẹp theo sức chứa (`demand`, `demand_low`, `demand_high`) và kế hoạch hạng giá dùng số này; đổi ngày sang lịch bán theo hạng (test DB); trang đơn của khách và nhân viên hiện hạng giá. Lịch demo #1283, #1284 trên `saihanh_public` | ✅ |
+
+## Trả lời khách trong Yêu cầu dịch vụ (29/12/2026)
+
+Trên nhánh `dev`, chưa merge `main`. Không làm chat thời gian thực.
+
+| Phần | Nội dung | Trạng thái |
+|---|---|---|
+| Migration 035 | `service_requests.user_id` (yêu cầu gửi khi đã đăng nhập), bảng `service_request_messages` tách khỏi ghi chú nội bộ (người gửi, nội dung ≤ 2.000 ký tự, trạng thái email, đã đọc) | ✅ Đã áp `saihanh_public` (sao lưu ở `.local/`); **chưa áp `saihanh_db`** |
+| Nhân viên | Khối "Trả lời khách": bản nháp AI chỉ đổ vào ô, người sửa rồi bấm "Gửi trả lời"; lưu tin, ghi audit, "Mới" sang "Đã liên hệ", email có mã yêu cầu; email lỗi thì tin vẫn lưu, cảnh báo và nút "Gửi lại"; danh sách có huy hiệu "Khách trả lời mới". Giữ quyết định Q3: hàng đợi chung, mọi nhân viên thấy | ✅ |
+| Khách | `/yeu-cau-cua-toi` (danh sách, chi tiết, trả lời lại), chỉ yêu cầu của chính mình (khác: 404), không có ghi chú nội bộ; chấm đỏ ở menu tài khoản, mở yêu cầu thì tính là đã đọc. Khách chưa đăng nhập chỉ nhận email, trả lời qua hotline | ✅ |
+| Kiểm tra | Backend 1334 test qua (DB `saihanh_public`, số dòng trước/sau không đổi), eval offline 46/46, frontend 420/420, lint, tsc, build sạch | ✅ Chưa xem trên trình duyệt |
 
 ---
 
