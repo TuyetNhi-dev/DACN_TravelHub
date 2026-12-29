@@ -31,8 +31,10 @@ public sealed class AdminAssistantService(AdminModelRunner runner, AdminToolRegi
                 null, ct);
             outcome = again is not null && LookedUp(again) ? again : null;
         }
+        var farePlan = FarePlanAnswerRules.Arguments(chat.Message);
         var reply = outcome is not null ? Reply(outcome)
             : codes.Count > 0 ? await LookupAnswerAsync(access, codes, ct)
+            : farePlan is not null ? await FarePlanAnswerAsync(access, farePlan, ct)
             : await FallbackAsync(access, ct);
         logger.LogInformation("Admin assistant turn: role {Role}, tools {Tools}, ai {UsedAi}, {Ms} ms",
             AdminRoleLevels.Of(access), string.Join(",", reply.ToolsUsed), reply.UsedAi, watch.ElapsedMilliseconds);
@@ -66,6 +68,23 @@ public sealed class AdminAssistantService(AdminModelRunner runner, AdminToolRegi
             false)
         {
             ToolsUsed = ran ? [BookingLookupTool.ToolName] : [],
+        };
+    }
+
+    /// <summary>The rule answer for one named departure (role and scope checked by the registry, like a model call).
+    /// </summary>
+    private async Task<AdminAssistantReplyDto> FarePlanAnswerAsync(AdminAccess access, object arguments,
+        CancellationToken ct)
+    {
+        var call = new AiToolCall(DepartureFarePlanTool.ToolName, JsonSerializer.SerializeToElement(arguments), null);
+        var result = await registry.ExecuteAsync(access, call, ct);
+        IReadOnlyList<string> lines = result.Output is { } output ? FarePlanAnswerRules.Lines(output.Data)
+            : [result.Result.TryGetProperty("error", out var error) ? error.GetString()!
+                : AdminAssistantRules.NothingToSay];
+        var cards = result.Output?.Cards.Take(AdminAssistantRules.MaxCards).ToList() ?? [];
+        return new AdminAssistantReplyDto(FarePlanAnswerRules.Header + "\n" + string.Join("\n", lines), cards, false)
+        {
+            ToolsUsed = result.Ran ? [DepartureFarePlanTool.ToolName] : [],
         };
     }
 
