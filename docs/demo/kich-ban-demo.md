@@ -1,7 +1,7 @@
 # Kịch bản demo buổi bảo vệ (khoảng 7 phút)
 
-Cập nhật 29/12/2026. Bản demo chạy trên `saihanh_public` (bản công khai `scripts/demo/public-demo.sh`, bật bán
-theo hạng giá và thanh toán mô phỏng). Kịch bản đặt tour đầy đủ của các đợt trước nằm ở phần **Phụ lục** bên dưới,
+Cập nhật 29/12/2026. Ngày bảo vệ demo **trên localhost** bằng `scripts/demo/defense-local.sh`: DB `saihanh_public`,
+bật bán theo hạng giá và thanh toán mô phỏng như bản công khai, nhưng không mở tunnel (không có link công khai). Kịch bản đặt tour đầy đủ của các đợt trước nằm ở phần **Phụ lục** bên dưới,
 dùng khi hội đồng cho thêm thời gian.
 
 ## 0. Trước buổi bảo vệ (một lệnh)
@@ -12,6 +12,8 @@ dùng khi hội đồng cho thêm thời gian.
 chạy trọn luồng dưới đây qua API và dọn sạch dữ liệu thử. Thêm:
 
 - Trước giờ trình bày, đăng nhập `demo01@` và gửi sẵn **một yêu cầu tư vấn** ở `/dich-vu` (dùng cho bước 5).
+- Chạy bản demo: `scripts/demo/defense-local.sh` (cần cổng 3000 và 5108 trống, frontend đã build từ commit hiện
+  tại; script tự dừng và in lệnh build nếu chưa). Mở `http://localhost:3000`. Ctrl+C tắt cả frontend và backend.
 - Mở sẵn 2 cửa sổ: khách (thường, `demo01@`) và quản trị (ẩn danh, `quantri@`).
 - Mức giữ chỗ được tính lại sau mỗi lần dự báo. Nếu số khách ở bước 1 không còn đổi hạng như dưới đây, mở
   `/admin/departures/1284/du-bao` xem giới hạn hiện tại và chọn số khách theo đó (smoke.sh kiểm 1 và 6 khách).
@@ -30,7 +32,21 @@ chạy trọn luồng dưới đây qua API và dọn sạch dữ liệu thử. 
 Câu chốt (6:45): "Tour có tồn chỗ thật và giữ chỗ; khách sạn, vé máy bay là báo giá của đối tác, chờ xác nhận. Toàn bộ
 luồng vừa xem được `smoke.sh` chạy lại qua API trước buổi bảo vệ, cùng gần 1.300 test tự động."
 
-Sau buổi bảo vệ: **tắt link công khai** (Ctrl+C ở cửa sổ `public-demo.sh`) và frontend ở cổng 3000.
+Sau buổi bảo vệ: Ctrl+C ở cửa sổ `defense-local.sh` (tắt frontend 3000 và backend 5108). Nếu lỡ mở bản công khai
+`public-demo.sh` thì **tắt link công khai** bằng Ctrl+C ở cửa sổ đó.
+
+### Phần cần mạng trong 7 phút và phương án dự phòng
+
+| Phần | Dùng ở bước | Khi mất mạng hoặc dịch vụ lỗi |
+|---|---|---|
+| VNPAY sandbox | 2 | Không dùng: bước 2 trả bằng **thanh toán mô phỏng** (bật sẵn trong `defense-local.sh`), không cần mạng |
+| Gemini (trợ lý vận hành) | 4 | Server **tự tra lịch không cần AI**: câu có mã tour + ngày trả "Phân bổ chỗ theo hạng giá (không dùng AI)" với đúng lịch, số chỗ và từng hạng |
+| Gemini (soạn nháp trả lời) | 5 | Bản nháp **theo mẫu** từ số liệu hệ thống (ghi "không dùng AI"); nhân viên vẫn sửa và gửi như thường |
+| Email trả lời khách | 5 | Tài khoản demo dùng tên miền `.example`: hệ thống không gửi thật, ghi "Đã gửi email"; tin vẫn hiện ở "Yêu cầu của tôi" |
+| Thời tiết (Open-Meteo) | 1 (trang tour) | Khung thời tiết tự ẩn sau tối đa 4 giây; không ảnh hưởng giá và đặt tour |
+| Bản đồ lộ trình (OpenFreeMap) | 1 (trang tour) | Khung bản đồ báo lỗi kèm "Thử lại"; phần còn lại của trang dùng bình thường |
+| Ảnh tour (Unsplash) | 1, 3 | Chỉ còn khung ảnh; nói tiếp, không chờ |
+| Đăng nhập Google | Không dùng | Đăng nhập bằng email và mật khẩu tài khoản demo |
 
 ---
 
@@ -128,7 +144,8 @@ seed demo. Bước (a) chạy được cả khi mất mạng; bước (b) thì k
 | Email giữ chỗ, xác nhận, OTP | Không gửi được; **đơn vẫn tạo và thanh toán bình thường**, backend chỉ ghi cảnh báo |
 | Đăng ký tài khoản mới | Không nhận được OTP, nên dùng tài khoản đã tạo sẵn |
 | "Thanh toán qua VNPAY" | Không mở được trang VNPAY; dùng thanh toán mô phỏng |
-| Đăng nhập Google, trợ lý AI | Không dùng được |
+| Đăng nhập Google | Không dùng được; đăng nhập bằng email và mật khẩu |
+| Trợ lý AI (Gemini) | Trợ lý Hành phía khách không trả lời; trợ lý vận hành trả lời theo quy tắc (tra mã đơn, tra lịch theo mã tour + ngày, bản tin); soạn nháp dùng mẫu |
 | Database trên cloud | Không kết nối được (API trả 503); dùng MySQL trên máy |
 
 Nếu có mạng và muốn demo VNPAY sandbox: làm theo [vnpay.md](../setup/vnpay.md), thay bước 5 bằng "Thanh toán qua
