@@ -62,7 +62,8 @@ public sealed class AdminAssistantService(AdminModelRunner runner, AdminToolRegi
             }
             else lines.Add("- " + result.Result.GetProperty("error").GetString());
         }
-        return new AdminAssistantReplyDto(string.Join("\n", lines), cards, false)
+        return new AdminAssistantReplyDto(string.Join("\n", lines), cards.Take(AdminAssistantRules.MaxCards).ToList(),
+            false)
         {
             ToolsUsed = ran ? [BookingLookupTool.ToolName] : [],
         };
@@ -70,7 +71,10 @@ public sealed class AdminAssistantService(AdminModelRunner runner, AdminToolRegi
 
     private static AdminAssistantReplyDto Reply(AdminModelOutcome outcome) =>
         new(string.IsNullOrWhiteSpace(outcome.Text) ? AdminAssistantRules.NothingToSay
-            : AssistantRules.PlainText(outcome.Text), outcome.Cards, true) { ToolsUsed = outcome.ToolsUsed };
+            : AssistantRules.PlainText(outcome.Text), outcome.Cards.Take(AdminAssistantRules.MaxCards).ToList(), true)
+        {
+            ToolsUsed = outcome.ToolsUsed,
+        };
 
     /// <summary>The rule-based answer: every briefing tool of the role, run with no arguments, one line each.</summary>
     public async Task<AdminAssistantReplyDto> FallbackAsync(AdminAccess access, CancellationToken ct)
@@ -79,7 +83,8 @@ public sealed class AdminAssistantService(AdminModelRunner runner, AdminToolRegi
         if (outputs.Count == 0) return new AdminAssistantReplyDto(AdminAssistantRules.NothingToSay, [], false);
         var text = AdminAssistantRules.FallbackHeader + "\n"
             + string.Join("\n", outputs.Select(o => "- " + o.Output.Summary));
-        var cards = outputs.SelectMany(o => o.Output.Cards).DistinctBy(card => card.Url).ToList();
+        var cards = outputs.SelectMany(o => o.Output.Cards).DistinctBy(card => card.Url)
+            .Take(AdminAssistantRules.MaxCards).ToList();
         return new AdminAssistantReplyDto(text, cards, false) { ToolsUsed = outputs.Select(o => o.Name).ToList() };
     }
 }

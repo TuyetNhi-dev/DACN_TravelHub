@@ -19,6 +19,8 @@ public static partial class AdminAssistantRules
 {
     public const int MaxToolRounds = 3;
     public const int MaxToolCallsPerRound = 3;
+    /// <summary>Links under one answer: more than this buries the one the question was about.</summary>
+    public const int MaxCards = 5;
     public const int DefaultChatsPerMinute = 10;
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
