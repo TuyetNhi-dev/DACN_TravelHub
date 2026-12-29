@@ -58,6 +58,9 @@ export interface AccountLink {
   showsNewRequests?: boolean;
 }
 
+/** "Yêu cầu của tôi": listed for everyone signed in, apart from accountLinks, with its own unread count. */
+export const MY_REQUESTS_LINK: AccountLink = { href: "/yeu-cau-cua-toi", label: "Yêu cầu của tôi" };
+
 /** Account menu entries; staff and admins also get the back-office queues (the server still checks roles). */
 export function accountLinks(user: AuthUser): AccountLink[] {
   const links: AccountLink[] = [

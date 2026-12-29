@@ -20,7 +20,7 @@ interface FollowUpProps {
 }
 
 /** One action at a time: every call returns the updated request, which replaces the page data. */
-function useAction(onChanged: (detail: ServiceRequestDetail) => void) {
+export function useAction(onChanged: (detail: ServiceRequestDetail) => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function run(action: () => Promise<ServiceRequestDetail>): Promise<boolean> {

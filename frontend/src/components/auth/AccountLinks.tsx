@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { NewRequestBadge } from "@/components/admin/NewRequestBadge";
+import { useNewRequestCount } from "@/hooks/useNewRequestCount";
 import { useSignOut } from "@/hooks/useSignOut";
-import { accountLinks } from "@/lib/auth";
+import { MY_REQUESTS_LINK, accountLinks } from "@/lib/auth";
 import { isCurrentPath } from "@/lib/disclosure-menu";
 import type { AuthUser } from "@/types/auth";
 
@@ -40,6 +41,7 @@ export function AccountLinks({ user, pathname, newRequests, onNavigate }: Accoun
             </li>
           );
         })}
+        <MyRequestsItem pathname={pathname} onNavigate={onNavigate} />
         <li className="account-signout">
           <button type="button" data-menu-item="" disabled={busy} onClick={() => void signOut()}>
             {busy ? "Đang thoát…" : "Đăng xuất"}
@@ -48,5 +50,20 @@ export function AccountLinks({ user, pathname, newRequests, onNavigate }: Accoun
       </ul>
       {error && <p className="sh-error" role="alert">{error}</p>}
     </>
+  );
+}
+
+/** Anyone signed in may have sent a request, staff included; the count is their own unread replies. */
+function MyRequestsItem({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  const { myUnread } = useNewRequestCount();
+  const current = isCurrentPath(pathname, MY_REQUESTS_LINK.href);
+  return (
+    <li>
+      <Link href={MY_REQUESTS_LINK.href} data-menu-item="" aria-current={current ? "page" : undefined}
+        className={current ? "is-current" : undefined} onClick={onNavigate}>
+        {MY_REQUESTS_LINK.label}
+        <NewRequestBadge count={myUnread} label="yêu cầu có trả lời mới" />
+      </Link>
+    </li>
   );
 }

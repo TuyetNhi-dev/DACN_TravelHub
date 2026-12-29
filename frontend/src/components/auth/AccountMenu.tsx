@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useDisclosureMenu } from "@/hooks/useDisclosureMenu";
+import { useNewRequestCount } from "@/hooks/useNewRequestCount";
 import { nameInitials } from "@/lib/auth";
 import type { AuthUser } from "@/types/auth";
 import { AccountLinks } from "./AccountLinks";
@@ -22,14 +23,17 @@ export function AccountMenu({ user, pathname, newRequests }: AccountMenuProps) {
   const { open, wrapperRef, triggerRef, close, onTriggerClick, onTriggerKeyDown, onPanelKeyDown, onBlur } =
     useDisclosureMenu(pathname);
   const panelId = useId();
+  const { myUnread } = useNewRequestCount();
+  const hasNews = newRequests + myUnread > 0;
   return (
     <div ref={wrapperRef} className={`account-menu${open ? " is-open" : ""}`} onBlur={onBlur}>
       <button ref={triggerRef} type="button" className="account-trigger" aria-expanded={open}
-        aria-controls={panelId} aria-label={`Tài khoản: ${user.fullName}`} title={user.fullName}
+        aria-controls={panelId} aria-label={`Tài khoản: ${user.fullName}${hasNews ? ", có tin mới" : ""}`}
+        title={user.fullName}
         onClick={onTriggerClick} onKeyDown={onTriggerKeyDown}>
         <span className="auth-avatar" aria-hidden="true">{nameInitials(user.fullName)}</span>
-        {/* A dot tells staff there is something new without opening the menu. */}
-        {newRequests > 0 && <span className="account-trigger-dot" aria-hidden="true" />}
+        {/* A dot tells there is something new (a new request for staff, a reply for anyone) without opening. */}
+        {hasNews && <span className="account-trigger-dot" aria-hidden="true" />}
         <Icon name="chevron" size={16} />
       </button>
       <div id={panelId} className="account-panel" hidden={!open} onKeyDown={onPanelKeyDown}>

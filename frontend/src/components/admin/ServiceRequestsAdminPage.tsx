@@ -160,7 +160,10 @@ function RequestTable({ rows }: { rows: ServiceRequestSummary[] }) {
               <td data-label={NAME}>{row.fullName}{row.email && <small>{row.email}</small>}</td>
               <td data-label={PHONE}><a className="admin-phone" href={`tel:${row.phone}`}>{row.phone}</a></td>
               <td data-label={SENT_AT}>{formatDateTime(row.createdAt)}</td>
-              <td data-label={STATUS}><RequestStatusBadge status={row.status} /></td>
+              <td data-label={STATUS}>
+                <RequestStatusBadge status={row.status} />
+                {row.unreadCustomerMessages > 0 && <Badge tone="warning">Khách trả lời mới</Badge>}
+              </td>
               <td data-label={ASSIGNEE}>{row.assignedToName ?? <span className="admin-muted">Chưa có</span>}</td>
             </tr>
           ))}
