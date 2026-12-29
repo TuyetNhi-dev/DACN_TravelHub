@@ -202,12 +202,12 @@ public sealed class ServiceRequestServiceTests
     {
         var service = new ServiceRequestService(NoDatabase(), Clock, NullLogger<ServiceRequestService>.Instance);
 
-        var created = await service.CreateAsync(VisaRequest("http://spam.example"), CancellationToken.None);
+        var created = await service.CreateAsync(VisaRequest("http://spam.example"), null, CancellationToken.None);
 
         Assert.Matches("^YC261120[A-Z2-9]{6}$", created.Code);
         // The same request without the honeypot does go to the database.
         await Assert.ThrowsAsync<DatabaseConfigurationException>(
-            () => service.CreateAsync(VisaRequest(null), CancellationToken.None));
+            () => service.CreateAsync(VisaRequest(null), null, CancellationToken.None));
     }
 
     [Fact]

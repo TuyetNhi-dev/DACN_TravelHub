@@ -41,6 +41,22 @@ public static class ServiceRequestChoices
         new HashSet<string> { "team_building", "conference", "incentive", "custom" };
 }
 
+/// <summary>service_request_messages.sender (migration 035).</summary>
+public static class MessageSender
+{
+    public const string Staff = "staff";
+    public const string Customer = "customer";
+}
+
+/// <summary>service_request_messages.email_status: what happened to the email of a staff reply.</summary>
+public static class MessageEmailStatus
+{
+    public const string Sent = "sent";
+    public const string Failed = "failed";
+    /// <summary>The request has no email (guest without one): staff reach the customer by phone.</summary>
+    public const string NoAddress = "no_address";
+}
+
 public static class ServiceRequestLimits
 {
     public const string CodePrefix = "YC";
@@ -49,6 +65,7 @@ public static class ServiceRequestLimits
     public const int MaxEmailLength = 254;
     public const int MaxCustomerNoteLength = 1000;
     public const int MaxInternalNoteLength = 2000;
+    public const int MaxMessageLength = 2000;
     public const int MinPlaceLength = 2;
     public const int MaxPlaceLength = 160;
     public const int MaxTravelers = 50;

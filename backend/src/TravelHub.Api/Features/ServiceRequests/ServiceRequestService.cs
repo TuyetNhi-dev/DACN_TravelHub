@@ -3,7 +3,8 @@ using TravelHub.Api.Features.Bookings;
 
 namespace TravelHub.Api.Features.ServiceRequests;
 
-/// <summary>Public consultation requests ("Gửi yêu cầu tư vấn"); no sign-in needed.</summary>
+/// <summary>Public consultation requests ("Gửi yêu cầu tư vấn"); no sign-in needed, but a signed-in sender owns it.
+/// </summary>
 public sealed class ServiceRequestService(
     ServiceRequestRepository repository,
     VietnamClock clock,
@@ -14,7 +15,9 @@ public sealed class ServiceRequestService(
     /// <summary>A filled honeypot field means a bot: people never see that input.</summary>
     public static bool IsSpam(CreateServiceRequestRequest request) => !string.IsNullOrWhiteSpace(request.Website);
 
-    public async Task<ServiceRequestCreatedDto> CreateAsync(CreateServiceRequestRequest request, CancellationToken ct)
+    /// <param name="userId">From the session cookie, never from the body; null for a guest.</param>
+    public async Task<ServiceRequestCreatedDto> CreateAsync(CreateServiceRequestRequest request, ulong? userId,
+        CancellationToken ct)
     {
         var now = clock.UtcNow;
         // Checked before validation and answered like a success, so a bot learns nothing and nothing is stored.
@@ -28,7 +31,7 @@ public sealed class ServiceRequestService(
         for (var attempt = 0; attempt < MaxCodeAttempts; attempt++)
         {
             var code = NewCode();
-            if (!await repository.TryInsertAsync(valid, code, now, ct)) continue;
+            if (!await repository.TryInsertAsync(valid, code, userId, now, ct)) continue;
             logger.LogInformation("Service request {Code} ({Type}) received", code, valid.ServiceType);
             return new ServiceRequestCreatedDto(code, valid.ServiceType, now);
         }

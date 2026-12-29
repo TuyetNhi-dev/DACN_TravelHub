@@ -12,22 +12,26 @@ public sealed class ServiceRequestRepository(MySqlConnectionFactory connections)
 
     private const string SummarySelect = """
         SELECT r.id, r.request_code, r.service_type, r.full_name, r.phone, r.email, r.status,
-            r.assigned_user_id, u.full_name AS assigned_name, r.created_at, r.updated_at
+            r.assigned_user_id, u.full_name AS assigned_name, r.created_at, r.updated_at,
+            (SELECT COUNT(*) FROM service_request_messages m WHERE m.service_request_id = r.id
+                AND m.sender = 'customer' AND m.read_at IS NULL) AS unread_customer
         FROM service_requests r
         LEFT JOIN users u ON u.id = r.assigned_user_id
         """;
 
     /// <summary>Inserts a new request; false when the generated code already exists (caller retries).</summary>
-    public async Task<bool> TryInsertAsync(ValidServiceRequest request, string code, DateTime nowUtc,
+    /// <param name="userId">The signed-in sender, so the request shows under "Yêu cầu của tôi"; null for guests.</param>
+    public async Task<bool> TryInsertAsync(ValidServiceRequest request, string code, ulong? userId, DateTime nowUtc,
         CancellationToken ct)
     {
         await using var connection = await connections.OpenAsync(ct);
         await using var command = new MySqlCommand("""
-            INSERT INTO service_requests (request_code, service_type, full_name, phone, email, customer_note,
-                details, consent_at, status, created_at, updated_at)
-            VALUES (@code, @type, @name, @phone, @email, @note, @details, @now, 'new', @now, @now)
+            INSERT INTO service_requests (request_code, user_id, service_type, full_name, phone, email,
+                customer_note, details, consent_at, status, created_at, updated_at)
+            VALUES (@code, @user, @type, @name, @phone, @email, @note, @details, @now, 'new', @now, @now)
             """, connection);
         command.Parameters.AddWithValue("@code", code);
+        command.Parameters.AddWithValue("@user", userId);
         command.Parameters.AddWithValue("@type", request.ServiceType);
         command.Parameters.AddWithValue("@name", request.FullName);
         command.Parameters.AddWithValue("@phone", request.Phone);
@@ -96,7 +100,8 @@ public sealed class ServiceRequestRepository(MySqlConnectionFactory connections)
         notes.Parameters.AddWithValue("@id", id);
         var noteRows = await notes.ReadAllAsync(reader => new ServiceRequestNoteDto(reader.GetId("id"),
             reader.GetString("author_name"), reader.GetString("note"), reader.GetUtcDateTime("created_at")), ct);
-        return new ServiceRequestDetailDto(head.Summary, head.Note, head.Details, head.ConsentAt, noteRows);
+        var messages = await ServiceRequestMessageRepository.ListAsync(connection, id, ct);
+        return new ServiceRequestDetailDto(head.Summary, head.Note, head.Details, head.ConsentAt, noteRows, messages);
     }
 
     /// <summary>False when no request has this id. The audit row is written in the same transaction.</summary>
@@ -166,5 +171,6 @@ public sealed class ServiceRequestRepository(MySqlConnectionFactory connections)
         reader.GetNullableId("assigned_user_id"),
         reader.GetNullableString("assigned_name"),
         reader.GetUtcDateTime("created_at"),
-        reader.GetUtcDateTime("updated_at"));
+        reader.GetUtcDateTime("updated_at"),
+        reader.GetInt32("unread_customer"));
 }

@@ -115,7 +115,9 @@ public static class ServiceRegistration
         services.AddScoped<BookingRepository>().AddScoped<BookingService>().AddScoped<AdminBookingService>();
         services.AddScoped<CartRepository>().AddScoped<CartService>();
         services.AddScoped<ServiceRequestRepository>().AddScoped<ServiceRequestService>()
-            .AddScoped<AdminServiceRequestService>();
+            .AddScoped<AdminServiceRequestService>().AddScoped<ServiceRequestMessageRepository>()
+            .AddScoped<ServiceRequestReplyService>().AddScoped<MyServiceRequestRepository>()
+            .AddScoped<MyServiceRequestService>();
         AddAdmin(services);
 
         // Browsers reach authenticated APIs through the Next.js same-origin proxy; direct CORS stays read-only.

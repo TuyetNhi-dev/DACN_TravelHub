@@ -194,6 +194,11 @@ public sealed class AdminEndpointAuthorizationTests
             ["POST /api/admin/service-requests/{id}/notes"] = (Need.Operator, (s, a) =>
                 Get<AdminServiceRequestService>(s).AddNoteAsync(a, "1", new AddServiceRequestNoteRequest("Đã gọi"),
                     Ct)),
+            ["POST /api/admin/service-requests/{id}/replies"] = (Need.Operator, (s, a) =>
+                Get<ServiceRequestReplyService>(s).ReplyAsync(a, "1", new SendServiceRequestMessageRequest("Chào"),
+                    Ct)),
+            ["POST /api/admin/service-requests/{id}/messages/{messageId}/resend"] = (Need.Operator,
+                (s, a) => Get<ServiceRequestReplyService>(s).ResendAsync(a, "1", "1", Ct)),
             ["POST /api/admin/service-requests/{id}/assign-to-me"] = (Need.Operator,
                 (s, a) => Get<AdminServiceRequestService>(s).AssignToMeAsync(a, "1", Ct)),
             ["POST /api/admin/service-requests/{id}/unassign"] = (Need.Operator,
