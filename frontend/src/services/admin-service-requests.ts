@@ -1,6 +1,6 @@
 import { apiGet, apiPost } from "@/lib/api-client";
 import {
-  invalid, isRecord, itemEnvelope, list, num, optStr, pagedListEnvelope, str, type Row,
+  invalid, isRecord, itemEnvelope, bool, list, num, optStr, pagedListEnvelope, str, type Row,
 } from "@/lib/decode";
 import { apiQuery, type AdminRequestFilter } from "@/lib/admin/service-requests";
 import type {
@@ -26,6 +26,7 @@ export function decodeSummary(row: Row): ServiceRequestSummary {
     createdAt: str(row, "createdAt", RESOURCE),
     updatedAt: str(row, "updatedAt", RESOURCE),
     unreadCustomerMessages: num(row, "unreadCustomerMessages", RESOURCE),
+    hasAccount: bool(row, "hasAccount", RESOURCE),
   };
 }
 

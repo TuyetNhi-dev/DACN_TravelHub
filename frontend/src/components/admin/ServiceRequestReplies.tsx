@@ -4,7 +4,7 @@ import { MessageComposer } from "@/components/service-requests/MessageComposer";
 import { MessageThread } from "@/components/service-requests/MessageThread";
 import { useAiDraft } from "@/hooks/useAiDraft";
 import { DRAFT_TARGETS, RULE_DRAFT_NOTE } from "@/lib/admin/assistant";
-import { EMAIL_FAILED, STAFF, emailNote } from "@/lib/service-request-messages";
+import { EMAIL_FAILED, STAFF, emailNote, replyHint } from "@/lib/service-request-messages";
 import { resendServiceRequestReply, sendServiceRequestReply } from "@/services/admin-service-requests";
 import type { ServiceRequestDetail, ServiceRequestMessage } from "@/types/service-request";
 import { useAction } from "./ServiceRequestFollowUp";
@@ -43,7 +43,7 @@ export function ServiceRequestReplies({ detail, onChanged }: RepliesProps) {
       {draft.usedAi === false && <p className="admin-muted">{RULE_DRAFT_NOTE}</p>}
       <MessageComposer label="Nội dung trả lời" submitLabel="Gửi trả lời" value={draft.text}
         onChange={draft.setText} onSubmit={send} busy={action.busy}
-        hint="Khách nhận qua email và xem được trên trang Yêu cầu của tôi. Ghi chú nội bộ không gửi cho khách."
+        hint={replyHint(detail.summary.hasAccount)}
         extra={(
           <button type="button" className="btn btn-outline" onClick={() => void draft.generate()}
             disabled={draft.busy || action.busy}>

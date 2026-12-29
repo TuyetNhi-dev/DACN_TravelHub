@@ -33,11 +33,12 @@ test('admin detail carries the conversation and the unread count', () => {
   const detail = plain(service.decodeDetail({
     summary: { id: '5', code: 'YC1', serviceType: 'visa', fullName: 'A', phone: '0901', email: null,
       status: 'contacted', assignedUserId: null, assignedToName: null, createdAt: 'x', updatedAt: 'y',
-      unreadCustomerMessages: 2 },
+      unreadCustomerMessages: 2, hasAccount: false },
     customerNote: null, details: {}, consentAt: 'z', notes: [],
     messages: [{ ...staffMessage, body: '<b>giá</b>', readAt: null }],
   }));
   assert.equal(detail.summary.unreadCustomerMessages, 2);
+  assert.equal(detail.summary.hasAccount, false);
   assert.deepEqual(detail.messages, [{ ...staffMessage, body: '<b>giá</b>' }]);
 });
 
@@ -58,4 +59,9 @@ test('the AI draft only fills the reply box: sending stays a separate button', (
   assert.match(replies, /onClick=\{\(\) => void draft\.generate\(\)\}/);
   assert.match(replies, /value=\{draft\.text\}/);
   assert.match(replies, /submitLabel="Gửi trả lời"/);
+});
+
+test('the reply hint says where a guest reads the reply', () => {
+  assert.match(messages.replyHint(false), /^Khách gửi khi chưa đăng nhập: chỉ nhận qua email/);
+  assert.match(messages.replyHint(true), /Yêu cầu của tôi/);
 });
