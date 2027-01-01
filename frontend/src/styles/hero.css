@@ -1,4 +1,5 @@
-/* Full-bleed animated home hero. Existing tokens only; all motion stops under prefers-reduced-motion. */
+/* Full-bleed animated home hero. Existing tokens only; all motion stops under prefers-reduced-motion.
+   The first slide paints with no entrance motion (LCP); entrances, wipes and drift live in hero-motion.css. */
 
 body .hero.hero--immersive { padding: 0; background: var(--canvas); }
 body .hero.hero--immersive::before { display: none; }
@@ -21,8 +22,9 @@ body .hero.hero--immersive::before { display: none; }
 }
 
 /* ---------- Backdrop: cross-fade, Ken Burns, parallax ---------- */
+/* --mx/--my are -1..1, smoothed by useHeroParallax (desktop with a mouse only; 0 everywhere else). */
 .hero-backdrop { position: absolute; inset: -30px; z-index: -3;
-  transform: translate(calc(var(--mx) * -18px), calc(var(--my) * -12px)); transition: transform .8s var(--ease-out); }
+  transform: translate(calc(var(--mx) * -12px), calc(var(--my) * -12px)); }
 .hero-backdrop img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   opacity: 0; transform: scale(1.16);
@@ -40,8 +42,7 @@ body .hero.hero--immersive::before { display: none; }
   position: absolute; right: 2vw; bottom: 70px; z-index: -2;
   font-size: clamp(110px, 15vw, 240px); font-weight: 800; line-height: .8; letter-spacing: -.04em;
   white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .14);
-  transform: translateX(calc(var(--mx) * 30px)); pointer-events: none;
-  animation: hero-ghost-in 1.6s var(--ease-out) both;
+  translate: calc(var(--mx) * 10px) 0; pointer-events: none;
 }
 
 /* Flight route kept to the top band so it never crosses the headline */
@@ -55,26 +56,23 @@ body .hero.hero--immersive::before { display: none; }
 /* ---------- Layout ---------- */
 .hero-stage { width: min(1180px, calc(100% - 48px)); padding-block: 72px 150px;
   display: grid; grid-template-columns: minmax(0, 1fr) 430px; align-items: center; gap: 48px; }
-.hero-copy-col { display: grid; gap: 44px; }
+.hero-copy-col { display: grid; gap: 44px; translate: calc(var(--mx) * 6px) calc(var(--my) * 6px); }
 .hero-copy-panel { max-width: 620px; }
 
 .hero-eyebrow { display: inline-flex; align-items: center; gap: 14px; font-size: max(12px, var(--text-min)); font-weight: 700;
-  letter-spacing: .28em; text-transform: uppercase; color: var(--text-on-image);
-  animation: hero-rise .8s var(--ease-out) both; }
-.hero-eyebrow-line { width: 48px; height: 2px; background: var(--accent-warm); transform-origin: left;
-  animation: hero-grow 1s .15s var(--ease-out) both; }
+  letter-spacing: .28em; text-transform: uppercase; color: var(--text-on-image); }
+.hero-eyebrow-line { width: 48px; height: 2px; background: var(--accent-warm); transform-origin: left; }
 
 .hero-immersive h1 { margin: 22px 0 0; color: var(--on-brand); text-shadow: 0 8px 40px rgba(0, 0, 0, .3); }
 .hero-lead { display: block; font-size: clamp(24px, 2.6vw, 36px); font-weight: 400; letter-spacing: -.01em;
-  color: var(--text-on-image); animation: hero-rise .8s .05s var(--ease-out) both; }
+  color: var(--text-on-image); }
 .hero-title { display: block; font-size: clamp(58px, 8.4vw, 120px); font-weight: 800; line-height: 1;
   letter-spacing: -.045em; padding-block: .18em .1em; margin-top: -.1em; overflow: hidden; }
-.hero-title span { display: inline-block;
-  animation: hero-letter 1s calc(.12s + var(--i) * 40ms) var(--ease-out) both; }
+.hero-title span { display: inline-block; }
 .hero-desc { max-width: 500px; margin: 14px 0 32px; font-size: 17px; line-height: 1.75;
-  color: var(--text-on-image); animation: hero-rise .8s .35s var(--ease-out) both; }
+  color: var(--text-on-image); }
 
-.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; animation: hero-rise .8s .5s var(--ease-out) both; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
 .hero-actions .btn-primary { box-shadow: 0 14px 34px var(--brand-shadow); }
 .hero-ghost-btn { color: var(--on-brand); border-color: var(--glass-line); background: var(--glass-bg);
   backdrop-filter: blur(12px); }
@@ -87,8 +85,7 @@ body .hero.hero--immersive::before { display: none; }
 /* ---------- Pager: counter, progress line, controls ---------- */
 .hero-pager { display: flex; align-items: center; gap: 14px; color: var(--text-on-image); }
 .hero-pager-count { min-width: 92px; font-size: 15px; font-variant-numeric: tabular-nums; }
-.hero-pager-count b { display: inline-block; font-size: 38px; font-weight: 800; color: var(--on-brand);
-  animation: hero-rise .6s var(--ease-out) both; }
+.hero-pager-count b { display: inline-block; font-size: 38px; font-weight: 800; color: var(--on-brand); }
 .hero-pager-track { position: relative; width: 150px; height: 2px; overflow: hidden; border-radius: 2px;
   background: rgba(255, 255, 255, .28); margin-right: 8px; }
 .hero-pager-fill { position: absolute; inset: 0; background: var(--on-brand); transform-origin: left;
@@ -105,15 +102,16 @@ body .hero.hero--immersive::before { display: none; }
 .hero-glass { position: absolute; top: 0; left: 0; z-index: 20; display: flex; align-items: center; gap: 12px;
   max-width: 300px; padding: 14px 18px; border-radius: 18px; color: var(--on-brand);
   background: var(--glass-bg); border: 1px solid var(--glass-line); backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .2); translate: calc(var(--mx) * 18px) calc(var(--my) * 14px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .2); translate: calc(var(--mx) * 8px) calc(var(--my) * 6px);
   animation: hero-bob 6s ease-in-out infinite; }
 .hero-glass > span:last-child { display: flex; flex-direction: column; }
 .hero-glass b { font-size: 14px; }
 .hero-glass small { font-size: max(12px, var(--text-min)); color: var(--text-on-image); }
 .hero-glass .deal-icon { background: rgba(255, 255, 255, .92); }
 
+/* The stack tilts toward the pointer (at most 8° each way). */
 .hero-deck { position: absolute; left: 30px; right: 0; bottom: 0; height: 300px;
-  translate: calc(var(--mx) * -14px) calc(var(--my) * -10px); }
+  transform: perspective(1000px) rotateX(calc(var(--my) * -8deg)) rotateY(calc(var(--mx) * 8deg)); }
 .hero-card {
   position: absolute; left: 0; bottom: 0; width: 200px; height: 280px; padding: 0; overflow: hidden;
   border-radius: 24px; border: 1px solid rgba(255, 255, 255, .35); background: var(--image-overlay);
@@ -126,7 +124,9 @@ body .hero.hero--immersive::before { display: none; }
   transition: transform 1s var(--ease-out), opacity .8s ease, translate .35s var(--ease-out);
 }
 .hero-card:hover { translate: 0 -10px; }
-.hero-card.is-hidden { opacity: 0; pointer-events: none; transform: translateX(-80px) scale(.85) rotate(-6deg); }
+/* The front card (now the slide on screen) flies up and to the left as it fades; the others close up behind it. */
+.hero-card.is-hidden { opacity: 0; pointer-events: none;
+  transform: translate(-70px, -140px) scale(.9) rotate(-10deg); }
 .hero-card img { position: absolute; inset: 0; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
 .hero-card:hover img { transform: scale(1.08); }
 .hero-card::after { content: ""; position: absolute; inset: 0;
@@ -145,16 +145,13 @@ body .hero.hero--immersive::before { display: none; }
 .hero--immersive .search-wrap { margin-top: -72px; transform: none; }
 
 /* ---------- Motion ---------- */
-@keyframes hero-letter { from { opacity: 0; transform: translateY(100%) rotate(5deg); }
-  to { opacity: 1; transform: none; } }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @keyframes hero-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes hero-ghost-in { from { opacity: 0; letter-spacing: .05em; } to { opacity: 1; } }
 @keyframes hero-shine { 0%, 65% { left: -60%; } 100% { left: 130%; } }
 @keyframes hero-dash { to { stroke-dashoffset: -22; } }
 @keyframes hero-fly { from { offset-distance: 0%; opacity: 0; } 8%, 92% { opacity: .9; }
   to { offset-distance: 100%; opacity: 0; } }
-@keyframes hero-bob { 50% { transform: translateY(-10px); } }
+@keyframes hero-bob { 50% { transform: translateY(-6px); } }
 @keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ---------- Responsive ---------- */
@@ -177,6 +174,6 @@ body .hero.hero--immersive::before { display: none; }
    so slides change only through the controls. */
 @media (prefers-reduced-motion: reduce) {
   .hero-immersive *, .hero-immersive *::after { animation: none !important; transition: none !important; }
-  .hero-backdrop, .hero-ghost, .hero-glass, .hero-deck { transform: none; translate: none; }
+  .hero-backdrop, .hero-ghost, .hero-glass, .hero-deck, .hero-copy-col { transform: none; translate: none; }
   .hero-route-plane { display: none; }
 }
