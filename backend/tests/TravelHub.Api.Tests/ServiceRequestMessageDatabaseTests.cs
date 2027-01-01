@@ -52,6 +52,7 @@ public sealed class ServiceRequestMessageDatabaseTests
             var message = Assert.Single(detail.Messages!);
             Assert.Equal((MessageSender.Staff, MessageEmailStatus.Sent), (message.Sender, message.EmailStatus));
             Assert.Equal(ServiceRequestStatus.Contacted, detail.Summary.Status);
+            Assert.True(detail.Summary.HasAccount);
             Assert.Contains("[YC", Assert.Single(sender.Sent).Subject);
             Assert.Equal(1L, await ScalarAsync(c, "SELECT COUNT(*) FROM audit_logs WHERE entity_type = "
                 + $"'service_request' AND entity_id = '{id}' AND action = 'service_request.reply'"));

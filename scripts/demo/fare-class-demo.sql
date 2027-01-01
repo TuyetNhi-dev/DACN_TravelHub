@@ -5,16 +5,19 @@
 -- (hoặc "Tính lại dự báo") tự tính nhu cầu, tạo hạng giá và mức giữ chỗ, nên chạy lại job không làm mất hiệu ứng.
 -- Mỗi lịch demo là bản sao một lịch mở bán của tour, ngày 45–60 ngày tới, điểm hẹn ghi rõ "Dữ liệu demo".
 -- Chạy lại nhiều lần được: lịch đã có thì giữ (kể cả đơn), chỉ đặt lại số chỗ khi số chỗ đã giữ còn vừa.
+-- Khách tối thiểu khoảng nửa số chỗ (6 và 8): nhu cầu vượt số chỗ thì không hợp lý khi lịch cùng lúc bị báo
+-- "Nguy cơ thiếu khách cao"; bản sao min_guests của lịch mẫu (gần bằng số chỗ) gây ra hai nhãn mâu thuẫn đó.
 
 SET NAMES utf8mb4;
 
 DROP TEMPORARY TABLE IF EXISTS demo_specs;
-CREATE TEMPORARY TABLE demo_specs (tour_code VARCHAR(30), marker_prefix VARCHAR(60), marker VARCHAR(255), capacity INT);
+CREATE TEMPORARY TABLE demo_specs (tour_code VARCHAR(30), marker_prefix VARCHAR(60), marker VARCHAR(255), capacity INT,
+  min_guests INT);
 INSERT INTO demo_specs VALUES
   ('SH-MB-008', 'Dữ liệu demo hạng giá (A)',
-    'Dữ liệu demo hạng giá (A): lịch 12 chỗ, nhu cầu dự báo vượt số chỗ', 12),
+    'Dữ liệu demo hạng giá (A): lịch 12 chỗ, nhu cầu dự báo vượt số chỗ', 12, 6),
   ('SH-MT-016', 'Dữ liệu demo hạng giá (B)',
-    'Dữ liệu demo hạng giá (B): lịch 16 chỗ, nhu cầu dự báo vượt số chỗ', 16);
+    'Dữ liệu demo hạng giá (B): lịch 16 chỗ, nhu cầu dự báo vượt số chỗ', 16, 8);
 
 DROP TEMPORARY TABLE IF EXISTS demo_days;
 CREATE TEMPORARY TABLE demo_days (n INT);
@@ -35,7 +38,7 @@ INSERT INTO tour_departures (tour_id, operating_branch_id, departure_location_id
     capacity, min_guests, reserved_seats, adult_price, child_price, infant_price, is_non_refundable, status,
     sales_close_days, meeting_point, meeting_time)
 SELECT t.tour_id, t.operating_branch_id, t.departure_location_id, free.day,
-    free.day + INTERVAL DATEDIFF(t.return_date, t.departure_date) DAY, s.capacity, LEAST(t.min_guests, s.capacity), 0,
+    free.day + INTERVAL DATEDIFF(t.return_date, t.departure_date) DAY, s.capacity, s.min_guests, 0,
     t.adult_price, t.child_price, t.infant_price, 0, 'open', 2, s.marker, t.meeting_time
 FROM demo_templates s
 JOIN tour_departures t ON t.id = s.template_id
@@ -49,7 +52,7 @@ WHERE NOT EXISTS (SELECT 1 FROM tour_departures x WHERE x.tour_id = t.tour_id
 
 -- An existing demo departure keeps its orders; it is resized only while its held seats still fit.
 UPDATE tour_departures d JOIN tours t ON t.id = d.tour_id JOIN demo_specs s ON s.tour_code = t.code
-SET d.capacity = s.capacity, d.min_guests = LEAST(d.min_guests, s.capacity), d.meeting_point = s.marker
+SET d.capacity = s.capacity, d.min_guests = s.min_guests, d.meeting_point = s.marker
 WHERE d.meeting_point LIKE CONCAT(s.marker_prefix, '%') AND d.reserved_seats <= s.capacity;
 
 -- The first version of this script wrote forecasts above the seats by hand; the model never does (it caps guests
@@ -57,6 +60,7 @@ WHERE d.meeting_point LIKE CONCAT(s.marker_prefix, '%') AND d.reserved_seats <= 
 DELETE f FROM departure_forecasts f JOIN tour_departures d ON d.id = f.departure_id
 WHERE d.meeting_point LIKE 'Dữ liệu demo hạng giá (%' AND f.predicted > d.capacity;
 
-SELECT d.id AS departure_id, t.code AS tour, d.departure_date, d.capacity, d.reserved_seats, d.meeting_point
+SELECT d.id AS departure_id, t.code AS tour, d.departure_date, d.capacity, d.min_guests, d.reserved_seats,
+  d.meeting_point
 FROM tour_departures d JOIN tours t ON t.id = d.tour_id
 WHERE d.meeting_point LIKE 'Dữ liệu demo hạng giá (%' ORDER BY d.id;

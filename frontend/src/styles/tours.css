@@ -23,6 +23,9 @@
 }
 /* "Chọn" fills the booking panel; the chosen row stays marked so the table and the dropdown visibly agree. */
 .departure-table tr.is-selected td { background:var(--blue-soft); }
+/* The fare-class caption under the adult price may wrap; the price itself never splits (720–980px included). */
+.departure-price { white-space:nowrap; }
+.departure-table .departure-run { white-space:normal; }
 .departure-run { display:block; margin-top:4px; font-size:var(--text-caption); line-height:var(--leading-snug);
   color:var(--muted); }
 /* --accent-warm was 4.25:1 on white; --focus-brand is --brand in light (5.6:1) and a 6.6:1 pink in dark. */

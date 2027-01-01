@@ -10,6 +10,13 @@ export const EMAIL_FAILED: MessageEmailStatus = "failed";
 /** Who reads the thread: staff see names and email status, customers see "SàiHành" and "Bạn". */
 export type ThreadViewer = "staff" | "customer";
 
+/** Under the staff reply box: where the customer will read the reply. */
+export function replyHint(hasAccount: boolean): string {
+  return hasAccount
+    ? "Khách nhận qua email và xem được trên trang Yêu cầu của tôi. Ghi chú nội bộ không gửi cho khách."
+    : "Khách gửi khi chưa đăng nhập: chỉ nhận qua email. Ghi chú nội bộ không gửi cho khách.";
+}
+
 export function messageError(text: string): string | null {
   const length = text.trim().length;
   if (length === 0) return "Vui lòng nhập nội dung tin nhắn.";

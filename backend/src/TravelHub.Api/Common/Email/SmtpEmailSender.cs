@@ -18,8 +18,28 @@ public sealed partial class SmtpEmailSender(IOptions<EmailOptions> options, ILog
 {
     private const int TimeoutMilliseconds = 20_000;
 
+    /// <summary>Reserved for testing and documentation (RFC 2606, RFC 6761): no real mailbox can exist there.</summary>
+    private static readonly string[] ReservedSuffixes = [".example", ".test", ".invalid", ".localhost"];
+
+    /// <summary>True for an address whose domain is, or ends in, a reserved top-level name (demo@saihanh.example).
+    /// </summary>
+    public static bool IsReservedDomain(string address)
+    {
+        var at = address.LastIndexOf('@');
+        if (at < 0) return false;
+        var domain = "." + address[(at + 1)..].Trim().TrimEnd('.').ToLowerInvariant();
+        return ReservedSuffixes.Any(domain.EndsWith);
+    }
+
     public async Task<bool> SendAsync(EmailMessage message, CancellationToken ct)
     {
+        // Demo and test accounts use reserved domains: nothing could receive the mail, so the business flow goes on
+        // as if it were sent (status "sent") instead of waiting on an SMTP bounce. The address is never logged.
+        if (IsReservedDomain(message.ToAddress))
+        {
+            logger.LogInformation("Email skipped: reserved test domain (bỏ qua gửi tới tên miền thử nghiệm).");
+            return true;
+        }
         var settings = options.Value;
         if (!settings.IsConfigured)
         {

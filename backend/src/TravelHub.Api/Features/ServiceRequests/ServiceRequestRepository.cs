@@ -14,7 +14,8 @@ public sealed class ServiceRequestRepository(MySqlConnectionFactory connections)
         SELECT r.id, r.request_code, r.service_type, r.full_name, r.phone, r.email, r.status,
             r.assigned_user_id, u.full_name AS assigned_name, r.created_at, r.updated_at,
             (SELECT COUNT(*) FROM service_request_messages m WHERE m.service_request_id = r.id
-                AND m.sender = 'customer' AND m.read_at IS NULL) AS unread_customer
+                AND m.sender = 'customer' AND m.read_at IS NULL) AS unread_customer,
+            r.user_id IS NOT NULL AS has_account
         FROM service_requests r
         LEFT JOIN users u ON u.id = r.assigned_user_id
         """;
@@ -172,5 +173,6 @@ public sealed class ServiceRequestRepository(MySqlConnectionFactory connections)
         reader.GetNullableString("assigned_name"),
         reader.GetUtcDateTime("created_at"),
         reader.GetUtcDateTime("updated_at"),
-        reader.GetInt32("unread_customer"));
+        reader.GetInt32("unread_customer"),
+        reader.GetBoolean("has_account"));
 }

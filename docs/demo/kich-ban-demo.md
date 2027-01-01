@@ -1,4 +1,56 @@
-# Kịch bản demo: đặt tour trọn vẹn
+# Kịch bản demo buổi bảo vệ (khoảng 7 phút)
+
+Cập nhật 29/12/2026. Ngày bảo vệ demo **trên localhost** bằng `scripts/demo/defense-local.sh`: DB `saihanh_public`,
+bật bán theo hạng giá và thanh toán mô phỏng như bản công khai, nhưng không mở tunnel (không có link công khai). Kịch bản đặt tour đầy đủ của các đợt trước nằm ở phần **Phụ lục** bên dưới,
+dùng khi hội đồng cho thêm thời gian.
+
+## 0. Trước buổi bảo vệ (một lệnh)
+
+`DEMO_PASSWORD="$(pbpaste)" scripts/demo/prepare-defense.sh; pbcopy < /dev/null` (ở nhánh `main`, sau khi
+`cd frontend && npm run build`). Script in checklist ✅/❌: Docker, migration 002–035 của hai DB, nhánh và bản build,
+7 tài khoản demo, dữ liệu demo hạng giá, tính lại dự báo và hạng giá (như nút "Tính lại dự báo"), rồi `smoke.sh`
+chạy trọn luồng dưới đây qua API và dọn sạch dữ liệu thử. Thêm:
+
+- Trước giờ trình bày, đăng nhập `demo01@` và gửi sẵn **một yêu cầu tư vấn** ở `/dich-vu` (dùng cho bước 5).
+- Chạy bản demo: `scripts/demo/defense-local.sh` (cần cổng 3000 và 5108 trống, frontend đã build từ commit hiện
+  tại; script tự dừng và in lệnh build nếu chưa). Mở `http://localhost:3000`. Ctrl+C tắt cả frontend và backend.
+- Mở sẵn 2 cửa sổ: khách (thường, `demo01@`) và quản trị (ẩn danh, `quantri@`).
+- Mức giữ chỗ được tính lại sau mỗi lần dự báo. Nếu số khách ở bước 1 không còn đổi hạng như dưới đây, mở
+  `/admin/departures/1284/du-bao` xem giới hạn hiện tại và chọn số khách theo đó (smoke.sh kiểm 1 và 6 khách).
+
+## 1. Bảy phút trình bày
+
+| # | Phút | Tài khoản, URL | Bấm gì | Nói gì | Dự phòng |
+|---|---|---|---|---|---|
+| 1 | 0:00 | Khách `demo01@`, `/tour/106` (SH-MT-016) | Bảng "Lịch khởi hành", lịch **11/02/2027**: giá người lớn ghi "Siêu tiết kiệm". Ở khung "Đặt tour" đổi số khách từ 1 lên **5** | "Giá theo hạng: lịch này còn chỗ rẻ cho nhóm nhỏ, nhưng 5 khách thì hệ thống giữ chỗ cho khách trả giá cao hơn, nên báo giá lên hạng Ưu đãi. Giá luôn do server tính." | Không đổi hạng: xem cột Dự phòng ở mục 0, hoặc nói bằng ảnh chụp trang phân bổ |
+| 2 | 1:00 | Như trên → `/dat-tour` | Điền tên khách, sang "Xác nhận", chọn **"Đặt cọc 50%"**, tích đồng ý, "Xác nhận & thanh toán", rồi **"Thanh toán (mô phỏng)"** | "Cọc 50% khi còn từ 15 ngày: đơn xác nhận và giữ chỗ chắc chắn, phần còn lại trả trước ngày đi 7 ngày; chưa trả đủ thì chưa có vé QR, quá hạn thì tác vụ nền tự hủy theo chính sách." | Không có mạng: thanh toán mô phỏng vẫn chạy (không cần VNPAY) |
+| 3 | 2:15 | Quản trị `quantri@`, `/admin/departures/1283/du-bao` (SH-MB-008, 12 chỗ) | Kéo từ biểu đồ đường cong đặt chỗ xuống khối "Phân bổ chỗ theo hạng giá" | "Dự báo lưu nhu cầu **chưa kẹp** theo sức chứa: nhu cầu dự báo (đọc trên trang; lần tính 28/12 là khoảng 21 khách) vượt hẳn lịch 12 chỗ. Từ nhu cầu đó, EMSR-b tính số chỗ giữ cho hạng đắt hơn; hạng Siêu tiết kiệm đang đóng vì chạm giới hạn." | Trang lỗi: mở [revenue-management.md](../research/revenue-management.md), mục kết quả và biểu đồ |
+| 4 | 3:30 | Như trên, mở **Trợ lý** (nút trên thanh trên cùng) | Gõ: "Lịch SH-MB-008 ngày 11/02/2027 phân bổ chỗ theo hạng giá thế nào?" | "Trợ lý chỉ đọc, gọi công cụ theo đúng phạm vi của phiên đăng nhập, tối đa 5 thẻ liên kết. Mất Gemini thì server tự tra đúng lịch này theo quy tắc." | Gemini lỗi hoặc không có mạng: câu trả lời vẫn có, bắt đầu bằng "Phân bổ chỗ theo hạng giá (không dùng AI)" |
+| 5 | 4:30 | Quản trị: `/admin/service-requests`, mở yêu cầu gửi sẵn ở mục 0. Sau đó cửa sổ khách | Bấm **"Soạn nháp bằng AI"**, sửa một câu, **"Gửi trả lời"**. Ở cửa sổ khách: chấm đỏ trên avatar, mở "Yêu cầu của tôi" | "AI chỉ soạn nháp vào ô, người gửi là nhân viên. Tin lưu trước rồi mới gửi email; email lỗi thì tin vẫn còn và có nút Gửi lại. Ghi chú nội bộ không bao giờ hiện cho khách." | Gemini lỗi: bản nháp theo mẫu (ghi "không dùng AI"). Email lỗi: chỉ ra cảnh báo "Chưa gửi được email" và nút Gửi lại |
+| 6 | 5:45 | Mục 2b bên dưới: bước (a) và (c) | Hai cửa sổ cùng bấm đặt chỗ cuối; rồi `nhanvien.hn@` mở đơn của chi nhánh khác | "Giữ chỗ là một câu UPDATE có điều kiện: hai người cùng bấm chỉ một người thắng. Ngoài phạm vi chi nhánh thì 404, không lộ đơn có tồn tại." | Lịch còn 1 chỗ đã bị lấy: chạy lại seed demo, hoặc kể bằng test `LastSeatDatabaseTests` |
+
+Câu chốt (6:45): "Tour có tồn chỗ thật và giữ chỗ; khách sạn, vé máy bay là báo giá của đối tác, chờ xác nhận. Toàn bộ
+luồng vừa xem được `smoke.sh` chạy lại qua API trước buổi bảo vệ, cùng gần 1.300 test tự động."
+
+Sau buổi bảo vệ: Ctrl+C ở cửa sổ `defense-local.sh` (tắt frontend 3000 và backend 5108). Nếu lỡ mở bản công khai
+`public-demo.sh` thì **tắt link công khai** bằng Ctrl+C ở cửa sổ đó.
+
+### Phần cần mạng trong 7 phút và phương án dự phòng
+
+| Phần | Dùng ở bước | Khi mất mạng hoặc dịch vụ lỗi |
+|---|---|---|
+| VNPAY sandbox | 2 | Không dùng: bước 2 trả bằng **thanh toán mô phỏng** (bật sẵn trong `defense-local.sh`), không cần mạng |
+| Gemini (trợ lý vận hành) | 4 | Server **tự tra lịch không cần AI**: câu có mã tour + ngày trả "Phân bổ chỗ theo hạng giá (không dùng AI)" với đúng lịch, số chỗ và từng hạng |
+| Gemini (soạn nháp trả lời) | 5 | Bản nháp **theo mẫu** từ số liệu hệ thống (ghi "không dùng AI"); nhân viên vẫn sửa và gửi như thường |
+| Email trả lời khách | 5 | Tài khoản demo dùng tên miền `.example`: hệ thống không gửi thật, ghi "Đã gửi email"; tin vẫn hiện ở "Yêu cầu của tôi" |
+| Thời tiết (Open-Meteo) | 1 (trang tour) | Khung thời tiết tự ẩn sau tối đa 4 giây; không ảnh hưởng giá và đặt tour |
+| Bản đồ lộ trình (OpenFreeMap) | 1 (trang tour) | Khung bản đồ báo lỗi kèm "Thử lại"; phần còn lại của trang dùng bình thường |
+| Ảnh tour (Unsplash) | 1, 3 | Chỉ còn khung ảnh; nói tiếp, không chờ |
+| Đăng nhập Google | Không dùng | Đăng nhập bằng email và mật khẩu tài khoản demo |
+
+---
+
+# Phụ lục: kịch bản đặt tour đầy đủ (các đợt trước)
 
 Mục tiêu: trong khoảng 10 phút, cho thấy luồng chính của SàiHành chạy thật từ tìm tour tới check-in, và giải thích
 vì sao không bán quá số chỗ. Demo mặc định dùng **thanh toán mô phỏng**, chạy được khi không có mạng.
@@ -92,7 +144,8 @@ seed demo. Bước (a) chạy được cả khi mất mạng; bước (b) thì k
 | Email giữ chỗ, xác nhận, OTP | Không gửi được; **đơn vẫn tạo và thanh toán bình thường**, backend chỉ ghi cảnh báo |
 | Đăng ký tài khoản mới | Không nhận được OTP, nên dùng tài khoản đã tạo sẵn |
 | "Thanh toán qua VNPAY" | Không mở được trang VNPAY; dùng thanh toán mô phỏng |
-| Đăng nhập Google, trợ lý AI | Không dùng được |
+| Đăng nhập Google | Không dùng được; đăng nhập bằng email và mật khẩu |
+| Trợ lý AI (Gemini) | Trợ lý Hành phía khách không trả lời; trợ lý vận hành trả lời theo quy tắc (tra mã đơn, tra lịch theo mã tour + ngày, bản tin); soạn nháp dùng mẫu |
 | Database trên cloud | Không kết nối được (API trả 503); dùng MySQL trên máy |
 
 Nếu có mạng và muốn demo VNPAY sandbox: làm theo [vnpay.md](../setup/vnpay.md), thay bước 5 bằng "Thanh toán qua

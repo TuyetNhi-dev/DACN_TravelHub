@@ -23,6 +23,8 @@ export interface ServiceRequestSummary {
   updatedAt: string;
   /** Customer messages no staff member has opened yet ("Khách trả lời mới"). */
   unreadCustomerMessages: number;
+  /** Sent while signed in: replies also show under "Yêu cầu của tôi"; otherwise by email only. */
+  hasAccount: boolean;
 }
 
 /** service_request_messages.sender and email_status (migration 035). */

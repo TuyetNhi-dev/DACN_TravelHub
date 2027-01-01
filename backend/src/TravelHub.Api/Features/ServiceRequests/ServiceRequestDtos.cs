@@ -48,6 +48,8 @@ public sealed record ValidServiceRequest(string ServiceType, string FullName, st
 
 public sealed record ServiceRequestFilter(string? Query, string? ServiceType, string? Status);
 
+/// <param name="HasAccount">Sent while signed in: the customer can read and answer replies under "Yêu cầu của tôi".
+/// Otherwise replies reach them by email only.</param>
 public sealed record ServiceRequestSummaryDto(
     string Id,
     string Code,
@@ -60,7 +62,8 @@ public sealed record ServiceRequestSummaryDto(
     string? AssignedToName,
     DateTime CreatedAt,
     DateTime UpdatedAt,
-    int UnreadCustomerMessages = 0);
+    int UnreadCustomerMessages = 0,
+    bool HasAccount = false);
 
 public sealed record ServiceRequestNoteDto(string Id, string AuthorName, string Note, DateTime CreatedAt);
 

@@ -63,7 +63,7 @@ function DepartureRow({ departure, selected, onSelect }: DepartureRowProps) {
       <td data-label={PICKUP}>{departure.departureFrom}</td>
       <PriceCells departure={departure} />
       <td data-label={INFANT}>
-        {departure.infantPrice === null ? "Không nhận" : formatCurrency(departure.infantPrice)}
+        {departure.infantPrice === null ? "Không nhận" : <Price value={departure.infantPrice} />}
       </td>
       <td data-label={SEATS}>
         {departureSeatText(departure)}
@@ -89,12 +89,17 @@ function PriceCells({ departure }: { departure: TourDeparture }) {
   return (
     <>
       <td data-label={ADULT}>
-        {formatCurrency(priced.adultPrice)}
+        <Price value={priced.adultPrice} />
         {fare && <span className="departure-run">{fareLabel(fare)}</span>}
       </td>
-      <td data-label={CHILD}>{formatCurrency(priced.childPrice ?? priced.adultPrice)}</td>
+      <td data-label={CHILD}><Price value={priced.childPrice ?? priced.adultPrice} /></td>
     </>
   );
+}
+
+/** A price never breaks inside the number, whatever the column width. */
+function Price({ value }: { value: number }) {
+  return <span className="departure-price">{formatCurrency(value)}</span>;
 }
 
 function LunarDate({ iso }: { iso: string }) {
